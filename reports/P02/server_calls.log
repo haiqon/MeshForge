@@ -1,0 +1,5 @@
+[meshforge.mcp] listening on http://127.0.0.1:55470/mcp
+[meshforge.mcp] tools/call meshforge_ping session=WJFpR_ status=ok isError=False images=0
+[meshforge.mcp] tools/call meshforge_ping session=oDd0FO status=ok isError=False images=0
+[meshforge.mcp] tools/call meshforge_status session=oDd0FO status=ok isError=False images=0
+[meshforge.mcp] tools/call meshforge_list_capabilities session=oDd0FO status=ok isError=False images=0
