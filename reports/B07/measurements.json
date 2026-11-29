@@ -1,0 +1,1490 @@
+{
+ "grid_conformance": [
+  {
+   "module": "KIT_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     0.0,
+     -8.0,
+     0.0
+    ],
+    "max": [
+     2.0,
+     -7.8,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     0.0,
+     -8.0,
+     0.0
+    ],
+    [
+     2.0,
+     -7.8,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "KIT_wall_door",
+   "piece": "wall_door",
+   "bounds": {
+    "min": [
+     4.0,
+     -8.0,
+     0.0
+    ],
+    "max": [
+     6.0,
+     -7.8,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     4.0,
+     -8.0,
+     0.0
+    ],
+    [
+     6.0,
+     -7.8,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 496,
+   "triangles": 980,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "KIT_floor",
+   "piece": "floor",
+   "bounds": {
+    "min": [
+     0.0,
+     -12.0,
+     -0.2
+    ],
+    "max": [
+     2.0,
+     -10.0,
+     0.0
+    ]
+   },
+   "expected": [
+    [
+     0.0,
+     -12.0,
+     -0.2
+    ],
+    [
+     2.0,
+     -10.0,
+     0.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "KIT_ceiling",
+   "piece": "ceiling",
+   "bounds": {
+    "min": [
+     4.0,
+     -12.0,
+     3.0
+    ],
+    "max": [
+     6.0,
+     -10.0,
+     3.2
+    ]
+   },
+   "expected": [
+    [
+     4.0,
+     -12.0,
+     3.0
+    ],
+    [
+     6.0,
+     -10.0,
+     3.2
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "KIT_corner_inner",
+   "piece": "corner_inner",
+   "bounds": {
+    "min": [
+     8.0,
+     -8.0,
+     0.0
+    ],
+    "max": [
+     10.0,
+     -6.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     8.0,
+     -8.0,
+     0.0
+    ],
+    [
+     10.0,
+     -6.0,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 81,
+   "triangles": 152,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "KIT_corner_outer",
+   "piece": "corner_outer",
+   "bounds": {
+    "min": [
+     10.0,
+     -12.0,
+     0.0
+    ],
+    "max": [
+     10.2,
+     -11.8,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     10.0,
+     -12.0,
+     0.0
+    ],
+    [
+     10.2,
+     -11.8,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 32,
+   "triangles": 56,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "KIT_pillar",
+   "piece": "pillar",
+   "bounds": {
+    "min": [
+     8.0,
+     -12.0,
+     0.0
+    ],
+    "max": [
+     8.4,
+     -11.6,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     8.0,
+     -12.0,
+     0.0
+    ],
+    [
+     8.4,
+     -11.6,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 64,
+   "triangles": 120,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L00_floor",
+   "piece": "floor",
+   "bounds": {
+    "min": [
+     0.0,
+     0.0,
+     -0.2
+    ],
+    "max": [
+     2.0,
+     2.0,
+     0.0
+    ]
+   },
+   "expected": [
+    [
+     0,
+     0,
+     -0.2
+    ],
+    [
+     2,
+     2,
+     0.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L01_floor",
+   "piece": "floor",
+   "bounds": {
+    "min": [
+     0.0,
+     2.0,
+     -0.2
+    ],
+    "max": [
+     2.0,
+     4.0,
+     0.0
+    ]
+   },
+   "expected": [
+    [
+     0,
+     2,
+     -0.2
+    ],
+    [
+     2,
+     4,
+     0.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L02_floor",
+   "piece": "floor",
+   "bounds": {
+    "min": [
+     0.0,
+     4.0,
+     -0.2
+    ],
+    "max": [
+     2.0,
+     6.0,
+     0.0
+    ]
+   },
+   "expected": [
+    [
+     0,
+     4,
+     -0.2
+    ],
+    [
+     2,
+     6,
+     0.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L03_floor",
+   "piece": "floor",
+   "bounds": {
+    "min": [
+     2.0,
+     0.0,
+     -0.2
+    ],
+    "max": [
+     4.0,
+     2.0,
+     0.0
+    ]
+   },
+   "expected": [
+    [
+     2,
+     0,
+     -0.2
+    ],
+    [
+     4,
+     2,
+     0.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L04_floor",
+   "piece": "floor",
+   "bounds": {
+    "min": [
+     4.0,
+     0.0,
+     -0.2
+    ],
+    "max": [
+     6.0,
+     2.0,
+     0.0
+    ]
+   },
+   "expected": [
+    [
+     4,
+     0,
+     -0.2
+    ],
+    [
+     6,
+     2,
+     0.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L05_floor",
+   "piece": "floor",
+   "bounds": {
+    "min": [
+     6.0,
+     0.0,
+     -0.2
+    ],
+    "max": [
+     8.0,
+     2.0,
+     0.0
+    ]
+   },
+   "expected": [
+    [
+     6,
+     0,
+     -0.2
+    ],
+    [
+     8,
+     2,
+     0.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L06_ceiling",
+   "piece": "ceiling",
+   "bounds": {
+    "min": [
+     0.0,
+     0.0,
+     3.0
+    ],
+    "max": [
+     2.0,
+     2.0,
+     3.2
+    ]
+   },
+   "expected": [
+    [
+     0,
+     0,
+     3.0
+    ],
+    [
+     2,
+     2,
+     3.2
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L07_ceiling",
+   "piece": "ceiling",
+   "bounds": {
+    "min": [
+     0.0,
+     2.0,
+     3.0
+    ],
+    "max": [
+     2.0,
+     4.0,
+     3.2
+    ]
+   },
+   "expected": [
+    [
+     0,
+     2,
+     3.0
+    ],
+    [
+     2,
+     4,
+     3.2
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L08_ceiling",
+   "piece": "ceiling",
+   "bounds": {
+    "min": [
+     0.0,
+     4.0,
+     3.0
+    ],
+    "max": [
+     2.0,
+     6.0,
+     3.2
+    ]
+   },
+   "expected": [
+    [
+     0,
+     4,
+     3.0
+    ],
+    [
+     2,
+     6,
+     3.2
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L09_ceiling",
+   "piece": "ceiling",
+   "bounds": {
+    "min": [
+     2.0,
+     0.0,
+     3.0
+    ],
+    "max": [
+     4.0,
+     2.0,
+     3.2
+    ]
+   },
+   "expected": [
+    [
+     2,
+     0,
+     3.0
+    ],
+    [
+     4,
+     2,
+     3.2
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L10_ceiling",
+   "piece": "ceiling",
+   "bounds": {
+    "min": [
+     4.0,
+     0.0,
+     3.0
+    ],
+    "max": [
+     6.0,
+     2.0,
+     3.2
+    ]
+   },
+   "expected": [
+    [
+     4,
+     0,
+     3.0
+    ],
+    [
+     6,
+     2,
+     3.2
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 38,
+   "triangles": 76,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L11_corner_inner",
+   "piece": "corner_inner",
+   "bounds": {
+    "min": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "max": [
+     2.0,
+     2.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     0,
+     0,
+     0.0
+    ],
+    [
+     2,
+     2,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 81,
+   "triangles": 152,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L12_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     0.0,
+     2.0,
+     0.0
+    ],
+    "max": [
+     0.2,
+     4.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     0,
+     2.0,
+     0.0
+    ],
+    [
+     0.2,
+     4,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L13_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     1.8,
+     2.0,
+     0.0
+    ],
+    "max": [
+     2.0,
+     4.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     1.8,
+     2,
+     0.0
+    ],
+    [
+     2,
+     4.0,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L14_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     0.0,
+     4.0,
+     0.0
+    ],
+    "max": [
+     0.2,
+     6.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     0,
+     4.0,
+     0.0
+    ],
+    [
+     0.2,
+     6,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L15_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     1.8,
+     4.0,
+     0.0
+    ],
+    "max": [
+     2.0,
+     6.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     1.8,
+     4,
+     0.0
+    ],
+    [
+     2,
+     6.0,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L16_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     0.0,
+     5.8,
+     0.0
+    ],
+    "max": [
+     2.0,
+     6.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     0.0,
+     5.8,
+     0.0
+    ],
+    [
+     2,
+     6,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L17_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     2.0,
+     0.0,
+     0.0
+    ],
+    "max": [
+     4.0,
+     0.2,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     2,
+     0,
+     0.0
+    ],
+    [
+     4.0,
+     0.2,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L18_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     2.0,
+     1.8,
+     0.0
+    ],
+    "max": [
+     4.0,
+     2.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     2.0,
+     1.8,
+     0.0
+    ],
+    [
+     4,
+     2,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L19_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     4.0,
+     0.0,
+     0.0
+    ],
+    "max": [
+     6.0,
+     0.2,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     4,
+     0,
+     0.0
+    ],
+    [
+     6.0,
+     0.2,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L20_wall",
+   "piece": "wall",
+   "bounds": {
+    "min": [
+     4.0,
+     1.8,
+     0.0
+    ],
+    "max": [
+     6.0,
+     2.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     4.0,
+     1.8,
+     0.0
+    ],
+    [
+     6,
+     2,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 254,
+   "triangles": 500,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L21_wall_door",
+   "piece": "wall_door",
+   "bounds": {
+    "min": [
+     5.8,
+     -0.0,
+     0.0
+    ],
+    "max": [
+     6.0,
+     2.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     5.8,
+     0,
+     0.0
+    ],
+    [
+     6,
+     2.0,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 496,
+   "triangles": 980,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L22_corner_outer",
+   "piece": "corner_outer",
+   "bounds": {
+    "min": [
+     1.8,
+     1.8,
+     0.0
+    ],
+    "max": [
+     2.0,
+     2.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     1.8,
+     1.8,
+     0.0
+    ],
+    [
+     2,
+     2,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 32,
+   "triangles": 56,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L23_pillar",
+   "piece": "pillar",
+   "bounds": {
+    "min": [
+     6.0,
+     0.0,
+     0.0
+    ],
+    "max": [
+     6.4,
+     0.4,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     6,
+     0,
+     0.0
+    ],
+    [
+     6.4,
+     0.4,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 64,
+   "triangles": 120,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  },
+  {
+   "module": "L24_pillar",
+   "piece": "pillar",
+   "bounds": {
+    "min": [
+     6.0,
+     1.6,
+     0.0
+    ],
+    "max": [
+     6.4,
+     2.0,
+     3.0
+    ]
+   },
+   "expected": [
+    [
+     6,
+     1.6,
+     0.0
+    ],
+    [
+     6.4,
+     2,
+     3.0
+    ]
+   ],
+   "max_error_mm": 0.0,
+   "faces": 64,
+   "triangles": 120,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ ],
+ "seams": {
+  "pairs_touching_exactly": 95,
+  "aabb_overlaps_or_gaps": [
+   {
+    "a": "L11_corner_inner",
+    "b": "L22_corner_outer",
+    "overlap_m": [
+     0.2,
+     0.2,
+     3.0
+    ],
+    "volume_m3": 0.12
+   },
+   {
+    "a": "L14_wall",
+    "b": "L16_wall",
+    "overlap_m": [
+     0.2,
+     0.2,
+     3.0
+    ],
+    "volume_m3": 0.12
+   },
+   {
+    "a": "L15_wall",
+    "b": "L16_wall",
+    "overlap_m": [
+     0.2,
+     0.2,
+     3.0
+    ],
+    "volume_m3": 0.12
+   },
+   {
+    "a": "L19_wall",
+    "b": "L21_wall_door",
+    "overlap_m": [
+     0.2,
+     0.2,
+     3.0
+    ],
+    "volume_m3": 0.12
+   },
+   {
+    "a": "L20_wall",
+    "b": "L21_wall_door",
+    "overlap_m": [
+     0.2,
+     0.2,
+     3.0
+    ],
+    "volume_m3": 0.12
+   }
+  ]
+ },
+ "validate_grid": {
+  "operation": "env.validate_grid",
+  "off_grid": [],
+  "overlaps": [],
+  "gaps": [],
+  "duplicates": [],
+  "corner_joints": 5,
+  "passed": true,
+  "metrics": {
+   "modules": 32,
+   "off_grid": 0,
+   "overlaps": 0,
+   "gaps": 0,
+   "duplicates": 0
+  }
+ },
+ "door": {
+  "kit_opening": [
+   1.2,
+   2.25
+  ],
+  "frame_inner_verts_bounds": {
+   "min": [
+    0.46,
+    0.01,
+    2.19
+   ],
+   "max": [
+    1.54,
+    0.19,
+    2.19
+   ]
+  },
+  "verts_inside_clear_box_1.078x2.188": 0,
+  "clear_width_m": 1.08,
+  "clear_height_m": 2.19
+ },
+ "navigation": {
+  "operation": "env.navigation_check",
+  "reachable": false,
+  "path_length": null,
+  "path": [],
+  "blocking_elements": [],
+  "endpoint_errors": [
+   {
+    "point": "goal",
+    "label": "cell[3, 0]",
+    "position": [
+     7.0,
+     13.0
+    ],
+    "reason": "no free walkable node within 0.5 m",
+    "blocked_by": []
+   }
+  ],
+  "start": {
+   "point": "start",
+   "label": "cell[0, 2]",
+   "position": [
+    1.0,
+    17.0
+   ]
+  },
+  "goal": {
+   "point": "goal",
+   "label": "cell[3, 0]",
+   "position": [
+    7.0,
+    13.0
+   ],
+   "reason": "no free walkable node within 0.5 m",
+   "blocked_by": []
+  },
+  "doors": [
+   {
+    "object": "KIT_wall_door",
+    "nominal_width": 1.2,
+    "nominal_height": 2.25,
+    "clear_width": 1.0802,
+    "clear_height": 2.19,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   },
+   {
+    "object": "L21_wall_door",
+    "nominal_width": 1.2,
+    "nominal_height": 2.25,
+    "clear_width": 1.0802,
+    "clear_height": 2.19,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   },
+   {
+    "object": "TL_wall_door_2_0_0_90",
+    "nominal_width": 1.0,
+    "nominal_height": 2.1,
+    "clear_width": 1.0,
+    "clear_height": 2.1,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   }
+  ],
+  "doors_ok": true,
+  "stairs": [],
+  "stairs_ok": true,
+  "passed": false,
+  "metrics": {
+   "nodes": 5103,
+   "blocked_nodes": 2301,
+   "cell_size": 0.1,
+   "floor_z": 0.0,
+   "agent": {
+    "radius": 0.3,
+    "height": 1.8
+   },
+   "collision_objects": 54
+  }
+ },
+ "collision": {
+  "operation": "env.collision_proxies",
+  "proxies": [
+   "KIT_wall_00-colonly",
+   "KIT_wall_door_00-colonly",
+   "KIT_wall_door_01-colonly",
+   "KIT_wall_door_02-colonly",
+   "KIT_floor_00-colonly",
+   "KIT_ceiling_00-colonly",
+   "KIT_corner_inner_00-colonly",
+   "KIT_corner_inner_01-colonly",
+   "KIT_corner_outer_00-colonly",
+   "KIT_pillar_00-colonly",
+   "L00_floor_00-colonly",
+   "L01_floor_00-colonly",
+   "L02_floor_00-colonly",
+   "L03_floor_00-colonly",
+   "L04_floor_00-colonly",
+   "L05_floor_00-colonly",
+   "L06_ceiling_00-colonly",
+   "L07_ceiling_00-colonly",
+   "L08_ceiling_00-colonly",
+   "L09_ceiling_00-colonly",
+   "L10_ceiling_00-colonly",
+   "L11_corner_inner_00-colonly",
+   "L11_corner_inner_01-colonly",
+   "L12_wall_00-colonly",
+   "L13_wall_00-colonly",
+   "L14_wall_00-colonly",
+   "L15_wall_00-colonly",
+   "L16_wall_00-colonly",
+   "L17_wall_00-colonly",
+   "L18_wall_00-colonly",
+   "L19_wall_00-colonly",
+   "L20_wall_00-colonly",
+   "L21_wall_door_00-colonly",
+   "L21_wall_door_01-colonly",
+   "L21_wall_door_02-colonly",
+   "L22_corner_outer_00-colonly",
+   "L23_pillar_00-colonly",
+   "L24_pillar_00-colonly"
+  ],
+  "metrics": {
+   "modules": 32,
+   "proxies": 38,
+   "boxes": 38,
+   "convex": 0,
+   "unique_meshes": 38,
+   "removed": 0,
+   "engine": "godot"
+  }
+ },
+ "navigation_goal_3_0": {
+  "operation": "env.navigation_check",
+  "reachable": true,
+  "path_length": 9.4142,
+  "path": [
+   [
+    1.0,
+    5.0
+   ],
+   [
+    1.0,
+    3.6
+   ],
+   [
+    1.4,
+    3.2
+   ],
+   [
+    1.4,
+    1.6
+   ],
+   [
+    1.5,
+    1.5
+   ],
+   [
+    5.3,
+    1.5
+   ],
+   [
+    5.6,
+    1.2
+   ],
+   [
+    6.8,
+    1.2
+   ],
+   [
+    7.0,
+    1.0
+   ]
+  ],
+  "blocking_elements": [],
+  "endpoint_errors": [],
+  "start": {
+   "point": "start",
+   "label": "cell[0, 2]",
+   "position": [
+    1.0,
+    5.0
+   ]
+  },
+  "goal": {
+   "point": "goal",
+   "label": "cell[3, 0]",
+   "position": [
+    7.0,
+    1.0
+   ]
+  },
+  "doors": [
+   {
+    "object": "KIT_wall_door",
+    "nominal_width": 1.2,
+    "nominal_height": 2.25,
+    "clear_width": 1.0802,
+    "clear_height": 2.19,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   },
+   {
+    "object": "L21_wall_door",
+    "nominal_width": 1.2,
+    "nominal_height": 2.25,
+    "clear_width": 1.0802,
+    "clear_height": 2.19,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   }
+  ],
+  "doors_ok": true,
+  "stairs": [],
+  "stairs_ok": true,
+  "passed": true,
+  "metrics": {
+   "nodes": 2982,
+   "blocked_nodes": 1210,
+   "cell_size": 0.1,
+   "floor_z": 0.0,
+   "agent": {
+    "radius": 0.3,
+    "height": 1.8
+   },
+   "collision_objects": 32
+  }
+ },
+ "navigation_goal_2_0": {
+  "operation": "env.navigation_check",
+  "reachable": true,
+  "path_length": 7.4142,
+  "path": [
+   [
+    1.0,
+    5.0
+   ],
+   [
+    1.0,
+    3.6
+   ],
+   [
+    1.4,
+    3.2
+   ],
+   [
+    1.4,
+    1.6
+   ],
+   [
+    1.5,
+    1.5
+   ],
+   [
+    4.5,
+    1.5
+   ],
+   [
+    5.0,
+    1.0
+   ]
+  ],
+  "blocking_elements": [],
+  "endpoint_errors": [],
+  "start": {
+   "point": "start",
+   "label": "cell[0, 2]",
+   "position": [
+    1.0,
+    5.0
+   ]
+  },
+  "goal": {
+   "point": "goal",
+   "label": "cell[2, 0]",
+   "position": [
+    5.0,
+    1.0
+   ]
+  },
+  "doors": [
+   {
+    "object": "KIT_wall_door",
+    "nominal_width": 1.2,
+    "nominal_height": 2.25,
+    "clear_width": 1.0802,
+    "clear_height": 2.19,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   },
+   {
+    "object": "L21_wall_door",
+    "nominal_width": 1.2,
+    "nominal_height": 2.25,
+    "clear_width": 1.0802,
+    "clear_height": 2.19,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   }
+  ],
+  "doors_ok": true,
+  "stairs": [],
+  "stairs_ok": true,
+  "passed": true,
+  "metrics": {
+   "nodes": 2982,
+   "blocked_nodes": 1210,
+   "cell_size": 0.1,
+   "floor_z": 0.0,
+   "agent": {
+    "radius": 0.3,
+    "height": 1.8
+   },
+   "collision_objects": 32
+  }
+ }
+}

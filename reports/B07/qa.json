@@ -1,0 +1,6088 @@
+{
+ "asset": "B07_corridor_kit",
+ "profile": "environment_module",
+ "checks": [
+  {
+   "name": "nan_inf",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'nan_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "zero_area_faces",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'zero_area_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "zero_length_edges",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'zero_length_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "duplicate_vertices",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "6 coincident vertices between separate closed shells permitted (overlaps declared intended by the caller); KIT_wall_door=4; KIT_corner_inner=2 | topology.inspect 'duplicate_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "duplicate_faces",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'duplicate_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "loose_geometry",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'loose_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "closed_manifold",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'non_manifold_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "self_intersection",
+   "status": "PASS",
+   "observed": 181,
+   "threshold": "declared intended overlaps",
+   "evidence": "intersections declared as intended by the caller; KIT_wall=16; KIT_wall_door=60; KIT_floor=16; KIT_ceiling=28; KIT_corner_inner=28; KIT_corner_outer=16; KIT_pillar=17 | topology.inspect 'self_intersecting_face_pairs' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "normals",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "winding consistency + inverted closed shells only; shading artifacts need render review; topology.inspect 'inconsistent_normal_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "triangle_count",
+   "status": "PASS",
+   "observed": 1960,
+   "threshold": 14000,
+   "evidence": "evaluated + triangulated; budget source: override; per object {'KIT_wall': 500, 'KIT_wall_door': 980, 'KIT_floor': 76, 'KIT_ceiling': 76, 'KIT_corner_inner': 152, 'KIT_corner_outer': 56, 'KIT_pillar': 120}",
+   "critical": true
+  },
+  {
+   "name": "uv_present",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "all objects have an active UV layer",
+   "critical": false
+  },
+  {
+   "name": "uv_overlap",
+   "status": "PASS",
+   "observed": 0.0,
+   "threshold": 0.001,
+   "evidence": "uv.analyze 'uv_overlap' at 2048px per object {'KIT_wall': 0.0, 'KIT_wall_door': 0.0, 'KIT_floor': 0.0, 'KIT_ceiling': 0.0, 'KIT_corner_inner': 0.0, 'KIT_corner_outer': 0.0, 'KIT_pillar': 0.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "uv_bounds",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "uv.analyze 'uv_bounds_0_1' at 2048px per object {'KIT_wall': 0, 'KIT_wall_door': 0, 'KIT_floor': 0, 'KIT_ceiling': 0, 'KIT_corner_inner': 0, 'KIT_corner_outer': 0, 'KIT_pillar': 0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "uv_padding",
+   "status": "PASS",
+   "observed": 7.0,
+   "threshold": 4.0,
+   "evidence": "uv.analyze 'uv_padding_px' at 2048px per object {'KIT_wall': 7.0, 'KIT_wall_door': 7.0, 'KIT_floor': 7.0, 'KIT_ceiling': 7.0, 'KIT_corner_inner': 7.0, 'KIT_corner_outer': 7.0, 'KIT_pillar': 7.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "texel_density",
+   "status": "FAIL",
+   "observed": 0.639107,
+   "threshold": 0.95,
+   "evidence": "combined over 7 objects sharing one 2048px texture: fraction of total world area within +/-20% of the combined area-weighted mean 399.821 px/m must be >= 0.95 AND every object's own mean must be within +/-20% of it (objects outside: ['KIT_ceiling', 'KIT_corner_outer', 'KIT_floor']); per-object mean px/m {'KIT_wall': 409.277, 'KIT_wall_door': 355.924, 'KIT_floor': 504.649, 'KIT_ceiling': 482.335, 'KIT_corner_inner': 324.656, 'KIT_corner_outer': 644.754, 'KIT_pillar': 365.34} (max/min ratio 1.986); texel_density_scope=per_object checks each object only against itself",
+   "critical": false
+  },
+  {
+   "name": "transforms_applied",
+   "status": "PASS",
+   "observed": "scale = 1 on all objects",
+   "threshold": "scale (1,1,1) +/-1e-4",
+   "evidence": "object transforms {'KIT_wall': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, -8.0, 0.0]}, 'KIT_wall_door': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [4.0, -8.0, 0.0]}, 'KIT_floor': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, -12.0, 0.0]}, 'KIT_ceiling': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [4.0, -12.0, 0.0]}, 'KIT_corner_inner': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [8.0, -8.0, 0.0]}, 'KIT_corner_outer': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [10.0, -12.0, 0.0]}, 'KIT_pillar': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [8.0, -12.0, 0.0]}}",
+   "critical": false
+  },
+  {
+   "name": "texture_references",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "0 image texture nodes checked on 7 objects",
+   "critical": true
+  },
+  {
+   "name": "deformation",
+   "status": "NOT_APPLICABLE",
+   "observed": null,
+   "threshold": null,
+   "evidence": "no armature modifiers on the validated objects",
+   "critical": false
+  },
+  {
+   "name": "export",
+   "threshold": "round-trip without transform/scale change",
+   "critical": false,
+   "status": "NOT_RUN",
+   "observed": null,
+   "evidence": "recorded export C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\B07_layout.glb does not contain all validated objects (exported meshes ['L00_floor', 'L00_floor_00-colonly', 'L01_floor', 'L01_floor_00-colonly', 'L02_floor', 'L02_floor_00-colonly', 'L03_floor', 'L03_floor_00-colonly', 'L04_floor', 'L04_floor_00-colonly', 'L05_floor', 'L05_floor_00-colonly', 'L06_ceiling', 'L06_ceiling_00-colonly', 'L07_ceiling', 'L07_ceiling_00-colonly', 'L08_ceiling', 'L08_ceiling_00-colonly', 'L09_ceiling', 'L09_ceiling_00-colonly', 'L10_ceiling', 'L10_ceiling_00-colonly', 'L11_corner_inner', 'L11_corner_inner_00-colonly', 'L11_corner_inner_01-colonly', 'L12_wall', 'L12_wall_00-colonly', 'L13_wall', 'L13_wall_00-colonly', 'L14_wall', 'L14_wall_00-colonly', 'L15_wall', 'L15_wall_00-colonly', 'L16_wall', 'L16_wall_00-colonly', 'L17_wall', 'L17_wall_00-colonly', 'L18_wall', 'L18_wall_00-colonly', 'L19_wall', 'L19_wall_00-colonly', 'L20_wall', 'L20_wall_00-colonly', 'L21_wall_door', 'L21_wall_door_00-colonly', 'L21_wall_door_01-colonly', 'L21_wall_door_02-colonly', 'L22_corner_outer', 'L22_corner_outer_00-colonly', 'L23_pillar', 'L23_pillar_00-colonly', 'L24_pillar', 'L24_pillar_00-colonly']); re-export"
+  }
+ ],
+ "visual_review": [
+  {
+   "criterion": "silhouette",
+   "status": "PASS",
+   "finding": "final_modules.png / layout_hero.png: each module reads as its function (slab wall, portal with frame, tile, coffered ceiling tile, L corner, posts); the assembled L corridor with a portal flanked by two pillars is readable. Outlines are plain rectangles; exterior wall faces are blank."
+  },
+  {
+   "criterion": "proportion",
+   "status": "PASS",
+   "finding": "2 m bays x 3 m height, 0.2 m walls, 1.6 m clear corridor, 1.08 x 2.19 m door in a 2 m bay; pillars 0.4 m flank the door exactly. Human-scale plausible; ceiling coffer and floor inset are shallow."
+  },
+  {
+   "criterion": "shape_hierarchy",
+   "status": "REVISE",
+   "finding": "mod_wall_interior.png: primary slab, secondary recessed panel + rib + door frame, tertiary only thin strips (rail, light line, skirt). No fasteners, seams, vents or conduit; added parts are unbevelled boxes. Fix: bevelled trims, panel seams, bolts on frame/rail brackets."
+  },
+  {
+   "criterion": "functional_plausibility",
+   "status": "PASS",
+   "finding": "Door opening measured clear 1.08 x 2.19 m, navigation path found for r=0.3 m agent through the door; lights sit in a ceiling coffer, exit sign above the door. No door leaf or track, rail has no brackets, light lines have no housings."
+  },
+  {
+   "criterion": "surface_shading",
+   "status": "PASS",
+   "finding": "Clay cells: flat faces shade evenly, chamfered kit edges crisp, backface_fraction 0.0. Brushed-steel rail renders as a speckled grey band (procedural noise at this scale), detail boxes have hard unbevelled edges."
+  },
+  {
+   "criterion": "detail_distribution",
+   "status": "REVISE",
+   "finding": "Detail sits on interior faces of wall / wall_door only; corner_inner has just skirt + rail on bare slabs, wall exteriors, floor border, ceiling border and corner_outer are bare. In layout_hero.png the exterior is one flat grey surface."
+  },
+  {
+   "criterion": "material_contrast",
+   "status": "PASS",
+   "finding": "Light grey frame vs dark blue-grey recess vs black skirt/door jambs, yellow door header, cyan light lines, green exit sign, white ceiling light, dark floor plate all separate in material cells. Flat procedural colours only - no texture/trim sheet, no wear."
+  },
+  {
+   "criterion": "reference_fit",
+   "status": "UNCERTAIN",
+   "finding": "No reference images; judged against the written brief only: all 7 module types and the L layout with one door exist. 'Shared trim sheet' is delivered as a shared 10-material set, not a painted trim texture."
+  }
+ ],
+ "blocked_export": false,
+ "summary": {
+  "critical_fails": [],
+  "non_critical_fails": [
+   "texel_density"
+  ],
+  "not_run": [
+   "export"
+  ],
+  "technical_pass": false,
+  "visual_review_pending": [
+   "reference_fit"
+  ],
+  "visual_review_revise": [
+   "shape_hierarchy",
+   "detail_distribution"
+  ],
+  "note": "Technical pass is necessary but is not artistic approval."
+ },
+ "objects": [
+  "KIT_wall",
+  "KIT_wall_door",
+  "KIT_floor",
+  "KIT_ceiling",
+  "KIT_corner_inner",
+  "KIT_corner_outer",
+  "KIT_pillar"
+ ],
+ "triangle_budget": 14000,
+ "texture_size": 2048,
+ "generated": "2026-11-29T18:45:31",
+ "blender": "4.5.17 LTS",
+ "declarations": {
+  "allow_open_boundaries": false,
+  "allow_self_intersections": true,
+  "mirrored_uv_declared": false,
+  "require_uv": true
+ },
+ "texel_density_combined": {
+  "fraction_area_within": 0.6391071456245984,
+  "mean": 399.821,
+  "objects_outside": [
+   "KIT_ceiling",
+   "KIT_corner_outer",
+   "KIT_floor"
+  ],
+  "per_object_mean": {
+   "KIT_wall": 409.277,
+   "KIT_wall_door": 355.924,
+   "KIT_floor": 504.649,
+   "KIT_ceiling": 482.335,
+   "KIT_corner_inner": 324.656,
+   "KIT_corner_outer": 644.754,
+   "KIT_pillar": 365.34
+  },
+  "min": 186.5094878061503,
+  "max": 935.7445360140347,
+  "tolerance": 0.2,
+  "object_mean_ratio": 1.986,
+  "texture_size": 2048,
+  "unit": "px/m"
+ },
+ "details": {
+  "KIT_wall": {
+   "topology": {
+    "verts": 264,
+    "edges": 504,
+    "faces": 254,
+    "triangles": 500,
+    "tri_faces": 8,
+    "quad_faces": 246,
+    "ngon_faces": 0,
+    "nan_verts": 0,
+    "nan_faces": 0,
+    "zero_area_faces": 0,
+    "zero_length_edges": 0,
+    "duplicate_verts": 0,
+    "duplicate_vert_groups": 0,
+    "duplicate_verts_between_shells": 0,
+    "duplicate_faces": 0,
+    "loose_verts": 0,
+    "loose_edges": 0,
+    "boundary_edges": 0,
+    "multi_face_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_verts": 0,
+    "boundary_loops": 0,
+    "boundary_loop_sizes": [],
+    "inconsistent_normal_edges": 0,
+    "shells": 7,
+    "closed_shells": 7,
+    "open_shells": 0,
+    "inverted_shells": 0,
+    "loose_components": 0,
+    "self_intersection_checked": true,
+    "self_intersecting_face_pairs": 16,
+    "self_intersecting_faces": 18,
+    "self_intersection_sampled": false,
+    "self_intersection_sample_fraction": 1.0,
+    "poles_3": 56,
+    "poles_5plus": 8,
+    "face_aspect": {
+     "count": 254,
+     "min": 0.9999935153172136,
+     "mean": 20.36800768942435,
+     "max": 272.002527141405,
+     "std": 40.98223259241016,
+     "p95": 81.00007921465284,
+     "threshold": 20.0,
+     "over_threshold": 68
+    },
+    "edge_length": {
+     "count": 504,
+     "min": 0.009999990463256836,
+     "mean": 0.3073263061409897,
+     "max": 2.7199998944997787,
+     "std": 0.639162724571611,
+     "p95": 2.7199998944997787
+    },
+    "surface_area": 16.624940430614515,
+    "closed_volume": 1.045395114990425,
+    "density": {
+     "faces_per_m2": 15.278250232540008,
+     "verts_per_m2": 15.879756147206937
+    },
+    "bbox_min": [
+     0.0,
+     -8.0,
+     0.0
+    ],
+    "bbox_max": [
+     2.0,
+     -7.800000190734863,
+     3.0
+    ],
+    "bbox_diagonal": 3.6110940064897354,
+    "tolerance": 3.611094006489735e-06,
+    "is_manifold": true,
+    "is_watertight": true,
+    "uv_layers": [
+     "Float2"
+    ],
+    "uv_active": "Float2"
+   },
+   "topology_samples": {
+    "nan_verts": [],
+    "duplicate_verts": [],
+    "loose_edges": [],
+    "boundary_edges": [],
+    "multi_face_edges": [],
+    "inconsistent_normal_edges": [],
+    "zero_length_edges": [],
+    "loose_verts": [],
+    "non_manifold_verts": [],
+    "poles_3": [
+     30,
+     32,
+     41,
+     42,
+     58,
+     60,
+     69,
+     70,
+     216,
+     217,
+     218,
+     219,
+     220,
+     221,
+     222,
+     223,
+     224,
+     225,
+     226,
+     227
+    ],
+    "poles_5plus": [
+     29,
+     31,
+     45,
+     47,
+     57,
+     59,
+     73,
+     75
+    ],
+    "zero_area_faces": [],
+    "nan_faces": [],
+    "duplicate_faces": [],
+    "high_aspect_faces": [
+     1,
+     4,
+     9,
+     10,
+     19,
+     21,
+     23,
+     28,
+     29,
+     30,
+     39,
+     41,
+     43,
+     48,
+     49,
+     52,
+     66,
+     77,
+     86,
+     87
+    ],
+    "inverted_shells_first_face": [],
+    "duplicate_verts_between_shells": [],
+    "self_intersecting_face_pairs": [
+     [
+      16,
+      224
+     ],
+     [
+      16,
+      226
+     ],
+     [
+      16,
+      228
+     ],
+     [
+      16,
+      229
+     ],
+     [
+      16,
+      230
+     ],
+     [
+      16,
+      232
+     ],
+     [
+      16,
+      234
+     ],
+     [
+      16,
+      235
+     ],
+     [
+      36,
+      242
+     ],
+     [
+      36,
+      244
+     ],
+     [
+      36,
+      246
+     ],
+     [
+      36,
+      247
+     ],
+     [
+      36,
+      248
+     ],
+     [
+      36,
+      250
+     ],
+     [
+      36,
+      252
+     ],
+     [
+      36,
+      253
+     ]
+    ]
+   },
+   "uv": {
+    "uv_layer": "Float2",
+    "faces": 254,
+    "islands": 83,
+    "islands_listed": [
+     {
+      "id": 1,
+      "faces": 74,
+      "uv_area": 0.2456939179764458,
+      "mirrored": false,
+      "uv_min": [
+       0.0024958853609859943,
+       0.087890625
+      ],
+      "uv_max": [
+       0.595703125,
+       0.5366250872612
+      ]
+     },
+     {
+      "id": 13,
+      "faces": 1,
+      "uv_area": 0.08863187741110268,
+      "mirrored": false,
+      "uv_min": [
+       0.0022986368276178837,
+       0.623046875
+      ],
+      "uv_max": [
+       0.5478515625,
+       0.7855093479156494
+      ]
+     },
+     {
+      "id": 5,
+      "faces": 1,
+      "uv_area": 0.08863187476326573,
+      "mirrored": false,
+      "uv_min": [
+       0.6904296875,
+       0.04296875
+      ],
+      "uv_max": [
+       0.8528921604156494,
+       0.5885216593742371
+      ]
+     },
+     {
+      "id": 0,
+      "faces": 14,
+      "uv_area": 0.023855382240654286,
+      "mirrored": false,
+      "uv_min": [
+       0.00268775736913085,
+       0.0107421875
+      ],
+      "uv_max": [
+       0.9931640625,
+       0.042833540588617325
+      ]
+     },
+     {
+      "id": 6,
+      "faces": 10,
+      "uv_area": 0.021792291631044236,
+      "mirrored": false,
+      "uv_min": [
+       0.2872520685195923,
+       0.04384618625044823
+      ],
+      "uv_max": [
+       0.654296875,
+       0.619140625
+      ]
+     },
+     {
+      "id": 2,
+      "faces": 9,
+      "uv_area": 0.017825795660692707,
+      "mirrored": false,
+      "uv_min": [
+       0.002492484636604786,
+       0.04296875
+      ],
+      "uv_max": [
+       0.6279296875,
+       0.2475510984659195
+      ]
+     },
+     {
+      "id": 50,
+      "faces": 1,
+      "uv_area": 0.016727095934157887,
+      "mirrored": false,
+      "uv_min": [
+       0.5517578125,
+       0.6181640625
+      ],
+      "uv_max": [
+       0.6600661277770996,
+       0.7726036906242371
+      ]
+     },
+     {
+      "id": 66,
+      "faces": 1,
+      "uv_area": 0.016727095934157887,
+      "mirrored": false,
+      "uv_min": [
+       0.6648963093757629,
+       0.705078125
+      ],
+      "uv_max": [
+       0.8193359375,
+       0.8133864402770996
+      ]
+     },
+     {
+      "id": 68,
+      "faces": 1,
+      "uv_area": 0.016727095934157887,
+      "mirrored": false,
+      "uv_min": [
+       0.6678259968757629,
+       0.5927734375
+      ],
+      "uv_max": [
+       0.822265625,
+       0.7010817527770996
+      ]
+     },
+     {
+      "id": 48,
+      "faces": 1,
+      "uv_area": 0.016727095934157887,
+      "mirrored": false,
+      "uv_min": [
+       0.8270056843757629,
+       0.6044921875
+      ],
+      "uv_max": [
+       0.9814453125,
+       0.7128005027770996
+      ]
+     },
+     {
+      "id": 19,
+      "faces": 3,
+      "uv_area": 0.015407588557454943,
+      "mirrored": false,
+      "uv_min": [
+       0.658203125,
+       0.04296875
+      ],
+      "uv_max": [
+       0.6862830519676208,
+       0.6105844974517822
+      ]
+     },
+     {
+      "id": 12,
+      "faces": 1,
+      "uv_area": 0.010942199534788699,
+      "mirrored": false,
+      "uv_min": [
+       0.857421875,
+       0.04296875
+      ],
+      "uv_max": [
+       0.8774789571762085,
+       0.5885216593742371
+      ]
+     },
+     {
+      "id": 9,
+      "faces": 4,
+      "uv_area": 0.004972272173973558,
+      "mirrored": false,
+      "uv_min": [
+       0.9619140625,
+       0.04296875
+      ],
+      "uv_max": [
+       0.9859825968742371,
+       0.24955682456493378
+      ]
+     },
+     {
+      "id": 4,
+      "faces": 2,
+      "uv_area": 0.00456193353760348,
+      "mirrored": false,
+      "uv_min": [
+       0.953125,
+       0.25390625
+      ],
+      "uv_max": [
+       0.9812049269676208,
+       0.416368693113327
+      ]
+     },
+     {
+      "id": 17,
+      "faces": 1,
+      "uv_area": 0.004376886448170442,
+      "mirrored": false,
+      "uv_min": [
+       0.0022986368276178837,
+       0.5732421875
+      ],
+      "uv_max": [
+       0.5478515625,
+       0.5812650322914124
+      ]
+     },
+     {
+      "id": 3,
+      "faces": 1,
+      "uv_area": 0.0043768863174129535,
+      "mirrored": false,
+      "uv_min": [
+       0.8818359375,
+       0.04296875
+      ],
+      "uv_max": [
+       0.8898587822914124,
+       0.5885216593742371
+      ]
+     },
+     {
+      "id": 10,
+      "faces": 1,
+      "uv_area": 0.004376882383484399,
+      "mirrored": false,
+      "uv_min": [
+       0.0022986368276178837,
+       0.087890625
+      ],
+      "uv_max": [
+       0.5478515625,
+       0.09591346234083176
+      ]
+     },
+     {
+      "id": 11,
+      "faces": 1,
+      "uv_area": 0.004376882383484399,
+      "mirrored": false,
+      "uv_min": [
+       0.0022986368276178837,
+       0.1005859375
+      ],
+      "uv_max": [
+       0.5478515625,
+       0.10860877484083176
+      ]
+     },
+     {
+      "id": 15,
+      "faces": 5,
+      "uv_area": 0.004251943338280384,
+      "mirrored": false,
+      "uv_min": [
+       0.5931189656257629,
+       0.25213196873664856
+      ],
+      "uv_max": [
+       0.6171875,
+       0.4443359375
+      ]
+     },
+     {
+      "id": 25,
+      "faces": 12,
+      "uv_area": 0.003973215154214277,
+      "mirrored": false,
+      "uv_min": [
+       0.002687754575163126,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9931640625,
+       0.005964543670415878
+      ]
+     },
+     {
+      "id": 28,
+      "faces": 5,
+      "uv_area": 0.003368002489747557,
+      "mirrored": false,
+      "uv_min": [
+       0.0020131468772888184,
+       0.078125
+      ],
+      "uv_max": [
+       0.595703125,
+       0.08379799872636795
+      ]
+     },
+     {
+      "id": 34,
+      "faces": 3,
+      "uv_area": 0.0032314574491861814,
+      "mirrored": false,
+      "uv_min": [
+       0.0026441868394613266,
+       0.5546875
+      ],
+      "uv_max": [
+       0.572265625,
+       0.5603604912757874
+      ]
+     },
+     {
+      "id": 74,
+      "faces": 1,
+      "uv_area": 0.0024780903321683923,
+      "mirrored": false,
+      "uv_min": [
+       0.89453125,
+       0.4453125
+      ],
+      "uv_max": [
+       0.9105769395828247,
+       0.5997521281242371
+      ]
+     },
+     {
+      "id": 72,
+      "faces": 1,
+      "uv_area": 0.0024780903321683923,
+      "mirrored": false,
+      "uv_min": [
+       0.966796875,
+       0.4228515625
+      ],
+      "uv_max": [
+       0.9828425645828247,
+       0.5772911906242371
+      ]
+     },
+     {
+      "id": 54,
+      "faces": 1,
+      "uv_area": 0.0024780903321683923,
+      "mirrored": false,
+      "uv_min": [
+       0.9462890625,
+       0.4208984375
+      ],
+      "uv_max": [
+       0.9623347520828247,
+       0.5753380656242371
+      ]
+     },
+     {
+      "id": 56,
+      "faces": 1,
+      "uv_area": 0.0024780901565797653,
+      "mirrored": false,
+      "uv_min": [
+       0.002786945318803191,
+       0.5859375
+      ],
+      "uv_max": [
+       0.1572265625,
+       0.6019831895828247
+      ]
+     },
+     {
+      "id": 30,
+      "faces": 6,
+      "uv_area": 0.0024042980628856264,
+      "mirrored": false,
+      "uv_min": [
+       0.00219952454790473,
+       0.0693359375
+      ],
+      "uv_max": [
+       0.6015625,
+       0.07334735989570618
+      ]
+     },
+     {
+      "id": 21,
+      "faces": 8,
+      "uv_area": 0.0022440996792566503,
+      "mirrored": false,
+      "uv_min": [
+       0.89453125,
+       0.04296875
+      ],
+      "uv_max": [
+       0.9006865620613098,
+       0.44108349084854126
+      ]
+     },
+     {
+      "id": 45,
+      "faces": 1,
+      "uv_area": 0.0021884269653410504,
+      "mirrored": false,
+      "uv_min": [
+       0.0022986368276178837,
+       0.564453125
+      ],
+      "uv_max": [
+       0.5478515625,
+       0.5684645175933838
+      ]
+     },
+     {
+      "id": 38,
+      "faces": 6,
+      "uv_area": 0.0015689091586779114,
+      "mirrored": false,
+      "uv_min": [
+       0.9052734375,
+       0.04296875
+      ],
+      "uv_max": [
+       0.9092848300933838,
+       0.4340820908546448
+      ]
+     },
+     {
+      "id": 16,
+      "faces": 1,
+      "uv_area": 0.0013034112046312885,
+      "mirrored": false,
+      "uv_min": [
+       0.9208984375,
+       0.0712890625
+      ],
+      "uv_max": [
+       0.9289212822914124,
+       0.23375153541564941
+      ]
+     },
+     {
+      "id": 14,
+      "faces": 1,
+      "uv_area": 0.0013034112046312885,
+      "mirrored": false,
+      "uv_min": [
+       0.9208984375,
+       0.23828125
+      ],
+      "uv_max": [
+       0.9289212822914124,
+       0.4007437229156494
+      ]
+     },
+     {
+      "id": 8,
+      "faces": 1,
+      "uv_area": 0.0013034109655318815,
+      "mirrored": false,
+      "uv_min": [
+       0.93359375,
+       0.2841796875
+      ],
+      "uv_max": [
+       0.9416165947914124,
+       0.446642130613327
+      ]
+     },
+     {
+      "id": 7,
+      "faces": 1,
+      "uv_area": 0.0013034109655318815,
+      "mirrored": false,
+      "uv_min": [
+       0.9853515625,
+       0.255859375
+      ],
+      "uv_max": [
+       0.9933744072914124,
+       0.418321818113327
+      ]
+     },
+     {
+      "id": 39,
+      "faces": 4,
+      "uv_area": 0.0011867389448499965,
+      "mirrored": false,
+      "uv_min": [
+       0.002065732143819332,
+       0.541015625
+      ],
+      "uv_max": [
+       0.59375,
+       0.5430213212966919
+      ]
+     },
+     {
+      "id": 31,
+      "faces": 3,
+      "uv_area": 0.001160593962561407,
+      "mirrored": false,
+      "uv_min": [
+       0.990234375,
+       0.046875
+      ],
+      "uv_max": [
+       0.9959073662757874,
+       0.2514573633670807
+      ]
+     },
+     {
+      "id": 44,
+      "faces": 3,
+      "uv_area": 0.0011424876090349034,
+      "mirrored": false,
+      "uv_min": [
+       0.0026441868394613266,
+       0.5478515625
+      ],
+      "uv_max": [
+       0.572265625,
+       0.5498572587966919
+      ]
+     },
+     {
+      "id": 62,
+      "faces": 1,
+      "uv_area": 0.0011103130889900115,
+      "mirrored": false,
+      "uv_min": [
+       0.8235201239585876,
+       0.7724609375
+      ],
+      "uv_max": [
+       0.9619140625,
+       0.7804837822914124
+      ]
+     },
+     {
+      "id": 60,
+      "faces": 1,
+      "uv_area": 0.0011103130889900115,
+      "mirrored": false,
+      "uv_min": [
+       0.8235201239585876,
+       0.759765625
+      ],
+      "uv_max": [
+       0.9619140625,
+       0.7677884697914124
+      ]
+     },
+     {
+      "id": 78,
+      "faces": 1,
+      "uv_area": 0.0011103130889900115,
+      "mirrored": false,
+      "uv_min": [
+       0.9326171875,
+       0.451171875
+      ],
+      "uv_max": [
+       0.9406400322914124,
+       0.5895658135414124
+      ]
+     },
+     {
+      "id": 80,
+      "faces": 1,
+      "uv_area": 0.0011103130889900115,
+      "mirrored": false,
+      "uv_min": [
+       0.8235201239585876,
+       0.740234375
+      ],
+      "uv_max": [
+       0.9619140625,
+       0.7482572197914124
+      ]
+     },
+     {
+      "id": 58,
+      "faces": 1,
+      "uv_area": 0.0010841656709885683,
+      "mirrored": false,
+      "uv_min": [
+       0.9208984375,
+       0.4052734375
+      ],
+      "uv_max": [
+       0.9279184341430664,
+       0.5597130656242371
+      ]
+     },
+     {
+      "id": 76,
+      "faces": 1,
+      "uv_area": 0.0010841656709885683,
+      "mirrored": false,
+      "uv_min": [
+       0.8240759968757629,
+       0.716796875
+      ],
+      "uv_max": [
+       0.978515625,
+       0.7238168716430664
+      ]
+     },
+     {
+      "id": 57,
+      "faces": 1,
+      "uv_area": 0.0010841656709885683,
+      "mirrored": false,
+      "uv_min": [
+       0.8240759968757629,
+       0.728515625
+      ],
+      "uv_max": [
+       0.978515625,
+       0.7355356216430664
+      ]
+     },
+     {
+      "id": 75,
+      "faces": 1,
+      "uv_area": 0.0010841655941684625,
+      "mirrored": false,
+      "uv_min": [
+       0.002786945318803191,
+       0.6064453125
+      ],
+      "uv_max": [
+       0.1572265625,
+       0.6134653091430664
+      ]
+     },
+     {
+      "id": 32,
+      "faces": 8,
+      "uv_area": 0.0009962852770355468,
+      "mirrored": false,
+      "uv_min": [
+       0.9208984375,
+       0.04296875
+      ],
+      "uv_max": [
+       0.9489783644676208,
+       0.279298335313797
+      ]
+     },
+     {
+      "id": 43,
+      "faces": 4,
+      "uv_area": 0.0008287058721911933,
+      "mirrored": false,
+      "uv_min": [
+       0.953125,
+       0.04296875
+      ],
+      "uv_max": [
+       0.9571363925933838,
+       0.24955682456493378
+      ]
+     },
+     {
+      "id": 41,
+      "faces": 6,
+      "uv_area": 0.0007844545793389557,
+      "mirrored": false,
+      "uv_min": [
+       0.9140625,
+       0.04296875
+      ],
+      "uv_max": [
+       0.9160681962966919,
+       0.4340820908546448
+      ]
+     },
+     {
+      "id": 51,
+      "faces": 1,
+      "uv_area": 0.0007744066807973127,
+      "mirrored": false,
+      "uv_min": [
+       0.9853515625,
+       0.58203125
+      ],
+      "uv_max": [
+       0.9903658628463745,
+       0.7364708781242371
+      ]
+     },
+     {
+      "id": 52,
+      "faces": 1,
+      "uv_area": 0.0007744066807973127,
+      "mirrored": false,
+      "uv_min": [
+       0.62109375,
+       0.251953125
+      ],
+      "uv_max": [
+       0.6261080503463745,
+       0.40639275312423706
+      ]
+     }
+    ],
+    "mirrored_islands": 0,
+    "uv_min": [
+     0.001953125,
+     0.001953125
+    ],
+    "uv_max": [
+     0.9975240230560303,
+     0.8133864402770996
+    ],
+    "in_bounds": true,
+    "loops_out_of_bounds": 0,
+    "uv_finite": true,
+    "uv_area_used": 0.6688000462638348,
+    "raster_resolution": 2048,
+    "raster_done": true,
+    "overlap_pixels": 0,
+    "used_pixels": 2800587,
+    "overlap_fraction": 0.0,
+    "undeclared_overlap_fraction": 0.0,
+    "mirrored_overlap_declared": false,
+    "overlap_pairs": [],
+    "padding_px_min": 7.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "padding_threshold_px": 4.0,
+    "border_padding_px": 4.0,
+    "texel_density": {
+     "faces_measured": 254,
+     "mean": 409.2769981976708,
+     "std": 34.98196819596466,
+     "min": 367.25368553534497,
+     "max": 866.2467891997823,
+     "cv": 0.08547259765394688,
+     "fraction_faces_within": 0.9212598425196851,
+     "fraction_area_within": 0.9844881921918542,
+     "tolerance": 0.2,
+     "texture_size": 2048,
+     "unit": "px/m"
+    },
+    "area_stretch": {
+     "mean_abs_log2": 0.11334055353601286,
+     "max_abs_log2": 2.1528996339355997,
+     "collapsed_faces": 0
+    },
+    "angle_distortion": {
+     "mean_deg": 1.4298840036577531,
+     "p95_deg": 8.291075753866089,
+     "max_deg": 55.71264120094892
+    }
+   }
+  },
+  "KIT_wall_door": {
+   "topology": {
+    "verts": 508,
+    "edges": 986,
+    "faces": 496,
+    "triangles": 980,
+    "tri_faces": 12,
+    "quad_faces": 484,
+    "ngon_faces": 0,
+    "nan_verts": 0,
+    "nan_faces": 0,
+    "zero_area_faces": 0,
+    "zero_length_edges": 0,
+    "duplicate_verts": 4,
+    "duplicate_vert_groups": 4,
+    "duplicate_verts_between_shells": 4,
+    "duplicate_faces": 0,
+    "loose_verts": 0,
+    "loose_edges": 0,
+    "boundary_edges": 0,
+    "multi_face_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_verts": 0,
+    "boundary_loops": 0,
+    "boundary_loop_sizes": [],
+    "inconsistent_normal_edges": 0,
+    "shells": 9,
+    "closed_shells": 9,
+    "open_shells": 0,
+    "inverted_shells": 0,
+    "loose_components": 0,
+    "self_intersection_checked": true,
+    "self_intersecting_face_pairs": 60,
+    "self_intersecting_faces": 62,
+    "self_intersection_sampled": false,
+    "self_intersection_sample_fraction": 1.0,
+    "poles_3": 72,
+    "poles_5plus": 12,
+    "face_aspect": {
+     "count": 496,
+     "min": 0.9999880615608742,
+     "mean": 14.277965712902043,
+     "max": 213.99326915287213,
+     "std": 32.699349930980674,
+     "p95": 74.5997264315408,
+     "threshold": 20.0,
+     "over_threshold": 60
+    },
+    "edge_length": {
+     "count": 986,
+     "min": 0.009999752044677734,
+     "mean": 0.2202551370618686,
+     "max": 2.25,
+     "std": 0.4952347305176727,
+     "p95": 2.1099999994039536
+    },
+    "surface_area": 12.90864598727785,
+    "closed_volume": 0.6648612358712072,
+    "density": {
+     "faces_per_m2": 38.42385951933565,
+     "verts_per_m2": 39.35346902383571
+    },
+    "bbox_min": [
+     4.0,
+     -8.0,
+     0.0
+    ],
+    "bbox_max": [
+     6.0,
+     -7.800000190734863,
+     3.0
+    ],
+    "bbox_diagonal": 3.6110940064897354,
+    "tolerance": 3.611094006489735e-06,
+    "is_manifold": true,
+    "is_watertight": true,
+    "uv_layers": [
+     "Float2"
+    ],
+    "uv_active": "Float2"
+   },
+   "topology_samples": {
+    "nan_verts": [],
+    "duplicate_verts": [
+     461,
+     463,
+     465,
+     467
+    ],
+    "loose_edges": [],
+    "boundary_edges": [],
+    "multi_face_edges": [],
+    "inconsistent_normal_edges": [],
+    "zero_length_edges": [],
+    "loose_verts": [],
+    "non_manifold_verts": [],
+    "poles_3": [
+     45,
+     53,
+     66,
+     94,
+     169,
+     174,
+     188,
+     191,
+     444,
+     445,
+     446,
+     447,
+     448,
+     449,
+     450,
+     451,
+     452,
+     453,
+     454,
+     455
+    ],
+    "poles_5plus": [
+     44,
+     52,
+     68,
+     72,
+     165,
+     168,
+     194,
+     196,
+     322,
+     334,
+     339,
+     342
+    ],
+    "zero_area_faces": [],
+    "nan_faces": [],
+    "duplicate_faces": [],
+    "high_aspect_faces": [
+     15,
+     50,
+     77,
+     79,
+     101,
+     135,
+     166,
+     180,
+     204,
+     211,
+     213,
+     214,
+     215,
+     216,
+     221,
+     228,
+     246,
+     260,
+     277,
+     278
+    ],
+    "inverted_shells_first_face": [],
+    "duplicate_verts_between_shells": [
+     461,
+     463,
+     465,
+     467
+    ],
+    "self_intersecting_face_pairs": [
+     [
+      31,
+      478
+     ],
+     [
+      31,
+      483
+     ],
+     [
+      50,
+      473
+     ],
+     [
+      50,
+      475
+     ],
+     [
+      50,
+      476
+     ],
+     [
+      50,
+      477
+     ],
+     [
+      50,
+      479
+     ],
+     [
+      50,
+      482
+     ],
+     [
+      50,
+      483
+     ],
+     [
+      63,
+      453
+     ],
+     [
+      74,
+      466
+     ],
+     [
+      74,
+      468
+     ],
+     [
+      74,
+      470
+     ],
+     [
+      74,
+      471
+     ],
+     [
+      84,
+      459
+     ],
+     [
+      101,
+      485
+     ],
+     [
+      101,
+      487
+     ],
+     [
+      101,
+      488
+     ],
+     [
+      101,
+      489
+     ],
+     [
+      101,
+      491
+     ]
+    ]
+   },
+   "uv": {
+    "uv_layer": "Float2",
+    "faces": 496,
+    "islands": 127,
+    "islands_listed": [
+     {
+      "id": 19,
+      "faces": 19,
+      "uv_area": 0.03168030504664218,
+      "mirrored": false,
+      "uv_min": [
+       0.003006568644195795,
+       0.0533854179084301
+      ],
+      "uv_max": [
+       0.7447916865348816,
+       0.16960187256336212
+      ]
+     },
+     {
+      "id": 21,
+      "faces": 9,
+      "uv_area": 0.03088235996781208,
+      "mirrored": false,
+      "uv_min": [
+       0.3177083432674408,
+       0.1276041716337204
+      ],
+      "uv_max": [
+       0.7905315160751343,
+       0.40573546290397644
+      ]
+     },
+     {
+      "id": 3,
+      "faces": 23,
+      "uv_area": 0.02533443447868655,
+      "mirrored": false,
+      "uv_min": [
+       0.2944870889186859,
+       0.095487080514431
+      ],
+      "uv_max": [
+       0.8072916865348816,
+       0.4361979067325592
+      ]
+     },
+     {
+      "id": 29,
+      "faces": 5,
+      "uv_area": 0.020088649399682364,
+      "mirrored": false,
+      "uv_min": [
+       0.003116240492090583,
+       0.01822916604578495
+      ],
+      "uv_max": [
+       0.9661458134651184,
+       0.03908901289105415
+      ]
+     },
+     {
+      "id": 9,
+      "faces": 17,
+      "uv_area": 0.018154722208500118,
+      "mirrored": false,
+      "uv_min": [
+       0.46899276971817017,
+       0.1484375
+      ],
+      "uv_max": [
+       0.9609375,
+       0.4874100089073181
+      ]
+     },
+     {
+      "id": 81,
+      "faces": 1,
+      "uv_area": 0.012238138590134895,
+      "mirrored": false,
+      "uv_min": [
+       0.6062737107276917,
+       0.6536458134651184
+      ],
+      "uv_max": [
+       0.9973958134651184,
+       0.6849356293678284
+      ]
+     },
+     {
+      "id": 85,
+      "faces": 1,
+      "uv_area": 0.012238115998677093,
+      "mirrored": false,
+      "uv_min": [
+       0.0034091242123395205,
+       0.6901041865348816
+      ],
+      "uv_max": [
+       0.39453125,
+       0.7213939428329468
+      ]
+     },
+     {
+      "id": 87,
+      "faces": 1,
+      "uv_area": 0.012238115998677093,
+      "mirrored": false,
+      "uv_min": [
+       0.0034091242123395205,
+       0.7265625
+      ],
+      "uv_max": [
+       0.39453125,
+       0.7578522562980652
+      ]
+     },
+     {
+      "id": 79,
+      "faces": 1,
+      "uv_area": 0.012238115277440897,
+      "mirrored": false,
+      "uv_min": [
+       0.39924246072769165,
+       0.6901041865348816
+      ],
+      "uv_max": [
+       0.7903645634651184,
+       0.7213939428329468
+      ]
+     },
+     {
+      "id": 27,
+      "faces": 8,
+      "uv_area": 0.012065889889118608,
+      "mirrored": false,
+      "uv_min": [
+       0.2039034217596054,
+       0.3113292455673218
+      ],
+      "uv_max": [
+       0.6158854365348816,
+       0.5494791865348816
+      ]
+     },
+     {
+      "id": 30,
+      "faces": 6,
+      "uv_area": 0.011667014839587653,
+      "mirrored": false,
+      "uv_min": [
+       0.7462250590324402,
+       0.05419035628437996
+      ],
+      "uv_max": [
+       0.984375,
+       0.4453125
+      ]
+     },
+     {
+      "id": 10,
+      "faces": 13,
+      "uv_area": 0.008956688633690169,
+      "mirrored": false,
+      "uv_min": [
+       0.0026041667442768812,
+       0.1536458283662796
+      ],
+      "uv_max": [
+       0.042529042810201645,
+       0.6196039915084839
+      ]
+     },
+     {
+      "id": 1,
+      "faces": 2,
+      "uv_area": 0.00892627411323943,
+      "mirrored": false,
+      "uv_min": [
+       0.3246206045150757,
+       0.1276041716337204
+      ],
+      "uv_max": [
+       0.69140625,
+       0.15194065868854523
+      ]
+     },
+     {
+      "id": 41,
+      "faces": 2,
+      "uv_area": 0.00892627411323943,
+      "mirrored": false,
+      "uv_min": [
+       0.3246206045150757,
+       0.15625
+      ],
+      "uv_max": [
+       0.69140625,
+       0.18058648705482483
+      ]
+     },
+     {
+      "id": 12,
+      "faces": 3,
+      "uv_area": 0.008158744139965535,
+      "mirrored": false,
+      "uv_min": [
+       0.39924243092536926,
+       0.7265625
+      ],
+      "uv_max": [
+       0.7903645634651184,
+       0.7474223375320435
+      ]
+     },
+     {
+      "id": 17,
+      "faces": 4,
+      "uv_area": 0.0075120923903782,
+      "mirrored": false,
+      "uv_min": [
+       0.39880621433258057,
+       0.7526041865348816
+      ],
+      "uv_max": [
+       0.7916666865348816,
+       0.7717257142066956
+      ]
+     },
+     {
+      "id": 5,
+      "faces": 19,
+      "uv_area": 0.0072449745531852905,
+      "mirrored": false,
+      "uv_min": [
+       0.029729150235652924,
+       0.6614583134651184
+      ],
+      "uv_max": [
+       0.4361979067325592,
+       0.6857948303222656
+      ]
+     },
+     {
+      "id": 24,
+      "faces": 2,
+      "uv_area": 0.007113219290047823,
+      "mirrored": false,
+      "uv_min": [
+       0.3246139883995056,
+       0.1848958283662796
+      ],
+      "uv_max": [
+       0.6966145634651184,
+       0.20401735603809357
+      ]
+     },
+     {
+      "id": 8,
+      "faces": 1,
+      "uv_area": 0.007013501869764127,
+      "mirrored": false,
+      "uv_min": [
+       0.3246206045150757,
+       0.2083333283662796
+      ],
+      "uv_max": [
+       0.69140625,
+       0.22745485603809357
+      ]
+     },
+     {
+      "id": 96,
+      "faces": 1,
+      "uv_area": 0.00587429869019962,
+      "mirrored": false,
+      "uv_min": [
+       0.08700096607208252,
+       0.1744791716337204
+      ],
+      "uv_max": [
+       0.2747395932674408,
+       0.20576894283294678
+      ]
+     },
+     {
+      "id": 95,
+      "faces": 1,
+      "uv_area": 0.0058742958926760735,
+      "mirrored": false,
+      "uv_min": [
+       0.8346354365348816,
+       0.171875
+      ],
+      "uv_max": [
+       0.8659251928329468,
+       0.3596136271953583
+      ]
+     },
+     {
+      "id": 40,
+      "faces": 26,
+      "uv_area": 0.004879540878676147,
+      "mirrored": false,
+      "uv_min": [
+       0.2278645783662796,
+       0.48400285840034485
+      ],
+      "uv_max": [
+       0.9968827366828918,
+       0.5260416865348816
+      ]
+     },
+     {
+      "id": 51,
+      "faces": 7,
+      "uv_area": 0.004871691072310003,
+      "mirrored": false,
+      "uv_min": [
+       0.0030568998772650957,
+       0.0442708320915699
+      ],
+      "uv_max": [
+       0.9635416865348816,
+       0.04934294894337654
+      ]
+     },
+     {
+      "id": 2,
+      "faces": 28,
+      "uv_area": 0.004748116037028183,
+      "mirrored": false,
+      "uv_min": [
+       0.13524428009986877,
+       0.5533854365348816
+      ],
+      "uv_max": [
+       0.7395833134651184,
+       0.577721893787384
+      ]
+     },
+     {
+      "id": 55,
+      "faces": 3,
+      "uv_area": 0.004666563490543178,
+      "mirrored": false,
+      "uv_min": [
+       0.003766573965549469,
+       0.13993893563747406
+      ],
+      "uv_max": [
+       0.19921875,
+       0.6705729365348816
+      ]
+     },
+     {
+      "id": 80,
+      "faces": 1,
+      "uv_area": 0.004079373371608297,
+      "mirrored": false,
+      "uv_min": [
+       0.046875,
+       0.2057291716337204
+      ],
+      "uv_max": [
+       0.05730492249131203,
+       0.5968512892723083
+      ]
+     },
+     {
+      "id": 88,
+      "faces": 1,
+      "uv_area": 0.004079371999559031,
+      "mirrored": false,
+      "uv_min": [
+       0.0034091242123395205,
+       0.7786458134651184
+      ],
+      "uv_max": [
+       0.39453125,
+       0.7890757322311401
+      ]
+     },
+     {
+      "id": 82,
+      "faces": 1,
+      "uv_area": 0.004079371999559031,
+      "mirrored": false,
+      "uv_min": [
+       0.0034091242123395205,
+       0.7630208134651184
+      ],
+      "uv_max": [
+       0.39453125,
+       0.7734507322311401
+      ]
+     },
+     {
+      "id": 86,
+      "faces": 1,
+      "uv_area": 0.004079371759146966,
+      "mirrored": false,
+      "uv_min": [
+       0.39924246072769165,
+       0.7760416865348816
+      ],
+      "uv_max": [
+       0.7903645634651184,
+       0.7864716053009033
+      ]
+     },
+     {
+      "id": 31,
+      "faces": 10,
+      "uv_area": 0.004018759088681989,
+      "mirrored": false,
+      "uv_min": [
+       0.7955729365348816,
+       0.1276041716337204
+      ],
+      "uv_max": [
+       0.816432774066925,
+       0.3202595114707947
+      ]
+     },
+     {
+      "id": 71,
+      "faces": 7,
+      "uv_area": 0.0034206303443545883,
+      "mirrored": false,
+      "uv_min": [
+       0.0030897269025444984,
+       0.0026041667442768812
+      ],
+      "uv_max": [
+       0.9869791865348816,
+       0.006080807652324438
+      ]
+     },
+     {
+      "id": 74,
+      "faces": 6,
+      "uv_area": 0.0034145887484123014,
+      "mirrored": false,
+      "uv_min": [
+       0.0035259639844298363,
+       0.010416666977107525
+      ],
+      "uv_max": [
+       0.9856770634651184,
+       0.013893309980630875
+      ]
+     },
+     {
+      "id": 7,
+      "faces": 4,
+      "uv_area": 0.0032876808449702755,
+      "mirrored": false,
+      "uv_min": [
+       0.9895833134651184,
+       0.010416666977107525
+      ],
+      "uv_max": [
+       0.9965366125106812,
+       0.4832398295402527
+      ]
+     },
+     {
+      "id": 39,
+      "faces": 4,
+      "uv_area": 0.0032876528373577685,
+      "mirrored": false,
+      "uv_min": [
+       0.12743724882602692,
+       0.5611979365348816
+      ],
+      "uv_max": [
+       0.6002604365348816,
+       0.5681511759757996
+      ]
+     },
+     {
+      "id": 0,
+      "faces": 13,
+      "uv_area": 0.0031834258089897816,
+      "mirrored": false,
+      "uv_min": [
+       0.2278645783662796,
+       0.4397817850112915
+      ],
+      "uv_max": [
+       0.742407500743866,
+       0.4791666567325592
+      ]
+     },
+     {
+      "id": 43,
+      "faces": 23,
+      "uv_area": 0.002943949400293633,
+      "mirrored": false,
+      "uv_min": [
+       0.2434895783662796,
+       0.57318115234375
+      ],
+      "uv_max": [
+       0.8414514064788818,
+       0.5911458134651184
+      ]
+     },
+     {
+      "id": 23,
+      "faces": 3,
+      "uv_area": 0.0027195892302152164,
+      "mirrored": false,
+      "uv_min": [
+       0.0034091060515493155,
+       0.7942708134651184
+      ],
+      "uv_max": [
+       0.39453125,
+       0.8012241125106812
+      ]
+     },
+     {
+      "id": 34,
+      "faces": 3,
+      "uv_area": 0.002719565838191329,
+      "mirrored": false,
+      "uv_min": [
+       0.39924243092536926,
+       0.7916666865348816
+      ],
+      "uv_max": [
+       0.7903645634651184,
+       0.7986199259757996
+      ]
+     },
+     {
+      "id": 64,
+      "faces": 23,
+      "uv_area": 0.002369063187781739,
+      "mirrored": false,
+      "uv_min": [
+       0.3179245889186859,
+       0.1215287521481514
+      ],
+      "uv_max": [
+       0.8307291865348816,
+       0.4622395932674408
+      ]
+     },
+     {
+      "id": 16,
+      "faces": 7,
+      "uv_area": 0.0020789748341449865,
+      "mirrored": false,
+      "uv_min": [
+       0.3181963562965393,
+       0.3307291567325592
+      ],
+      "uv_max": [
+       0.6171875,
+       0.33768245577812195
+      ]
+     },
+     {
+      "id": 42,
+      "faces": 13,
+      "uv_area": 0.0020719108024120914,
+      "mirrored": false,
+      "uv_min": [
+       0.03690657019615173,
+       0.6328125
+      ],
+      "uv_max": [
+       0.6015625,
+       0.6571490168571472
+      ]
+     },
+     {
+      "id": 94,
+      "faces": 1,
+      "uv_area": 0.0019580986308920245,
+      "mirrored": false,
+      "uv_min": [
+       0.10262596607208252,
+       0.2109375
+      ],
+      "uv_max": [
+       0.2903645932674408,
+       0.22136741876602173
+      ]
+     },
+     {
+      "id": 92,
+      "faces": 1,
+      "uv_area": 0.001958096921294672,
+      "mirrored": false,
+      "uv_min": [
+       0.7497614026069641,
+       0.078125
+      ],
+      "uv_max": [
+       0.9375,
+       0.08855491131544113
+      ]
+     },
+     {
+      "id": 57,
+      "faces": 11,
+      "uv_area": 0.001843089434430567,
+      "mirrored": false,
+      "uv_min": [
+       0.2927509546279907,
+       0.5859375
+      ],
+      "uv_max": [
+       0.8229166865348816,
+       0.6491137146949768
+      ]
+     },
+     {
+      "id": 100,
+      "faces": 1,
+      "uv_area": 0.0018130542015195594,
+      "mirrored": false,
+      "uv_min": [
+       0.8358049392700195,
+       0.1158854141831398
+      ],
+      "uv_max": [
+       0.9401041865348816,
+       0.13326860964298248
+      ]
+     },
+     {
+      "id": 98,
+      "faces": 1,
+      "uv_area": 0.0018130534244296115,
+      "mirrored": false,
+      "uv_min": [
+       0.8123674392700195,
+       0.09375
+      ],
+      "uv_max": [
+       0.9166666865348816,
+       0.11113318800926208
+      ]
+     },
+     {
+      "id": 49,
+      "faces": 1,
+      "uv_area": 0.0018033796199556917,
+      "mirrored": false,
+      "uv_min": [
+       0.3037872910499573,
+       0.0872395858168602
+      ],
+      "uv_max": [
+       0.6705729365348816,
+       0.0921562984585762
+      ]
+     },
+     {
+      "id": 63,
+      "faces": 1,
+      "uv_area": 0.0018033796199556917,
+      "mirrored": false,
+      "uv_min": [
+       0.3246206045150757,
+       0.2317708283662796
+      ],
+      "uv_max": [
+       0.69140625,
+       0.2366875410079956
+      ]
+     },
+     {
+      "id": 26,
+      "faces": 5,
+      "uv_area": 0.0017888852501162233,
+      "mirrored": false,
+      "uv_min": [
+       0.318249374628067,
+       0.3424479067325592
+      ],
+      "uv_max": [
+       0.5755208134651184,
+       0.34940120577812195
+      ]
+     },
+     {
+      "id": 13,
+      "faces": 1,
+      "uv_area": 0.001704270426188259,
+      "mirrored": false,
+      "uv_min": [
+       0.5146531462669373,
+       0.265625
+      ],
+      "uv_max": [
+       0.5963541865348816,
+       0.28648483753204346
+      ]
+     }
+    ],
+    "mirrored_islands": 0,
+    "uv_min": [
+     0.0026041667442768812,
+     0.0026041667442768812
+    ],
+    "uv_max": [
+     0.9973958134651184,
+     0.8012241125106812
+    ],
+    "in_bounds": true,
+    "loops_out_of_bounds": 0,
+    "uv_finite": true,
+    "uv_area_used": 0.390067910562186,
+    "raster_resolution": 2048,
+    "raster_done": true,
+    "overlap_pixels": 0,
+    "used_pixels": 1634303,
+    "overlap_fraction": 0.0,
+    "undeclared_overlap_fraction": 0.0,
+    "mirrored_overlap_declared": false,
+    "overlap_pairs": [],
+    "padding_px_min": 7.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "padding_threshold_px": 4.0,
+    "border_padding_px": 5.333333492279053,
+    "texel_density": {
+     "faces_measured": 496,
+     "mean": 355.92367655649934,
+     "std": 7.750667612152637,
+     "min": 186.5094878061503,
+     "max": 417.5138121446414,
+     "cv": 0.021776206874291194,
+     "fraction_faces_within": 0.9838709677419355,
+     "fraction_area_within": 0.9994814239995877,
+     "tolerance": 0.2,
+     "texture_size": 2048,
+     "unit": "px/m"
+    },
+    "area_stretch": {
+     "mean_abs_log2": 0.052403845690698725,
+     "max_abs_log2": 1.8653217352706586,
+     "collapsed_faces": 0
+    },
+    "angle_distortion": {
+     "mean_deg": 1.3862836288873037,
+     "p95_deg": 5.457916002729833,
+     "max_deg": 92.30541730105486
+    }
+   }
+  },
+  "KIT_floor": {
+   "topology": {
+    "verts": 48,
+    "edges": 76,
+    "faces": 38,
+    "triangles": 76,
+    "tri_faces": 0,
+    "quad_faces": 38,
+    "ngon_faces": 0,
+    "nan_verts": 0,
+    "nan_faces": 0,
+    "zero_area_faces": 0,
+    "zero_length_edges": 0,
+    "duplicate_verts": 0,
+    "duplicate_vert_groups": 0,
+    "duplicate_verts_between_shells": 0,
+    "duplicate_faces": 0,
+    "loose_verts": 0,
+    "loose_edges": 0,
+    "boundary_edges": 0,
+    "multi_face_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_verts": 0,
+    "boundary_loops": 0,
+    "boundary_loop_sizes": [],
+    "inconsistent_normal_edges": 0,
+    "shells": 5,
+    "closed_shells": 5,
+    "open_shells": 0,
+    "inverted_shells": 0,
+    "loose_components": 0,
+    "self_intersection_checked": true,
+    "self_intersecting_face_pairs": 16,
+    "self_intersecting_faces": 17,
+    "self_intersection_sampled": false,
+    "self_intersection_sample_fraction": 1.0,
+    "poles_3": 40,
+    "poles_5plus": 0,
+    "face_aspect": {
+     "count": 38,
+     "min": 1.0,
+     "mean": 37.57083522337469,
+     "max": 109.09091835179628,
+     "std": 42.45720137314006,
+     "p95": 109.09091835179628,
+     "threshold": 20.0,
+     "over_threshold": 12
+    },
+    "edge_length": {
+     "count": 76,
+     "min": 0.010999999940395355,
+     "mean": 0.6667832233858741,
+     "max": 2.0,
+     "std": 0.7047923252693804,
+     "p95": 2.0
+    },
+    "surface_area": 10.719037117436528,
+    "closed_volume": 0.7762981353298529,
+    "density": {
+     "faces_per_m2": 3.54509454381736,
+     "verts_per_m2": 4.478014160611402
+    },
+    "bbox_min": [
+     0.0,
+     -12.0,
+     -0.20000000298023224
+    ],
+    "bbox_max": [
+     2.0,
+     -10.0,
+     0.0
+    ],
+    "bbox_diagonal": 2.8354893759617745,
+    "tolerance": 2.8354893759617745e-06,
+    "is_manifold": true,
+    "is_watertight": true,
+    "uv_layers": [
+     "Float2"
+    ],
+    "uv_active": "Float2"
+   },
+   "topology_samples": {
+    "nan_verts": [],
+    "duplicate_verts": [],
+    "loose_edges": [],
+    "boundary_edges": [],
+    "multi_face_edges": [],
+    "inconsistent_normal_edges": [],
+    "zero_length_edges": [],
+    "loose_verts": [],
+    "non_manifold_verts": [],
+    "poles_3": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "poles_5plus": [],
+    "zero_area_faces": [],
+    "nan_faces": [],
+    "duplicate_faces": [],
+    "high_aspect_faces": [
+     10,
+     11,
+     12,
+     13,
+     15,
+     17,
+     21,
+     23,
+     27,
+     29,
+     33,
+     35
+    ],
+    "inverted_shells_first_face": [],
+    "duplicate_verts_between_shells": [],
+    "self_intersecting_face_pairs": [
+     [
+      4,
+      14
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      4,
+      16
+     ],
+     [
+      4,
+      17
+     ],
+     [
+      4,
+      20
+     ],
+     [
+      4,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      4,
+      23
+     ],
+     [
+      4,
+      26
+     ],
+     [
+      4,
+      27
+     ],
+     [
+      4,
+      28
+     ],
+     [
+      4,
+      29
+     ],
+     [
+      4,
+      32
+     ],
+     [
+      4,
+      33
+     ],
+     [
+      4,
+      34
+     ],
+     [
+      4,
+      35
+     ]
+    ]
+   },
+   "uv": {
+    "uv_layer": "Float2",
+    "faces": 38,
+    "islands": 30,
+    "islands_listed": [
+     {
+      "id": 4,
+      "faces": 9,
+      "uv_area": 0.24562549892790356,
+      "mirrored": false,
+      "uv_min": [
+       0.0026454413309693336,
+       0.001953125
+      ],
+      "uv_max": [
+       0.5009765625,
+       0.4982258975505829
+      ]
+     },
+     {
+      "id": 5,
+      "faces": 1,
+      "uv_area": 0.24291492034419448,
+      "mirrored": false,
+      "uv_min": [
+       0.5048828125,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9977468252182007,
+       0.4948171079158783
+      ]
+     },
+     {
+      "id": 0,
+      "faces": 1,
+      "uv_area": 0.02429150525406243,
+      "mirrored": false,
+      "uv_min": [
+       0.5051828622817993,
+       0.4990234375
+      ],
+      "uv_max": [
+       0.998046875,
+       0.548309862613678
+      ]
+     },
+     {
+      "id": 1,
+      "faces": 1,
+      "uv_area": 0.02429150415242498,
+      "mirrored": false,
+      "uv_min": [
+       0.002253197133541107,
+       0.5029296875
+      ],
+      "uv_max": [
+       0.4951171875,
+       0.552216112613678
+      ]
+     },
+     {
+      "id": 3,
+      "faces": 1,
+      "uv_area": 0.02429150415242498,
+      "mirrored": false,
+      "uv_min": [
+       0.002253197133541107,
+       0.556640625
+      ],
+      "uv_max": [
+       0.4951171875,
+       0.605927050113678
+      ]
+     },
+     {
+      "id": 2,
+      "faces": 1,
+      "uv_area": 0.024291503785212498,
+      "mirrored": false,
+      "uv_min": [
+       0.4993235170841217,
+       0.552734375
+      ],
+      "uv_max": [
+       0.9921875,
+       0.602020800113678
+      ]
+     },
+     {
+      "id": 10,
+      "faces": 1,
+      "uv_area": 0.00728744335066267,
+      "mirrored": false,
+      "uv_min": [
+       0.6017425060272217,
+       0.6357421875
+      ],
+      "uv_max": [
+       0.8974609375,
+       0.6603853702545166
+      ]
+     },
+     {
+      "id": 29,
+      "faces": 1,
+      "uv_area": 0.00728744335066267,
+      "mirrored": false,
+      "uv_min": [
+       0.6017425060272217,
+       0.6650390625
+      ],
+      "uv_max": [
+       0.8974609375,
+       0.6896822452545166
+      ]
+     },
+     {
+      "id": 16,
+      "faces": 1,
+      "uv_area": 0.007287442725254667,
+      "mirrored": false,
+      "uv_min": [
+       0.002133156405761838,
+       0.6103515625
+      ],
+      "uv_max": [
+       0.2978515625,
+       0.6349947452545166
+      ]
+     },
+     {
+      "id": 22,
+      "faces": 1,
+      "uv_area": 0.007287442725254667,
+      "mirrored": false,
+      "uv_min": [
+       0.002133156405761838,
+       0.6689453125
+      ],
+      "uv_max": [
+       0.2978515625,
+       0.6935884952545166
+      ]
+     },
+     {
+      "id": 23,
+      "faces": 1,
+      "uv_area": 0.007287442725254667,
+      "mirrored": false,
+      "uv_min": [
+       0.002133156405761838,
+       0.6396484375
+      ],
+      "uv_max": [
+       0.2978515625,
+       0.6642916202545166
+      ]
+     },
+     {
+      "id": 11,
+      "faces": 1,
+      "uv_area": 0.007287442616238593,
+      "mirrored": false,
+      "uv_min": [
+       0.49920347332954407,
+       0.6064453125
+      ],
+      "uv_max": [
+       0.794921875,
+       0.6310884952545166
+      ]
+     },
+     {
+      "id": 28,
+      "faces": 1,
+      "uv_area": 0.007287442616238593,
+      "mirrored": false,
+      "uv_min": [
+       0.30193784832954407,
+       0.6650390625
+      ],
+      "uv_max": [
+       0.59765625,
+       0.6896822452545166
+      ]
+     },
+     {
+      "id": 17,
+      "faces": 1,
+      "uv_area": 0.007287442616238593,
+      "mirrored": false,
+      "uv_min": [
+       0.30193784832954407,
+       0.6357421875
+      ],
+      "uv_max": [
+       0.59765625,
+       0.6603853702545166
+      ]
+     },
+     {
+      "id": 27,
+      "faces": 1,
+      "uv_area": 0.0008016215887636235,
+      "mirrored": false,
+      "uv_min": [
+       0.6017425060272217,
+       0.6943359375
+      ],
+      "uv_max": [
+       0.8974609375,
+       0.69704669713974
+      ]
+     },
+     {
+      "id": 15,
+      "faces": 1,
+      "uv_area": 0.0008016215887636235,
+      "mirrored": false,
+      "uv_min": [
+       0.6017425060272217,
+       0.701171875
+      ],
+      "uv_max": [
+       0.8974609375,
+       0.70388263463974
+      ]
+     },
+     {
+      "id": 21,
+      "faces": 1,
+      "uv_area": 0.0008016215887636235,
+      "mirrored": false,
+      "uv_min": [
+       0.6017425060272217,
+       0.7080078125
+      ],
+      "uv_max": [
+       0.8974609375,
+       0.71071857213974
+      ]
+     },
+     {
+      "id": 13,
+      "faces": 1,
+      "uv_area": 0.0008016215199685012,
+      "mirrored": false,
+      "uv_min": [
+       0.002133156405761838,
+       0.6982421875
+      ],
+      "uv_max": [
+       0.2978515625,
+       0.70095294713974
+      ]
+     },
+     {
+      "id": 19,
+      "faces": 1,
+      "uv_area": 0.0008016215199685012,
+      "mirrored": false,
+      "uv_min": [
+       0.002133156405761838,
+       0.705078125
+      ],
+      "uv_max": [
+       0.2978515625,
+       0.70778888463974
+      ]
+     },
+     {
+      "id": 9,
+      "faces": 1,
+      "uv_area": 0.0008016215079766909,
+      "mirrored": false,
+      "uv_min": [
+       0.30193784832954407,
+       0.6943359375
+      ],
+      "uv_max": [
+       0.59765625,
+       0.69704669713974
+      ]
+     },
+     {
+      "id": 7,
+      "faces": 1,
+      "uv_area": 0.0008016215079766909,
+      "mirrored": false,
+      "uv_min": [
+       0.30193784832954407,
+       0.701171875
+      ],
+      "uv_max": [
+       0.59765625,
+       0.70388263463974
+      ]
+     },
+     {
+      "id": 25,
+      "faces": 1,
+      "uv_area": 0.0008016215079766909,
+      "mirrored": false,
+      "uv_min": [
+       0.30193784832954407,
+       0.7080078125
+      ],
+      "uv_max": [
+       0.59765625,
+       0.71071857213974
+      ]
+     },
+     {
+      "id": 8,
+      "faces": 1,
+      "uv_area": 6.680174520568016e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.7995755672454834,
+       0.6064453125
+      ],
+      "uv_max": [
+       0.82421875,
+       0.60915607213974
+      ]
+     },
+     {
+      "id": 26,
+      "faces": 1,
+      "uv_area": 6.680174520568016e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.9460599422454834,
+       0.6064453125
+      ],
+      "uv_max": [
+       0.970703125,
+       0.60915607213974
+      ]
+     },
+     {
+      "id": 18,
+      "faces": 1,
+      "uv_area": 6.680174520568016e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.3318021297454834,
+       0.6103515625
+      ],
+      "uv_max": [
+       0.3564453125,
+       0.61306232213974
+      ]
+     },
+     {
+      "id": 20,
+      "faces": 1,
+      "uv_area": 6.680174520568016e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.3025052547454834,
+       0.6103515625
+      ],
+      "uv_max": [
+       0.3271484375,
+       0.61306232213974
+      ]
+     },
+     {
+      "id": 12,
+      "faces": 1,
+      "uv_area": 6.680174520568016e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.8581693172454834,
+       0.6064453125
+      ],
+      "uv_max": [
+       0.8828125,
+       0.60915607213974
+      ]
+     },
+     {
+      "id": 6,
+      "faces": 1,
+      "uv_area": 6.680174520568016e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.8288724422454834,
+       0.6064453125
+      ],
+      "uv_max": [
+       0.853515625,
+       0.60915607213974
+      ]
+     },
+     {
+      "id": 24,
+      "faces": 1,
+      "uv_area": 6.680174520568016e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.9167630672454834,
+       0.6064453125
+      ],
+      "uv_max": [
+       0.94140625,
+       0.60915607213974
+      ]
+     },
+     {
+      "id": 14,
+      "faces": 1,
+      "uv_area": 6.680174520568016e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.8874661922454834,
+       0.6064453125
+      ],
+      "uv_max": [
+       0.912109375,
+       0.60915607213974
+      ]
+     }
+    ],
+    "mirrored_islands": 0,
+    "uv_min": [
+     0.002133156405761838,
+     0.001953125
+    ],
+    "uv_max": [
+     0.998046875,
+     0.71071857213974
+    ],
+    "in_bounds": true,
+    "loops_out_of_bounds": 0,
+    "uv_finite": true,
+    "uv_area_used": 0.6509533656338313,
+    "raster_resolution": 2048,
+    "raster_done": true,
+    "overlap_pixels": 0,
+    "used_pixels": 2729477,
+    "overlap_fraction": 0.0,
+    "undeclared_overlap_fraction": 0.0,
+    "mirrored_overlap_declared": false,
+    "overlap_pairs": [],
+    "padding_px_min": 7.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "padding_threshold_px": 4.0,
+    "border_padding_px": 4.0,
+    "texel_density": {
+     "faces_measured": 38,
+     "mean": 504.64880915350636,
+     "std": 6.659590492237982,
+     "min": 501.7629283166849,
+     "max": 603.1564598571554,
+     "cv": 0.013196485102994144,
+     "fraction_faces_within": 1.0,
+     "fraction_area_within": 1.0,
+     "tolerance": 0.2,
+     "texture_size": 2048,
+     "unit": "px/m"
+    },
+    "area_stretch": {
+     "mean_abs_log2": 0.03591315032621171,
+     "max_abs_log2": 0.5142538588896897,
+     "collapsed_faces": 0
+    },
+    "angle_distortion": {
+     "mean_deg": 1.1594702290506356,
+     "p95_deg": 8.611461554723835,
+     "max_deg": 24.219766031121864
+    }
+   }
+  },
+  "KIT_ceiling": {
+   "topology": {
+    "verts": 48,
+    "edges": 76,
+    "faces": 38,
+    "triangles": 76,
+    "tri_faces": 0,
+    "quad_faces": 38,
+    "ngon_faces": 0,
+    "nan_verts": 0,
+    "nan_faces": 0,
+    "zero_area_faces": 0,
+    "zero_length_edges": 0,
+    "duplicate_verts": 0,
+    "duplicate_vert_groups": 0,
+    "duplicate_verts_between_shells": 0,
+    "duplicate_faces": 0,
+    "loose_verts": 0,
+    "loose_edges": 0,
+    "boundary_edges": 0,
+    "multi_face_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_verts": 0,
+    "boundary_loops": 0,
+    "boundary_loop_sizes": [],
+    "inconsistent_normal_edges": 0,
+    "shells": 5,
+    "closed_shells": 5,
+    "open_shells": 0,
+    "inverted_shells": 0,
+    "loose_components": 0,
+    "self_intersection_checked": true,
+    "self_intersecting_face_pairs": 28,
+    "self_intersecting_faces": 21,
+    "self_intersection_sampled": false,
+    "self_intersection_sample_fraction": 1.0,
+    "poles_3": 40,
+    "poles_5plus": 0,
+    "face_aspect": {
+     "count": 38,
+     "min": 1.0,
+     "mean": 17.97839194787922,
+     "max": 60.000045597603915,
+     "std": 16.603016961350164,
+     "p95": 48.66637447852136,
+     "threshold": 20.0,
+     "over_threshold": 12
+    },
+    "edge_length": {
+     "count": 76,
+     "min": 0.019999980926513672,
+     "mean": 0.7199939726600133,
+     "max": 2.0,
+     "std": 0.7222246940363062,
+     "p95": 2.0
+    },
+    "surface_area": 11.97921672463417,
+    "closed_volume": 0.6967208385467528,
+    "density": {
+     "faces_per_m2": 3.1721606573705654,
+     "verts_per_m2": 4.00693977773124
+    },
+    "bbox_min": [
+     4.0,
+     -12.0,
+     3.0
+    ],
+    "bbox_max": [
+     6.0,
+     -10.0,
+     3.200000047683716
+    ],
+    "bbox_diagonal": 2.8354893791149154,
+    "tolerance": 2.835489379114915e-06,
+    "is_manifold": true,
+    "is_watertight": true,
+    "uv_layers": [
+     "Float2"
+    ],
+    "uv_active": "Float2"
+   },
+   "topology_samples": {
+    "nan_verts": [],
+    "duplicate_verts": [],
+    "loose_edges": [],
+    "boundary_edges": [],
+    "multi_face_edges": [],
+    "inconsistent_normal_edges": [],
+    "zero_length_edges": [],
+    "loose_verts": [],
+    "non_manifold_verts": [],
+    "poles_3": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "poles_5plus": [],
+    "zero_area_faces": [],
+    "nan_faces": [],
+    "duplicate_faces": [],
+    "high_aspect_faces": [
+     10,
+     11,
+     12,
+     13,
+     15,
+     17,
+     21,
+     23,
+     26,
+     28,
+     32,
+     34
+    ],
+    "inverted_shells_first_face": [],
+    "duplicate_verts_between_shells": [],
+    "self_intersecting_face_pairs": [
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      5,
+      16
+     ],
+     [
+      5,
+      17
+     ],
+     [
+      5,
+      26
+     ],
+     [
+      5,
+      27
+     ],
+     [
+      5,
+      28
+     ],
+     [
+      5,
+      29
+     ],
+     [
+      5,
+      32
+     ],
+     [
+      5,
+      33
+     ],
+     [
+      5,
+      34
+     ],
+     [
+      5,
+      35
+     ],
+     [
+      14,
+      30
+     ],
+     [
+      15,
+      28
+     ],
+     [
+      15,
+      30
+     ],
+     [
+      15,
+      32
+     ],
+     [
+      15,
+      36
+     ],
+     [
+      16,
+      36
+     ],
+     [
+      17,
+      28
+     ],
+     [
+      17,
+      30
+     ]
+    ]
+   },
+   "uv": {
+    "uv_layer": "Float2",
+    "faces": 38,
+    "islands": 36,
+    "islands_listed": [
+     {
+      "id": 4,
+      "faces": 1,
+      "uv_area": 0.22189163475115325,
+      "mirrored": false,
+      "uv_min": [
+       0.001953125,
+       0.001953125
+      ],
+      "uv_max": [
+       0.47300687432289124,
+       0.47300687432289124
+      ]
+     },
+     {
+      "id": 5,
+      "faces": 1,
+      "uv_area": 0.11824606384172576,
+      "mirrored": false,
+      "uv_min": [
+       0.4775390625,
+       0.001953125
+      ],
+      "uv_max": [
+       0.8214083313941956,
+       0.34582236409187317
+      ]
+     },
+     {
+      "id": 6,
+      "faces": 3,
+      "uv_area": 0.07280820465275964,
+      "mirrored": false,
+      "uv_min": [
+       0.0027306319680064917,
+       0.4775390625
+      ],
+      "uv_max": [
+       0.994140625,
+       0.7759377360343933
+      ]
+     },
+     {
+      "id": 7,
+      "faces": 1,
+      "uv_area": 0.024269391848205757,
+      "mirrored": false,
+      "uv_min": [
+       0.47817882895469666,
+       0.3505859375
+      ],
+      "uv_max": [
+       0.94921875,
+       0.4094694256782532
+      ]
+     },
+     {
+      "id": 17,
+      "faces": 1,
+      "uv_area": 0.023076723444104275,
+      "mirrored": false,
+      "uv_min": [
+       0.826171875,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9015404582023621,
+       0.30813804268836975
+      ]
+     },
+     {
+      "id": 16,
+      "faces": 1,
+      "uv_area": 0.023076723444104275,
+      "mirrored": false,
+      "uv_min": [
+       0.90625,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9816185832023621,
+       0.30813804268836975
+      ]
+     },
+     {
+      "id": 0,
+      "faces": 1,
+      "uv_area": 0.022189162071265756,
+      "mirrored": false,
+      "uv_min": [
+       0.47816500067710876,
+       0.4140625
+      ],
+      "uv_max": [
+       0.94921875,
+       0.4611678719520569
+      ]
+     },
+     {
+      "id": 2,
+      "faces": 1,
+      "uv_area": 0.022189162071265756,
+      "mirrored": false,
+      "uv_min": [
+       0.14515718817710876,
+       0.7216796875
+      ],
+      "uv_max": [
+       0.6162109375,
+       0.7687850594520569
+      ]
+     },
+     {
+      "id": 3,
+      "faces": 1,
+      "uv_area": 0.022189162071265756,
+      "mirrored": false,
+      "uv_min": [
+       0.20277437567710876,
+       0.669921875
+      ],
+      "uv_max": [
+       0.673828125,
+       0.7170272469520569
+      ]
+     },
+     {
+      "id": 1,
+      "faces": 1,
+      "uv_area": 0.022189162071265756,
+      "mirrored": false,
+      "uv_min": [
+       0.25941500067710876,
+       0.6181640625
+      ],
+      "uv_max": [
+       0.73046875,
+       0.6652694344520569
+      ]
+     },
+     {
+      "id": 22,
+      "faces": 1,
+      "uv_area": 0.013313499208148727,
+      "mirrored": false,
+      "uv_min": [
+       0.6206880211830139,
+       0.7666015625
+      ],
+      "uv_max": [
+       0.9033203125,
+       0.8137069344520569
+      ]
+     },
+     {
+      "id": 23,
+      "faces": 1,
+      "uv_area": 0.013313497804299246,
+      "mirrored": false,
+      "uv_min": [
+       0.3208833634853363,
+       0.5625
+      ],
+      "uv_max": [
+       0.603515625,
+       0.6096053719520569
+      ]
+     },
+     {
+      "id": 29,
+      "faces": 1,
+      "uv_area": 0.006212970040735399,
+      "mirrored": false,
+      "uv_min": [
+       0.9765625,
+       0.3125
+      ],
+      "uv_max": [
+       0.9954046607017517,
+       0.642237663269043
+      ]
+     },
+     {
+      "id": 28,
+      "faces": 1,
+      "uv_area": 0.006212970040735399,
+      "mirrored": false,
+      "uv_min": [
+       0.953125,
+       0.3125
+      ],
+      "uv_max": [
+       0.9719671607017517,
+       0.642237663269043
+      ]
+     },
+     {
+      "id": 35,
+      "faces": 1,
+      "uv_area": 0.006212969536226673,
+      "mirrored": false,
+      "uv_min": [
+       0.0022936135064810514,
+       0.796875
+      ],
+      "uv_max": [
+       0.33203125,
+       0.8157171607017517
+      ]
+     },
+     {
+      "id": 34,
+      "faces": 1,
+      "uv_area": 0.006212969479195252,
+      "mirrored": false,
+      "uv_min": [
+       0.08725455403327942,
+       0.7734375
+      ],
+      "uv_max": [
+       0.4169921875,
+       0.7922796607017517
+      ]
+     },
+     {
+      "id": 10,
+      "faces": 1,
+      "uv_area": 0.005192449578483305,
+      "mirrored": false,
+      "uv_min": [
+       0.0024012872017920017,
+       0.837890625
+      ],
+      "uv_max": [
+       0.3427734375,
+       0.8531458377838135
+      ]
+     },
+     {
+      "id": 8,
+      "faces": 1,
+      "uv_area": 0.005192449500341922,
+      "mirrored": false,
+      "uv_min": [
+       0.34712785482406616,
+       0.837890625
+      ],
+      "uv_max": [
+       0.6875,
+       0.8531458377838135
+      ]
+     },
+     {
+      "id": 11,
+      "faces": 1,
+      "uv_area": 0.005192449500341922,
+      "mirrored": false,
+      "uv_min": [
+       0.33638566732406616,
+       0.818359375
+      ],
+      "uv_max": [
+       0.6767578125,
+       0.8336145877838135
+      ]
+     },
+     {
+      "id": 9,
+      "faces": 1,
+      "uv_area": 0.005192449500341922,
+      "mirrored": false,
+      "uv_min": [
+       0.5678309798240662,
+       0.4658203125
+      ],
+      "uv_max": [
+       0.908203125,
+       0.4810755252838135
+      ]
+     },
+     {
+      "id": 15,
+      "faces": 1,
+      "uv_area": 0.0028845838675159996,
+      "mirrored": false,
+      "uv_min": [
+       0.6811197400093079,
+       0.818359375
+      ],
+      "uv_max": [
+       0.9873046875,
+       0.8277804255485535
+      ]
+     },
+     {
+      "id": 13,
+      "faces": 1,
+      "uv_area": 0.002884583586746814,
+      "mirrored": false,
+      "uv_min": [
+       0.986328125,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9957491755485535,
+       0.30813804268836975
+      ]
+     },
+     {
+      "id": 32,
+      "faces": 1,
+      "uv_area": 0.002329870946295512,
+      "mirrored": false,
+      "uv_min": [
+       0.0022936135064810514,
+       0.869140625
+      ],
+      "uv_max": [
+       0.33203125,
+       0.8762064576148987
+      ]
+     },
+     {
+      "id": 30,
+      "faces": 1,
+      "uv_area": 0.002329870946295512,
+      "mirrored": false,
+      "uv_min": [
+       0.0022936135064810514,
+       0.8203125
+      ],
+      "uv_max": [
+       0.33203125,
+       0.8273783326148987
+      ]
+     },
+     {
+      "id": 24,
+      "faces": 1,
+      "uv_area": 0.002329870946295512,
+      "mirrored": false,
+      "uv_min": [
+       0.0022936135064810514,
+       0.857421875
+      ],
+      "uv_max": [
+       0.33203125,
+       0.8644877076148987
+      ]
+     },
+     {
+      "id": 26,
+      "faces": 1,
+      "uv_area": 0.0023298709249086613,
+      "mirrored": false,
+      "uv_min": [
+       0.3362779915332794,
+       0.857421875
+      ],
+      "uv_max": [
+       0.666015625,
+       0.8644877076148987
+      ]
+     },
+     {
+      "id": 19,
+      "faces": 1,
+      "uv_area": 0.0013313549746740705,
+      "mirrored": false,
+      "uv_min": [
+       0.6919770836830139,
+       0.83203125
+      ],
+      "uv_max": [
+       0.974609375,
+       0.8367418050765991
+      ]
+     },
+     {
+      "id": 21,
+      "faces": 1,
+      "uv_area": 0.001331346422158361,
+      "mirrored": false,
+      "uv_min": [
+       0.002523986157029867,
+       0.4775390625
+      ],
+      "uv_max": [
+       0.28515625,
+       0.48224958777427673
+      ]
+     },
+     {
+      "id": 14,
+      "faces": 1,
+      "uv_area": 0.0007100534782811252,
+      "mirrored": false,
+      "uv_min": [
+       0.8269751667976379,
+       0.326171875
+      ],
+      "uv_max": [
+       0.90234375,
+       0.33559295535087585
+      ]
+     },
+     {
+      "id": 12,
+      "faces": 1,
+      "uv_area": 0.0007100534782811252,
+      "mirrored": false,
+      "uv_min": [
+       0.8269751667976379,
+       0.3125
+      ],
+      "uv_max": [
+       0.90234375,
+       0.32192108035087585
+      ]
+     },
+     {
+      "id": 20,
+      "faces": 1,
+      "uv_area": 0.0002218910451343703,
+      "mirrored": false,
+      "uv_min": [
+       0.8786758780479431,
+       0.33984375
+      ],
+      "uv_max": [
+       0.92578125,
+       0.34455427527427673
+      ]
+     },
+     {
+      "id": 18,
+      "faces": 1,
+      "uv_area": 0.0002218910451343703,
+      "mirrored": false,
+      "uv_min": [
+       0.8269180655479431,
+       0.33984375
+      ],
+      "uv_max": [
+       0.8740234375,
+       0.34455427527427673
+      ]
+     },
+     {
+      "id": 31,
+      "faces": 1,
+      "uv_area": 0.00013313611516174717,
+      "mirrored": false,
+      "uv_min": [
+       0.9069390892982483,
+       0.32421875
+      ],
+      "uv_max": [
+       0.92578125,
+       0.33128461241722107
+      ]
+     },
+     {
+      "id": 33,
+      "faces": 1,
+      "uv_area": 0.00013313611516174717,
+      "mirrored": false,
+      "uv_min": [
+       0.9303765892982483,
+       0.32421875
+      ],
+      "uv_max": [
+       0.94921875,
+       0.33128461241722107
+      ]
+     },
+     {
+      "id": 27,
+      "faces": 1,
+      "uv_area": 0.00013313611516174717,
+      "mirrored": false,
+      "uv_min": [
+       0.9303765892982483,
+       0.3125
+      ],
+      "uv_max": [
+       0.94921875,
+       0.31956586241722107
+      ]
+     },
+     {
+      "id": 25,
+      "faces": 1,
+      "uv_area": 0.00013313611516174717,
+      "mirrored": false,
+      "uv_min": [
+       0.9069390892982483,
+       0.3125
+      ],
+      "uv_max": [
+       0.92578125,
+       0.31956586241722107
+      ]
+     }
+    ],
+    "mirrored_islands": 0,
+    "uv_min": [
+     0.001953125,
+     0.001953125
+    ],
+    "uv_max": [
+     0.9957491755485535,
+     0.8762064576148987
+    ],
+    "in_bounds": true,
+    "loops_out_of_bounds": 0,
+    "uv_finite": true,
+    "uv_area_used": 0.6645218505783342,
+    "raster_resolution": 2048,
+    "raster_done": true,
+    "overlap_pixels": 0,
+    "used_pixels": 2784197,
+    "overlap_fraction": 0.0,
+    "undeclared_overlap_fraction": 0.0,
+    "mirrored_overlap_declared": false,
+    "overlap_pairs": [],
+    "padding_px_min": 7.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "padding_threshold_px": 4.0,
+    "border_padding_px": 4.0,
+    "texel_density": {
+     "faces_measured": 38,
+     "mean": 482.33504150079756,
+     "std": 4.810665639914104,
+     "min": 467.5472552989136,
+     "max": 501.9687330353048,
+     "cv": 0.009973701319617164,
+     "fraction_faces_within": 1.0,
+     "fraction_area_within": 1.0,
+     "tolerance": 0.2,
+     "texture_size": 2048,
+     "unit": "px/m"
+    },
+    "area_stretch": {
+     "mean_abs_log2": 0.00625921308529063,
+     "max_abs_log2": 0.11498025172751261,
+     "collapsed_faces": 0
+    },
+    "angle_distortion": {
+     "mean_deg": 2.2575832845753445,
+     "p95_deg": 17.548412885936486,
+     "max_deg": 33.77951395937775
+    }
+   }
+  },
+  "KIT_corner_inner": {
+   "topology": {
+    "verts": 90,
+    "edges": 157,
+    "faces": 81,
+    "triangles": 152,
+    "tri_faces": 10,
+    "quad_faces": 71,
+    "ngon_faces": 0,
+    "nan_verts": 0,
+    "nan_faces": 0,
+    "zero_area_faces": 0,
+    "zero_length_edges": 0,
+    "duplicate_verts": 2,
+    "duplicate_vert_groups": 2,
+    "duplicate_verts_between_shells": 2,
+    "duplicate_faces": 0,
+    "loose_verts": 0,
+    "loose_edges": 0,
+    "boundary_edges": 0,
+    "multi_face_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_verts": 0,
+    "boundary_loops": 0,
+    "boundary_loop_sizes": [],
+    "inconsistent_normal_edges": 0,
+    "shells": 7,
+    "closed_shells": 7,
+    "open_shells": 0,
+    "inverted_shells": 0,
+    "loose_components": 0,
+    "self_intersection_checked": true,
+    "self_intersecting_face_pairs": 28,
+    "self_intersecting_faces": 26,
+    "self_intersection_sampled": false,
+    "self_intersection_sample_fraction": 1.0,
+    "poles_3": 48,
+    "poles_5plus": 2,
+    "face_aspect": {
+     "count": 81,
+     "min": 0.9999915967242503,
+     "mean": 33.58123835011568,
+     "max": 113.33794612688504,
+     "std": 39.20489860879739,
+     "p95": 104.65328442193615,
+     "threshold": 20.0,
+     "over_threshold": 33
+    },
+    "edge_length": {
+     "count": 157,
+     "min": 0.0149993896484375,
+     "mean": 0.7737320923052059,
+     "max": 3.0,
+     "std": 1.0405289532139146,
+     "p95": 2.960000019520521
+    },
+    "surface_area": 28.148046783258906,
+    "closed_volume": 2.316209922844184,
+    "density": {
+     "faces_per_m2": 2.8776419416843826,
+     "verts_per_m2": 3.1973799352048697
+    },
+    "bbox_min": [
+     8.0,
+     -8.0,
+     0.0
+    ],
+    "bbox_max": [
+     10.0,
+     -6.0,
+     3.0
+    ],
+    "bbox_diagonal": 4.123105625617661,
+    "tolerance": 4.123105625617661e-06,
+    "is_manifold": true,
+    "is_watertight": true,
+    "uv_layers": [
+     "Float2"
+    ],
+    "uv_active": "Float2"
+   },
+   "topology_samples": {
+    "nan_verts": [],
+    "duplicate_verts": [
+     58,
+     66
+    ],
+    "loose_edges": [],
+    "boundary_edges": [],
+    "multi_face_edges": [],
+    "inconsistent_normal_edges": [],
+    "zero_length_edges": [],
+    "loose_verts": [],
+    "non_manifold_verts": [],
+    "poles_3": [
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61
+    ],
+    "poles_5plus": [
+     14,
+     17
+    ],
+    "zero_area_faces": [],
+    "nan_faces": [],
+    "duplicate_faces": [],
+    "high_aspect_faces": [
+     11,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     23,
+     25,
+     27,
+     28,
+     29,
+     30,
+     45,
+     46,
+     47,
+     48,
+     51,
+     52,
+     53
+    ],
+    "inverted_shells_first_face": [],
+    "duplicate_verts_between_shells": [
+     66,
+     58
+    ],
+    "self_intersecting_face_pairs": [
+     [
+      7,
+      60
+     ],
+     [
+      25,
+      60
+     ],
+     [
+      41,
+      78
+     ],
+     [
+      41,
+      79
+     ],
+     [
+      41,
+      80
+     ],
+     [
+      42,
+      57
+     ],
+     [
+      42,
+      62
+     ],
+     [
+      42,
+      69
+     ],
+     [
+      42,
+      74
+     ],
+     [
+      46,
+      51
+     ],
+     [
+      46,
+      55
+     ],
+     [
+      46,
+      56
+     ],
+     [
+      46,
+      65
+     ],
+     [
+      46,
+      68
+     ],
+     [
+      46,
+      77
+     ],
+     [
+      46,
+      79
+     ],
+     [
+      47,
+      54
+     ],
+     [
+      47,
+      55
+     ],
+     [
+      47,
+      56
+     ],
+     [
+      47,
+      58
+     ]
+    ]
+   },
+   "uv": {
+    "uv_layer": "Float2",
+    "faces": 81,
+    "islands": 41,
+    "islands_listed": [
+     {
+      "id": 0,
+      "faces": 32,
+      "uv_area": 0.34255415867205774,
+      "mirrored": false,
+      "uv_min": [
+       0.002265535993501544,
+       0.001953125
+      ],
+      "uv_max": [
+       0.673828125,
+       0.5379701852798462
+      ]
+     },
+     {
+      "id": 1,
+      "faces": 9,
+      "uv_area": 0.15107940499987316,
+      "mirrored": false,
+      "uv_min": [
+       0.396484375,
+       0.06012573465704918
+      ],
+      "uv_max": [
+       0.994845449924469,
+       0.59375
+      ]
+     },
+     {
+      "id": 3,
+      "faces": 2,
+      "uv_area": 0.13431819460319616,
+      "mirrored": false,
+      "uv_min": [
+       0.519690990447998,
+       0.5751953125
+      ],
+      "uv_max": [
+       0.994140625,
+       0.8582984805107117
+      ]
+     },
+     {
+      "id": 5,
+      "faces": 1,
+      "uv_area": 0.007575155611289949,
+      "mirrored": false,
+      "uv_min": [
+       0.0027800642419606447,
+       0.6181640625
+      ],
+      "uv_max": [
+       0.4794921875,
+       0.6340544819831848
+      ]
+     },
+     {
+      "id": 7,
+      "faces": 1,
+      "uv_area": 0.007575155611289949,
+      "mirrored": false,
+      "uv_min": [
+       0.0027800642419606447,
+       0.638671875
+      ],
+      "uv_max": [
+       0.4794921875,
+       0.6545622944831848
+      ]
+     },
+     {
+      "id": 8,
+      "faces": 1,
+      "uv_area": 0.007575155611289949,
+      "mirrored": false,
+      "uv_min": [
+       0.0027800642419606447,
+       0.59765625
+      ],
+      "uv_max": [
+       0.4794921875,
+       0.6135466694831848
+      ]
+     },
+     {
+      "id": 6,
+      "faces": 1,
+      "uv_area": 0.0075751556001906195,
+      "mirrored": false,
+      "uv_min": [
+       0.061373814940452576,
+       0.5400390625
+      ],
+      "uv_max": [
+       0.5380859375,
+       0.5559294819831848
+      ]
+     },
+     {
+      "id": 4,
+      "faces": 1,
+      "uv_area": 0.007231741168791217,
+      "mirrored": false,
+      "uv_min": [
+       0.6721682548522949,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9560546875,
+       0.02742718905210495
+      ]
+     },
+     {
+      "id": 18,
+      "faces": 1,
+      "uv_area": 0.005151100819059673,
+      "mirrored": false,
+      "uv_min": [
+       0.6781052947044373,
+       0.0322265625
+      ],
+      "uv_max": [
+       0.9482421875,
+       0.051295045763254166
+      ]
+     },
+     {
+      "id": 20,
+      "faces": 1,
+      "uv_area": 0.005151099812721327,
+      "mirrored": false,
+      "uv_min": [
+       0.6820115447044373,
+       0.5439453125
+      ],
+      "uv_max": [
+       0.9521484375,
+       0.5630137920379639
+      ]
+     },
+     {
+      "id": 25,
+      "faces": 1,
+      "uv_area": 0.005151099155641825,
+      "mirrored": false,
+      "uv_min": [
+       0.0023240791633725166,
+       0.6591796875
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.6782481670379639
+      ]
+     },
+     {
+      "id": 23,
+      "faces": 1,
+      "uv_area": 0.005151099155641825,
+      "mirrored": false,
+      "uv_min": [
+       0.0023240791633725166,
+       0.560546875
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.5796153545379639
+      ]
+     },
+     {
+      "id": 30,
+      "faces": 1,
+      "uv_area": 0.003434066514189306,
+      "mirrored": false,
+      "uv_min": [
+       0.002324060071259737,
+       0.001953125
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.014665445312857628
+      ]
+     },
+     {
+      "id": 32,
+      "faces": 1,
+      "uv_area": 0.003434060979328718,
+      "mirrored": false,
+      "uv_min": [
+       0.002324060071259737,
+       0.6826171875
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.695329487323761
+      ]
+     },
+     {
+      "id": 37,
+      "faces": 1,
+      "uv_area": 0.003434060736624056,
+      "mirrored": false,
+      "uv_min": [
+       0.0023240791633725166,
+       0.7001953125
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.712907612323761
+      ]
+     },
+     {
+      "id": 35,
+      "faces": 1,
+      "uv_area": 0.003434060736624056,
+      "mirrored": false,
+      "uv_min": [
+       0.0023240791633725166,
+       0.7177734375
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.730485737323761
+      ]
+     },
+     {
+      "id": 14,
+      "faces": 1,
+      "uv_area": 0.001010013201128146,
+      "mirrored": false,
+      "uv_min": [
+       0.5601215958595276,
+       0.5673828125
+      ],
+      "uv_max": [
+       0.8779296875,
+       0.570560872554779
+      ]
+     },
+     {
+      "id": 11,
+      "faces": 1,
+      "uv_area": 0.0010100131707902055,
+      "mirrored": false,
+      "uv_min": [
+       0.0025044179055839777,
+       0.7431640625
+      ],
+      "uv_max": [
+       0.3203125,
+       0.746342122554779
+      ]
+     },
+     {
+      "id": 12,
+      "faces": 1,
+      "uv_area": 0.0010100131707902055,
+      "mirrored": false,
+      "uv_min": [
+       0.0025044179055839777,
+       0.7353515625
+      ],
+      "uv_max": [
+       0.3203125,
+       0.738529622554779
+      ]
+     },
+     {
+      "id": 13,
+      "faces": 1,
+      "uv_area": 0.0010100131707902055,
+      "mirrored": false,
+      "uv_min": [
+       0.0025044179055839777,
+       0.583984375
+      ],
+      "uv_max": [
+       0.3203125,
+       0.587162435054779
+      ]
+     },
+     {
+      "id": 34,
+      "faces": 1,
+      "uv_area": 0.0008585112194790245,
+      "mirrored": false,
+      "uv_min": [
+       0.002324060071259737,
+       0.7587890625
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.761967122554779
+      ]
+     },
+     {
+      "id": 33,
+      "faces": 1,
+      "uv_area": 0.0008585112194790245,
+      "mirrored": false,
+      "uv_min": [
+       0.002324060071259737,
+       0.7509765625
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.754154622554779
+      ]
+     },
+     {
+      "id": 40,
+      "faces": 1,
+      "uv_area": 0.0008585111588031435,
+      "mirrored": false,
+      "uv_min": [
+       0.0023240791633725166,
+       0.7666015625
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.769779622554779
+      ]
+     },
+     {
+      "id": 39,
+      "faces": 1,
+      "uv_area": 0.0008585111588031435,
+      "mirrored": false,
+      "uv_min": [
+       0.0023240791633725166,
+       0.7744140625
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.777592122554779
+      ]
+     },
+     {
+      "id": 21,
+      "faces": 1,
+      "uv_area": 0.0006438793892561134,
+      "mirrored": false,
+      "uv_min": [
+       0.002324060071259737,
+       0.7890625
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.7914460301399231
+      ]
+     },
+     {
+      "id": 22,
+      "faces": 1,
+      "uv_area": 0.0006438793892561134,
+      "mirrored": false,
+      "uv_min": [
+       0.002324060071259737,
+       0.7822265625
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.7846100926399231
+      ]
+     },
+     {
+      "id": 28,
+      "faces": 1,
+      "uv_area": 0.0006438793437494872,
+      "mirrored": false,
+      "uv_min": [
+       0.0023240791633725166,
+       0.802734375
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.8051179051399231
+      ]
+     },
+     {
+      "id": 27,
+      "faces": 1,
+      "uv_area": 0.0006438793437494872,
+      "mirrored": false,
+      "uv_min": [
+       0.0023240791633725166,
+       0.7958984375
+      ],
+      "uv_max": [
+       0.2724609375,
+       0.7982819676399231
+      ]
+     },
+     {
+      "id": 10,
+      "faces": 1,
+      "uv_area": 0.00025250522416409016,
+      "mirrored": false,
+      "uv_min": [
+       0.98046875,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9963591694831848,
+       0.01784353144466877
+      ]
+     },
+     {
+      "id": 9,
+      "faces": 1,
+      "uv_area": 0.00025250522416409016,
+      "mirrored": false,
+      "uv_min": [
+       0.9599609375,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9758513569831848,
+       0.01784353144466877
+      ]
+     },
+     {
+      "id": 24,
+      "faces": 1,
+      "uv_area": 4.545083734786015e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.5737049579620361,
+       0.001953125
+      ],
+      "uv_max": [
+       0.5927734375,
+       0.0043366835452616215
+      ]
+     },
+     {
+      "id": 19,
+      "faces": 1,
+      "uv_area": 4.545083734786015e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.30026745796203613,
+       0.001953125
+      ],
+      "uv_max": [
+       0.3193359375,
+       0.0043366835452616215
+      ]
+     },
+     {
+      "id": 17,
+      "faces": 1,
+      "uv_area": 4.545083734786015e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.27682995796203613,
+       0.001953125
+      ],
+      "uv_max": [
+       0.2958984375,
+       0.0043366835452616215
+      ]
+     },
+     {
+      "id": 26,
+      "faces": 1,
+      "uv_area": 4.545083734786015e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.5971424579620361,
+       0.001953125
+      ],
+      "uv_max": [
+       0.6162109375,
+       0.0043366835452616215
+      ]
+     },
+     {
+      "id": 36,
+      "faces": 1,
+      "uv_area": 4.0400831130549264e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.2773267328739166,
+       0.0087890625
+      ],
+      "uv_max": [
+       0.2900390625,
+       0.011967144906520844
+      ]
+     },
+     {
+      "id": 29,
+      "faces": 1,
+      "uv_area": 4.040073641631281e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.621076762676239,
+       0.001953125
+      ],
+      "uv_max": [
+       0.6337890625,
+       0.0051312074065208435
+      ]
+     },
+     {
+      "id": 31,
+      "faces": 1,
+      "uv_area": 4.040073641631281e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.638654887676239,
+       0.001953125
+      ],
+      "uv_max": [
+       0.6513671875,
+       0.0051312074065208435
+      ]
+     },
+     {
+      "id": 38,
+      "faces": 1,
+      "uv_area": 4.040051738984918e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.658203125,
+       0.001953125
+      ],
+      "uv_max": [
+       0.661381185054779,
+       0.014665445312857628
+      ]
+     },
+     {
+      "id": 15,
+      "faces": 1,
+      "uv_area": 1.0100216662062289e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.2939453125,
+       0.0087890625
+      ],
+      "uv_max": [
+       0.29712340235710144,
+       0.01196714024990797
+      ]
+     },
+     {
+      "id": 16,
+      "faces": 1,
+      "uv_area": 1.010018114427566e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.001953125,
+       0.01953125
+      ],
+      "uv_max": [
+       0.00513120274990797,
+       0.022709328681230545
+      ]
+     },
+     {
+      "id": 2,
+      "faces": 1,
+      "uv_area": 8.747014348454638e-06,
+      "mirrored": false,
+      "uv_min": [
+       0.010153948329389095,
+       0.01953125
+      ],
+      "uv_max": [
+       0.0146484375,
+       0.023423578590154648
+      ]
+     }
+    ],
+    "mirrored_islands": 0,
+    "uv_min": [
+     0.001953125,
+     0.001953125
+    ],
+    "uv_max": [
+     0.9963591694831848,
+     0.8582984805107117
+    ],
+    "in_bounds": true,
+    "loops_out_of_bounds": 0,
+    "uv_finite": true,
+    "uv_area_used": 0.7107517487551112,
+    "raster_resolution": 2048,
+    "raster_done": true,
+    "overlap_pixels": 0,
+    "used_pixels": 2986048,
+    "overlap_fraction": 0.0,
+    "undeclared_overlap_fraction": 0.0,
+    "mirrored_overlap_declared": false,
+    "overlap_pairs": [],
+    "padding_px_min": 7.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "padding_threshold_px": 4.0,
+    "border_padding_px": 4.0,
+    "texel_density": {
+     "faces_measured": 81,
+     "mean": 324.65567288025585,
+     "std": 22.5150523369498,
+     "min": 255.15937819138057,
+     "max": 935.7445360140347,
+     "cv": 0.06935055881575224,
+     "fraction_faces_within": 0.6666666666666666,
+     "fraction_area_within": 0.9730801202132767,
+     "tolerance": 0.2,
+     "texture_size": 2048,
+     "unit": "px/m"
+    },
+    "area_stretch": {
+     "mean_abs_log2": 0.4726748557742361,
+     "max_abs_log2": 3.0474865914346707,
+     "collapsed_faces": 0
+    },
+    "angle_distortion": {
+     "mean_deg": 7.341637287417444,
+     "p95_deg": 35.38204278455815,
+     "max_deg": 91.6359178067332
+    }
+   }
+  },
+  "KIT_corner_outer": {
+   "topology": {
+    "verts": 32,
+    "edges": 60,
+    "faces": 32,
+    "triangles": 56,
+    "tri_faces": 8,
+    "quad_faces": 24,
+    "ngon_faces": 0,
+    "nan_verts": 0,
+    "nan_faces": 0,
+    "zero_area_faces": 0,
+    "zero_length_edges": 0,
+    "duplicate_verts": 0,
+    "duplicate_vert_groups": 0,
+    "duplicate_verts_between_shells": 0,
+    "duplicate_faces": 0,
+    "loose_verts": 0,
+    "loose_edges": 0,
+    "boundary_edges": 0,
+    "multi_face_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_verts": 0,
+    "boundary_loops": 0,
+    "boundary_loop_sizes": [],
+    "inconsistent_normal_edges": 0,
+    "shells": 2,
+    "closed_shells": 2,
+    "open_shells": 0,
+    "inverted_shells": 0,
+    "loose_components": 0,
+    "self_intersection_checked": true,
+    "self_intersecting_face_pairs": 16,
+    "self_intersecting_faces": 10,
+    "self_intersection_sampled": false,
+    "self_intersection_sample_fraction": 1.0,
+    "poles_3": 8,
+    "poles_5plus": 0,
+    "face_aspect": {
+     "count": 32,
+     "min": 0.9999722014364778,
+     "mean": 17.42067069600455,
+     "max": 104.65453244437,
+     "std": 33.423385152853676,
+     "p95": 104.65155912835901,
+     "threshold": 20.0,
+     "over_threshold": 4
+    },
+    "edge_length": {
+     "count": 60,
+     "min": 0.028283569923902678,
+     "mean": 0.48064705956240134,
+     "max": 2.960000019520521,
+     "std": 0.9745862875076231,
+     "p95": 2.960000019520521
+    },
+    "surface_area": 2.46765796924592,
+    "closed_volume": 0.12093617448893658,
+    "density": {
+     "faces_per_m2": 12.96776149645193,
+     "verts_per_m2": 12.96776149645193
+    },
+    "bbox_min": [
+     10.0,
+     -12.0,
+     0.0
+    ],
+    "bbox_max": [
+     10.199999809265137,
+     -11.800000190734863,
+     3.0
+    ],
+    "bbox_diagonal": 3.01330380934485,
+    "tolerance": 3.0133038093448497e-06,
+    "is_manifold": true,
+    "is_watertight": true,
+    "uv_layers": [
+     "Float2"
+    ],
+    "uv_active": "Float2"
+   },
+   "topology_samples": {
+    "nan_verts": [],
+    "duplicate_verts": [],
+    "loose_edges": [],
+    "boundary_edges": [],
+    "multi_face_edges": [],
+    "inconsistent_normal_edges": [],
+    "zero_length_edges": [],
+    "loose_verts": [],
+    "non_manifold_verts": [],
+    "poles_3": [
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "poles_5plus": [],
+    "zero_area_faces": [],
+    "nan_faces": [],
+    "duplicate_faces": [],
+    "high_aspect_faces": [
+     8,
+     10,
+     13,
+     15
+    ],
+    "inverted_shells_first_face": [],
+    "duplicate_verts_between_shells": [],
+    "self_intersecting_face_pairs": [
+     [
+      8,
+      28
+     ],
+     [
+      8,
+      29
+     ],
+     [
+      8,
+      30
+     ],
+     [
+      8,
+      31
+     ],
+     [
+      10,
+      27
+     ],
+     [
+      10,
+      28
+     ],
+     [
+      10,
+      30
+     ],
+     [
+      10,
+      31
+     ],
+     [
+      13,
+      26
+     ],
+     [
+      13,
+      29
+     ],
+     [
+      13,
+      30
+     ],
+     [
+      13,
+      31
+     ],
+     [
+      15,
+      26
+     ],
+     [
+      15,
+      27
+     ],
+     [
+      15,
+      30
+     ],
+     [
+      15,
+      31
+     ]
+    ]
+   },
+   "uv": {
+    "uv_layer": "Float2",
+    "faces": 32,
+    "islands": 23,
+    "islands_listed": [
+     {
+      "id": 8,
+      "faces": 2,
+      "uv_area": 0.05526681812105403,
+      "mirrored": false,
+      "uv_min": [
+       0.002451947657391429,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9345703125,
+       0.06124475598335266
+      ]
+     },
+     {
+      "id": 13,
+      "faces": 3,
+      "uv_area": 0.049951969237466504,
+      "mirrored": false,
+      "uv_min": [
+       0.0027306319680064917,
+       0.0654296875
+      ],
+      "uv_max": [
+       0.994140625,
+       0.1158144623041153
+      ]
+     },
+     {
+      "id": 16,
+      "faces": 1,
+      "uv_area": 0.04696457390337501,
+      "mirrored": false,
+      "uv_min": [
+       0.002451947657391429,
+       0.1201171875
+      ],
+      "uv_max": [
+       0.9345703125,
+       0.1705019623041153
+      ]
+     },
+     {
+      "id": 15,
+      "faces": 1,
+      "uv_area": 0.04696457390337501,
+      "mirrored": false,
+      "uv_min": [
+       0.002451947657391429,
+       0.1748046875
+      ],
+      "uv_max": [
+       0.9345703125,
+       0.2251894623041153
+      ]
+     },
+     {
+      "id": 3,
+      "faces": 3,
+      "uv_area": 0.008785367361801022,
+      "mirrored": false,
+      "uv_min": [
+       0.31731995940208435,
+       0.2587890625
+      ],
+      "uv_max": [
+       0.9921875,
+       0.3018415868282318
+      ]
+     },
+     {
+      "id": 5,
+      "faces": 3,
+      "uv_area": 0.008785365338994829,
+      "mirrored": false,
+      "uv_min": [
+       0.002323012799024582,
+       0.2294921875
+      ],
+      "uv_max": [
+       0.72265625,
+       0.26457104086875916
+      ]
+     },
+     {
+      "id": 7,
+      "faces": 2,
+      "uv_area": 0.008336592585199476,
+      "mirrored": false,
+      "uv_min": [
+       0.3193359375,
+       0.30627572536468506
+      ],
+      "uv_max": [
+       0.9687992334365845,
+       0.3193359375
+      ]
+     },
+     {
+      "id": 22,
+      "faces": 1,
+      "uv_area": 0.0035798583261090755,
+      "mirrored": false,
+      "uv_min": [
+       0.15625,
+       0.2646484375
+      ],
+      "uv_max": [
+       0.2160819172859192,
+       0.3244803547859192
+      ]
+     },
+     {
+      "id": 21,
+      "faces": 1,
+      "uv_area": 0.0035798583261090755,
+      "mirrored": false,
+      "uv_min": [
+       0.24609375,
+       0.26171875
+      ],
+      "uv_max": [
+       0.3059256672859192,
+       0.3215506672859192
+      ]
+     },
+     {
+      "id": 14,
+      "faces": 1,
+      "uv_area": 0.0025386249689676177,
+      "mirrored": false,
+      "uv_min": [
+       0.9384765625,
+       0.001953125
+      ],
+      "uv_max": [
+       0.9888613224029541,
+       0.052337903529405594
+      ]
+     },
+     {
+      "id": 20,
+      "faces": 1,
+      "uv_area": 0.0018841337087351917,
+      "mirrored": false,
+      "uv_min": [
+       0.7917305827140808,
+       0.2294921875
+      ],
+      "uv_max": [
+       0.8515625,
+       0.2609826326370239
+      ]
+     },
+     {
+      "id": 19,
+      "faces": 1,
+      "uv_area": 0.0018841337087351917,
+      "mirrored": false,
+      "uv_min": [
+       0.7272774577140808,
+       0.2294921875
+      ],
+      "uv_max": [
+       0.787109375,
+       0.2609826326370239
+      ]
+     },
+     {
+      "id": 18,
+      "faces": 1,
+      "uv_area": 0.0018841337087351917,
+      "mirrored": false,
+      "uv_min": [
+       0.9384765625,
+       0.1845703125
+      ],
+      "uv_max": [
+       0.9699670076370239,
+       0.2444022297859192
+      ]
+     },
+     {
+      "id": 17,
+      "faces": 1,
+      "uv_area": 0.0018841337087351917,
+      "mirrored": false,
+      "uv_min": [
+       0.9384765625,
+       0.1201171875
+      ],
+      "uv_max": [
+       0.9699670076370239,
+       0.1799491047859192
+      ]
+     },
+     {
+      "id": 1,
+      "faces": 2,
+      "uv_area": 0.00048312273779682613,
+      "mirrored": false,
+      "uv_min": [
+       0.974609375,
+       0.1201171875
+      ],
+      "uv_max": [
+       0.9835167527198792,
+       0.17821714282035828
+      ]
+     },
+     {
+      "id": 10,
+      "faces": 1,
+      "uv_area": 0.00044876997598414237,
+      "mirrored": false,
+      "uv_min": [
+       0.022857408970594406,
+       0.2294921875
+      ],
+      "uv_max": [
+       0.0732421875,
+       0.23839904367923737
+      ]
+     },
+     {
+      "id": 11,
+      "faces": 1,
+      "uv_area": 0.00044876994280351745,
+      "mirrored": false,
+      "uv_min": [
+       0.0775449126958847,
+       0.2294921875
+      ],
+      "uv_max": [
+       0.1279296875,
+       0.23839904367923737
+      ]
+     },
+     {
+      "id": 9,
+      "faces": 1,
+      "uv_area": 0.0004487691920118664,
+      "mirrored": false,
+      "uv_min": [
+       0.9873046875,
+       0.1748046875
+      ],
+      "uv_max": [
+       0.9962115287780762,
+       0.2251894623041153
+      ]
+     },
+     {
+      "id": 12,
+      "faces": 1,
+      "uv_area": 0.0004487691920118664,
+      "mirrored": false,
+      "uv_min": [
+       0.98828125,
+       0.1201171875
+      ],
+      "uv_max": [
+       0.9971880912780762,
+       0.1705019623041153
+      ]
+     },
+     {
+      "id": 6,
+      "faces": 1,
+      "uv_area": 3.435176825128394e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.974609375,
+       0.20703125
+      ],
+      "uv_max": [
+       0.9823229312896729,
+       0.21593810617923737
+      ]
+     },
+     {
+      "id": 4,
+      "faces": 1,
+      "uv_area": 3.435176825128394e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.974609375,
+       0.1826171875
+      ],
+      "uv_max": [
+       0.9823229312896729,
+       0.19152404367923737
+      ]
+     },
+     {
+      "id": 2,
+      "faces": 1,
+      "uv_area": 3.435171078081112e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.9747083187103271,
+       0.21960878372192383
+      ],
+      "uv_max": [
+       0.982421875,
+       0.228515625
+      ]
+     },
+     {
+      "id": 0,
+      "faces": 1,
+      "uv_area": 3.435165331033829e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.9747083187103271,
+       0.19519473612308502
+      ],
+      "uv_max": [
+       0.982421875,
+       0.2041015625
+      ]
+     }
+    ],
+    "mirrored_islands": 0,
+    "uv_min": [
+     0.002323012799024582,
+     0.001953125
+    ],
+    "uv_max": [
+     0.9971880912780762,
+     0.3244803547859192
+    ],
+    "in_bounds": true,
+    "loops_out_of_bounds": 0,
+    "uv_finite": true,
+    "uv_area_used": 0.24470574484859436,
+    "raster_resolution": 2048,
+    "raster_done": true,
+    "overlap_pixels": 0,
+    "used_pixels": 1024520,
+    "overlap_fraction": 0.0,
+    "undeclared_overlap_fraction": 0.0,
+    "mirrored_overlap_declared": false,
+    "overlap_pairs": [],
+    "padding_px_min": 7.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "padding_threshold_px": 4.0,
+    "border_padding_px": 4.0,
+    "texel_density": {
+     "faces_measured": 32,
+     "mean": 644.7538701171336,
+     "std": 14.861382891906999,
+     "min": 353.4729421891759,
+     "max": 657.0998375406598,
+     "cv": 0.02304969939801541,
+     "fraction_faces_within": 0.875,
+     "fraction_area_within": 0.9960514094529245,
+     "tolerance": 0.2,
+     "texture_size": 2048,
+     "unit": "px/m"
+    },
+    "area_stretch": {
+     "mean_abs_log2": 0.1744722959167112,
+     "max_abs_log2": 1.7350637731595695,
+     "collapsed_faces": 0
+    },
+    "angle_distortion": {
+     "mean_deg": 6.441004995442698,
+     "p95_deg": 39.35039942140426,
+     "max_deg": 98.16805926209332
+    }
+   }
+  },
+  "KIT_pillar": {
+   "topology": {
+    "verts": 64,
+    "edges": 124,
+    "faces": 64,
+    "triangles": 120,
+    "tri_faces": 8,
+    "quad_faces": 56,
+    "ngon_faces": 0,
+    "nan_verts": 0,
+    "nan_faces": 0,
+    "zero_area_faces": 0,
+    "zero_length_edges": 0,
+    "duplicate_verts": 0,
+    "duplicate_vert_groups": 0,
+    "duplicate_verts_between_shells": 0,
+    "duplicate_faces": 0,
+    "loose_verts": 0,
+    "loose_edges": 0,
+    "boundary_edges": 0,
+    "multi_face_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_verts": 0,
+    "boundary_loops": 0,
+    "boundary_loop_sizes": [],
+    "inconsistent_normal_edges": 0,
+    "shells": 2,
+    "closed_shells": 2,
+    "open_shells": 0,
+    "inverted_shells": 0,
+    "loose_components": 0,
+    "self_intersection_checked": true,
+    "self_intersecting_face_pairs": 17,
+    "self_intersecting_faces": 11,
+    "self_intersection_sampled": false,
+    "self_intersection_sample_fraction": 1.0,
+    "poles_3": 24,
+    "poles_5plus": 0,
+    "face_aspect": {
+     "count": 64,
+     "min": 0.9999897594857009,
+     "mean": 29.738808110397205,
+     "max": 125.67396023786974,
+     "std": 40.75451878982242,
+     "p95": 125.67113890297352,
+     "threshold": 20.0,
+     "over_threshold": 20
+    },
+    "edge_length": {
+     "count": 124,
+     "min": 0.024494192735444224,
+     "mean": 0.6686618914553873,
+     "max": 2.9400000292807817,
+     "std": 1.0700080421846347,
+     "p95": 2.9400000292807817
+    },
+    "surface_area": 5.548044886090793,
+    "closed_volume": 0.4438681177950156,
+    "density": {
+     "faces_per_m2": 11.535595207683158,
+     "verts_per_m2": 11.535595207683158
+    },
+    "bbox_min": [
+     8.0,
+     -12.0,
+     0.0
+    ],
+    "bbox_max": [
+     8.399999618530273,
+     -11.600000381469727,
+     3.0
+    ],
+    "bbox_diagonal": 3.052867404531145,
+    "tolerance": 3.052867404531145e-06,
+    "is_manifold": true,
+    "is_watertight": true,
+    "uv_layers": [
+     "Float2"
+    ],
+    "uv_active": "Float2"
+   },
+   "topology_samples": {
+    "nan_verts": [],
+    "duplicate_verts": [],
+    "loose_edges": [],
+    "boundary_edges": [],
+    "multi_face_edges": [],
+    "inconsistent_normal_edges": [],
+    "zero_length_edges": [],
+    "loose_verts": [],
+    "non_manifold_verts": [],
+    "poles_3": [
+     0,
+     2,
+     4,
+     5,
+     6,
+     8,
+     9,
+     10,
+     13,
+     14,
+     15,
+     17,
+     19,
+     20,
+     22,
+     23,
+     56,
+     57,
+     58,
+     59
+    ],
+    "poles_5plus": [],
+    "zero_area_faces": [],
+    "nan_faces": [],
+    "duplicate_faces": [],
+    "high_aspect_faces": [
+     8,
+     10,
+     13,
+     15,
+     26,
+     28,
+     30,
+     32,
+     35,
+     37,
+     39,
+     41,
+     42,
+     43,
+     46,
+     47,
+     50,
+     51,
+     54,
+     55
+    ],
+    "inverted_shells_first_face": [],
+    "duplicate_verts_between_shells": [],
+    "self_intersecting_face_pairs": [
+     [
+      20,
+      62
+     ],
+     [
+      20,
+      63
+     ],
+     [
+      21,
+      63
+     ],
+     [
+      25,
+      62
+     ],
+     [
+      25,
+      63
+     ],
+     [
+      39,
+      58
+     ],
+     [
+      39,
+      62
+     ],
+     [
+      39,
+      63
+     ],
+     [
+      41,
+      58
+     ],
+     [
+      41,
+      62
+     ],
+     [
+      41,
+      63
+     ],
+     [
+      54,
+      61
+     ],
+     [
+      54,
+      62
+     ],
+     [
+      54,
+      63
+     ],
+     [
+      55,
+      61
+     ],
+     [
+      55,
+      62
+     ],
+     [
+      55,
+      63
+     ]
+    ]
+   },
+   "uv": {
+    "uv_layer": "Float2",
+    "faces": 64,
+    "islands": 50,
+    "islands_listed": [
+     {
+      "id": 16,
+      "faces": 1,
+      "uv_area": 0.01592498364774153,
+      "mirrored": false,
+      "uv_min": [
+       0.5021108984947205,
+       0.001953125
+      ],
+      "uv_max": [
+       0.998046875,
+       0.03406409174203873
+      ]
+     },
+     {
+      "id": 19,
+      "faces": 1,
+      "uv_area": 0.01592498364774153,
+      "mirrored": false,
+      "uv_min": [
+       0.5021108984947205,
+       0.0380859375
+      ],
+      "uv_max": [
+       0.998046875,
+       0.07019690424203873
+      ]
+     },
+     {
+      "id": 15,
+      "faces": 1,
+      "uv_area": 0.015924983408496185,
+      "mirrored": false,
+      "uv_min": [
+       0.002110905945301056,
+       0.001953125
+      ],
+      "uv_max": [
+       0.498046875,
+       0.03406409174203873
+      ]
+     },
+     {
+      "id": 17,
+      "faces": 1,
+      "uv_area": 0.015924983408496185,
+      "mirrored": false,
+      "uv_min": [
+       0.002110905945301056,
+       0.0380859375
+      ],
+      "uv_max": [
+       0.498046875,
+       0.07019690424203873
+      ]
+     },
+     {
+      "id": 20,
+      "faces": 3,
+      "uv_area": 0.013388571231243013,
+      "mirrored": false,
+      "uv_min": [
+       0.001953125,
+       0.12275678664445877
+      ],
+      "uv_max": [
+       0.9933631420135498,
+       0.3212890625
+      ]
+     },
+     {
+      "id": 27,
+      "faces": 3,
+      "uv_area": 0.013388564822368547,
+      "mirrored": false,
+      "uv_min": [
+       0.002731451764702797,
+       0.07421875
+      ],
+      "uv_max": [
+       0.994140625,
+       0.2727508544921875
+      ]
+     },
+     {
+      "id": 32,
+      "faces": 3,
+      "uv_area": 0.013388564117976745,
+      "mirrored": false,
+      "uv_min": [
+       0.001953125,
+       0.09834282845258713
+      ],
+      "uv_max": [
+       0.9933626055717468,
+       0.296875
+      ]
+     },
+     {
+      "id": 39,
+      "faces": 3,
+      "uv_area": 0.007596505650071417,
+      "mirrored": false,
+      "uv_min": [
+       0.1396484375,
+       0.07444322109222412
+      ],
+      "uv_max": [
+       0.703799843788147,
+       0.12109375
+      ]
+     },
+     {
+      "id": 38,
+      "faces": 1,
+      "uv_area": 0.00639354326973951,
+      "mirrored": false,
+      "uv_min": [
+       0.287109375,
+       0.12227801978588104
+      ],
+      "uv_max": [
+       0.8115872740745544,
+       0.134765625
+      ]
+     },
+     {
+      "id": 8,
+      "faces": 2,
+      "uv_area": 0.004137980944275199,
+      "mirrored": false,
+      "uv_min": [
+       0.37416014075279236,
+       0.138671875
+      ],
+      "uv_max": [
+       0.4423828125,
+       0.19932591915130615
+      ]
+     },
+     {
+      "id": 49,
+      "faces": 1,
+      "uv_area": 0.004124454826470725,
+      "mirrored": false,
+      "uv_min": [
+       0.5146484375,
+       0.138671875
+      ],
+      "uv_max": [
+       0.5788703560829163,
+       0.20289379358291626
+      ]
+     },
+     {
+      "id": 48,
+      "faces": 1,
+      "uv_area": 0.004124454826470725,
+      "mirrored": false,
+      "uv_min": [
+       0.4462890625,
+       0.138671875
+      ],
+      "uv_max": [
+       0.5105109810829163,
+       0.20289379358291626
+      ]
+     },
+     {
+      "id": 4,
+      "faces": 3,
+      "uv_area": 0.004019194699049933,
+      "mirrored": false,
+      "uv_min": [
+       0.1627492606639862,
+       0.07421875
+      ],
+      "uv_max": [
+       0.630859375,
+       0.08296627551317215
+      ]
+     },
+     {
+      "id": 9,
+      "faces": 1,
+      "uv_area": 0.003969586462946893,
+      "mirrored": false,
+      "uv_min": [
+       0.0028647196013480425,
+       0.3251953125
+      ],
+      "uv_max": [
+       0.52734375,
+       0.3327639400959015
+      ]
+     },
+     {
+      "id": 7,
+      "faces": 1,
+      "uv_area": 0.003969586462946893,
+      "mirrored": false,
+      "uv_min": [
+       0.0028647196013480425,
+       0.3369140625
+      ],
+      "uv_max": [
+       0.52734375,
+       0.3444826900959015
+      ]
+     },
+     {
+      "id": 12,
+      "faces": 1,
+      "uv_area": 0.003969586462946893,
+      "mirrored": false,
+      "uv_min": [
+       0.0028647196013480425,
+       0.3486328125
+      ],
+      "uv_max": [
+       0.52734375,
+       0.3562014400959015
+      ]
+     },
+     {
+      "id": 18,
+      "faces": 1,
+      "uv_area": 0.003678913071908596,
+      "mirrored": false,
+      "uv_min": [
+       0.5830078125,
+       0.138671875
+      ],
+      "uv_max": [
+       0.6436618566513062,
+       0.19932591915130615
+      ]
+     },
+     {
+      "id": 29,
+      "faces": 1,
+      "uv_area": 0.0019854157872927665,
+      "mirrored": false,
+      "uv_min": [
+       0.0022030079271644354,
+       0.2763671875
+      ],
+      "uv_max": [
+       0.3193359375,
+       0.2827965319156647
+      ]
+     },
+     {
+      "id": 34,
+      "faces": 1,
+      "uv_area": 0.001985414810231116,
+      "mirrored": false,
+      "uv_min": [
+       0.0022386787459254265,
+       0.265625
+      ],
+      "uv_max": [
+       0.34375,
+       0.2715287506580353
+      ]
+     },
+     {
+      "id": 24,
+      "faces": 1,
+      "uv_area": 0.001985414794278384,
+      "mirrored": false,
+      "uv_min": [
+       0.671002984046936,
+       0.2646484375
+      ],
+      "uv_max": [
+       0.998046875,
+       0.2710515856742859
+      ]
+     },
+     {
+      "id": 31,
+      "faces": 1,
+      "uv_area": 0.0019854147557559487,
+      "mirrored": false,
+      "uv_min": [
+       0.0023422162048518658,
+       0.287109375
+      ],
+      "uv_max": [
+       0.3134765625,
+       0.29383039474487305
+      ]
+     },
+     {
+      "id": 40,
+      "faces": 1,
+      "uv_area": 0.0019854140489261596,
+      "mirrored": false,
+      "uv_min": [
+       0.6174731850624084,
+       0.2861328125
+      ],
+      "uv_max": [
+       0.958984375,
+       0.29203659296035767
+      ]
+     },
+     {
+      "id": 41,
+      "faces": 1,
+      "uv_area": 0.0019854134341086294,
+      "mirrored": false,
+      "uv_min": [
+       0.6434666514396667,
+       0.275390625
+      ],
+      "uv_max": [
+       0.9560546875,
+       0.28188738226890564
+      ]
+     },
+     {
+      "id": 22,
+      "faces": 1,
+      "uv_area": 0.00198541309002314,
+      "mirrored": false,
+      "uv_min": [
+       0.002333214972168207,
+       0.2548828125
+      ],
+      "uv_max": [
+       0.3271484375,
+       0.2613028585910797
+      ]
+     },
+     {
+      "id": 35,
+      "faces": 1,
+      "uv_area": 0.001985412654714358,
+      "mirrored": false,
+      "uv_min": [
+       0.17081032693386078,
+       0.0869140625
+      ],
+      "uv_max": [
+       0.4833984375,
+       0.09341081976890564
+      ]
+     },
+     {
+      "id": 47,
+      "faces": 1,
+      "uv_area": 0.0011456806202669867,
+      "mirrored": false,
+      "uv_min": [
+       0.6926140189170837,
+       0.0966796875
+      ],
+      "uv_max": [
+       0.7568359375,
+       0.11451908946037292
+      ]
+     },
+     {
+      "id": 46,
+      "faces": 1,
+      "uv_area": 0.0011456806202669867,
+      "mirrored": false,
+      "uv_min": [
+       0.8449577689170837,
+       0.07421875
+      ],
+      "uv_max": [
+       0.9091796875,
+       0.09205815196037292
+      ]
+     },
+     {
+      "id": 45,
+      "faces": 1,
+      "uv_area": 0.0011456806202669867,
+      "mirrored": false,
+      "uv_min": [
+       0.7765983939170837,
+       0.07421875
+      ],
+      "uv_max": [
+       0.8408203125,
+       0.09205815196037292
+      ]
+     },
+     {
+      "id": 44,
+      "faces": 1,
+      "uv_area": 0.0011456806202669867,
+      "mirrored": false,
+      "uv_min": [
+       0.7082390189170837,
+       0.07421875
+      ],
+      "uv_max": [
+       0.7724609375,
+       0.09205815196037292
+      ]
+     },
+     {
+      "id": 3,
+      "faces": 3,
+      "uv_area": 0.0009429399419904616,
+      "mirrored": false,
+      "uv_min": [
+       0.7639158964157104,
+       0.0966796875
+      ],
+      "uv_max": [
+       0.8837890625,
+       0.12369892746210098
+      ]
+     },
+     {
+      "id": 33,
+      "faces": 1,
+      "uv_area": 0.0006014830192809795,
+      "mirrored": false,
+      "uv_min": [
+       0.05654003098607063,
+       0.07421875
+      ],
+      "uv_max": [
+       0.1171875,
+       0.08670772612094879
+      ]
+     },
+     {
+      "id": 26,
+      "faces": 1,
+      "uv_area": 0.0006014830159400963,
+      "mirrored": false,
+      "uv_min": [
+       0.2030244767665863,
+       0.1240234375
+      ],
+      "uv_max": [
+       0.263671875,
+       0.1365123987197876
+      ]
+     },
+     {
+      "id": 21,
+      "faces": 1,
+      "uv_area": 0.0006014829295168944,
+      "mirrored": false,
+      "uv_min": [
+       0.2578125,
+       0.1388782262802124
+      ],
+      "uv_max": [
+       0.3184598684310913,
+       0.1513671875
+      ]
+     },
+     {
+      "id": 1,
+      "faces": 2,
+      "uv_area": 0.0004838725028799562,
+      "mirrored": false,
+      "uv_min": [
+       0.48747798800468445,
+       0.0869140625
+      ],
+      "uv_max": [
+       0.5546875,
+       0.09448284655809402
+      ]
+     },
+     {
+      "id": 13,
+      "faces": 1,
+      "uv_area": 0.00045906787236660307,
+      "mirrored": false,
+      "uv_min": [
+       0.6493068933486938,
+       0.150390625
+      ],
+      "uv_max": [
+       0.7099609375,
+       0.1579592525959015
+      ]
+     },
+     {
+      "id": 10,
+      "faces": 1,
+      "uv_area": 0.00045906787236660307,
+      "mirrored": false,
+      "uv_min": [
+       0.7147365808486938,
+       0.138671875
+      ],
+      "uv_max": [
+       0.775390625,
+       0.1462405025959015
+      ]
+     },
+     {
+      "id": 11,
+      "faces": 1,
+      "uv_area": 0.00045906787236660307,
+      "mirrored": false,
+      "uv_min": [
+       0.27430689334869385,
+       0.1552734375
+      ],
+      "uv_max": [
+       0.3349609375,
+       0.1628420650959015
+      ]
+     },
+     {
+      "id": 14,
+      "faces": 1,
+      "uv_area": 0.00045906787236660307,
+      "mirrored": false,
+      "uv_min": [
+       0.6493068933486938,
+       0.138671875
+      ],
+      "uv_max": [
+       0.7099609375,
+       0.1462405025959015
+      ]
+     },
+     {
+      "id": 43,
+      "faces": 1,
+      "uv_area": 0.00013520753241724748,
+      "mirrored": false,
+      "uv_min": [
+       0.12979993224143982,
+       0.07467363774776459
+      ],
+      "uv_max": [
+       0.1337890625,
+       0.1103515625
+      ]
+     },
+     {
+      "id": 36,
+      "faces": 1,
+      "uv_area": 0.0001352074659397573,
+      "mirrored": false,
+      "uv_min": [
+       0.6352202296257019,
+       0.07421875
+      ],
+      "uv_max": [
+       0.6708984375,
+       0.0782078430056572
+      ]
+     },
+     {
+      "id": 37,
+      "faces": 1,
+      "uv_area": 0.00013520733967098408,
+      "mirrored": false,
+      "uv_min": [
+       0.5990874171257019,
+       0.0869140625
+      ],
+      "uv_max": [
+       0.634765625,
+       0.0909031555056572
+      ]
+     },
+     {
+      "id": 30,
+      "faces": 1,
+      "uv_area": 0.00013520727988169945,
+      "mirrored": false,
+      "uv_min": [
+       0.1742830127477646,
+       0.09765625
+      ],
+      "uv_max": [
+       0.2099609375,
+       0.10164537280797958
+      ]
+     },
+     {
+      "id": 42,
+      "faces": 1,
+      "uv_area": 0.00013520727988169945,
+      "mirrored": false,
+      "uv_min": [
+       0.08932207524776459,
+       0.0908203125
+      ],
+      "uv_max": [
+       0.125,
+       0.09480943530797958
+      ]
+     },
+     {
+      "id": 23,
+      "faces": 1,
+      "uv_area": 0.00013520727987637038,
+      "mirrored": false,
+      "uv_min": [
+       0.913540780544281,
+       0.07421875
+      ],
+      "uv_max": [
+       0.94921875,
+       0.07820787280797958
+      ]
+     },
+     {
+      "id": 28,
+      "faces": 1,
+      "uv_area": 0.00013520722079207736,
+      "mirrored": false,
+      "uv_min": [
+       0.794921875,
+       0.0975734069943428
+      ],
+      "uv_max": [
+       0.8306000232696533,
+       0.1015625
+      ]
+     },
+     {
+      "id": 25,
+      "faces": 1,
+      "uv_area": 0.00013520722079207736,
+      "mirrored": false,
+      "uv_min": [
+       0.5590484142303467,
+       0.0869140625
+      ],
+      "uv_max": [
+       0.5947265625,
+       0.0909031555056572
+      ]
+     },
+     {
+      "id": 5,
+      "faces": 1,
+      "uv_area": 2.4804802621902766e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.9133297801017761,
+       0.0830078125
+      ],
+      "uv_max": [
+       0.9208984375,
+       0.08956242352724075
+      ]
+     },
+     {
+      "id": 2,
+      "faces": 1,
+      "uv_area": 2.4804802621902766e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.6506344676017761,
+       0.0830078125
+      ],
+      "uv_max": [
+       0.658203125,
+       0.08956242352724075
+      ]
+     },
+     {
+      "id": 0,
+      "faces": 1,
+      "uv_area": 2.4804744478107432e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.1174313947558403,
+       0.080078125
+      ],
+      "uv_max": [
+       0.125,
+       0.08663276582956314
+      ]
+     },
+     {
+      "id": 6,
+      "faces": 1,
+      "uv_area": 2.480472006016754e-05,
+      "mirrored": false,
+      "uv_min": [
+       0.6389157772064209,
+       0.0830078125
+      ],
+      "uv_max": [
+       0.646484375,
+       0.08956245332956314
+      ]
+     }
+    ],
+    "mirrored_islands": 0,
+    "uv_min": [
+     0.001953125,
+     0.001953125
+    ],
+    "uv_max": [
+     0.998046875,
+     0.3562014400959015
+    ],
+    "in_bounds": true,
+    "loops_out_of_bounds": 0,
+    "uv_finite": true,
+    "uv_area_used": 0.17656388740539777,
+    "raster_resolution": 2048,
+    "raster_done": true,
+    "overlap_pixels": 0,
+    "used_pixels": 740658,
+    "overlap_fraction": 0.0,
+    "undeclared_overlap_fraction": 0.0,
+    "mirrored_overlap_declared": false,
+    "overlap_pairs": [],
+    "padding_px_min": 7.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "padding_threshold_px": 4.0,
+    "border_padding_px": 4.0,
+    "texel_density": {
+     "faces_measured": 64,
+     "mean": 365.33968703037965,
+     "std": 2.924518316633811,
+     "min": 249.47987113397153,
+     "max": 396.91290254668456,
+     "cv": 0.008004929167168811,
+     "fraction_faces_within": 0.984375,
+     "fraction_area_within": 0.999859514145186,
+     "tolerance": 0.2,
+     "texture_size": 2048,
+     "unit": "px/m"
+    },
+    "area_stretch": {
+     "mean_abs_log2": 0.03610267569175853,
+     "max_abs_log2": 1.1007225714650992,
+     "collapsed_faces": 0
+    },
+    "angle_distortion": {
+     "mean_deg": 6.554142512747276,
+     "p95_deg": 47.87727803370212,
+     "max_deg": 86.7390691137174
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "asset": "B07_corridor_kit",
+ "created": "2026-11-29T18:37:35",
+ "profile": "environment_module",
+ "triangle_budget": 14000,
+ "target_engine": "godot",
+ "brief": {
+  "purpose": "B07 benchmark: modular sci-fi corridor kit on a 2 m grid for Godot (one GLB per module + assembled demo layout)",
+  "style": "restrained industrial sci-fi: recessed wall panels, structural ribs, chamfered frames, emissive ceiling light strip, hazard accent at the door",
+  "grid_m": 2.0,
+  "wall_height_m": 3.0,
+  "wall_thickness_m": 0.2,
+  "slab_thickness_m": 0.2,
+  "modules": [
+   "wall 2x3 m",
+   "wall_door 2x3 m, clear opening >= 1.0 x 2.1 m",
+   "floor 2x2 m",
+   "ceiling 2x2 m with light strip",
+   "corner_inner",
+   "corner_outer",
+   "pillar/trim"
+  ],
+  "triangle_budget_per_module": 2000,
+  "texture_size": "none baked (shared procedural material set, flat glTF factors)",
+  "target_engine": "Godot 4 GLB",
+  "rig": "none",
+  "lod": "not requested",
+  "collision": "per module, Godot -col suffix",
+  "layout": "L-shaped corridor, 5 floor cells, 1 door",
+  "assumptions": [
+   "metres, +Z up, pivot at grid corner (kit convention of env.kit_module)",
+   "interior face = +Y of a wall module",
+   "walls sit on the grid line; floor slab below z=0, ceiling slab above z=3",
+   "agent for clearance check: radius 0.3 m, height 1.8 m",
+   "no reference images; original design",
+   "shared material set instead of a painted trim-sheet texture"
+  ]
+ }
+}

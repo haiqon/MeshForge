@@ -41,3 +41,19 @@ Source: reports/B01/iteration_log.md, reports/B02/README.md, reports/B10/README.
 34. [DONE: the emission bake now stores colour only (Emission Strength normalised so the strongest material = 1, restored afterwards), the strength is returned/recorded as emission_strength and make_baked_material applies it once by default (explicit emission_strength overrides); documented in both operations] baking.make_baked_material emission_strength double-applies; undocumented.
 35. uv.auto: no per-island texel priority (thin tubes blur).
 36. [DONE: revolves record their rings; a new revolve whose ring is the same world-space circle as a ring of another revolved object with a different angular step gets a warning + metrics.ring_segment_mismatch; new match_segments=<object> param (or equal 'segments') makes the shared ring vertex-identical. No automatic weld/snap of existing objects] cad.revolve_profile rings with different segment counts on shared radius produce coincident verts silently.
+
+## From B07 modular corridor (2026-11-29)
+37. Room-corner walls overlap 0.2x0.2x3 m with coplanar exterior/top faces; validate_grid reports corner_joints, overlaps 0 — need mitred/shortened variant or z-fight warning.
+38. env.layout from map never uses corner_inner/corner_outer/pillar; outer corners leave a 0.2 m notch.
+39. No duplicate/instance op for a customised module (linked-data instances).
+40. env.kit_module styling only applies to walls; no ceiling-light / floor-pattern options.
+41. Tiling world-space UVs (uv.cube_project) fail critical uv_overlap; need "tiling/trim UV declared" option + trim-sheet op.
+42. texel_density gate fails for per-module atlases; uv.auto lacks target px/m.
+43. env.navigation_check / validate_grid without collection include every kit module in scene.
+44. asset.objects omits objects in env.layout sub-collection.
+45. Category "environment" but ops named env.* (document/alias).
+46. hard.recess region angle units missing in schema; geometry.query region mode enum only in error.
+47. snap_empties global names (SNAP_left.001) — not stable per module.
+48. Contact sheet for grid-spread kits: tiny cells; need per-module sheet / interior camera preset.
+49. uv.auto ~2.9 s per small module (slow for kits).
+50. One qa.json per asset; multi-GLB kits have no per-file export record.

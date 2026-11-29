@@ -1,0 +1,1345 @@
+{
+ "KIT_wall": {
+  "status": "ok",
+  "error": null,
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\KIT_wall.glb",
+  "bytes": null,
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 2,
+     "observed": 2,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 512,
+     "observed": 512,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       2.0,
+       0.2,
+       3.0
+      ]
+     },
+     "observed": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       2.0,
+       0.2,
+       3.0
+      ],
+      "max_error": 0.0
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 5,
+     "observed": 5,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "bone_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 2,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 512,
+    "triangles_per_object": {
+     "KIT_wall.001": 500,
+     "KIT_wall_00-colonly.001": 12
+    },
+    "bounds_min": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "bounds_max": [
+     2.0,
+     0.20000000298023224,
+     3.0
+    ],
+    "dimensions": [
+     2.0,
+     0.20000000298023224,
+     3.0
+    ],
+    "materials": [
+     "M_dark.001",
+     "M_emis_cyan.001",
+     "M_panel.001",
+     "M_recess.001",
+     "M_steel.001"
+    ]
+   }
+  },
+  "bounds_at_export": {
+   "min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "max": [
+    2.0,
+    0.2,
+    3.0
+   ]
+  },
+  "collision": [
+   "KIT_wall_00-colonly"
+  ],
+  "note": "re-exported: first attempt wrongly included KIT_wall_door collision proxies (driver bug)"
+ },
+ "KIT_wall_door": {
+  "status": "ok",
+  "error": null,
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\KIT_wall_door.glb",
+  "bytes": null,
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 4,
+     "observed": 4,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 1016,
+     "observed": 1016,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       2.0,
+       0.2,
+       3.0
+      ]
+     },
+     "observed": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       2.0,
+       0.2,
+       3.0
+      ],
+      "max_error": 0.0
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 6,
+     "observed": 6,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "bone_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 4,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 1016,
+    "triangles_per_object": {
+     "KIT_wall_door.001": 980,
+     "KIT_wall_door_00-colonly.001": 12,
+     "KIT_wall_door_01-colonly.001": 12,
+     "KIT_wall_door_02-colonly.001": 12
+    },
+    "bounds_min": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "bounds_max": [
+     2.0,
+     0.20000000298023224,
+     3.0
+    ],
+    "dimensions": [
+     2.0,
+     0.20000000298023224,
+     3.0
+    ],
+    "materials": [
+     "M_dark.001",
+     "M_emis_green.001",
+     "M_hazard.001",
+     "M_panel.001",
+     "M_recess.001",
+     "M_steel.001"
+    ]
+   }
+  },
+  "bounds_at_export": {
+   "min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "max": [
+    2.0,
+    0.2,
+    3.0
+   ]
+  },
+  "collision": [
+   "KIT_wall_door_00-colonly",
+   "KIT_wall_door_01-colonly",
+   "KIT_wall_door_02-colonly"
+  ]
+ },
+ "KIT_floor": {
+  "status": "ok",
+  "error": null,
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\KIT_floor.glb",
+  "bytes": null,
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 2,
+     "observed": 2,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 88,
+     "observed": 88,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       0.0,
+       0.0,
+       -0.2
+      ],
+      "max": [
+       2.0,
+       2.0,
+       0.0
+      ]
+     },
+     "observed": {
+      "min": [
+       0.0,
+       0.0,
+       -0.2
+      ],
+      "max": [
+       2.0,
+       2.0,
+       0.0
+      ],
+      "max_error": 0.0
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 3,
+     "observed": 3,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "bone_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 2,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 88,
+    "triangles_per_object": {
+     "KIT_floor.001": 76,
+     "KIT_floor_00-colonly.001": 12
+    },
+    "bounds_min": [
+     0.0,
+     0.0,
+     -0.20000000298023224
+    ],
+    "bounds_max": [
+     2.0,
+     2.0,
+     0.0
+    ],
+    "dimensions": [
+     2.0,
+     2.0,
+     0.20000000298023224
+    ],
+    "materials": [
+     "M_floor.001",
+     "M_plate.001",
+     "M_steel.001"
+    ]
+   }
+  },
+  "bounds_at_export": {
+   "min": [
+    0.0,
+    0.0,
+    -0.2
+   ],
+   "max": [
+    2.0,
+    2.0,
+    0.0
+   ]
+  },
+  "collision": [
+   "KIT_floor_00-colonly"
+  ]
+ },
+ "KIT_ceiling": {
+  "status": "ok",
+  "error": null,
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\KIT_ceiling.glb",
+  "bytes": null,
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 2,
+     "observed": 2,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 88,
+     "observed": 88,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       0.0,
+       0.0,
+       3.0
+      ],
+      "max": [
+       2.0,
+       2.0,
+       3.2
+      ]
+     },
+     "observed": {
+      "min": [
+       0.0,
+       0.0,
+       3.0
+      ],
+      "max": [
+       2.0,
+       2.0,
+       3.2
+      ],
+      "max_error": 0.0
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 5,
+     "observed": 5,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "bone_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 2,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 88,
+    "triangles_per_object": {
+     "KIT_ceiling.001": 76,
+     "KIT_ceiling_00-colonly.001": 12
+    },
+    "bounds_min": [
+     0.0,
+     0.0,
+     3.0
+    ],
+    "bounds_max": [
+     2.0,
+     2.0,
+     3.200000047683716
+    ],
+    "dimensions": [
+     2.0,
+     2.0,
+     0.20000004768371582
+    ],
+    "materials": [
+     "M_dark.001",
+     "M_emis_white.001",
+     "M_panel.001",
+     "M_recess.001",
+     "M_steel.001"
+    ]
+   }
+  },
+  "bounds_at_export": {
+   "min": [
+    0.0,
+    0.0,
+    3.0
+   ],
+   "max": [
+    2.0,
+    2.0,
+    3.2
+   ]
+  },
+  "collision": [
+   "KIT_ceiling_00-colonly"
+  ]
+ },
+ "KIT_corner_inner": {
+  "status": "ok",
+  "error": null,
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\KIT_corner_inner.glb",
+  "bytes": null,
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 3,
+     "observed": 3,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 176,
+     "observed": 176,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       2.0,
+       2.0,
+       3.0
+      ]
+     },
+     "observed": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       2.0,
+       2.0,
+       3.0
+      ],
+      "max_error": 0.0
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 4,
+     "observed": 4,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "bone_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 3,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 176,
+    "triangles_per_object": {
+     "KIT_corner_inner.001": 152,
+     "KIT_corner_inner_00-colonly.001": 12,
+     "KIT_corner_inner_01-colonly.001": 12
+    },
+    "bounds_min": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "bounds_max": [
+     2.0,
+     2.0,
+     3.0
+    ],
+    "dimensions": [
+     2.0,
+     2.0,
+     3.0
+    ],
+    "materials": [
+     "M_dark.001",
+     "M_emis_cyan.001",
+     "M_panel.001",
+     "M_steel.001"
+    ]
+   }
+  },
+  "bounds_at_export": {
+   "min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "max": [
+    2.0,
+    2.0,
+    3.0
+   ]
+  },
+  "collision": [
+   "KIT_corner_inner_00-colonly",
+   "KIT_corner_inner_01-colonly"
+  ]
+ },
+ "KIT_corner_outer": {
+  "status": "ok",
+  "error": null,
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\KIT_corner_outer.glb",
+  "bytes": null,
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 2,
+     "observed": 2,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 68,
+     "observed": 68,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       0.2,
+       0.2,
+       3.0
+      ]
+     },
+     "observed": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       0.2,
+       0.2,
+       3.0
+      ],
+      "max_error": 0.0
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 2,
+     "observed": 2,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "bone_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 2,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 68,
+    "triangles_per_object": {
+     "KIT_corner_outer.001": 56,
+     "KIT_corner_outer_00-colonly.001": 12
+    },
+    "bounds_min": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "bounds_max": [
+     0.20000000298023224,
+     0.20000000298023224,
+     3.0
+    ],
+    "dimensions": [
+     0.20000000298023224,
+     0.20000000298023224,
+     3.0
+    ],
+    "materials": [
+     "M_dark.001",
+     "M_hazard.001"
+    ]
+   }
+  },
+  "bounds_at_export": {
+   "min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "max": [
+    0.2,
+    0.2,
+    3.0
+   ]
+  },
+  "collision": [
+   "KIT_corner_outer_00-colonly"
+  ]
+ },
+ "KIT_pillar": {
+  "status": "ok",
+  "error": null,
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\KIT_pillar.glb",
+  "bytes": null,
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 2,
+     "observed": 2,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 132,
+     "observed": 132,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       0.4,
+       0.4,
+       3.0
+      ]
+     },
+     "observed": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       0.4,
+       0.4,
+       3.0
+      ],
+      "max_error": 0.0
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 3,
+     "observed": 3,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "bone_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 2,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 132,
+    "triangles_per_object": {
+     "KIT_pillar.001": 120,
+     "KIT_pillar_00-colonly.001": 12
+    },
+    "bounds_min": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "bounds_max": [
+     0.4000000059604645,
+     0.4000000059604645,
+     3.0
+    ],
+    "dimensions": [
+     0.4000000059604645,
+     0.4000000059604645,
+     3.0
+    ],
+    "materials": [
+     "M_hazard.001",
+     "M_panel.001",
+     "M_recess.001"
+    ]
+   }
+  },
+  "bounds_at_export": {
+   "min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "max": [
+    0.4,
+    0.4,
+    3.0
+   ]
+  },
+  "collision": [
+   "KIT_pillar_00-colonly"
+  ]
+ },
+ "B07_layout": {
+  "status": "ok",
+  "error": null,
+  "result": {
+   "operation": "export.asset",
+   "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\B07_layout.glb",
+   "format": "glb",
+   "profile": "godot",
+   "file_size": 442128,
+   "sidecar_files": [],
+   "exported_objects": [
+    "L00_floor",
+    "L01_floor",
+    "L02_floor",
+    "L03_floor",
+    "L04_floor",
+    "L05_floor",
+    "L06_ceiling",
+    "L07_ceiling",
+    "L08_ceiling",
+    "L09_ceiling",
+    "L10_ceiling",
+    "L11_corner_inner",
+    "L12_wall",
+    "L13_wall",
+    "L14_wall",
+    "L15_wall",
+    "L16_wall",
+    "L17_wall",
+    "L18_wall",
+    "L19_wall",
+    "L20_wall",
+    "L21_wall_door",
+    "L22_corner_outer",
+    "L23_pillar",
+    "L24_pillar",
+    "L00_floor_00-colonly",
+    "L01_floor_00-colonly",
+    "L02_floor_00-colonly",
+    "L03_floor_00-colonly",
+    "L04_floor_00-colonly",
+    "L05_floor_00-colonly",
+    "L06_ceiling_00-colonly",
+    "L07_ceiling_00-colonly",
+    "L08_ceiling_00-colonly",
+    "L09_ceiling_00-colonly",
+    "L10_ceiling_00-colonly",
+    "L11_corner_inner_00-colonly",
+    "L11_corner_inner_01-colonly",
+    "L12_wall_00-colonly",
+    "L13_wall_00-colonly",
+    "L14_wall_00-colonly",
+    "L15_wall_00-colonly",
+    "L16_wall_00-colonly",
+    "L17_wall_00-colonly",
+    "L18_wall_00-colonly",
+    "L19_wall_00-colonly",
+    "L20_wall_00-colonly",
+    "L21_wall_door_00-colonly",
+    "L21_wall_door_01-colonly",
+    "L21_wall_door_02-colonly",
+    "L22_corner_outer_00-colonly",
+    "L23_pillar_00-colonly",
+    "L24_pillar_00-colonly"
+   ],
+   "source": {
+    "mesh_objects": 53,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 7100,
+    "triangles_per_object": {
+     "L00_floor": 76,
+     "L01_floor": 76,
+     "L02_floor": 76,
+     "L03_floor": 76,
+     "L04_floor": 76,
+     "L05_floor": 76,
+     "L06_ceiling": 76,
+     "L07_ceiling": 76,
+     "L08_ceiling": 76,
+     "L09_ceiling": 76,
+     "L10_ceiling": 76,
+     "L11_corner_inner": 152,
+     "L12_wall": 500,
+     "L13_wall": 500,
+     "L14_wall": 500,
+     "L15_wall": 500,
+     "L16_wall": 500,
+     "L17_wall": 500,
+     "L18_wall": 500,
+     "L19_wall": 500,
+     "L20_wall": 500,
+     "L21_wall_door": 980,
+     "L22_corner_outer": 56,
+     "L23_pillar": 120,
+     "L24_pillar": 120,
+     "L00_floor_00-colonly": 12,
+     "L01_floor_00-colonly": 12,
+     "L02_floor_00-colonly": 12,
+     "L03_floor_00-colonly": 12,
+     "L04_floor_00-colonly": 12,
+     "L05_floor_00-colonly": 12,
+     "L06_ceiling_00-colonly": 12,
+     "L07_ceiling_00-colonly": 12,
+     "L08_ceiling_00-colonly": 12,
+     "L09_ceiling_00-colonly": 12,
+     "L10_ceiling_00-colonly": 12,
+     "L11_corner_inner_00-colonly": 12,
+     "L11_corner_inner_01-colonly": 12,
+     "L12_wall_00-colonly": 12,
+     "L13_wall_00-colonly": 12,
+     "L14_wall_00-colonly": 12,
+     "L15_wall_00-colonly": 12,
+     "L16_wall_00-colonly": 12,
+     "L17_wall_00-colonly": 12,
+     "L18_wall_00-colonly": 12,
+     "L19_wall_00-colonly": 12,
+     "L20_wall_00-colonly": 12,
+     "L21_wall_door_00-colonly": 12,
+     "L21_wall_door_01-colonly": 12,
+     "L21_wall_door_02-colonly": 12,
+     "L22_corner_outer_00-colonly": 12,
+     "L23_pillar_00-colonly": 12,
+     "L24_pillar_00-colonly": 12
+    },
+    "bounds_min": [
+     0.0,
+     -8.742277787617674e-09,
+     -0.20000000298023224
+    ],
+    "bounds_max": [
+     8.0,
+     6.000000002384976,
+     3.200000047683716
+    ],
+    "dimensions": [
+     8.0,
+     6.000000011127254,
+     3.400000050663948
+    ],
+    "materials": [
+     "M_dark",
+     "M_emis_cyan",
+     "M_emis_green",
+     "M_emis_white",
+     "M_floor",
+     "M_hazard",
+     "M_panel",
+     "M_plate",
+     "M_recess",
+     "M_steel"
+    ]
+   },
+   "source_actions": [],
+   "profile_notes": "Godot 4: GLB recommended (+Y up, meters). Object name suffixes -col/-convcol/-colonly/-convcolonly are passed through unchanged for Godot's importer.",
+   "exporter_options": {
+    "export_format": "GLB",
+    "use_selection": true,
+    "use_active_scene": true,
+    "export_yup": true,
+    "export_apply": true,
+    "export_materials": "EXPORT",
+    "export_animations": false,
+    "export_skins": true,
+    "export_tangents": false
+   },
+   "collision_objects": [
+    "L00_floor_00-colonly",
+    "L01_floor_00-colonly",
+    "L02_floor_00-colonly",
+    "L03_floor_00-colonly",
+    "L04_floor_00-colonly",
+    "L05_floor_00-colonly",
+    "L06_ceiling_00-colonly",
+    "L07_ceiling_00-colonly",
+    "L08_ceiling_00-colonly",
+    "L09_ceiling_00-colonly",
+    "L10_ceiling_00-colonly",
+    "L11_corner_inner_00-colonly",
+    "L11_corner_inner_01-colonly",
+    "L12_wall_00-colonly",
+    "L13_wall_00-colonly",
+    "L14_wall_00-colonly",
+    "L15_wall_00-colonly",
+    "L16_wall_00-colonly",
+    "L17_wall_00-colonly",
+    "L18_wall_00-colonly",
+    "L19_wall_00-colonly",
+    "L20_wall_00-colonly",
+    "L21_wall_door_00-colonly",
+    "L21_wall_door_01-colonly",
+    "L21_wall_door_02-colonly",
+    "L22_corner_outer_00-colonly",
+    "L23_pillar_00-colonly",
+    "L24_pillar_00-colonly"
+   ],
+   "source_blend": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\exports\\B07_layout.blend",
+   "verify": {
+    "status": "PASS",
+    "failed": [],
+    "checks": [
+     {
+      "check": "object_count",
+      "status": "PASS",
+      "expected": 53,
+      "observed": 53,
+      "note": "mesh objects"
+     },
+     {
+      "check": "triangle_count",
+      "status": "PASS",
+      "expected": 7100,
+      "observed": 7100,
+      "note": "evaluated source after triangulation vs re-imported file"
+     },
+     {
+      "check": "bounds",
+      "status": "PASS",
+      "expected": {
+       "min": [
+        0.0,
+        -0.0,
+        -0.2
+       ],
+       "max": [
+        8.0,
+        6.0,
+        3.2
+       ]
+      },
+      "observed": {
+       "min": [
+        -0.0,
+        -0.0,
+        -0.2
+       ],
+       "max": [
+        8.0,
+        6.0,
+        3.2
+       ],
+       "max_error": 2.687177129701013e-07
+      },
+      "tolerance": 0.0001,
+      "note": "world bounds in Blender space after axis conversion back"
+     },
+     {
+      "check": "material_count",
+      "status": "PASS",
+      "expected": 10,
+      "observed": 10,
+      "note": "materials used by faces"
+     },
+     {
+      "check": "image_references",
+      "status": "PASS",
+      "expected": {
+       "missing": 0
+      },
+      "observed": {
+       "missing_after_import": [],
+       "missing_in_source": [],
+       "images_after_import": 0
+      }
+     },
+     {
+      "check": "armature_count",
+      "status": "NOT_APPLICABLE",
+      "note": "no armature exported or format has no skeleton"
+     },
+     {
+      "check": "bone_count",
+      "status": "NOT_APPLICABLE",
+      "note": "no armature exported or format has no skeleton"
+     },
+     {
+      "check": "action_count",
+      "status": "NOT_APPLICABLE",
+      "note": "no animation exported"
+     }
+    ],
+    "imported": {
+     "mesh_objects": 53,
+     "armatures": 0,
+     "bones": 0,
+     "triangles": 7100,
+     "triangles_per_object": {
+      "L00_floor.001": 76,
+      "L00_floor_00-colonly.001": 12,
+      "L01_floor.001": 76,
+      "L01_floor_00-colonly.001": 12,
+      "L02_floor.001": 76,
+      "L02_floor_00-colonly.001": 12,
+      "L03_floor.001": 76,
+      "L03_floor_00-colonly.001": 12,
+      "L04_floor.001": 76,
+      "L04_floor_00-colonly.001": 12,
+      "L05_floor.001": 76,
+      "L05_floor_00-colonly.001": 12,
+      "L06_ceiling.001": 76,
+      "L06_ceiling_00-colonly.001": 12,
+      "L07_ceiling.001": 76,
+      "L07_ceiling_00-colonly.001": 12,
+      "L08_ceiling.001": 76,
+      "L08_ceiling_00-colonly.001": 12,
+      "L09_ceiling.001": 76,
+      "L09_ceiling_00-colonly.001": 12,
+      "L10_ceiling.001": 76,
+      "L10_ceiling_00-colonly.001": 12,
+      "L11_corner_inner.001": 152,
+      "L11_corner_inner_00-colonly.001": 12,
+      "L11_corner_inner_01-colonly.001": 12,
+      "L12_wall.001": 500,
+      "L12_wall_00-colonly.001": 12,
+      "L13_wall.001": 500,
+      "L13_wall_00-colonly.001": 12,
+      "L14_wall.001": 500,
+      "L14_wall_00-colonly.001": 12,
+      "L15_wall.001": 500,
+      "L15_wall_00-colonly.001": 12,
+      "L16_wall.001": 500,
+      "L16_wall_00-colonly.001": 12,
+      "L17_wall.001": 500,
+      "L17_wall_00-colonly.001": 12,
+      "L18_wall.001": 500,
+      "L18_wall_00-colonly.001": 12,
+      "L19_wall.001": 500,
+      "L19_wall_00-colonly.001": 12,
+      "L20_wall.001": 500,
+      "L20_wall_00-colonly.001": 12,
+      "L21_wall_door.001": 980,
+      "L21_wall_door_00-colonly.001": 12,
+      "L21_wall_door_01-colonly.001": 12,
+      "L21_wall_door_02-colonly.001": 12,
+      "L22_corner_outer.001": 56,
+      "L22_corner_outer_00-colonly.001": 12,
+      "L23_pillar.001": 120,
+      "L23_pillar_00-colonly.001": 12,
+      "L24_pillar.001": 120,
+      "L24_pillar_00-colonly.001": 12
+     },
+     "bounds_min": [
+      -2.687177129701013e-07,
+      -2.6871771697430723e-08,
+      -0.20000000298023224
+     ],
+     "bounds_max": [
+      8.0,
+      6.000000238418579,
+      3.200000047683716
+     ],
+     "dimensions": [
+      8.000000268717713,
+      6.000000265290351,
+      3.400000050663948
+     ],
+     "materials": [
+      "M_dark.001",
+      "M_emis_cyan.001",
+      "M_emis_green.001",
+      "M_emis_white.001",
+      "M_floor.001",
+      "M_hazard.001",
+      "M_panel.001",
+      "M_plate.001",
+      "M_recess.001",
+      "M_steel.001"
+     ]
+    }
+   },
+   "qa": {
+    "record": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\export_last.json",
+    "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B07_corridor_kit\\qa.json",
+    "qa_export_status": "NOT_RUN"
+   }
+  }
+ }
+}

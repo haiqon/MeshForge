@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "warnings": [],
+ "artifacts": [],
+ "scene_revision": 1406,
+ "elapsed": 0.4564,
+ "result": {
+  "operation": "export.godot_smoke",
+  "status": "NOT_RUN",
+  "reason": "no Godot executable found (env GODOT/GODOT4/GODOT_BIN, PATH, common install folders)",
+  "searched": [
+   "PATH:godot",
+   "PATH:godot4",
+   "PATH:godot_console",
+   "PATH:Godot",
+   "C:\\Program Files",
+   "C:\\Program Files\\Godot",
+   "C:\\Program Files\\Godot Engine",
+   "C:\\Program Files\\Steam\\steamapps\\common\\Godot Engine",
+   "C:\\Program Files (x86)",
+   "C:\\Program Files (x86)\\Godot",
+   "C:\\Program Files (x86)\\Godot Engine",
+   "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Godot Engine",
+   "C:\\Users\\mongi\\AppData\\Local\\Programs",
+   "C:\\Users\\mongi\\AppData\\Local\\Godot",
+   "C:\\Users\\mongi\\AppData\\Local\\Microsoft\\WinGet\\Packages",
+   "C:\\Users\\mongi\\AppData\\Local\\Microsoft\\WinGet\\Links",
+   "C:\\Users\\mongi\\scoop\\apps\\godot\\current",
+   "C:\\Users\\mongi\\scoop\\shims",
+   "C:\\Users\\mongi\\Godot",
+   "C:\\Users\\mongi\\Downloads",
+   "C:\\Users\\mongi\\Desktop",
+   "C:\\Steam\\steamapps\\common\\Godot Engine",
+   "C:\\Godot",
+   "C:\\Tools\\Godot"
+  ],
+  "godot": null
+ },
+ "job_id": "job_3512495c1a9841eb"
+}

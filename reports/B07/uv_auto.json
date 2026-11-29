@@ -1,0 +1,6194 @@
+{
+ "KIT_wall": {
+  "before": {
+   "KIT_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.45544091945648,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533951065808,
+    "texel_density_cv": 0.029386740054116435,
+    "area_stretch_mean_abs_log2": 0.14993864192731216,
+    "angle_distortion_mean_deg": 1.108656261097911
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 83,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6688000462638348,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 409.2769981976708,
+   "texel_density_cv": 0.08547259765394688,
+   "area_stretch_mean_abs_log2": 0.11334055353601286,
+   "angle_distortion_mean_deg": 1.4298840036577531,
+   "scale": 1.1203847359903272,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 83,
+   "locked_groups": 0,
+   "trials": 9,
+   "budget_exhausted": false,
+   "order_used": 1,
+   "rotations_deg": {
+    "0.0": 44,
+    "90.0": 37,
+    "180.0": 2
+   },
+   "pack_time_s": 1.258,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 409.2769972875773,
+    "std_px_per_m": 34.98197949363823,
+    "cv": 0.08547262544798784,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "KIT_wall",
+     "islands": 83,
+     "uv_area": 0.6688000464440605,
+     "mean_px_per_m": 409.2769972875773,
+     "std_px_per_m": 34.98197949363823,
+     "cv": 0.08547262544798784,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "KIT_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 178,
+      "seams": 275,
+      "edges": 504,
+      "islands": 83,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 22,
+      "stretch_splits": 21,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 1.2137440495118474,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.49451258036736845,
+        "islands_over_threshold": 1,
+        "worst_span": 1.584199064491891,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 118,
+        "worst_stretch": 0.5038022800186622,
+        "islands_over_threshold": 2,
+        "worst_span": 1.3693636515992307,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 152,
+        "worst_stretch": 0.5475261519399467,
+        "islands_over_threshold": 3,
+        "worst_span": 1.0325999481737083,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 55,
+        "seams": 187,
+        "worst_stretch": 1.1656701435249097,
+        "islands_over_threshold": 5,
+        "worst_span": 1.1445205719096063,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 61,
+        "seams": 230,
+        "worst_stretch": 0.7085694790107209,
+        "islands_over_threshold": 6,
+        "worst_span": 1.1871801519552778,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 75,
+        "seams": 267,
+        "worst_stretch": 0.7669557690898096,
+        "islands_over_threshold": 4,
+        "worst_span": 1.274826683586246,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 6,
+        "islands": 83,
+        "seams": 275,
+        "worst_stretch": 0.6964635871056645,
+        "islands_over_threshold": 3,
+        "worst_span": 1.2137440495118474,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6964635871056645,
+      "mean_seam_visibility_cost": 0.5747103377264886
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 83,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 83,
+      "straightened": 78,
+      "not_quads": 5,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.942002345031916,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 83,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7826729538168881,
+      "bbox_area_after": 0.7826729538168881
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 83,
+    "scaled": 83,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 366.63234010425754,
+    "texture_size": 2048,
+    "scale_min": 0.4773375073365664,
+    "scale_max": 1.0419634516772613
+   },
+   "pack_pro": {
+    "scale": 1.1203847359903272,
+    "grid": 1024,
+    "trials": 9,
+    "budget_exhausted": false,
+    "pack_time_s": 1.258,
+    "rotations_deg": {
+     "0.0": 44,
+     "90.0": 37,
+     "180.0": 2
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.412
+ },
+ "KIT_wall_door": {
+  "before": {
+   "KIT_wall_door": {
+    "uv_layer": "Float2",
+    "islands": 67,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 12.6619997434616,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2026.7369403873513,
+    "texel_density_cv": 0.03978745535347054,
+    "area_stretch_mean_abs_log2": 0.14061655860933342,
+    "angle_distortion_mean_deg": 1.0539945324725817
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 127,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.390067910562186,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 5.333333492279053,
+   "texel_density_mean_px_per_m": 355.92367655649934,
+   "texel_density_cv": 0.021776206874291194,
+   "area_stretch_mean_abs_log2": 0.052403845690698725,
+   "angle_distortion_mean_deg": 1.3862836288873037,
+   "scale": 1.301323735084721,
+   "grid": 768,
+   "search_grid": 384,
+   "cell_px": 2.6666666666666665,
+   "margin_cells": 3,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 127,
+   "locked_groups": 0,
+   "trials": 14,
+   "budget_exhausted": false,
+   "order_used": 2,
+   "rotations_deg": {
+    "0.0": 41,
+    "90.0": 76,
+    "180.0": 5,
+    "270.0": 5
+   },
+   "pack_time_s": 2.234,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 355.9236712120244,
+    "std_px_per_m": 7.75063284406927,
+    "cv": 0.021776109517178486,
+    "faces_measured": 496
+   },
+   "texel_density_per_object": [
+    {
+     "object": "KIT_wall_door",
+     "islands": 127,
+     "uv_area": 0.39006789719467705,
+     "mean_px_per_m": 355.9236712120244,
+     "std_px_per_m": 7.75063284406927,
+     "cv": 0.021776109517178486,
+     "faces_measured": 496
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "KIT_wall_door": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 160,
+      "dangling_sharp_seams_dropped": 10,
+      "seams_topology": 0,
+      "seams_distortion": 437,
+      "seams": 597,
+      "edges": 986,
+      "islands": 127,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 37,
+      "stretch_splits": 36,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 2.0684919477589117,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 58,
+        "seams": 160,
+        "worst_stretch": 0.963156299656514,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6640417882035594,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 1,
+        "islands": 61,
+        "seams": 189,
+        "worst_stretch": 0.6695727305715414,
+        "islands_over_threshold": 2,
+        "worst_span": 1.5771484418087545,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 63,
+        "seams": 241,
+        "worst_stretch": 0.61709921136605,
+        "islands_over_threshold": 4,
+        "worst_span": 1.8386943804599896,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 69,
+        "seams": 329,
+        "worst_stretch": 0.5475156436192354,
+        "islands_over_threshold": 7,
+        "worst_span": 2.0022783597639484,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 90,
+        "seams": 460,
+        "worst_stretch": 0.5783211366902637,
+        "islands_over_threshold": 7,
+        "worst_span": 1.9437722669133792,
+        "islands_over_span": 4
+       },
+       {
+        "iteration": 5,
+        "islands": 110,
+        "seams": 548,
+        "worst_stretch": 0.7089651960864469,
+        "islands_over_threshold": 9,
+        "worst_span": 2.0144346580877444,
+        "islands_over_span": 2
+       },
+       {
+        "iteration": 6,
+        "islands": 127,
+        "seams": 597,
+        "worst_stretch": 0.7410502247282313,
+        "islands_over_threshold": 9,
+        "worst_span": 2.0684919477589117,
+        "islands_over_span": 2
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.7410502247282313,
+      "mean_seam_visibility_cost": 0.6575559415241757
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 127,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 127,
+      "straightened": 114,
+      "not_quads": 8,
+      "not_grid": 0,
+      "too_much_stretch": 1,
+      "too_sheared": 4,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.99834960164293,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 127,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 1.1040676260592708,
+      "bbox_area_after": 1.1040676260592708
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 127,
+    "scaled": 127,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 273.5737779359778,
+    "texture_size": 2048,
+    "scale_min": 0.5185267365280648,
+    "scale_max": 1.0497019746752683
+   },
+   "pack_pro": {
+    "scale": 1.301323735084721,
+    "grid": 768,
+    "trials": 14,
+    "budget_exhausted": false,
+    "pack_time_s": 2.234,
+    "rotations_deg": {
+     "0.0": 41,
+     "90.0": 76,
+     "180.0": 5,
+     "270.0": 5
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 4.639
+ },
+ "KIT_floor": {
+  "before": {
+   "KIT_floor": {
+    "uv_layer": "Float2",
+    "islands": 31,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 10.702200532722486,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3180082503934,
+    "texel_density_cv": 0.008460438157428633,
+    "area_stretch_mean_abs_log2": 0.0297134652567131,
+    "angle_distortion_mean_deg": 0.3323001853796473
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 30,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6509533656338313,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 504.64880915350636,
+   "texel_density_cv": 0.013196485102994144,
+   "area_stretch_mean_abs_log2": 0.03591315032621171,
+   "angle_distortion_mean_deg": 1.1594702290506356,
+   "scale": 0.9863608831193607,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 30,
+   "locked_groups": 0,
+   "trials": 12,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 1,
+    "90.0": 29
+   },
+   "pack_time_s": 0.403,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 504.64878616291855,
+    "std_px_per_m": 6.659619329605566,
+    "cv": 0.013196542847634244,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "KIT_floor",
+     "islands": 30,
+     "uv_area": 0.650953307314005,
+     "mean_px_per_m": 504.64878616291855,
+     "std_px_per_m": 6.659619329605566,
+     "cv": 0.013196542847634244,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "KIT_floor": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 4,
+      "seams_topology": 0,
+      "seams_distortion": 0,
+      "seams": 60,
+      "edges": 76,
+      "islands": 30,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 0,
+      "stretch_splits": 0,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 0.6176509176884504,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 30,
+        "seams": 60,
+        "worst_stretch": 0.025721670803846127,
+        "islands_over_threshold": 0,
+        "worst_span": 0.6176509176884504,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.025721670803846127,
+      "mean_seam_visibility_cost": 0.37737258273229063
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 30,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 30,
+      "straightened": 29,
+      "not_quads": 0,
+      "not_grid": 1,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 0.8855303973084448,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 30,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.6708197764626603,
+      "bbox_area_after": 0.6708197764626603
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 30,
+    "scaled": 30,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 511.6714732540927,
+    "texture_size": 2048,
+    "scale_min": 0.6892937444652517,
+    "scale_max": 1.0108493596474684
+   },
+   "pack_pro": {
+    "scale": 0.9863608831193607,
+    "grid": 1024,
+    "trials": 12,
+    "budget_exhausted": false,
+    "pack_time_s": 0.403,
+    "rotations_deg": {
+     "0.0": 1,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.095
+ },
+ "KIT_ceiling": {
+  "before": {
+   "KIT_ceiling": {
+    "uv_layer": "Float2",
+    "islands": 28,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 11.960000727176634,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3359482184044,
+    "texel_density_cv": 0.004527205439485092,
+    "area_stretch_mean_abs_log2": 0.00982835217291829,
+    "angle_distortion_mean_deg": 0.06661518188051353
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 36,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6645218505783342,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 482.33504150079756,
+   "texel_density_cv": 0.009973701319617164,
+   "area_stretch_mean_abs_log2": 0.00625921308529063,
+   "angle_distortion_mean_deg": 2.2575832845753445,
+   "scale": 1.0500366307753615,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 36,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 7,
+    "90.0": 29
+   },
+   "pack_time_s": 0.719,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 482.33505495601577,
+    "std_px_per_m": 4.810669028810098,
+    "cv": 0.009973708067411323,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "KIT_ceiling",
+     "islands": 36,
+     "uv_area": 0.6645218877427743,
+     "mean_px_per_m": 482.33505495601577,
+     "std_px_per_m": 4.810669028810098,
+     "cv": 0.009973708067411323,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "KIT_ceiling": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 72,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 1,
+      "seams": 74,
+      "edges": 76,
+      "islands": 36,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 1,
+      "stretch_splits": 1,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 1.216182211980099,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 35,
+        "seams": 73,
+        "worst_stretch": 0.33310946176105144,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6502778985785096,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 36,
+        "seams": 74,
+        "worst_stretch": 0.2567480705183611,
+        "islands_over_threshold": 0,
+        "worst_span": 1.216182211980099,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.2567480705183611,
+      "mean_seam_visibility_cost": 0.3697048557650158
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 36,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 36,
+      "straightened": 34,
+      "not_quads": 0,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 2,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 17.54669192942049,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 36,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.8077534385946696,
+      "bbox_area_after": 0.8077534385946696
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 36,
+    "scaled": 36,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 459.3735402426037,
+    "texture_size": 2048,
+    "scale_min": 0.8317602818166805,
+    "scale_max": 1.000898937807695
+   },
+   "pack_pro": {
+    "scale": 1.0500366307753615,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.719,
+    "rotations_deg": {
+     "0.0": 7,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.653
+ },
+ "KIT_corner_inner": {
+  "before": {
+   "KIT_corner_inner": {
+    "uv_layer": "Float2",
+    "islands": 39,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 27.894400309896476,
+    "padding_px_min": null,
+    "padding_at_least_px": 16.0,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2037.972778619719,
+    "texel_density_cv": 0.027656578868307306,
+    "area_stretch_mean_abs_log2": 0.2305302134215054,
+    "angle_distortion_mean_deg": 1.7025963280199405
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 41,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.7107517487551112,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 324.65567288025585,
+   "texel_density_cv": 0.06935055881575224,
+   "area_stretch_mean_abs_log2": 0.4726748557742361,
+   "angle_distortion_mean_deg": 7.341637287417444,
+   "scale": 1.064587331122807,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 41,
+   "locked_groups": 0,
+   "trials": 12,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 5,
+    "90.0": 35,
+    "270.0": 1
+   },
+   "pack_time_s": 0.741,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 324.65569581699776,
+    "std_px_per_m": 22.515067404141227,
+    "cv": 0.06935060032592973,
+    "faces_measured": 81
+   },
+   "texel_density_per_object": [
+    {
+     "object": "KIT_corner_inner",
+     "islands": 41,
+     "uv_area": 0.7107518532561167,
+     "mean_px_per_m": 324.65569581699776,
+     "std_px_per_m": 22.515067404141227,
+     "cv": 0.06935060032592973,
+     "faces_measured": 81
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "KIT_corner_inner": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 72,
+      "dangling_sharp_seams_dropped": 3,
+      "seams_topology": 6,
+      "seams_distortion": 13,
+      "seams": 91,
+      "edges": 157,
+      "islands": 41,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 1,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 2,
+      "stretch_splits": 2,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 0.7965765079694301,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 37,
+        "seams": 78,
+        "worst_stretch": 1.421898560171682,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6078355585847943,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 40,
+        "seams": 85,
+        "worst_stretch": 0.60289705760738,
+        "islands_over_threshold": 1,
+        "worst_span": 1.1237559198942006,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 41,
+        "seams": 91,
+        "worst_stretch": 0.16612778546694174,
+        "islands_over_threshold": 0,
+        "worst_span": 0.7965765079694301,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.16612778546694174,
+      "mean_seam_visibility_cost": 0.3995426281950172
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 41,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 41,
+      "straightened": 38,
+      "not_quads": 3,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 20.65286388748727,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 41,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7876859124187741,
+      "bbox_area_after": 0.7876859124187741
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 41,
+    "scaled": 41,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 305.69166714525596,
+    "texture_size": 2048,
+    "scale_min": 0.5914542567021421,
+    "scale_max": 1.0206714366616718
+   },
+   "pack_pro": {
+    "scale": 1.064587331122807,
+    "grid": 1024,
+    "trials": 12,
+    "budget_exhausted": false,
+    "pack_time_s": 0.741,
+    "rotations_deg": {
+     "0.0": 5,
+     "90.0": 35,
+     "270.0": 1
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.492
+ },
+ "KIT_corner_outer": {
+  "before": {
+   "KIT_corner_outer": {
+    "uv_layer": "Float2",
+    "islands": 10,
+    "in_bounds": false,
+    "overlap_fraction": 0.9188345560213415,
+    "fill_ratio": 2.3577997616052615,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 1998.4467442860573,
+    "texel_density_cv": 0.058745508571782415,
+    "area_stretch_mean_abs_log2": 0.36919341189396093,
+    "angle_distortion_mean_deg": 3.4247866010599908
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 23,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.24470574484859436,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 644.7538701171336,
+   "texel_density_cv": 0.02304969939801541,
+   "area_stretch_mean_abs_log2": 0.1744722959167112,
+   "angle_distortion_mean_deg": 6.441004995442698,
+   "scale": 0.9219132376501623,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 23,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 10,
+    "90.0": 10,
+    "180.0": 2,
+    "270.0": 1
+   },
+   "pack_time_s": 0.327,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 644.7538821853082,
+    "std_px_per_m": 14.861381990299929,
+    "cv": 0.023049697568208873,
+    "faces_measured": 32
+   },
+   "texel_density_per_object": [
+    {
+     "object": "KIT_corner_outer",
+     "islands": 23,
+     "uv_area": 0.2447057539885187,
+     "mean_px_per_m": 644.7538821853082,
+     "std_px_per_m": 14.861381990299929,
+     "cv": 0.023049697568208873,
+     "faces_measured": 32
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "KIT_corner_outer": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 12,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 5,
+      "seams_distortion": 34,
+      "seams": 51,
+      "edges": 60,
+      "islands": 23,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 1,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 9,
+      "stretch_splits": 9,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 2.005320647644958,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 7,
+        "seams": 17,
+        "worst_stretch": 1.8728042838525054,
+        "islands_over_threshold": 1,
+        "worst_span": 1.0929418087820375,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 8,
+        "seams": 22,
+        "worst_stretch": 0.6013385197170389,
+        "islands_over_threshold": 2,
+        "worst_span": 2.012287108728425,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 11,
+        "seams": 31,
+        "worst_stretch": 0.4767475944274378,
+        "islands_over_threshold": 2,
+        "worst_span": 2.0006403779087427,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 3,
+        "islands": 16,
+        "seams": 42,
+        "worst_stretch": 0.3844392226662025,
+        "islands_over_threshold": 2,
+        "worst_span": 2.0013405447855916,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 4,
+        "islands": 23,
+        "seams": 51,
+        "worst_stretch": 0.39196158853877217,
+        "islands_over_threshold": 0,
+        "worst_span": 2.005320647644958,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.39196158853877217,
+      "mean_seam_visibility_cost": 0.5095364081195047
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 23,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 23,
+      "straightened": 15,
+      "not_quads": 8,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 25.425429864057264,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 23,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.361434704142147,
+      "bbox_area_after": 0.361434704142147
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 23,
+    "scaled": 23,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 699.5507909900559,
+    "texture_size": 2048,
+    "scale_min": 0.7408298136971195,
+    "scale_max": 1.0764460169320593
+   },
+   "pack_pro": {
+    "scale": 0.9219132376501623,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.327,
+    "rotations_deg": {
+     "0.0": 10,
+     "90.0": 10,
+     "180.0": 2,
+     "270.0": 1
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 1.38
+ },
+ "KIT_pillar": {
+  "before": {
+   "KIT_pillar": {
+    "uv_layer": "Float2",
+    "islands": 30,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 5.30919944839475,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1986.56005859375,
+    "texel_density_mean_px_per_m": 2000.6894239649023,
+    "texel_density_cv": 0.052367040363806946,
+    "area_stretch_mean_abs_log2": 0.22511637120869477,
+    "angle_distortion_mean_deg": 2.0006874418267824
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 50,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.17656388740539777,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 365.33968703037965,
+   "texel_density_cv": 0.008004929167168811,
+   "area_stretch_mean_abs_log2": 0.03610267569175853,
+   "angle_distortion_mean_deg": 6.554142512747276,
+   "scale": 0.9133641781411501,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 50,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 3,
+    "90.0": 40,
+    "180.0": 1,
+    "270.0": 6
+   },
+   "pack_time_s": 1.087,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 365.3396701655429,
+    "std_px_per_m": 2.924521116858078,
+    "cv": 0.00800493720140744,
+    "faces_measured": 64
+   },
+   "texel_density_per_object": [
+    {
+     "object": "KIT_pillar",
+     "islands": 50,
+     "uv_area": 0.176563871126998,
+     "mean_px_per_m": 365.3396701655429,
+     "std_px_per_m": 2.924521116858078,
+     "cv": 0.00800493720140744,
+     "faces_measured": 64
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "KIT_pillar": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 9,
+      "seams_distortion": 41,
+      "seams": 110,
+      "edges": 124,
+      "islands": 50,
+      "topology_cuts": {
+       "loop_connections": 3,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 12,
+      "stretch_splits": 12,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 2.359404324602829,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 27,
+        "seams": 69,
+        "worst_stretch": 0.4052940153930066,
+        "islands_over_threshold": 1,
+        "worst_span": 2.2150121078387506,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 28,
+        "seams": 79,
+        "worst_stretch": 0.3798744356905551,
+        "islands_over_threshold": 2,
+        "worst_span": 2.6548687961814665,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 32,
+        "seams": 91,
+        "worst_stretch": 0.4392282985631758,
+        "islands_over_threshold": 3,
+        "worst_span": 2.5662731815169817,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 3,
+        "islands": 45,
+        "seams": 105,
+        "worst_stretch": 0.48262046439188533,
+        "islands_over_threshold": 2,
+        "worst_span": 2.359405336605631,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 47,
+        "seams": 107,
+        "worst_stretch": 0.34093626906649055,
+        "islands_over_threshold": 1,
+        "worst_span": 2.493105253900282,
+        "islands_over_span": 2
+       },
+       {
+        "iteration": 5,
+        "islands": 50,
+        "seams": 110,
+        "worst_stretch": 0.28072646131877665,
+        "islands_over_threshold": 0,
+        "worst_span": 2.359404324602829,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.28072646131877665,
+      "mean_seam_visibility_cost": 0.45978686648030737
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 50,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 50,
+      "straightened": 19,
+      "not_quads": 7,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 24,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 27.20213232372042,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 50,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7942614505073667,
+      "bbox_area_after": 0.7942614505073667
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 50,
+    "scaled": 50,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 400.006245072504,
+    "texture_size": 2048,
+    "scale_min": 0.6761840092705937,
+    "scale_max": 1.0862703771186657
+   },
+   "pack_pro": {
+    "scale": 0.9133641781411501,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 1.087,
+    "rotations_deg": {
+     "0.0": 3,
+     "90.0": 40,
+     "180.0": 1,
+     "270.0": 6
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.619
+ },
+ "L00_floor": {
+  "before": {
+   "L00_floor": {
+    "uv_layer": "Float2",
+    "islands": 31,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 10.702200532722486,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3180082503934,
+    "texel_density_cv": 0.008460438157428633,
+    "area_stretch_mean_abs_log2": 0.0297134652567131,
+    "angle_distortion_mean_deg": 0.3323001853796473
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 30,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6509533656338313,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 504.64880915350636,
+   "texel_density_cv": 0.013196485102994144,
+   "area_stretch_mean_abs_log2": 0.03591315032621171,
+   "angle_distortion_mean_deg": 1.1594702290506356,
+   "scale": 0.9863608831193607,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 30,
+   "locked_groups": 0,
+   "trials": 12,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 1,
+    "90.0": 29
+   },
+   "pack_time_s": 0.401,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 504.64878616291855,
+    "std_px_per_m": 6.659619329605566,
+    "cv": 0.013196542847634244,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L00_floor",
+     "islands": 30,
+     "uv_area": 0.650953307314005,
+     "mean_px_per_m": 504.64878616291855,
+     "std_px_per_m": 6.659619329605566,
+     "cv": 0.013196542847634244,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L00_floor": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 4,
+      "seams_topology": 0,
+      "seams_distortion": 0,
+      "seams": 60,
+      "edges": 76,
+      "islands": 30,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 0,
+      "stretch_splits": 0,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 0.6176509176884504,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 30,
+        "seams": 60,
+        "worst_stretch": 0.025721670803846127,
+        "islands_over_threshold": 0,
+        "worst_span": 0.6176509176884504,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.025721670803846127,
+      "mean_seam_visibility_cost": 0.37737258273229063
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 30,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 30,
+      "straightened": 29,
+      "not_quads": 0,
+      "not_grid": 1,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 0.8855303973084448,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 30,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.6708197764626603,
+      "bbox_area_after": 0.6708197764626603
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 30,
+    "scaled": 30,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 511.6714732540927,
+    "texture_size": 2048,
+    "scale_min": 0.6892937444652517,
+    "scale_max": 1.0108493596474684
+   },
+   "pack_pro": {
+    "scale": 0.9863608831193607,
+    "grid": 1024,
+    "trials": 12,
+    "budget_exhausted": false,
+    "pack_time_s": 0.401,
+    "rotations_deg": {
+     "0.0": 1,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.129
+ },
+ "L01_floor": {
+  "before": {
+   "L01_floor": {
+    "uv_layer": "Float2",
+    "islands": 31,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 10.702200532722486,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3180082503934,
+    "texel_density_cv": 0.008460438157428633,
+    "area_stretch_mean_abs_log2": 0.0297134652567131,
+    "angle_distortion_mean_deg": 0.3323001853796473
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 30,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6509533656338313,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 504.64880915350636,
+   "texel_density_cv": 0.013196485102994144,
+   "area_stretch_mean_abs_log2": 0.03591315032621171,
+   "angle_distortion_mean_deg": 1.1594702290506356,
+   "scale": 0.9863608831193607,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 30,
+   "locked_groups": 0,
+   "trials": 12,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 1,
+    "90.0": 29
+   },
+   "pack_time_s": 0.429,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 504.64878616291855,
+    "std_px_per_m": 6.659619329605566,
+    "cv": 0.013196542847634244,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L01_floor",
+     "islands": 30,
+     "uv_area": 0.650953307314005,
+     "mean_px_per_m": 504.64878616291855,
+     "std_px_per_m": 6.659619329605566,
+     "cv": 0.013196542847634244,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L01_floor": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 4,
+      "seams_topology": 0,
+      "seams_distortion": 0,
+      "seams": 60,
+      "edges": 76,
+      "islands": 30,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 0,
+      "stretch_splits": 0,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 0.6176509176884504,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 30,
+        "seams": 60,
+        "worst_stretch": 0.025721670803846127,
+        "islands_over_threshold": 0,
+        "worst_span": 0.6176509176884504,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.025721670803846127,
+      "mean_seam_visibility_cost": 0.37737258273229063
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 30,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 30,
+      "straightened": 29,
+      "not_quads": 0,
+      "not_grid": 1,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 0.8855303973084448,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 30,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.6708197764626603,
+      "bbox_area_after": 0.6708197764626603
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 30,
+    "scaled": 30,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 511.6714732540927,
+    "texture_size": 2048,
+    "scale_min": 0.6892937444652517,
+    "scale_max": 1.0108493596474684
+   },
+   "pack_pro": {
+    "scale": 0.9863608831193607,
+    "grid": 1024,
+    "trials": 12,
+    "budget_exhausted": false,
+    "pack_time_s": 0.429,
+    "rotations_deg": {
+     "0.0": 1,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.147
+ },
+ "L02_floor": {
+  "before": {
+   "L02_floor": {
+    "uv_layer": "Float2",
+    "islands": 31,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 10.702200532722486,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3180082503934,
+    "texel_density_cv": 0.008460438157428633,
+    "area_stretch_mean_abs_log2": 0.0297134652567131,
+    "angle_distortion_mean_deg": 0.3323001853796473
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 30,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6509533656338313,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 504.64880915350636,
+   "texel_density_cv": 0.013196485102994144,
+   "area_stretch_mean_abs_log2": 0.03591315032621171,
+   "angle_distortion_mean_deg": 1.1594702290506356,
+   "scale": 0.9863608831193607,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 30,
+   "locked_groups": 0,
+   "trials": 12,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 1,
+    "90.0": 29
+   },
+   "pack_time_s": 0.399,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 504.64878616291855,
+    "std_px_per_m": 6.659619329605566,
+    "cv": 0.013196542847634244,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L02_floor",
+     "islands": 30,
+     "uv_area": 0.650953307314005,
+     "mean_px_per_m": 504.64878616291855,
+     "std_px_per_m": 6.659619329605566,
+     "cv": 0.013196542847634244,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L02_floor": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 4,
+      "seams_topology": 0,
+      "seams_distortion": 0,
+      "seams": 60,
+      "edges": 76,
+      "islands": 30,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 0,
+      "stretch_splits": 0,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 0.6176509176884504,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 30,
+        "seams": 60,
+        "worst_stretch": 0.025721670803846127,
+        "islands_over_threshold": 0,
+        "worst_span": 0.6176509176884504,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.025721670803846127,
+      "mean_seam_visibility_cost": 0.37737258273229063
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 30,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 30,
+      "straightened": 29,
+      "not_quads": 0,
+      "not_grid": 1,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 0.8855303973084448,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 30,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.6708197764626603,
+      "bbox_area_after": 0.6708197764626603
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 30,
+    "scaled": 30,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 511.6714732540927,
+    "texture_size": 2048,
+    "scale_min": 0.6892937444652517,
+    "scale_max": 1.0108493596474684
+   },
+   "pack_pro": {
+    "scale": 0.9863608831193607,
+    "grid": 1024,
+    "trials": 12,
+    "budget_exhausted": false,
+    "pack_time_s": 0.399,
+    "rotations_deg": {
+     "0.0": 1,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.08
+ },
+ "L03_floor": {
+  "before": {
+   "L03_floor": {
+    "uv_layer": "Float2",
+    "islands": 31,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 10.702200532722486,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3180082503934,
+    "texel_density_cv": 0.008460438157428633,
+    "area_stretch_mean_abs_log2": 0.0297134652567131,
+    "angle_distortion_mean_deg": 0.3323001853796473
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 30,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6509533656338313,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 504.64880915350636,
+   "texel_density_cv": 0.013196485102994144,
+   "area_stretch_mean_abs_log2": 0.03591315032621171,
+   "angle_distortion_mean_deg": 1.1594702290506356,
+   "scale": 0.9863608831193607,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 30,
+   "locked_groups": 0,
+   "trials": 12,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 1,
+    "90.0": 29
+   },
+   "pack_time_s": 0.371,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 504.64878616291855,
+    "std_px_per_m": 6.659619329605566,
+    "cv": 0.013196542847634244,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L03_floor",
+     "islands": 30,
+     "uv_area": 0.650953307314005,
+     "mean_px_per_m": 504.64878616291855,
+     "std_px_per_m": 6.659619329605566,
+     "cv": 0.013196542847634244,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L03_floor": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 4,
+      "seams_topology": 0,
+      "seams_distortion": 0,
+      "seams": 60,
+      "edges": 76,
+      "islands": 30,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 0,
+      "stretch_splits": 0,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 0.6176509176884504,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 30,
+        "seams": 60,
+        "worst_stretch": 0.025721670803846127,
+        "islands_over_threshold": 0,
+        "worst_span": 0.6176509176884504,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.025721670803846127,
+      "mean_seam_visibility_cost": 0.37737258273229063
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 30,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 30,
+      "straightened": 29,
+      "not_quads": 0,
+      "not_grid": 1,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 0.8855303973084448,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 30,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.6708197764626603,
+      "bbox_area_after": 0.6708197764626603
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 30,
+    "scaled": 30,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 511.6714732540927,
+    "texture_size": 2048,
+    "scale_min": 0.6892937444652517,
+    "scale_max": 1.0108493596474684
+   },
+   "pack_pro": {
+    "scale": 0.9863608831193607,
+    "grid": 1024,
+    "trials": 12,
+    "budget_exhausted": false,
+    "pack_time_s": 0.371,
+    "rotations_deg": {
+     "0.0": 1,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.017
+ },
+ "L04_floor": {
+  "before": {
+   "L04_floor": {
+    "uv_layer": "Float2",
+    "islands": 31,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 10.702200532722486,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3180082503934,
+    "texel_density_cv": 0.008460438157428633,
+    "area_stretch_mean_abs_log2": 0.0297134652567131,
+    "angle_distortion_mean_deg": 0.3323001853796473
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 30,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6509533656338313,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 504.64880915350636,
+   "texel_density_cv": 0.013196485102994144,
+   "area_stretch_mean_abs_log2": 0.03591315032621171,
+   "angle_distortion_mean_deg": 1.1594702290506356,
+   "scale": 0.9863608831193607,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 30,
+   "locked_groups": 0,
+   "trials": 12,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 1,
+    "90.0": 29
+   },
+   "pack_time_s": 0.407,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 504.64878616291855,
+    "std_px_per_m": 6.659619329605566,
+    "cv": 0.013196542847634244,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L04_floor",
+     "islands": 30,
+     "uv_area": 0.650953307314005,
+     "mean_px_per_m": 504.64878616291855,
+     "std_px_per_m": 6.659619329605566,
+     "cv": 0.013196542847634244,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L04_floor": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 4,
+      "seams_topology": 0,
+      "seams_distortion": 0,
+      "seams": 60,
+      "edges": 76,
+      "islands": 30,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 0,
+      "stretch_splits": 0,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 0.6176509176884504,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 30,
+        "seams": 60,
+        "worst_stretch": 0.025721670803846127,
+        "islands_over_threshold": 0,
+        "worst_span": 0.6176509176884504,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.025721670803846127,
+      "mean_seam_visibility_cost": 0.37737258273229063
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 30,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 30,
+      "straightened": 29,
+      "not_quads": 0,
+      "not_grid": 1,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 0.8855303973084448,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 30,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.6708197764626603,
+      "bbox_area_after": 0.6708197764626603
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 30,
+    "scaled": 30,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 511.6714732540927,
+    "texture_size": 2048,
+    "scale_min": 0.6892937444652517,
+    "scale_max": 1.0108493596474684
+   },
+   "pack_pro": {
+    "scale": 0.9863608831193607,
+    "grid": 1024,
+    "trials": 12,
+    "budget_exhausted": false,
+    "pack_time_s": 0.407,
+    "rotations_deg": {
+     "0.0": 1,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.091
+ },
+ "L05_floor": {
+  "before": {
+   "L05_floor": {
+    "uv_layer": "Float2",
+    "islands": 31,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 10.702200532722486,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3180082503934,
+    "texel_density_cv": 0.008460438157428633,
+    "area_stretch_mean_abs_log2": 0.0297134652567131,
+    "angle_distortion_mean_deg": 0.3323001853796473
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 30,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6509533656338313,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 504.64880915350636,
+   "texel_density_cv": 0.013196485102994144,
+   "area_stretch_mean_abs_log2": 0.03591315032621171,
+   "angle_distortion_mean_deg": 1.1594702290506356,
+   "scale": 0.9863608831193607,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 30,
+   "locked_groups": 0,
+   "trials": 12,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 1,
+    "90.0": 29
+   },
+   "pack_time_s": 0.397,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 504.64878616291855,
+    "std_px_per_m": 6.659619329605566,
+    "cv": 0.013196542847634244,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L05_floor",
+     "islands": 30,
+     "uv_area": 0.650953307314005,
+     "mean_px_per_m": 504.64878616291855,
+     "std_px_per_m": 6.659619329605566,
+     "cv": 0.013196542847634244,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L05_floor": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 4,
+      "seams_topology": 0,
+      "seams_distortion": 0,
+      "seams": 60,
+      "edges": 76,
+      "islands": 30,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 0,
+      "stretch_splits": 0,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 0.6176509176884504,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 30,
+        "seams": 60,
+        "worst_stretch": 0.025721670803846127,
+        "islands_over_threshold": 0,
+        "worst_span": 0.6176509176884504,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.025721670803846127,
+      "mean_seam_visibility_cost": 0.37737258273229063
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 30,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 30,
+      "straightened": 29,
+      "not_quads": 0,
+      "not_grid": 1,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 0.8855303973084448,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 30,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.6708197764626603,
+      "bbox_area_after": 0.6708197764626603
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 30,
+    "scaled": 30,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 511.6714732540927,
+    "texture_size": 2048,
+    "scale_min": 0.6892937444652517,
+    "scale_max": 1.0108493596474684
+   },
+   "pack_pro": {
+    "scale": 0.9863608831193607,
+    "grid": 1024,
+    "trials": 12,
+    "budget_exhausted": false,
+    "pack_time_s": 0.397,
+    "rotations_deg": {
+     "0.0": 1,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.108
+ },
+ "L06_ceiling": {
+  "before": {
+   "L06_ceiling": {
+    "uv_layer": "Float2",
+    "islands": 28,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 11.960000897645948,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3359627903621,
+    "texel_density_cv": 0.004527206686036586,
+    "area_stretch_mean_abs_log2": 0.00982844908540292,
+    "angle_distortion_mean_deg": 0.06661460412130428
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 36,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6645218505783342,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 482.33504150079756,
+   "texel_density_cv": 0.009973701319617164,
+   "area_stretch_mean_abs_log2": 0.00625921308529063,
+   "angle_distortion_mean_deg": 2.2575832845753445,
+   "scale": 1.0500366307753615,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 36,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 7,
+    "90.0": 29
+   },
+   "pack_time_s": 0.706,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 482.33505495601577,
+    "std_px_per_m": 4.810669028810098,
+    "cv": 0.009973708067411323,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L06_ceiling",
+     "islands": 36,
+     "uv_area": 0.6645218877427743,
+     "mean_px_per_m": 482.33505495601577,
+     "std_px_per_m": 4.810669028810098,
+     "cv": 0.009973708067411323,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L06_ceiling": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 72,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 1,
+      "seams": 74,
+      "edges": 76,
+      "islands": 36,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 1,
+      "stretch_splits": 1,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 1.216182211980099,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 35,
+        "seams": 73,
+        "worst_stretch": 0.33310946176105144,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6502778985785096,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 36,
+        "seams": 74,
+        "worst_stretch": 0.2567480705183611,
+        "islands_over_threshold": 0,
+        "worst_span": 1.216182211980099,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.2567480705183611,
+      "mean_seam_visibility_cost": 0.3697048557650158
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 36,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 36,
+      "straightened": 34,
+      "not_quads": 0,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 2,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 17.54669192942049,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 36,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.8077534385946696,
+      "bbox_area_after": 0.8077534385946696
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 36,
+    "scaled": 36,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 459.3735402426037,
+    "texture_size": 2048,
+    "scale_min": 0.8317602818166805,
+    "scale_max": 1.000898937807695
+   },
+   "pack_pro": {
+    "scale": 1.0500366307753615,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.706,
+    "rotations_deg": {
+     "0.0": 7,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.581
+ },
+ "L07_ceiling": {
+  "before": {
+   "L07_ceiling": {
+    "uv_layer": "Float2",
+    "islands": 28,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 11.960000897645948,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3359627903621,
+    "texel_density_cv": 0.004527206686036586,
+    "area_stretch_mean_abs_log2": 0.00982844908540292,
+    "angle_distortion_mean_deg": 0.06661460412130428
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 36,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6645218505783342,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 482.33504150079756,
+   "texel_density_cv": 0.009973701319617164,
+   "area_stretch_mean_abs_log2": 0.00625921308529063,
+   "angle_distortion_mean_deg": 2.2575832845753445,
+   "scale": 1.0500366307753615,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 36,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 7,
+    "90.0": 29
+   },
+   "pack_time_s": 0.714,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 482.33505495601577,
+    "std_px_per_m": 4.810669028810098,
+    "cv": 0.009973708067411323,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L07_ceiling",
+     "islands": 36,
+     "uv_area": 0.6645218877427743,
+     "mean_px_per_m": 482.33505495601577,
+     "std_px_per_m": 4.810669028810098,
+     "cv": 0.009973708067411323,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L07_ceiling": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 72,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 1,
+      "seams": 74,
+      "edges": 76,
+      "islands": 36,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 1,
+      "stretch_splits": 1,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 1.216182211980099,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 35,
+        "seams": 73,
+        "worst_stretch": 0.33310946176105144,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6502778985785096,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 36,
+        "seams": 74,
+        "worst_stretch": 0.2567480705183611,
+        "islands_over_threshold": 0,
+        "worst_span": 1.216182211980099,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.2567480705183611,
+      "mean_seam_visibility_cost": 0.3697048557650158
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 36,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 36,
+      "straightened": 34,
+      "not_quads": 0,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 2,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 17.54669192942049,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 36,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.8077534385946696,
+      "bbox_area_after": 0.8077534385946696
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 36,
+    "scaled": 36,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 459.3735402426037,
+    "texture_size": 2048,
+    "scale_min": 0.8317602818166805,
+    "scale_max": 1.000898937807695
+   },
+   "pack_pro": {
+    "scale": 1.0500366307753615,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.714,
+    "rotations_deg": {
+     "0.0": 7,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.539
+ },
+ "L08_ceiling": {
+  "before": {
+   "L08_ceiling": {
+    "uv_layer": "Float2",
+    "islands": 28,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 11.960000897645948,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3359627903621,
+    "texel_density_cv": 0.004527206686036586,
+    "area_stretch_mean_abs_log2": 0.00982844908540292,
+    "angle_distortion_mean_deg": 0.06661460412130428
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 36,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6645218505783342,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 482.33504150079756,
+   "texel_density_cv": 0.009973701319617164,
+   "area_stretch_mean_abs_log2": 0.00625921308529063,
+   "angle_distortion_mean_deg": 2.2575832845753445,
+   "scale": 1.0500366307753615,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 36,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 7,
+    "90.0": 29
+   },
+   "pack_time_s": 0.735,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 482.33505495601577,
+    "std_px_per_m": 4.810669028810098,
+    "cv": 0.009973708067411323,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L08_ceiling",
+     "islands": 36,
+     "uv_area": 0.6645218877427743,
+     "mean_px_per_m": 482.33505495601577,
+     "std_px_per_m": 4.810669028810098,
+     "cv": 0.009973708067411323,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L08_ceiling": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 72,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 1,
+      "seams": 74,
+      "edges": 76,
+      "islands": 36,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 1,
+      "stretch_splits": 1,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 1.216182211980099,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 35,
+        "seams": 73,
+        "worst_stretch": 0.33310946176105144,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6502778985785096,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 36,
+        "seams": 74,
+        "worst_stretch": 0.2567480705183611,
+        "islands_over_threshold": 0,
+        "worst_span": 1.216182211980099,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.2567480705183611,
+      "mean_seam_visibility_cost": 0.3697048557650158
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 36,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 36,
+      "straightened": 34,
+      "not_quads": 0,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 2,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 17.54669192942049,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 36,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.8077534385946696,
+      "bbox_area_after": 0.8077534385946696
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 36,
+    "scaled": 36,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 459.3735402426037,
+    "texture_size": 2048,
+    "scale_min": 0.8317602818166805,
+    "scale_max": 1.000898937807695
+   },
+   "pack_pro": {
+    "scale": 1.0500366307753615,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.735,
+    "rotations_deg": {
+     "0.0": 7,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.66
+ },
+ "L09_ceiling": {
+  "before": {
+   "L09_ceiling": {
+    "uv_layer": "Float2",
+    "islands": 28,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 11.960000727176634,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3359482184044,
+    "texel_density_cv": 0.004527205439485092,
+    "area_stretch_mean_abs_log2": 0.00982835217291829,
+    "angle_distortion_mean_deg": 0.06661518188051353
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 36,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6645218505783342,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 482.33504150079756,
+   "texel_density_cv": 0.009973701319617164,
+   "area_stretch_mean_abs_log2": 0.00625921308529063,
+   "angle_distortion_mean_deg": 2.2575832845753445,
+   "scale": 1.0500366307753615,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 36,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 7,
+    "90.0": 29
+   },
+   "pack_time_s": 0.774,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 482.33505495601577,
+    "std_px_per_m": 4.810669028810098,
+    "cv": 0.009973708067411323,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L09_ceiling",
+     "islands": 36,
+     "uv_area": 0.6645218877427743,
+     "mean_px_per_m": 482.33505495601577,
+     "std_px_per_m": 4.810669028810098,
+     "cv": 0.009973708067411323,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L09_ceiling": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 72,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 1,
+      "seams": 74,
+      "edges": 76,
+      "islands": 36,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 1,
+      "stretch_splits": 1,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 1.216182211980099,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 35,
+        "seams": 73,
+        "worst_stretch": 0.33310946176105144,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6502778985785096,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 36,
+        "seams": 74,
+        "worst_stretch": 0.2567480705183611,
+        "islands_over_threshold": 0,
+        "worst_span": 1.216182211980099,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.2567480705183611,
+      "mean_seam_visibility_cost": 0.3697048557650158
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 36,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 36,
+      "straightened": 34,
+      "not_quads": 0,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 2,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 17.54669192942049,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 36,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.8077534385946696,
+      "bbox_area_after": 0.8077534385946696
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 36,
+    "scaled": 36,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 459.3735402426037,
+    "texture_size": 2048,
+    "scale_min": 0.8317602818166805,
+    "scale_max": 1.000898937807695
+   },
+   "pack_pro": {
+    "scale": 1.0500366307753615,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.774,
+    "rotations_deg": {
+     "0.0": 7,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.705
+ },
+ "L10_ceiling": {
+  "before": {
+   "L10_ceiling": {
+    "uv_layer": "Float2",
+    "islands": 28,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 11.960000727176634,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1024.0,
+    "texel_density_mean_px_per_m": 2046.3359482184044,
+    "texel_density_cv": 0.004527205439485092,
+    "area_stretch_mean_abs_log2": 0.00982835217291829,
+    "angle_distortion_mean_deg": 0.06661518188051353
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 36,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6645218505783342,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 482.33504150079756,
+   "texel_density_cv": 0.009973701319617164,
+   "area_stretch_mean_abs_log2": 0.00625921308529063,
+   "angle_distortion_mean_deg": 2.2575832845753445,
+   "scale": 1.0500366307753615,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 36,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 7,
+    "90.0": 29
+   },
+   "pack_time_s": 0.722,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 482.33505495601577,
+    "std_px_per_m": 4.810669028810098,
+    "cv": 0.009973708067411323,
+    "faces_measured": 38
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L10_ceiling",
+     "islands": 36,
+     "uv_area": 0.6645218877427743,
+     "mean_px_per_m": 482.33505495601577,
+     "std_px_per_m": 4.810669028810098,
+     "cv": 0.009973708067411323,
+     "faces_measured": 38
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L10_ceiling": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 72,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 1,
+      "seams": 74,
+      "edges": 76,
+      "islands": 36,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 1,
+      "stretch_splits": 1,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 1.216182211980099,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 35,
+        "seams": 73,
+        "worst_stretch": 0.33310946176105144,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6502778985785096,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 36,
+        "seams": 74,
+        "worst_stretch": 0.2567480705183611,
+        "islands_over_threshold": 0,
+        "worst_span": 1.216182211980099,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.2567480705183611,
+      "mean_seam_visibility_cost": 0.3697048557650158
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 36,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 36,
+      "straightened": 34,
+      "not_quads": 0,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 2,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 17.54669192942049,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 36,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.8077534385946696,
+      "bbox_area_after": 0.8077534385946696
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 36,
+    "scaled": 36,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 459.3735402426037,
+    "texture_size": 2048,
+    "scale_min": 0.8317602818166805,
+    "scale_max": 1.000898937807695
+   },
+   "pack_pro": {
+    "scale": 1.0500366307753615,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.722,
+    "rotations_deg": {
+     "0.0": 7,
+     "90.0": 29
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.654
+ },
+ "L11_corner_inner": {
+  "before": {
+   "L11_corner_inner": {
+    "uv_layer": "Float2",
+    "islands": 39,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 27.89440079030991,
+    "padding_px_min": null,
+    "padding_at_least_px": 16.0,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2037.972794078421,
+    "texel_density_cv": 0.027656579979580685,
+    "area_stretch_mean_abs_log2": 0.23053063291510845,
+    "angle_distortion_mean_deg": 1.702596328019814
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 41,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.710751749898109,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 324.65567275975917,
+   "texel_density_cv": 0.06935056142351327,
+   "area_stretch_mean_abs_log2": 0.4726748848974682,
+   "angle_distortion_mean_deg": 7.341637299969222,
+   "scale": 1.0645873276820705,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 41,
+   "locked_groups": 0,
+   "trials": 12,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 5,
+    "90.0": 35,
+    "270.0": 1
+   },
+   "pack_time_s": 0.741,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 324.6556954954378,
+    "std_px_per_m": 22.515067359351974,
+    "cv": 0.0693506002566598,
+    "faces_measured": 81
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L11_corner_inner",
+     "islands": 41,
+     "uv_area": 0.7107518532561155,
+     "mean_px_per_m": 324.6556954954378,
+     "std_px_per_m": 22.515067359351974,
+     "cv": 0.0693506002566598,
+     "faces_measured": 81
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L11_corner_inner": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 72,
+      "dangling_sharp_seams_dropped": 3,
+      "seams_topology": 6,
+      "seams_distortion": 13,
+      "seams": 91,
+      "edges": 157,
+      "islands": 41,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 1,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 2,
+      "stretch_splits": 2,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 0.7965765071766416,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 37,
+        "seams": 78,
+        "worst_stretch": 1.421898560171682,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6078355569846048,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 40,
+        "seams": 85,
+        "worst_stretch": 0.60289705760738,
+        "islands_over_threshold": 1,
+        "worst_span": 1.1237559187757888,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 41,
+        "seams": 91,
+        "worst_stretch": 0.16612778546694174,
+        "islands_over_threshold": 0,
+        "worst_span": 0.7965765071766416,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.16612778546694174,
+      "mean_seam_visibility_cost": 0.3995426281950172
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 41,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 41,
+      "straightened": 38,
+      "not_quads": 3,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 20.65286388748727,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 41,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7876859164725096,
+      "bbox_area_after": 0.7876859164725096
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 41,
+    "scaled": 41,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 305.6916678290104,
+    "texture_size": 2048,
+    "scale_min": 0.5914546327469418,
+    "scale_max": 1.0206714389446538
+   },
+   "pack_pro": {
+    "scale": 1.0645873276820705,
+    "grid": 1024,
+    "trials": 12,
+    "budget_exhausted": false,
+    "pack_time_s": 0.741,
+    "rotations_deg": {
+     "0.0": 5,
+     "90.0": 35,
+     "270.0": 1
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.461
+ },
+ "L12_wall": {
+  "before": {
+   "L12_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.455440242824537,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533530524082,
+    "texel_density_cv": 0.029386736740608658,
+    "area_stretch_mean_abs_log2": 0.14993826028181634,
+    "angle_distortion_mean_deg": 1.1086562642145754
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 81,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.7038532599182304,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 420.25378924846365,
+   "texel_density_cv": 0.07379252359767334,
+   "area_stretch_mean_abs_log2": 0.10797262084583391,
+   "angle_distortion_mean_deg": 1.2634586401972019,
+   "scale": 1.1310747314479894,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 81,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 15,
+    "90.0": 63,
+    "180.0": 2,
+    "270.0": 1
+   },
+   "pack_time_s": 1.143,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 420.25375401722323,
+    "std_px_per_m": 31.01159285708195,
+    "cv": 0.07379254215016721,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L12_wall",
+     "islands": 81,
+     "uv_area": 0.7038531438223871,
+     "mean_px_per_m": 420.25375401722323,
+     "std_px_per_m": 31.01159285708195,
+     "cv": 0.07379254215016721,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L12_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 183,
+      "seams": 280,
+      "edges": 504,
+      "islands": 81,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 18,
+      "stretch_splits": 18,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 1.1624915131832385,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.4945125803673667,
+        "islands_over_threshold": 1,
+        "worst_span": 1.5841990641965447,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 123,
+        "worst_stretch": 0.41247494424833014,
+        "islands_over_threshold": 2,
+        "worst_span": 0.8537077711139444,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 157,
+        "worst_stretch": 0.576193147121195,
+        "islands_over_threshold": 3,
+        "worst_span": 1.0968727276203687,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 56,
+        "seams": 198,
+        "worst_stretch": 0.5584431780785202,
+        "islands_over_threshold": 3,
+        "worst_span": 1.053044541338964,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 63,
+        "seams": 238,
+        "worst_stretch": 0.5888818660809239,
+        "islands_over_threshold": 5,
+        "worst_span": 1.0917339604980159,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 74,
+        "seams": 271,
+        "worst_stretch": 0.8055493472195131,
+        "islands_over_threshold": 4,
+        "worst_span": 1.1624912921084245,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 6,
+        "islands": 81,
+        "seams": 280,
+        "worst_stretch": 0.6913650258359221,
+        "islands_over_threshold": 1,
+        "worst_span": 1.1624915131832385,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6913650258359221,
+      "mean_seam_visibility_cost": 0.5909222307706928
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 81,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 81,
+      "straightened": 74,
+      "not_quads": 7,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.868632364666496,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 81,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.9029535278128255,
+      "bbox_area_after": 0.9029535278128255
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 81,
+    "scaled": 81,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 372.56283869507234,
+    "texture_size": 2048,
+    "scale_min": 0.4712823310556111,
+    "scale_max": 1.0380371904050647
+   },
+   "pack_pro": {
+    "scale": 1.1310747314479894,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 1.143,
+    "rotations_deg": {
+     "0.0": 15,
+     "90.0": 63,
+     "180.0": 2,
+     "270.0": 1
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.353
+ },
+ "L13_wall": {
+  "before": {
+   "L13_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.455440574941626,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533738864703,
+    "texel_density_cv": 0.029386738385019987,
+    "area_stretch_mean_abs_log2": 0.14993845025079197,
+    "angle_distortion_mean_deg": 1.1086562626562504
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 86,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6612041139615132,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 407.0475942405631,
+   "texel_density_cv": 0.0824841700139815,
+   "area_stretch_mean_abs_log2": 0.10025492324825155,
+   "angle_distortion_mean_deg": 1.0035485760945368,
+   "scale": 1.1062089812724216,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 86,
+   "locked_groups": 0,
+   "trials": 9,
+   "budget_exhausted": false,
+   "order_used": 1,
+   "rotations_deg": {
+    "0.0": 44,
+    "90.0": 40,
+    "180.0": 2
+   },
+   "pack_time_s": 1.356,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 407.0476163694768,
+    "std_px_per_m": 33.575018332261216,
+    "cv": 0.08248425241184854,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L13_wall",
+     "islands": 86,
+     "uv_area": 0.6612041947805383,
+     "mean_px_per_m": 407.0476163694768,
+     "std_px_per_m": 33.575018332261216,
+     "cv": 0.08248425241184854,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L13_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 197,
+      "seams": 294,
+      "edges": 504,
+      "islands": 86,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 23,
+      "stretch_splits": 22,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 1.2145145589776616,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.4945125803673662,
+        "islands_over_threshold": 1,
+        "worst_span": 1.5841990644918915,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 118,
+        "worst_stretch": 0.5038022800186617,
+        "islands_over_threshold": 2,
+        "worst_span": 1.3693636515992307,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 151,
+        "worst_stretch": 0.547526176976516,
+        "islands_over_threshold": 3,
+        "worst_span": 0.9916860693234529,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 55,
+        "seams": 189,
+        "worst_stretch": 1.1656675561180938,
+        "islands_over_threshold": 5,
+        "worst_span": 1.1098737449009228,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 62,
+        "seams": 234,
+        "worst_stretch": 0.6800782658218484,
+        "islands_over_threshold": 6,
+        "worst_span": 1.1573665608141062,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 76,
+        "seams": 272,
+        "worst_stretch": 0.7669579882396236,
+        "islands_over_threshold": 5,
+        "worst_span": 1.2748266507907047,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 6,
+        "islands": 86,
+        "seams": 294,
+        "worst_stretch": 0.6981668778562904,
+        "islands_over_threshold": 4,
+        "worst_span": 1.2145145589776616,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6981668778562904,
+      "mean_seam_visibility_cost": 0.5985271459257824
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 86,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 86,
+      "straightened": 79,
+      "not_quads": 7,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.94207564441016,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 86,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.8245595252376364,
+      "bbox_area_after": 0.8245595252376364
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 86,
+    "scaled": 86,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 369.21592677583055,
+    "texture_size": 2048,
+    "scale_min": 0.4770489619606554,
+    "scale_max": 1.041337780244865
+   },
+   "pack_pro": {
+    "scale": 1.1062089812724216,
+    "grid": 1024,
+    "trials": 9,
+    "budget_exhausted": false,
+    "pack_time_s": 1.356,
+    "rotations_deg": {
+     "0.0": 44,
+     "90.0": 40,
+     "180.0": 2
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.557
+ },
+ "L14_wall": {
+  "before": {
+   "L14_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.455440242824537,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533530524082,
+    "texel_density_cv": 0.029386736740608828,
+    "area_stretch_mean_abs_log2": 0.1499382602818171,
+    "angle_distortion_mean_deg": 1.1086562642146618
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 81,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.7038532599182304,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 420.2537892484636,
+   "texel_density_cv": 0.07379252359767334,
+   "area_stretch_mean_abs_log2": 0.1079726208458333,
+   "angle_distortion_mean_deg": 1.2634586401972672,
+   "scale": 1.1310747314479899,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 81,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 15,
+    "90.0": 63,
+    "180.0": 2,
+    "270.0": 1
+   },
+   "pack_time_s": 1.14,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 420.2537540172233,
+    "std_px_per_m": 31.011592857081965,
+    "cv": 0.07379254215016724,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L14_wall",
+     "islands": 81,
+     "uv_area": 0.7038531438223876,
+     "mean_px_per_m": 420.2537540172233,
+     "std_px_per_m": 31.011592857081965,
+     "cv": 0.07379254215016724,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L14_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 183,
+      "seams": 280,
+      "edges": 504,
+      "islands": 81,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 18,
+      "stretch_splits": 18,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 1.1624915131832387,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.49451258036736684,
+        "islands_over_threshold": 1,
+        "worst_span": 1.5841990641965447,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 123,
+        "worst_stretch": 0.4124749442483293,
+        "islands_over_threshold": 2,
+        "worst_span": 0.8537077711139446,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 157,
+        "worst_stretch": 0.576193147121196,
+        "islands_over_threshold": 3,
+        "worst_span": 1.0968727276203687,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 56,
+        "seams": 198,
+        "worst_stretch": 0.5584431780785224,
+        "islands_over_threshold": 3,
+        "worst_span": 1.0530445413389646,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 63,
+        "seams": 238,
+        "worst_stretch": 0.5888818660809161,
+        "islands_over_threshold": 5,
+        "worst_span": 1.091733960498016,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 74,
+        "seams": 271,
+        "worst_stretch": 0.8055493472195131,
+        "islands_over_threshold": 4,
+        "worst_span": 1.1624912921084247,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 6,
+        "islands": 81,
+        "seams": 280,
+        "worst_stretch": 0.6913650258359215,
+        "islands_over_threshold": 1,
+        "worst_span": 1.1624915131832387,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6913650258359215,
+      "mean_seam_visibility_cost": 0.5909222307706928
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 81,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 81,
+      "straightened": 74,
+      "not_quads": 7,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.868632364666496,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 81,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.9029535278128255,
+      "bbox_area_after": 0.9029535278128255
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 81,
+    "scaled": 81,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 372.56283869507234,
+    "texture_size": 2048,
+    "scale_min": 0.4712823310556111,
+    "scale_max": 1.0380371904050647
+   },
+   "pack_pro": {
+    "scale": 1.1310747314479899,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 1.14,
+    "rotations_deg": {
+     "0.0": 15,
+     "90.0": 63,
+     "180.0": 2,
+     "270.0": 1
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.359
+ },
+ "L15_wall": {
+  "before": {
+   "L15_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.45544057494164,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533738864714,
+    "texel_density_cv": 0.02938673838502172,
+    "area_stretch_mean_abs_log2": 0.14993845025079075,
+    "angle_distortion_mean_deg": 1.1086562621973652
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 86,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6612041139615132,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 407.047594240563,
+   "texel_density_cv": 0.08248417001398356,
+   "area_stretch_mean_abs_log2": 0.10025492387236627,
+   "angle_distortion_mean_deg": 1.003548576094589,
+   "scale": 1.1062089812724218,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 86,
+   "locked_groups": 0,
+   "trials": 9,
+   "budget_exhausted": false,
+   "order_used": 1,
+   "rotations_deg": {
+    "0.0": 44,
+    "90.0": 40,
+    "180.0": 2
+   },
+   "pack_time_s": 1.327,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 407.04761636947694,
+    "std_px_per_m": 33.57501833226129,
+    "cv": 0.08248425241184869,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L15_wall",
+     "islands": 86,
+     "uv_area": 0.6612041947805385,
+     "mean_px_per_m": 407.04761636947694,
+     "std_px_per_m": 33.57501833226129,
+     "cv": 0.08248425241184869,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L15_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 197,
+      "seams": 294,
+      "edges": 504,
+      "islands": 86,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 23,
+      "stretch_splits": 22,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 1.2145145589776616,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.49451258036736606,
+        "islands_over_threshold": 1,
+        "worst_span": 1.5841990644918915,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 118,
+        "worst_stretch": 0.5038022800186617,
+        "islands_over_threshold": 2,
+        "worst_span": 1.3693636515992307,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 151,
+        "worst_stretch": 0.5475261769765161,
+        "islands_over_threshold": 3,
+        "worst_span": 0.9916860693234529,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 55,
+        "seams": 189,
+        "worst_stretch": 1.1656675561180938,
+        "islands_over_threshold": 5,
+        "worst_span": 1.109873744900923,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 62,
+        "seams": 234,
+        "worst_stretch": 0.6800782658218484,
+        "islands_over_threshold": 6,
+        "worst_span": 1.1573665608141068,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 76,
+        "seams": 272,
+        "worst_stretch": 0.7669579882396239,
+        "islands_over_threshold": 5,
+        "worst_span": 1.2748266507907058,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 6,
+        "islands": 86,
+        "seams": 294,
+        "worst_stretch": 0.6981668778562904,
+        "islands_over_threshold": 4,
+        "worst_span": 1.2145145589776616,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6981668778562904,
+      "mean_seam_visibility_cost": 0.5985271459257824
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 86,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 86,
+      "straightened": 79,
+      "not_quads": 7,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.94207564441016,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 86,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.8245595252376361,
+      "bbox_area_after": 0.8245595252376361
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 86,
+    "scaled": 86,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 369.2159267758305,
+    "texture_size": 2048,
+    "scale_min": 0.4770489619606553,
+    "scale_max": 1.0413377802448647
+   },
+   "pack_pro": {
+    "scale": 1.1062089812724218,
+    "grid": 1024,
+    "trials": 9,
+    "budget_exhausted": false,
+    "pack_time_s": 1.327,
+    "rotations_deg": {
+     "0.0": 44,
+     "90.0": 40,
+     "180.0": 2
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.559
+ },
+ "L16_wall": {
+  "before": {
+   "L16_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.455440574941626,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533738864678,
+    "texel_density_cv": 0.02938673838501997,
+    "area_stretch_mean_abs_log2": 0.14993845025079125,
+    "angle_distortion_mean_deg": 1.1086562626562568
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 97,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.7351997734573463,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 5.333333492279053,
+   "texel_density_mean_px_per_m": 430.6744382864181,
+   "texel_density_cv": 0.003953042509791409,
+   "area_stretch_mean_abs_log2": 0.02324424272079499,
+   "angle_distortion_mean_deg": 0.380853015783774,
+   "scale": 1.203526133688879,
+   "grid": 768,
+   "search_grid": 384,
+   "cell_px": 2.6666666666666665,
+   "margin_cells": 3,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 97,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 26,
+    "90.0": 67,
+    "180.0": 1,
+    "270.0": 3
+   },
+   "pack_time_s": 0.964,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 430.6744386080137,
+    "std_px_per_m": 1.702466460113994,
+    "cv": 0.003953024158147276,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L16_wall",
+     "islands": 97,
+     "uv_area": 0.7351997744486635,
+     "mean_px_per_m": 430.6744386080137,
+     "std_px_per_m": 1.702466460113994,
+     "cv": 0.003953024158147276,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L16_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 216,
+      "seams": 313,
+      "edges": 504,
+      "islands": 97,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 28,
+      "stretch_splits": 27,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 0.9585271474366889,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.4945125803673668,
+        "islands_over_threshold": 1,
+        "worst_span": 1.5841990644918913,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 123,
+        "worst_stretch": 0.580928686104836,
+        "islands_over_threshold": 2,
+        "worst_span": 1.3258458582380623,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 158,
+        "worst_stretch": 0.6052033973949518,
+        "islands_over_threshold": 3,
+        "worst_span": 1.0057669387370844,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 57,
+        "seams": 202,
+        "worst_stretch": 0.5523297063975051,
+        "islands_over_threshold": 6,
+        "worst_span": 1.1768131868152516,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 68,
+        "seams": 254,
+        "worst_stretch": 0.691075150105362,
+        "islands_over_threshold": 8,
+        "worst_span": 1.2107503783849698,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 86,
+        "seams": 295,
+        "worst_stretch": 0.7049888927220451,
+        "islands_over_threshold": 7,
+        "worst_span": 1.321395304857787,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 6,
+        "islands": 97,
+        "seams": 313,
+        "worst_stretch": 0.6975145661156756,
+        "islands_over_threshold": 5,
+        "worst_span": 0.9585271474366889,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6975145661156756,
+      "mean_seam_visibility_cost": 0.6367242227826236
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 97,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 97,
+      "straightened": 89,
+      "not_quads": 8,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.94206194904272,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 97,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7889401044111378,
+      "bbox_area_after": 0.7889401044111378
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 97,
+    "scaled": 97,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 357.8466569897719,
+    "texture_size": 2048,
+    "scale_min": 0.474617289049188,
+    "scale_max": 1.037474035492857
+   },
+   "pack_pro": {
+    "scale": 1.203526133688879,
+    "grid": 768,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.964,
+    "rotations_deg": {
+     "0.0": 26,
+     "90.0": 67,
+     "180.0": 1,
+     "270.0": 3
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.248
+ },
+ "L17_wall": {
+  "before": {
+   "L17_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.455440242824537,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533530524089,
+    "texel_density_cv": 0.0293867367406088,
+    "area_stretch_mean_abs_log2": 0.14993826028181695,
+    "angle_distortion_mean_deg": 1.1086562642145412
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 83,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6688000463675994,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 409.27699815351184,
+   "texel_density_cv": 0.08547259764260073,
+   "area_stretch_mean_abs_log2": 0.11334055230179424,
+   "angle_distortion_mean_deg": 1.4298840052364679,
+   "scale": 1.1203847366191584,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 83,
+   "locked_groups": 0,
+   "trials": 9,
+   "budget_exhausted": false,
+   "order_used": 1,
+   "rotations_deg": {
+    "0.0": 44,
+    "90.0": 37,
+    "180.0": 2
+   },
+   "pack_time_s": 1.275,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 409.27699728813354,
+    "std_px_per_m": 34.9819794871284,
+    "cv": 0.08547262543196599,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L17_wall",
+     "islands": 83,
+     "uv_area": 0.6688000466934328,
+     "mean_px_per_m": 409.27699728813354,
+     "std_px_per_m": 34.9819794871284,
+     "cv": 0.08547262543196599,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L17_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 178,
+      "seams": 275,
+      "edges": 504,
+      "islands": 83,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 22,
+      "stretch_splits": 21,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 1.2137440492855653,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.49451258036736845,
+        "islands_over_threshold": 1,
+        "worst_span": 1.584199064196544,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 118,
+        "worst_stretch": 0.5038022800186622,
+        "islands_over_threshold": 2,
+        "worst_span": 1.369363651343936,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 152,
+        "worst_stretch": 0.5475261519399467,
+        "islands_over_threshold": 3,
+        "worst_span": 1.0325999479811974,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 55,
+        "seams": 187,
+        "worst_stretch": 1.1656701435249097,
+        "islands_over_threshold": 5,
+        "worst_span": 1.14452057169623,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 61,
+        "seams": 230,
+        "worst_stretch": 0.7085694790107209,
+        "islands_over_threshold": 6,
+        "worst_span": 1.1871801517339482,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 75,
+        "seams": 267,
+        "worst_stretch": 0.7669557690898096,
+        "islands_over_threshold": 4,
+        "worst_span": 1.2748266833485762,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 6,
+        "islands": 83,
+        "seams": 275,
+        "worst_stretch": 0.6964635871056645,
+        "islands_over_threshold": 3,
+        "worst_span": 1.2137440492855653,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6964635871056645,
+      "mean_seam_visibility_cost": 0.5747103377117754
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 83,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 83,
+      "straightened": 78,
+      "not_quads": 5,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.942002345031916,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 83,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7826729534174702,
+      "bbox_area_after": 0.7826729534174702
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 83,
+    "scaled": 83,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 366.63233989848004,
+    "texture_size": 2048,
+    "scale_min": 0.477337507068654,
+    "scale_max": 1.041963451092445
+   },
+   "pack_pro": {
+    "scale": 1.1203847366191584,
+    "grid": 1024,
+    "trials": 9,
+    "budget_exhausted": false,
+    "pack_time_s": 1.275,
+    "rotations_deg": {
+     "0.0": 44,
+     "90.0": 37,
+     "180.0": 2
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.481
+ },
+ "L18_wall": {
+  "before": {
+   "L18_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.455440574941626,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533738864678,
+    "texel_density_cv": 0.02938673838501987,
+    "area_stretch_mean_abs_log2": 0.1499384502507908,
+    "angle_distortion_mean_deg": 1.1086562626562642
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 97,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.7351997734573463,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 5.333333492279053,
+   "texel_density_mean_px_per_m": 430.67443828641797,
+   "texel_density_cv": 0.0039530425097914065,
+   "area_stretch_mean_abs_log2": 0.023244242720794863,
+   "angle_distortion_mean_deg": 0.38085301578377456,
+   "scale": 1.2035261335458634,
+   "grid": 768,
+   "search_grid": 384,
+   "cell_px": 2.6666666666666665,
+   "margin_cells": 3,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 97,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 26,
+    "90.0": 67,
+    "180.0": 1,
+    "270.0": 3
+   },
+   "pack_time_s": 0.948,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 430.6744386080135,
+    "std_px_per_m": 1.7024664601139614,
+    "cv": 0.003953024158147202,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L18_wall",
+     "islands": 97,
+     "uv_area": 0.7351997744486628,
+     "mean_px_per_m": 430.6744386080135,
+     "std_px_per_m": 1.7024664601139614,
+     "cv": 0.003953024158147202,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L18_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 216,
+      "seams": 313,
+      "edges": 504,
+      "islands": 97,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 28,
+      "stretch_splits": 27,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 0.9585271474366889,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.4945125803673668,
+        "islands_over_threshold": 1,
+        "worst_span": 1.5841990644918913,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 123,
+        "worst_stretch": 0.5809286861048361,
+        "islands_over_threshold": 2,
+        "worst_span": 1.3258458582380623,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 158,
+        "worst_stretch": 0.6052033973949518,
+        "islands_over_threshold": 3,
+        "worst_span": 1.0057669387370844,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 57,
+        "seams": 202,
+        "worst_stretch": 0.5523297063975048,
+        "islands_over_threshold": 6,
+        "worst_span": 1.1768131868152516,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 68,
+        "seams": 254,
+        "worst_stretch": 0.691075150105362,
+        "islands_over_threshold": 8,
+        "worst_span": 1.2107503783849698,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 86,
+        "seams": 295,
+        "worst_stretch": 0.7049888927220452,
+        "islands_over_threshold": 7,
+        "worst_span": 1.321395304857787,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 6,
+        "islands": 97,
+        "seams": 313,
+        "worst_stretch": 0.6975145661156753,
+        "islands_over_threshold": 5,
+        "worst_span": 0.9585271474366889,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6975145661156753,
+      "mean_seam_visibility_cost": 0.6367242227826236
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 97,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 97,
+      "straightened": 89,
+      "not_quads": 8,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.94206194904272,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 97,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7889401045317667,
+      "bbox_area_after": 0.7889401045317667
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 97,
+    "scaled": 97,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 357.8466570322949,
+    "texture_size": 2048,
+    "scale_min": 0.47461728910558687,
+    "scale_max": 1.0374740356161403
+   },
+   "pack_pro": {
+    "scale": 1.2035261335458634,
+    "grid": 768,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.948,
+    "rotations_deg": {
+     "0.0": 26,
+     "90.0": 67,
+     "180.0": 1,
+     "270.0": 3
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.202
+ },
+ "L19_wall": {
+  "before": {
+   "L19_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.455440242824537,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533530524089,
+    "texel_density_cv": 0.0293867367406088,
+    "area_stretch_mean_abs_log2": 0.14993826028181695,
+    "angle_distortion_mean_deg": 1.1086562642145412
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 83,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.6688000463675994,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 409.27699815351184,
+   "texel_density_cv": 0.08547259764260073,
+   "area_stretch_mean_abs_log2": 0.11334055230179424,
+   "angle_distortion_mean_deg": 1.4298840052364679,
+   "scale": 1.1203847366191584,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 83,
+   "locked_groups": 0,
+   "trials": 9,
+   "budget_exhausted": false,
+   "order_used": 1,
+   "rotations_deg": {
+    "0.0": 44,
+    "90.0": 37,
+    "180.0": 2
+   },
+   "pack_time_s": 1.277,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 409.27699728813354,
+    "std_px_per_m": 34.9819794871284,
+    "cv": 0.08547262543196599,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L19_wall",
+     "islands": 83,
+     "uv_area": 0.6688000466934328,
+     "mean_px_per_m": 409.27699728813354,
+     "std_px_per_m": 34.9819794871284,
+     "cv": 0.08547262543196599,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L19_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 178,
+      "seams": 275,
+      "edges": 504,
+      "islands": 83,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 22,
+      "stretch_splits": 21,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 1.2137440492855653,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.49451258036736845,
+        "islands_over_threshold": 1,
+        "worst_span": 1.584199064196544,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 118,
+        "worst_stretch": 0.5038022800186622,
+        "islands_over_threshold": 2,
+        "worst_span": 1.369363651343936,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 152,
+        "worst_stretch": 0.5475261519399467,
+        "islands_over_threshold": 3,
+        "worst_span": 1.0325999479811974,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 55,
+        "seams": 187,
+        "worst_stretch": 1.1656701435249097,
+        "islands_over_threshold": 5,
+        "worst_span": 1.14452057169623,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 61,
+        "seams": 230,
+        "worst_stretch": 0.7085694790107209,
+        "islands_over_threshold": 6,
+        "worst_span": 1.1871801517339482,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 75,
+        "seams": 267,
+        "worst_stretch": 0.7669557690898096,
+        "islands_over_threshold": 4,
+        "worst_span": 1.2748266833485762,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 6,
+        "islands": 83,
+        "seams": 275,
+        "worst_stretch": 0.6964635871056645,
+        "islands_over_threshold": 3,
+        "worst_span": 1.2137440492855653,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6964635871056645,
+      "mean_seam_visibility_cost": 0.5747103377117754
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 83,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 83,
+      "straightened": 78,
+      "not_quads": 5,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.942002345031916,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 83,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7826729534174702,
+      "bbox_area_after": 0.7826729534174702
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 83,
+    "scaled": 83,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 366.63233989848004,
+    "texture_size": 2048,
+    "scale_min": 0.477337507068654,
+    "scale_max": 1.041963451092445
+   },
+   "pack_pro": {
+    "scale": 1.1203847366191584,
+    "grid": 1024,
+    "trials": 9,
+    "budget_exhausted": false,
+    "pack_time_s": 1.277,
+    "rotations_deg": {
+     "0.0": 44,
+     "90.0": 37,
+     "180.0": 2
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.525
+ },
+ "L20_wall": {
+  "before": {
+   "L20_wall": {
+    "uv_layer": "Float2",
+    "islands": 52,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 16.455440574941626,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2036.6533738864678,
+    "texel_density_cv": 0.029386738385020185,
+    "area_stretch_mean_abs_log2": 0.1499384502507918,
+    "angle_distortion_mean_deg": 1.1086562626563004
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 98,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.7351997703286453,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 5.333333492279053,
+   "texel_density_mean_px_per_m": 430.6744373739721,
+   "texel_density_cv": 0.003953040196186568,
+   "area_stretch_mean_abs_log2": 0.023243815359738244,
+   "angle_distortion_mean_deg": 0.3808496708296705,
+   "scale": 1.203527787321645,
+   "grid": 768,
+   "search_grid": 384,
+   "cell_px": 2.6666666666666665,
+   "margin_cells": 3,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 98,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 27,
+    "90.0": 67,
+    "180.0": 1,
+    "270.0": 3
+   },
+   "pack_time_s": 1.008,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 430.6744385934426,
+    "std_px_per_m": 1.702470146052217,
+    "cv": 0.003953032716806654,
+    "faces_measured": 254
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L20_wall",
+     "islands": 98,
+     "uv_area": 0.7351997744486618,
+     "mean_px_per_m": 430.6744385934426,
+     "std_px_per_m": 1.702470146052217,
+     "cv": 0.003953032716806654,
+     "faces_measured": 254
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L20_wall": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 96,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 1,
+      "seams_distortion": 217,
+      "seams": 314,
+      "edges": 504,
+      "islands": 98,
+      "topology_cuts": {
+       "loop_connections": 1,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 28,
+      "stretch_splits": 27,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 0.9585273587760778,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 47,
+        "seams": 97,
+        "worst_stretch": 0.49451258036736556,
+        "islands_over_threshold": 1,
+        "worst_span": 1.5841990644918917,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 48,
+        "seams": 123,
+        "worst_stretch": 0.5809286861048352,
+        "islands_over_threshold": 2,
+        "worst_span": 1.3258458582380621,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 50,
+        "seams": 158,
+        "worst_stretch": 0.6052033973949518,
+        "islands_over_threshold": 3,
+        "worst_span": 1.0057669387370844,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 57,
+        "seams": 202,
+        "worst_stretch": 0.5523297063975048,
+        "islands_over_threshold": 6,
+        "worst_span": 1.176813186815251,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 69,
+        "seams": 255,
+        "worst_stretch": 0.6910791129278026,
+        "islands_over_threshold": 8,
+        "worst_span": 1.210750617547375,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 5,
+        "islands": 87,
+        "seams": 296,
+        "worst_stretch": 0.704992135730266,
+        "islands_over_threshold": 7,
+        "worst_span": 1.321395091882841,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 6,
+        "islands": 98,
+        "seams": 314,
+        "worst_stretch": 0.6975151093038106,
+        "islands_over_threshold": 5,
+        "worst_span": 0.9585273587760778,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.6975151093038106,
+      "mean_seam_visibility_cost": 0.6373406880754043
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 98,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 98,
+      "straightened": 90,
+      "not_quads": 8,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.94207757316264,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 98,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7889379156951183,
+      "bbox_area_after": 0.7889379156951183
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 98,
+    "scaled": 98,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 357.8461653127506,
+    "texture_size": 2048,
+    "scale_min": 0.4746186760612455,
+    "scale_max": 1.037473140338693
+   },
+   "pack_pro": {
+    "scale": 1.203527787321645,
+    "grid": 768,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 1.008,
+    "rotations_deg": {
+     "0.0": 27,
+     "90.0": 67,
+     "180.0": 1,
+     "270.0": 3
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 3.264
+ },
+ "L21_wall_door": {
+  "before": {
+   "L21_wall_door": {
+    "uv_layer": "Float2",
+    "islands": 67,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 12.661999908566465,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 2026.7369534845768,
+    "texel_density_cv": 0.03978745680033764,
+    "area_stretch_mean_abs_log2": 0.14061646096271305,
+    "angle_distortion_mean_deg": 1.0539945525039012
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 146,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.39883640708430346,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 5.333333492279053,
+   "texel_density_mean_px_per_m": 359.9321634439436,
+   "texel_density_cv": 0.017495262989527298,
+   "area_stretch_mean_abs_log2": 0.034943395606817036,
+   "angle_distortion_mean_deg": 1.0246458139826957,
+   "scale": 1.2653167128186114,
+   "grid": 768,
+   "search_grid": 384,
+   "cell_px": 2.6666666666666665,
+   "margin_cells": 3,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 146,
+   "locked_groups": 0,
+   "trials": 8,
+   "budget_exhausted": false,
+   "order_used": 1,
+   "rotations_deg": {
+    "0.0": 18,
+    "90.0": 118,
+    "180.0": 5,
+    "270.0": 5
+   },
+   "pack_time_s": 1.658,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 359.93216964170074,
+    "std_px_per_m": 6.297118973544601,
+    "cv": 0.017495293571044655,
+    "faces_measured": 496
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L21_wall_door",
+     "islands": 146,
+     "uv_area": 0.3988364212462708,
+     "mean_px_per_m": 359.93216964170074,
+     "std_px_per_m": 6.297118973544601,
+     "cv": 0.017495293571044655,
+     "faces_measured": 496
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L21_wall_door": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 160,
+      "dangling_sharp_seams_dropped": 10,
+      "seams_topology": 0,
+      "seams_distortion": 425,
+      "seams": 585,
+      "edges": 986,
+      "islands": 146,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 43,
+      "stretch_splits": 42,
+      "span_splits": 1,
+      "max_span": 1.25,
+      "final_worst_span": 1.570643833446029,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 58,
+        "seams": 160,
+        "worst_stretch": 0.9631562996565106,
+        "islands_over_threshold": 1,
+        "worst_span": 1.6640417882035579,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 1,
+        "islands": 61,
+        "seams": 190,
+        "worst_stretch": 0.7065234780116957,
+        "islands_over_threshold": 2,
+        "worst_span": 1.62279641614028,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 63,
+        "seams": 242,
+        "worst_stretch": 0.6183545455104936,
+        "islands_over_threshold": 4,
+        "worst_span": 1.8155421534687122,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 3,
+        "islands": 69,
+        "seams": 333,
+        "worst_stretch": 0.5436636604450854,
+        "islands_over_threshold": 8,
+        "worst_span": 2.022460498737778,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 4,
+        "islands": 94,
+        "seams": 447,
+        "worst_stretch": 0.7128440009552574,
+        "islands_over_threshold": 10,
+        "worst_span": 1.967665159169713,
+        "islands_over_span": 3
+       },
+       {
+        "iteration": 5,
+        "islands": 121,
+        "seams": 548,
+        "worst_stretch": 1.1251205225028629,
+        "islands_over_threshold": 11,
+        "worst_span": 1.5732105381295183,
+        "islands_over_span": 2
+       },
+       {
+        "iteration": 6,
+        "islands": 146,
+        "seams": 585,
+        "worst_stretch": 0.7192372532780196,
+        "islands_over_threshold": 5,
+        "worst_span": 1.570643833446029,
+        "islands_over_span": 2
+       }
+      ],
+      "converged": false,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.7192372532780196,
+      "mean_seam_visibility_cost": 0.6524426436225489
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 146,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 146,
+      "straightened": 132,
+      "not_quads": 9,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 5,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 44.63398682321183,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 146,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 1.1744825890405515,
+      "bbox_area_after": 1.1744825890405515
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 146,
+    "scaled": 146,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 284.5036714940819,
+    "texture_size": 2048,
+    "scale_min": 0.5185990747045089,
+    "scale_max": 1.049855958719558
+   },
+   "pack_pro": {
+    "scale": 1.2653167128186114,
+    "grid": 768,
+    "trials": 8,
+    "budget_exhausted": false,
+    "pack_time_s": 1.658,
+    "rotations_deg": {
+     "0.0": 18,
+     "90.0": 118,
+     "180.0": 5,
+     "270.0": 5
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 4.095
+ },
+ "L22_corner_outer": {
+  "before": {
+   "L22_corner_outer": {
+    "uv_layer": "Float2",
+    "islands": 10,
+    "in_bounds": false,
+    "overlap_fraction": 0.9188345560213415,
+    "fill_ratio": 2.3577997788906027,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -2048.0,
+    "texel_density_mean_px_per_m": 1998.4467514589142,
+    "texel_density_cv": 0.058745509875906855,
+    "area_stretch_mean_abs_log2": 0.36919344282472655,
+    "angle_distortion_mean_deg": 3.424786991419513
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 22,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.2716115304699137,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 677.2569333625595,
+   "texel_density_cv": 0.08065029033977004,
+   "area_stretch_mean_abs_log2": 0.14992640162391954,
+   "angle_distortion_mean_deg": 3.7639590839833903,
+   "scale": 0.9891934388203616,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 22,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 8,
+    "90.0": 14
+   },
+   "pack_time_s": 0.328,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 677.2569628536364,
+    "std_px_per_m": 54.62098274170331,
+    "cv": 0.08065030813645185,
+    "faces_measured": 32
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L22_corner_outer",
+     "islands": 22,
+     "uv_area": 0.2716115548991549,
+     "mean_px_per_m": 677.2569628536364,
+     "std_px_per_m": 54.62098274170331,
+     "cv": 0.08065030813645185,
+     "faces_measured": 32
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L22_corner_outer": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 12,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 5,
+      "seams_distortion": 33,
+      "seams": 50,
+      "edges": 60,
+      "islands": 22,
+      "topology_cuts": {
+       "loop_connections": 0,
+       "handle_cuts": 0,
+       "closed_slits": 1,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 9,
+      "stretch_splits": 9,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 1.9023049669867955,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 7,
+        "seams": 17,
+        "worst_stretch": 0.5228525978933011,
+        "islands_over_threshold": 1,
+        "worst_span": 1.9618840659055092,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 8,
+        "seams": 23,
+        "worst_stretch": 0.6369645349739279,
+        "islands_over_threshold": 2,
+        "worst_span": 2.0079199026321763,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 10,
+        "seams": 33,
+        "worst_stretch": 0.6273879474261448,
+        "islands_over_threshold": 3,
+        "worst_span": 2.0220487405395553,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 3,
+        "islands": 18,
+        "seams": 46,
+        "worst_stretch": 0.5667059546834935,
+        "islands_over_threshold": 2,
+        "worst_span": 1.9023048478638516,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 22,
+        "seams": 50,
+        "worst_stretch": 0.42980204501265334,
+        "islands_over_threshold": 0,
+        "worst_span": 1.9023049669867955,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.42980204501265334,
+      "mean_seam_visibility_cost": 0.5120323869928951
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 22,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 22,
+      "straightened": 14,
+      "not_quads": 8,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 0,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 32.05333487458145,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 22,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.317088767594445,
+      "bbox_area_after": 0.317088767594445
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 22,
+    "scaled": 22,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 686.8787899794362,
+    "texture_size": 2048,
+    "scale_min": 0.7279175815016679,
+    "scale_max": 1.0588462270110026
+   },
+   "pack_pro": {
+    "scale": 0.9891934388203616,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 0.328,
+    "rotations_deg": {
+     "0.0": 8,
+     "90.0": 14
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 1.47
+ },
+ "L23_pillar": {
+  "before": {
+   "L23_pillar": {
+    "uv_layer": "Float2",
+    "islands": 30,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 5.30919944839475,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1986.56005859375,
+    "texel_density_mean_px_per_m": 2000.6894263782733,
+    "texel_density_cv": 0.05236704092323942,
+    "area_stretch_mean_abs_log2": 0.2251163753865642,
+    "angle_distortion_mean_deg": 2.000687481768602
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 50,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.17656388067743178,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 365.3396804824566,
+   "texel_density_cv": 0.008004942387751422,
+   "area_stretch_mean_abs_log2": 0.0361029130820058,
+   "angle_distortion_mean_deg": 6.5541439930669565,
+   "scale": 0.9133641770127018,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 50,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 6,
+    "90.0": 38,
+    "270.0": 6
+   },
+   "pack_time_s": 1.048,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 365.3396701655136,
+    "std_px_per_m": 2.9245211204712844,
+    "cv": 0.008004937211298073,
+    "faces_measured": 64
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L23_pillar",
+     "islands": 50,
+     "uv_area": 0.1765638706907135,
+     "mean_px_per_m": 365.3396701655136,
+     "std_px_per_m": 2.9245211204712844,
+     "cv": 0.008004937211298073,
+     "faces_measured": 64
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L23_pillar": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 9,
+      "seams_distortion": 41,
+      "seams": 110,
+      "edges": 124,
+      "islands": 50,
+      "topology_cuts": {
+       "loop_connections": 3,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 12,
+      "stretch_splits": 12,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 2.3594043275178387,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 27,
+        "seams": 69,
+        "worst_stretch": 0.4052940153930066,
+        "islands_over_threshold": 1,
+        "worst_span": 2.2150121105753655,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 28,
+        "seams": 79,
+        "worst_stretch": 0.3798744356905551,
+        "islands_over_threshold": 2,
+        "worst_span": 2.6548687994615183,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 32,
+        "seams": 91,
+        "worst_stretch": 0.4392282985631758,
+        "islands_over_threshold": 3,
+        "worst_span": 2.5662731846875744,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 3,
+        "islands": 45,
+        "seams": 105,
+        "worst_stretch": 0.48262046439188533,
+        "islands_over_threshold": 2,
+        "worst_span": 2.359405339520642,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 4,
+        "islands": 47,
+        "seams": 107,
+        "worst_stretch": 0.34093626906649055,
+        "islands_over_threshold": 1,
+        "worst_span": 2.4931052569804772,
+        "islands_over_span": 2
+       },
+       {
+        "iteration": 5,
+        "islands": 50,
+        "seams": 110,
+        "worst_stretch": 0.28072646131877665,
+        "islands_over_threshold": 0,
+        "worst_span": 2.3594043275178387,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.28072646131877665,
+      "mean_seam_visibility_cost": 0.45978686648030737
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 50,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 50,
+      "straightened": 19,
+      "not_quads": 7,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 24,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 27.20213232372042,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 50,
+      "rotated": 0,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.0,
+      "bbox_area_before": 0.7942614505073667,
+      "bbox_area_after": 0.7942614505073667
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 50,
+    "scaled": 50,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 400.0062455667058,
+    "texture_size": 2048,
+    "scale_min": 0.6761840101060091,
+    "scale_max": 1.0862703784607366
+   },
+   "pack_pro": {
+    "scale": 0.9133641770127018,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 1.048,
+    "rotations_deg": {
+     "0.0": 6,
+     "90.0": 38,
+     "270.0": 6
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.597
+ },
+ "L24_pillar": {
+  "before": {
+   "L24_pillar": {
+    "uv_layer": "Float2",
+    "islands": 30,
+    "in_bounds": false,
+    "overlap_fraction": 1.0,
+    "fill_ratio": 5.30919944839475,
+    "padding_px_min": 0.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": -1986.56005859375,
+    "texel_density_mean_px_per_m": 2000.6894287916443,
+    "texel_density_cv": 0.05236704148267211,
+    "area_stretch_mean_abs_log2": 0.2251163795644335,
+    "angle_distortion_mean_deg": 2.000687469008363
+   }
+  },
+  "after": {
+   "uv_layer": "Float2",
+   "islands": 51,
+   "in_bounds": true,
+   "overlap_fraction": 0.0,
+   "fill_ratio": 0.1765638308255621,
+   "padding_px_min": 7.0,
+   "padding_at_least_px": null,
+   "padding_resolution_px": 1.0,
+   "border_padding_px": 4.0,
+   "texel_density_mean_px_per_m": 365.3406712629301,
+   "texel_density_cv": 0.007640353432012917,
+   "area_stretch_mean_abs_log2": 0.027425366873084764,
+   "angle_distortion_mean_deg": 6.432141310280958,
+   "scale": 0.9132605849311121,
+   "grid": 1024,
+   "search_grid": 512,
+   "cell_px": 2.0,
+   "margin_cells": 4,
+   "effective_margin_px_guaranteed": 8.0,
+   "groups": 51,
+   "locked_groups": 0,
+   "trials": 7,
+   "budget_exhausted": false,
+   "order_used": 0,
+   "rotations_deg": {
+    "0.0": 4,
+    "90.0": 43,
+    "270.0": 4
+   },
+   "pack_time_s": 1.063,
+   "objects_packed": 1,
+   "inter_island_overlap_pairs": 0,
+   "locked_overlap_declared": false,
+   "margin_px_requested": 8.0,
+   "texture_size": 2048,
+   "texel_density_overall": {
+    "mean_px_per_m": 365.3406623330176,
+    "std_px_per_m": 2.791340887057837,
+    "cv": 0.007640378350530981,
+    "faces_measured": 64
+   },
+   "texel_density_per_object": [
+    {
+     "object": "L24_pillar",
+     "islands": 51,
+     "uv_area": 0.1765638222613954,
+     "mean_px_per_m": 365.3406623330176,
+     "std_px_per_m": 2.791340887057837,
+     "cv": 0.007640378350530981,
+     "faces_measured": 64
+    }
+   ]
+  },
+  "steps": {
+   "per_object": {
+    "L24_pillar": {
+     "auto_seams": {
+      "seams_before": 0,
+      "seams_sharp_or_boundary": 60,
+      "dangling_sharp_seams_dropped": 0,
+      "seams_topology": 9,
+      "seams_distortion": 42,
+      "seams": 111,
+      "edges": 124,
+      "islands": 51,
+      "topology_cuts": {
+       "loop_connections": 3,
+       "handle_cuts": 0,
+       "closed_slits": 0,
+       "unresolved_charts": 0
+      },
+      "distortion_splits": 12,
+      "stretch_splits": 12,
+      "span_splits": 0,
+      "max_span": 1.25,
+      "final_worst_span": 2.3594046510791014,
+      "iterations": [
+       {
+        "iteration": 0,
+        "islands": 27,
+        "seams": 69,
+        "worst_stretch": 0.41234322677543345,
+        "islands_over_threshold": 1,
+        "worst_span": 2.1797382535329133,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 1,
+        "islands": 28,
+        "seams": 79,
+        "worst_stretch": 0.4236641158519722,
+        "islands_over_threshold": 2,
+        "worst_span": 2.683402721549196,
+        "islands_over_span": 0
+       },
+       {
+        "iteration": 2,
+        "islands": 32,
+        "seams": 91,
+        "worst_stretch": 0.4720976183097598,
+        "islands_over_threshold": 3,
+        "worst_span": 2.5163468345009252,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 3,
+        "islands": 44,
+        "seams": 104,
+        "worst_stretch": 0.3379701455649673,
+        "islands_over_threshold": 1,
+        "worst_span": 2.359403769960716,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 4,
+        "islands": 48,
+        "seams": 108,
+        "worst_stretch": 0.41097479339993265,
+        "islands_over_threshold": 1,
+        "worst_span": 2.493105203333029,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 5,
+        "islands": 50,
+        "seams": 110,
+        "worst_stretch": 0.2807204636446028,
+        "islands_over_threshold": 0,
+        "worst_span": 2.448397438512929,
+        "islands_over_span": 1
+       },
+       {
+        "iteration": 6,
+        "islands": 51,
+        "seams": 111,
+        "worst_stretch": 0.28072263763198557,
+        "islands_over_threshold": 0,
+        "worst_span": 2.3594046510791014,
+        "islands_over_span": 0
+       }
+      ],
+      "converged": true,
+      "max_stretch": 0.25,
+      "final_worst_stretch": 0.28072263763198557,
+      "mean_seam_visibility_cost": 0.4612183085716491
+     },
+     "unwrap": {
+      "method": "MINIMUM_STRETCH",
+      "islands": 51,
+      "uv_layer": "Float2"
+     },
+     "straighten": {
+      "islands": 51,
+      "straightened": 19,
+      "not_quads": 8,
+      "not_grid": 0,
+      "too_much_stretch": 0,
+      "too_sheared": 24,
+      "degenerate": 0,
+      "max_axis_deviation_deg_before": 24.72125737264139,
+      "max_axis_deviation_deg_after": 0.0
+     },
+     "orient": {
+      "islands": 51,
+      "rotated": 1,
+      "aligned_to_up": 0,
+      "max_rotation_deg": 0.035894270338055125,
+      "bbox_area_before": 0.8113130310415501,
+      "bbox_area_after": 0.8111338766164367
+     }
+    }
+   },
+   "texel_normalize": {
+    "islands": 51,
+    "scaled": 51,
+    "skipped_exceptions": 0,
+    "factor_exceptions": 0,
+    "degenerate_islands": 0,
+    "target_px_per_m": 400.05156431359757,
+    "texture_size": 2048,
+    "scale_min": 0.6762699497629656,
+    "scale_max": 1.0864071294082212
+   },
+   "pack_pro": {
+    "scale": 0.9132605849311121,
+    "grid": 1024,
+    "trials": 7,
+    "budget_exhausted": false,
+    "pack_time_s": 1.063,
+    "rotations_deg": {
+     "0.0": 4,
+     "90.0": 43,
+     "270.0": 4
+    },
+    "effective_margin_px_guaranteed": 8.0
+   }
+  },
+  "time_s": 2.646
+ }
+}
