@@ -64,7 +64,7 @@ class Provider:
         ops = {o.name: o for o in registry.all_operations()}
         tools = [
             self._tool("meshforge_ping", "Check that the MESH FORGE server and Blender main thread respond.", {}),
-            self._tool("meshforge_status", "Blender version, file, managed objects, scene revision, pending jobs, capability availability.", {}),
+            self._tool("meshforge_status", "Blender version, file, managed objects, scene revision, pending jobs, capability availability.", {**COMMON}),
             self._tool("meshforge_list_capabilities", "List registered operations grouped by category (name + summary).",
                        {"category": {"type": "string"}}),
             self._tool("meshforge_describe_operation", "Full schema, units, side effects, limitations and examples of one operation.",
@@ -79,7 +79,7 @@ class Provider:
             self._tool("meshforge_execute_recipe", "Execute a MeshDSL recipe atomically (validated first; whole recipe rolls back on failure).",
                        {"recipe": {"type": "object"}, "dry_run": {"type": "boolean", "default": False}, **COMMON}, ["recipe"]),
             self._tool("meshforge_validate_recipe", "Validate a MeshDSL recipe without executing anything.",
-                       {"recipe": {"type": "object"}}, ["recipe"]),
+                       {"recipe": {"type": "object"}, **COMMON}, ["recipe"]),
             self._tool("meshforge_get_job_status", "Status/result of a job.", {"job_id": {"type": "string"}}, ["job_id"]),
             self._tool("meshforge_cancel_job", "Request cancellation: queued jobs never run; running jobs stop at the next checkpoint and roll back.",
                        {"job_id": {"type": "string"}}, ["job_id"]),
@@ -95,6 +95,14 @@ class Provider:
 
     # ---------------------------------------------------------------- calls
     def call(self, name: str, args: dict, session_id: str) -> ToolResult:
+        from ..core import schema as S
+        tool = next((t for t in self.list_tools() if t["name"] == name), None)
+        if tool is not None:
+            errs = S.validate(args, tool["inputSchema"])
+            if errs:  # rejected before any job is created: nothing can run
+                return ToolResult({"status": "invalid", "error": {"code": "invalid_params",
+                                                                  "message": "; ".join(errs[:10])}}, is_error=True)
+        self._session = session_id
         if name == "meshforge_ping":
             age = time.time() - DISPATCHER.last_pump if DISPATCHER.last_pump else None
             return ToolResult({"status": "ok", "server": "meshforge", "time": time.time(),
@@ -148,7 +156,19 @@ class Provider:
         return ToolResult({"status": "failed", "error": {"code": "unknown_tool", "message": name}}, is_error=True)
 
     def _run_job(self, kind, summary, fn, args) -> ToolResult:
-        job, new = JOBS.create(kind, summary, args.get("idempotency_key"))
+        import hashlib
+        import json as _json
+        key = args.get("idempotency_key")
+        fp = None
+        if key:
+            body = {k: v for k, v in args.items() if k not in ("wait_seconds", "idempotency_key")}
+            fp = hashlib.sha256((summary + _json.dumps(body, sort_keys=True, default=str)).encode()).hexdigest()
+            key = f"{getattr(self, '_session', '')}:{key}"
+        job, new = JOBS.create(kind, summary, key, fp)
+        if job is None:
+            return ToolResult({"status": "failed", "error": {"code": "idempotency_conflict", "message":
+                               "idempotency_key was already used for a different request in this session"}},
+                              is_error=True)
         if new:
             def main():
                 if job.cancel_requested:
@@ -164,7 +184,7 @@ class Provider:
                 job.finished = time.time()
                 job.done_event.set()
             job.call = DISPATCHER.submit(main)
-        wait = float(args.get("wait_seconds", 120))
+        wait = min(600.0, max(0.0, float(args.get("wait_seconds", 120))))
         job.done_event.wait(wait)
         return self._result_from_job(job)
 
@@ -217,32 +237,7 @@ def _collect_images(data, max_images: int = 8, max_bytes: int = 7_000_000):
 # ---------------------------------------------------------------- main-thread bodies
 def _execute(opname, params, job, dry_run=False, seed=0):
     from ..core import executor
-    if opname == "export.asset" and not dry_run:
-        blocked = _qa_blocked()
-        if blocked and not params.get("override_blocked_export"):
-            return {"status": "failed", "error": {"code": "export_blocked", "message":
-                    f"qa.json of the active asset has critical FAIL(s) {blocked}; fix them or ask the user and pass "
-                    "override_blocked_export=true (exception must be user-approved)"}}
-        params = {k: v for k, v in params.items() if k != "override_blocked_export"}
     return executor.execute(opname, params, job=job, dry_run=dry_run, seed=seed)
-
-
-def _qa_blocked():
-    """Critical failed checks from the active asset's qa.json (None if no qa.json / not blocked)."""
-    import json
-    import bpy
-    from ..core import ids, paths
-    name = bpy.context.scene.get(ids.ASSET_KEY)
-    if not name:
-        return None
-    q = paths.outputs() / name / "qa.json"
-    try:
-        data = json.loads(q.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    if not data.get("blocked_export"):
-        return None
-    return [c.get("name") for c in data.get("checks", []) if c.get("status") == "FAIL" and c.get("critical", True)] or True
 
 
 def _recipe(recipe, job, dry_run=False):

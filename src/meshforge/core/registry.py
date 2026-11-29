@@ -93,6 +93,9 @@ def operation(*, name: str, category: str, summary: str, params: dict | None = N
 def get(name: str) -> Operation:
     op = _REGISTRY.get(name)
     if op is None:
+        import re as _re
+        if not isinstance(name, str) or not _re.fullmatch(r"[a-z_]{1,24}\.[a-z0-9_]{1,48}", name):
+            raise OperationError("unknown operation (invalid name)", "unknown_operation")  # never echo garbage
         raise OperationError(f"unknown operation '{name}'", "unknown_operation",
                              {"similar": [n for n in _REGISTRY if n.split(".")[-1] in name][:5]})
     return op

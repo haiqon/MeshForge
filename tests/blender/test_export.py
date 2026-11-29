@@ -325,6 +325,6 @@ def test_godot_smoke_real_or_not_run():
         assert s["counts"]["meshes"] == 2 and s["counts"]["triangles"] == r["source"]["triangles"], s
         print("GODOT_SMOKE: RAN with", exe, s["counts"])
     # an explicit path that is not a Godot executable is NOT_RUN too, never a pass
-    s = run("export.godot_smoke", path=r["path"], godot_path="C:\\Windows\\System32\\cmd.exe")
-    assert s["status"] == "NOT_RUN" and "godot_path" in s["reason"], s
+    # godot_path is no longer a request parameter (P22: no client-chosen executables)
+    assert run_fail("export.godot_smoke", path=r["path"], godot_path="cmd.exe")["status"] == "invalid"
     assert run_fail("export.godot_smoke", path="godot/missing.glb")["error"]["code"] == "not_found"

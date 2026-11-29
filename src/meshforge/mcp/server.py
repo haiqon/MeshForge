@@ -52,6 +52,7 @@ class _Server(ThreadingHTTPServer):
 
 class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    timeout = 30  # idle / half-sent requests cannot pin a handler thread forever
     server_version = "MeshForgeMCP/0.1"
 
     @property
@@ -75,7 +76,7 @@ class _Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def _json(self, code: int, obj: Any, headers: dict | None = None):
-        self._send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), headers=headers)
+        self._send(code, json.dumps(obj, ensure_ascii=True).encode("ascii"), headers=headers)
 
     def _rpc_result(self, rid, result, headers=None):
         self._json(200, {"jsonrpc": "2.0", "id": rid, "result": result}, headers)
@@ -147,7 +148,7 @@ class _Handler(BaseHTTPRequestHandler):
             return
         try:
             msg = json.loads(self.rfile.read(n).decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
+        except (UnicodeDecodeError, ValueError, RecursionError):
             self._rpc_error(None, -32700, "Parse error", http=400)
             return
         if isinstance(msg, list):
@@ -209,7 +210,7 @@ class _Handler(BaseHTTPRequestHandler):
                                                                  "message": f"{type(e).__name__}: {e}"}}, is_error=True)
             st = res.data.get("status") if isinstance(res.data, dict) else None
             log(f"tools/call {name} session={sid[:6]} status={st} isError={bool(res.is_error)} images={len(res.images)}")
-            content = [{"type": "text", "text": json.dumps(res.data, ensure_ascii=False, indent=1, default=str)}]
+            content = [{"type": "text", "text": json.dumps(res.data, ensure_ascii=True, indent=1, default=str)}]
             for data, mime in res.images:
                 content.append({"type": "image", "data": base64.b64encode(data).decode("ascii"), "mimeType": mime})
             self._rpc_result(rid, {"content": content, "isError": bool(res.is_error)})

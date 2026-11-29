@@ -448,6 +448,22 @@ def _verify(fmt, profile, p, filepath, src, src_actions, obj_anim, src_missing_i
             "imported": {k: v for k, v in st.items() if not k.startswith("_")}}
 
 
+def _qa_blocked():
+    """Names of failed checks if the active asset's qa.json blocks export, else None."""
+    import json as _json
+    name = bpy.context.scene.get(ids.ASSET_KEY)
+    if not name:
+        return None
+    q = paths.outputs() / name / "qa.json"
+    try:
+        data = _json.loads(q.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or not data.get("blocked_export"):
+        return None
+    return [c.get("name") for c in data.get("checks", []) if isinstance(c, dict) and c.get("status") == "FAIL"] or ["?"]
+
+
 @operation(
     name="export.asset", category="export", mutates=False,
     summary="Export objects/collection to glb/gltf/fbx/obj/stl/ply with an engine profile and verify by re-import.",
@@ -463,6 +479,9 @@ def _verify(fmt, profile, p, filepath, src, src_actions, obj_anim, src_missing_i
                                    "asset.activate) when one is active, otherwise every object of the MESHFORGE "
                                    "collection."},
         "collection": {"type": "string", "description": "Export all objects of this collection instead."},
+        "override_blocked_export": {"type": "boolean", "default": False,
+                                    "description": "Export although the active asset's qa.json has critical FAILs. "
+                                                   "Only with explicit user approval."},
         "apply_modifiers": {"type": "boolean", "default": True},
         "materials": {"type": "boolean", "default": True,
                       "description": "Include materials and textures (embedded in GLB)."},
@@ -500,6 +519,12 @@ def _verify(fmt, profile, p, filepath, src, src_actions, obj_anim, src_missing_i
     examples=[{"path": "crate.glb", "format": "glb", "profile": "godot"},
               {"path": "arm.fbx", "format": "fbx", "profile": "unreal", "objects": ["Arm"]}])
 def export_asset(ctx, p):
+    blocked = _qa_blocked()
+    if blocked and not p["override_blocked_export"]:
+        raise OperationError(f"export blocked: qa.json of the active asset has critical FAIL(s) {blocked}; fix them "
+                             "or get explicit user approval and pass override_blocked_export=true", "export_blocked")
+    if blocked:
+        ctx.warn(f"exported despite blocked QA {blocked} (override_blocked_export=true)")
     fmt, profile = p["format"], p["profile"]
     exp_path = _OPS[fmt][0]
     if not _op_exists(exp_path):
@@ -723,8 +748,6 @@ def _run_proc(args, timeout):
     params={
         "path": {"type": "string", "minLength": 1,
                  "description": "Existing .glb/.gltf file inside the allowed roots (relative: user outputs dir)."},
-        "godot_path": {"type": "string",
-                       "description": "Godot 4 executable (file name must start with 'godot'). Default: auto-detect."},
         "timeout": {"type": "number", "minimum": 5, "maximum": 600, "default": 120,
                     "description": "Seconds per Godot invocation."},
         "expect_triangles": {"type": "integer", "minimum": 0,
@@ -739,7 +762,9 @@ def godot_smoke(ctx, p):
     src = paths.check_output_path(p["path"], must_exist_parent=False)
     if not src.is_file() or src.suffix.lower() not in (".glb", ".gltf"):
         raise OperationError(f"'{src}' is not an existing .glb/.gltf file", "not_found")
-    exe, searched = find_godot(p.get("godot_path"))
+    # Security: the executable is never taken from the (network) request; only from the local
+    # MESHFORGE_GODOT environment variable or auto-detection of installed Godot.
+    exe, searched = find_godot(os.environ.get("MESHFORGE_GODOT"))
     if exe is None:
         reason = ("godot_path does not point to a Godot executable" if p.get("godot_path")
                   else "no Godot executable found (env GODOT/GODOT4/GODOT_BIN, PATH, common install folders)")

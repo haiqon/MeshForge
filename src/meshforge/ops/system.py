@@ -189,6 +189,8 @@ def system_wait(ctx, p):
                    "target_engine": {"type": "string", "enum": ["godot", "unreal", "unity", "generic"], "default": "godot"}},
            required=["asset", "brief"])
 def asset_create(ctx, p):
+    if paths.is_reserved_name(p["asset"]):
+        raise OperationError("Windows reserved device name", "invalid_params")
     d = paths.outputs() / p["asset"]
     for s in ("renders", "exports", "qa", "source"):
         (d / s).mkdir(parents=True, exist_ok=True)
@@ -230,6 +232,7 @@ def asset_objects(ctx, p):
 
 
 _TEXT_EXT = (".json", ".md", ".txt")
+_RESERVED_FILES = {"qa.json", "brief.json", "export_last.json"}
 
 
 @operation(name="asset.save_file", category="workflow", mutates=False,
@@ -246,6 +249,10 @@ def asset_save_file(ctx, p):
     fn = p["filename"]
     if not fn.lower().endswith(_TEXT_EXT) or ".." in fn:
         raise OperationError(f"filename must end with {_TEXT_EXT} and contain no '..'", "invalid_params")
+    if fn.lower() in _RESERVED_FILES:
+        raise OperationError(f"{fn} is written only by MESH FORGE itself (QA/brief/export records)", "reserved_file")
+    if paths.is_reserved_name(fn) or paths.is_reserved_name(p["asset"]):
+        raise OperationError("Windows reserved device name", "invalid_params")
     d = paths.outputs() / p["asset"]
     if not d.is_dir():
         raise OperationError(f"asset '{p['asset']}' has no workspace; call asset.create first", "not_found")

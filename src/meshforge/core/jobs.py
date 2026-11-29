@@ -49,14 +49,19 @@ class JobStore:
         self._lock = threading.Lock()
         self.keep = keep
 
-    def create(self, kind: str, summary: str, idempotency_key: str | None = None) -> tuple[Job, bool]:
-        """Return (job, is_new). Existing job is returned for a repeated idempotency key."""
+    def create(self, kind: str, summary: str, idempotency_key: str | None = None,
+               fingerprint: str | None = None) -> tuple["Job | None", bool]:
+        """Return (job, is_new). The existing job is returned for a repeated idempotency key with the same
+        request fingerprint; (None, False) when the key was used for a different request."""
         with self._lock:
             if idempotency_key and idempotency_key in self._idem:
                 j = self._jobs.get(self._idem[idempotency_key])
                 if j is not None:
+                    if fingerprint is not None and getattr(j, "fingerprint", None) not in (None, fingerprint):
+                        return None, False
                     return j, False
             j = Job(kind, summary, idempotency_key)
+            j.fingerprint = fingerprint
             self._jobs[j.id] = j
             if idempotency_key:
                 self._idem[idempotency_key] = j.id

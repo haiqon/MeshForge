@@ -70,9 +70,20 @@ def _purge_managed():
         bpy.data.collections.remove(c)
 
 
+def _validate_library(path) -> None:
+    try:
+        with bpy.data.libraries.load(str(path), link=False) as (src, dst):
+            ok = ids.COLLECTION in src.collections
+    except Exception as e:  # corrupt / not a .blend
+        raise OperationError(f"checkpoint file is not a readable .blend ({type(e).__name__})", "checkpoint_corrupt")
+    if not ok:
+        raise OperationError("checkpoint does not contain the managed collection", "checkpoint_corrupt")
+
+
 def restore(snap: Snapshot) -> dict:
     if not snap.path.exists():
         raise OperationError(f"checkpoint file missing: {snap.path}", "checkpoint_missing")
+    _validate_library(snap.path)  # validate BEFORE purging anything
     _purge_managed()
     # Remove datablocks created after the snapshot (only those with no remaining users
     # outside the managed tree; managed objects were deleted above).
@@ -130,6 +141,8 @@ def list_checkpoints() -> list[dict]:
     for j in sorted(paths.checkpoints().glob("*.json")):
         try:
             m = json.loads(j.read_text(encoding="utf-8"))
+            if not isinstance(m, dict) or "id" not in m:
+                continue
             m.pop("names", None)
             out.append(m)
         except (OSError, ValueError):
@@ -139,7 +152,12 @@ def list_checkpoints() -> list[dict]:
 
 def load_checkpoint(checkpoint_id: str) -> Snapshot:
     for j in paths.checkpoints().glob("*.json"):
-        m = json.loads(j.read_text(encoding="utf-8"))
+        try:
+            m = json.loads(j.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(m, dict) or "path" not in m:
+            continue
         if m.get("id") == checkpoint_id or m.get("label") == checkpoint_id:
             names = {k: set(v) for k, v in m.get("names", {}).items()}
             return Snapshot(pathlib.Path(m["path"]), names, m["label"], m)
