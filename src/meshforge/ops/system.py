@@ -90,21 +90,37 @@ def scene_adopt(ctx, p):
     return {"objects": [ids.describe(o)], "source": src.name}
 
 
-@operation(name="scene.delete", category="scene", side_effects="deletes managed objects",
-           summary="Delete managed objects (never user objects outside MESHFORGE).",
+@operation(name="scene.delete", category="scene",
+           side_effects="deletes managed objects and their child SOCKET_* empties",
+           summary="Delete managed objects (never user objects outside MESHFORGE) together with the SOCKET_* "
+                   "empties parented to them.",
            params={"objects": {"type": "array", "items": OBJ_REF, "minItems": 1, "maxItems": 500}},
-           required=["objects"])
+           required=["objects"],
+           limitations="Only socket empties (custom prop mf_socket) directly parented to a deleted object are "
+                       "removed with it (reported as deleted_sockets); other children are kept and become "
+                       "unparented at their current world transform.")
 def scene_delete(ctx, p):
-    names = []
+    targets = []
     for r in p["objects"]:
         o = ctx.resolve(r, managed=True)
-        names.append(o.name)
+        if o not in targets:
+            targets.append(o)
+    sockets = []
+    for o in targets:
+        for c in o.children:
+            if c.type == "EMPTY" and "mf_socket" in c and ids.is_managed(c) and c not in targets and c not in sockets:
+                sockets.append(c)
+    keep = [(c, c.matrix_world.copy()) for o in targets for c in o.children if c not in targets and c not in sockets]
+    names, socket_names = [o.name for o in targets], [c.name for c in sockets]
+    for o in targets + sockets:
         data = o.data
         bpy.data.objects.remove(o, do_unlink=True)
         if data is not None and data.users == 0 and hasattr(bpy.data, "meshes") and isinstance(data, bpy.types.Mesh):
             bpy.data.meshes.remove(data)
+    for c, mw in keep:                     # surviving children keep their world placement
+        c.matrix_world = mw
     ids.scene_bump()
-    return {"deleted": names}
+    return {"deleted": names, "deleted_sockets": socket_names}
 
 
 @operation(name="scene.transform", category="scene", side_effects="modifies object transform",

@@ -141,7 +141,7 @@ def test_overwrite_and_required_fields():
 def test_name_validation_blocks_traversal():
     _box("Thing")
     files = _lib_files()
-    outside_before = sorted(p.name for p in paths.home().iterdir())
+    outside_before = sorted(p.name for p in paths.home().iterdir() if p.name != "tx")  # tx = internal rollback temp
     for bad in ("../evil", "..\\evil", "a/b", "C:\\x", "..", "x..y/..", ""):
         r = executor.execute("assets.manage", {"action": "save", "name": bad, "objects": ["Thing"], "license": "x"})
         assert r["status"] in ("invalid", "failed"), (bad, r)
@@ -153,7 +153,8 @@ def test_name_validation_blocks_traversal():
             if r["status"] == "failed":
                 assert r["error"]["code"] == "invalid_name", (bad, action, r)
     assert _lib_files() == files
-    assert sorted(p.name for p in paths.home().iterdir()) == outside_before
+    _after = sorted(p.name for p in paths.home().iterdir() if p.name != "tx"); assert _after == outside_before, (outside_before, _after)
+    assert not any((paths.home() / "tx").glob("*")) if (paths.home() / "tx").exists() else True
     assert run_fail("assets.manage", action="delete", name="never_saved")["error"]["code"] == "not_found"
     assert run_fail("assets.manage", action="describe")["error"]["code"] == "invalid_params"
     assert sorted(o.name for o in bpy.data.objects) == ["Thing"]

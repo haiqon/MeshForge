@@ -576,3 +576,20 @@ def test_layout_image_is_written_and_shows_islands():
     coloured = float((px[:, :, :3].max(axis=2) > 0.3).mean())           # islands + borders vs dark background
     assert abs(coloured - a["uv_area_used"]) < 0.08, (coloured, a["uv_area_used"])
     assert float((px[:, :, :3].min(axis=2) > 0.9).mean()) > 0.01        # white island borders exist
+
+
+def test_auto_rerun_into_same_asset_dir_replaces_its_own_checker_render():
+    """Backlog #16: uv.auto must not fail with file_exists on the uv_checker.png of an earlier run."""
+    _obj("HS", _hard_surface)
+    r1 = run("uv.auto", object="HS", texture_size=512, margin_px=4, sharp_angle_deg=30, asset_dir="uv_rerun")
+    checker = [p for p in r1["images"] if os.path.basename(p) == "uv_checker.png"]
+    assert len(checker) == 1 and os.path.isfile(checker[0])
+    os.utime(checker[0], (1_000_000_000, 1_000_000_000))                 # make the first file recognisably old
+    r2 = run("uv.auto", object="HS", texture_size=512, margin_px=4, sharp_angle_deg=30, asset_dir="uv_rerun")
+    assert r2["images"] == r1["images"]
+    assert os.path.getmtime(checker[0]) > 1_500_000_000, "checker render was not rewritten by the second run"
+    with open(checker[0], "rb") as fh:
+        assert fh.read(8) == b"\x89PNG\r\n\x1a\n"
+    # a user's own explicit render path is still protected
+    assert run_fail("render.view", objects=["HS"], shading="uv_checker", resolution=96,
+                    path=checker[0])["error"]["code"] == "file_exists"

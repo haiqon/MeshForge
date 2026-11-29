@@ -8,6 +8,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from helpers import approx, run, run_fail
+from meshforge.core import executor
 from test_surfaces import assert_solid, managed, stats
 
 
@@ -540,3 +541,22 @@ def test_fastener_origin_is_group_center_and_bounds_are_world():
     approx(r3["metrics"]["origin"], [0.0, 0.0, 1.0], 1e-6)
     approx(r3["metrics"]["bounds_max"][2], 1.006, 1e-6); approx(r3["metrics"]["bounds_min"][2], 1.0, 1e-6)
     assert run_fail("hard.fastener", points=pts, origin="middle")["status"] == "invalid"
+
+
+def test_armor_plate_skips_region_islands_smaller_than_margin():
+    """Backlog #14: a normal-filtered region also catches recess walls facing the same way; they must not
+    make the margin 'too large' for the big plain side face."""
+    box("Hull")
+    run("hard.recess", object="Hull", region=TOP, margin=0.3, depth=0.005)     # walls 5 mm tall, some face +X
+    r = executor.execute("hard.armor_plate", {"object": "Hull", "region": {"normal": [1, 0, 0]}, "margin": 0.01,
+                                              "thickness": 0.02, "gap": 0.0, "chamfer": 0.0, "name": "Side"})
+    assert r["status"] == "ok", r
+    m = r["result"]["metrics"]
+    assert m["region_islands"] == 2 and m["islands_skipped"] == 1, m
+    assert any("skipped" in w for w in r.get("warnings", [])), r.get("warnings")
+    s = assert_solid("Side")
+    approx(s["min"], [1.0, -0.99, -0.99], 1e-5); approx(s["max"], [1.02, 0.99, 0.99], 1e-5)
+    approx(s["volume"], 1.98 * 1.98 * 0.02, 1e-6)
+    # every island too small -> still a clear failure, nothing created
+    f = run_fail("hard.armor_plate", object="Hull", region={"normal": [1, 0, 0]}, margin=1.5, name="None")
+    assert f["error"]["code"] == "invalid_geometry" and "None" not in bpy.data.objects

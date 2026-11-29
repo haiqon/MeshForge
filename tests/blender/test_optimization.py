@@ -246,3 +246,89 @@ def test_triangle_budget_apply_failures_roll_back():
     assert r["rolled_back"] and len(bpy.data.objects["Tiny"].data.polygons) == 80
     assert executor.execute("optimization.triangle_budget", {"object": "Tiny"})["status"] == "invalid"
     assert executor.execute("optimization.triangle_budget", {"object": "Tiny", "budget": 1})["status"] == "invalid"
+
+
+# ------------------------------------------------------------------ backlog #15 / #21
+def _warped_box(bm):
+    """1 m cube whose top is slightly non-planar: one corner raised 0.5 mm (dihedral ~0.7 mrad < planar merge)."""
+    bmesh.ops.create_cube(bm, size=1.0)
+    v = max(bm.verts, key=lambda v: (v.co.z, v.co.x, v.co.y))
+    v.co.z += 5e-4
+
+
+def test_convex_hull_tolerance_is_relative_to_part_size():
+    _obj("Warp", _warped_box)
+    r = run("optimization.collision", object="Warp", method="convex_hull", engine="none")
+    part = r["parts"][0]
+    diag = 3 ** 0.5
+    # the merged top quad is non-planar: a real, measured out-of-plane distance far above the old 1e-5*diag limit
+    assert part["planar_simplified"] and part["max_outside"] > 1e-5 * diag, part
+    assert part["max_outside"] <= part["tolerance"] and part["convex"] and part["manifold"]
+    approx(part["tolerance"], 1e-3 * (diag + 0.0003), 1e-6)
+    o = bpy.data.objects[part["object"]]
+    assert len(o.data.polygons) == 6
+    # every source vertex is inside the hull within the same relative tolerance
+    src = [v.co.copy() for v in bpy.data.objects["Warp"].data.vertices]
+    worst = max((q - o.data.vertices[pl.vertices[0]].co).dot(pl.normal) for pl in o.data.polygons for q in src)
+    assert worst <= part["tolerance"], worst
+    # the tolerance scales with the part: the same shape 100x smaller is held to a 100x tighter limit
+    small = _obj("WarpS", _warped_box)
+    for v in small.data.vertices:
+        v.co *= 0.01
+    ps = run("optimization.collision", object="WarpS", engine="none")["parts"][0]
+    approx(ps["tolerance"], part["tolerance"] * 0.01, 1e-7)
+    assert ps["convex"] and ps["max_outside"] <= ps["tolerance"]
+
+
+def _lens(bm):
+    bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1.0)
+    for v in bm.verts:
+        v.co.z *= 0.02
+
+
+def test_convex_hull_of_gently_curved_part_passes_and_fallback_keeps_triangle_hull():
+    from meshforge.ops import optimization as O
+    _obj("Lens", _lens)
+    part = run("optimization.collision", object="Lens", engine="none")["parts"][0]
+    # merged near-coplanar faces are measurably non-planar (the B04 failure range), yet within 0.1% of the size
+    assert part["planar_simplified"] and 2e-5 < part["max_outside"] <= part["tolerance"], part
+    simplified_faces = part["faces"]
+    old = O.HULL_REL_EPS
+    O.HULL_REL_EPS = 1e-5              # the old, too tight limit: simplified hull is rejected -> exact hull is kept
+    try:
+        r = executor.execute("optimization.collision", {"object": "Lens", "engine": "none", "replace": True})
+    finally:
+        O.HULL_REL_EPS = old
+    assert r["status"] == "ok", r
+    p2 = r["result"]["parts"][0]
+    assert not p2["planar_simplified"] and p2["convex"] and p2["max_outside"] <= p2["tolerance"] < 1e-4, p2
+    assert p2["faces"] == p2["triangles"] > simplified_faces
+    assert any("unsimplified hull" in w for w in r["warnings"]), r["warnings"]
+    _assert_convex_closed(bpy.data.objects[p2["object"]])
+
+
+def test_lod_and_collision_objects_are_tagged_and_left_out_of_default_render_and_qa():
+    bpy.context.scene[ids.ASSET_KEY] = "t_aux"
+    src = _sphere("Rock", subdivisions=4)
+    lods = [l["object"] for l in run("optimization.lod", object="Rock", ratios=[1.0, 0.5])["levels"]]
+    col = run("optimization.collision", object="Rock", engine="godot")["parts"][0]["object"]
+    assert [bpy.data.objects[n]["mf_role"] for n in lods] == ["lod", "lod"]
+    assert bpy.data.objects[col]["mf_role"] == "collision" and "mf_role" not in src
+    assert all(ids.is_auxiliary(bpy.data.objects[n]) for n in lods + [col]) and not ids.is_auxiliary(src)
+    asset = {o.name for o in ids.active_asset_collection().all_objects}
+    assert asset == {"Rock", col, *lods}                                   # helpers do live in the asset
+    v = run("render.view", view="front", resolution=96)
+    assert v["objects"] == ["Rock"] and v["excluded_auxiliary"] == lods, v["objects"]
+    s = run("render.contact_sheet", cell_resolution=128)
+    assert s["objects"] == ["Rock"] and s["excluded_auxiliary"] == lods
+    assert s["metrics"]["triangles"] == v["metrics"]["triangles"] == 1280
+    # on request: flag for LODs, explicit names for anything
+    w = run("render.view", view="front", resolution=96, include_auxiliary=True)
+    assert w["objects"] == ["Rock", *lods] and w["excluded_auxiliary"] == []
+    e = run("render.view", view="front", resolution=96, objects=[lods[1]])
+    assert e["objects"] == [lods[1]] and e["metrics"]["triangles"] < 1280
+    # QA default = the asset itself
+    q = run("quality.validate", profile="custom", triangle_budget=100000, require_uv=False)
+    assert q["report"]["objects"] == ["Rock"] and sorted(q["excluded_auxiliary"]) == sorted(lods + [col])
+    q2 = run("quality.validate", profile="custom", triangle_budget=100000, require_uv=False, include_auxiliary=True)
+    assert sorted(q2["report"]["objects"]) == sorted(["Rock", col, *lods]) and q2["excluded_auxiliary"] == []

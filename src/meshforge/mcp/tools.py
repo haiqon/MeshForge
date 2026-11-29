@@ -12,6 +12,7 @@ import os
 import time
 
 from ..core import registry
+from ..core.meshdsl import MAX_REPEAT, MAX_STEPS
 from ..core.dispatch import DISPATCHER
 from ..core.jobs import JOBS, TERMINAL
 from .server import ToolResult
@@ -39,6 +40,10 @@ OP_TOOLS = {
     "meshforge_export_asset": ("export.asset", "Export to GLB/glTF/FBX/OBJ/STL/PLY with engine profile, optional re-import verification."),
     "meshforge_create_asset": ("asset.create", "Create an asset workspace (brief.json, output dir) for the production workflow."),
 }
+
+RECIPE_LIMITS = (f"Limits: at most {MAX_STEPS} steps per recipe counted AFTER repeat expansion (a repeat over N "
+                 f"values counts as N steps; max {MAX_REPEAT} values per repeat); larger builds must be split "
+                 "into several recipes (objects persist between recipes; refer to them by name).")
 
 EDIT_PREFIXES = {"geometry", "surface", "hard", "topology", "uv", "cad", "organic"}
 
@@ -78,11 +83,11 @@ class Provider:
                         "params": {"type": "object"}, **COMMON}, ["operation"]),
             self._tool("meshforge_execute_recipe", "Execute a MeshDSL recipe atomically (validated first; whole recipe rolls back on failure). "
                        "status: ok | invalid | failed | cancelled ('valid' with dry_run=true); errors name the step "
-                       "(steps[N], id, op).",
+                       "(steps[N], id, op). " + RECIPE_LIMITS,
                        {"recipe": {"type": "object"}, "dry_run": {"type": "boolean", "default": False}, **COMMON}, ["recipe"]),
             self._tool("meshforge_validate_recipe", "Validate a MeshDSL recipe without executing anything. Returns status 'valid' (never 'ok': "
                        "nothing was executed) with valid=true and the expanded steps, or status 'invalid' with "
-                       "valid=false and errors that name each step (steps[N], id, op).",
+                       "valid=false and errors that name each step (steps[N], id, op). " + RECIPE_LIMITS,
                        {"recipe": {"type": "object"}, **COMMON}, ["recipe"]),
             self._tool("meshforge_get_job_status", "Status/result of a job.", {"job_id": {"type": "string"}}, ["job_id"]),
             self._tool("meshforge_cancel_job", "Request cancellation: queued jobs never run; running jobs stop at the next checkpoint and roll back.",

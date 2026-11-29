@@ -61,7 +61,8 @@ def _remove_existing(name: str, replace: bool):
                "replace": {"type": "boolean", "default": False, "description": "Overwrite existing _LODn objects."},
                "base_name": NAME,
            },
-           required=["object"], side_effects="creates one new object per level; the source object is not modified",
+           required=["object"], side_effects="creates one new object per level (tagged mf_role='lod': excluded from "
+                                             "default render / QA object lists); the source object is not modified",
            units="meters",
            limitations="Decimate (collapse) is not silhouette-aware by construction: silhouette preservation is "
                        "only MEASURED (sampled two-sided surface distance + bbox change) and enforced through "
@@ -103,6 +104,7 @@ def lod(ctx, p):
         me.name = name
         o = ctx.new_object(name, me)
         o.matrix_world = src.matrix_world.copy()
+        o[ids.ROLE_KEY] = "lod"
         o["mf_lod_level"] = i
         o["mf_lod_source"] = ids.ensure_uuid(src)
         objects.append(o)
@@ -179,24 +181,31 @@ def convex_hull_bmesh(points, simplify_planar: bool = True):
     return bm
 
 
-def convexity_report(bm, rel_eps: float = 1e-5) -> dict:
-    """Checks: closed manifold, and no vertex lies outside any face plane (convex)."""
+HULL_REL_EPS = 1e-3     # convexity tolerance as a fraction of the hull bbox diagonal
+HULL_ABS_EPS = 1e-6     # meters; floor for tiny parts
+
+
+def convexity_report(bm, rel_eps: float | None = None, abs_eps: float | None = None) -> dict:
+    """Checks: closed manifold, and no vertex lies outside any face plane (convex).
+    Tolerance is relative to the part size: max(abs_eps, rel_eps * bbox diagonal). Merged near-coplanar hull
+    faces are slightly non-planar, so an absolute/very tight tolerance rejects valid hulls of large parts."""
     bm.normal_update()
     pts = [v.co.copy() for v in bm.verts]
     if not pts or not bm.faces:
-        return {"manifold": False, "convex": False, "max_outside": None, "volume": 0.0}
+        return {"manifold": False, "convex": False, "max_outside": None, "tolerance": None, "volume": 0.0}
     mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
-    eps = rel_eps * max((mx - mn).length, 1e-12)
+    eps = max(HULL_ABS_EPS if abs_eps is None else abs_eps,
+              (HULL_REL_EPS if rel_eps is None else rel_eps) * (mx - mn).length)
     worst = 0.0
     for f in bm.faces:
-        o, n = f.verts[0].co, f.normal
-        for q in pts:
-            worst = max(worst, (q - o).dot(n))
+        n = f.normal
+        lo = min(v.co.dot(n) for v in f.verts)      # lowest face vertex: also counts the face's own non-planarity
+        worst = max(worst, max(q.dot(n) for q in pts) - lo)
     manifold = all(len(e.link_faces) == 2 and e.is_contiguous for e in bm.edges) and \
         all(v.is_manifold for v in bm.verts)
     return {"manifold": bool(manifold), "convex": bool(worst <= eps), "max_outside": float(worst),
-            "volume": float(bm.calc_volume(signed=True))}
+            "tolerance": float(eps), "volume": float(bm.calc_volume(signed=True))}
 
 
 def _box_bmesh(mn, mx):
@@ -229,11 +238,14 @@ def _box_bmesh(mn, mx):
                           "description": "Parent the collision objects to the source (same local space)."},
                "replace": {"type": "boolean", "default": False},
            },
-           required=["object"], side_effects="creates collision objects (wire display); source is not modified",
+           required=["object"], side_effects="creates collision objects (wire display, tagged mf_role='collision': "
+                                             "excluded from default render / QA object lists); source is not modified",
            units="meters",
            limitations="convex_parts splits by existing loose parts only - it is not an approximate convex "
                        "decomposition (no V-HACD): a single concave part still gets one convex hull that fills "
-                       "its concavities. Hulls are not vertex-count limited. The box is axis-aligned in the "
+                       "its concavities. Hulls are not vertex-count limited. Convexity is verified with a tolerance "
+                       "of max(1e-6 m, 0.1% of the hull bbox diagonal) (reported per part); when merging coplanar "
+                       "faces breaks it, the unsimplified triangle hull is kept (planar_simplified=false). The box is axis-aligned in the "
                        "source object's local space. Engine import behaviour of the names is not verified here.",
            examples=[{"object": "Crate", "method": "box", "engine": "unreal"},
                      {"object": "Mech", "method": "convex_parts", "engine": "godot"}], mutates=True)
@@ -277,8 +289,16 @@ def collision(ctx, p):
             hb = _box_bmesh(arr.min(axis=0), arr.max(axis=0))
         else:
             hb = convex_hull_bmesh(pts, p["simplify_planar"])
+        simplified = method != "box" and p["simplify_planar"]
         try:
             rep = convexity_report(hb)
+            if simplified and not (rep["manifold"] and rep["convex"] and rep["volume"] > 0):
+                # planar merge chained across a gently curved surface: keep the exact triangle hull instead
+                hb.free()
+                hb = convex_hull_bmesh(pts, False)
+                rep = convexity_report(hb)
+                simplified = False
+                ctx.warn(f"'{name}': planar simplification broke convexity; kept the unsimplified hull")
             me = bpy.data.meshes.new(name)
             hb.to_mesh(me)
         finally:
@@ -294,12 +314,14 @@ def collision(ctx, p):
             o.matrix_world = src.matrix_world.copy()
         o.display_type = "WIRE"
         o.hide_render = True
+        o[ids.ROLE_KEY] = "collision"
         o["mf_collision_for"] = ids.ensure_uuid(src)
         o["mf_collision_kind"] = kind
         out_objs.append(o)
         parts.append({"object": o.name, "verts": len(me.vertices), "faces": len(me.polygons),
                       "triangles": T.mesh_tri_count(me), "volume_local": rep["volume"],
-                      "convex": rep["convex"], "manifold": rep["manifold"], "max_outside": rep["max_outside"]})
+                      "convex": rep["convex"], "manifold": rep["manifold"], "max_outside": rep["max_outside"],
+                      "tolerance": rep["tolerance"], "planar_simplified": bool(simplified)})
         if o.name != name:
             ctx.warn(f"Blender renamed '{name}' to '{o.name}' (name collision); the engine suffix may be affected")
     bpy.context.view_layer.update()

@@ -254,13 +254,20 @@ def _apply_camera(cam_obj, cam: dict):
 # ----------------------------------------------------------------------------- temp scene
 
 
-def _targets(ctx, refs):
+def _targets(ctx, refs, include_aux: bool = False, skipped: list | None = None):
+    """Objects to render. Without explicit refs: active asset (or all managed) geometry, minus LOD/collision
+    helpers (mf_role) unless include_aux; names of skipped helpers are appended to `skipped`."""
     if refs:
         objs = [ctx.resolve(r) for r in refs]
     else:
         asset = bpy.context.scene.get(ids.ASSET_KEY)
         col = ids.active_asset_collection() if asset else bpy.data.collections.get(ids.COLLECTION)
         objs = [o for o in (col.all_objects if col else []) if o.type in _CONVERTIBLE and not o.hide_render]
+        if not include_aux:
+            aux = [o for o in objs if ids.is_auxiliary(o)]
+            if skipped is not None:
+                skipped.extend(o.name for o in aux)
+            objs = [o for o in objs if o not in aux]
         if asset and not objs:
             raise OperationError(f"nothing to render: active asset '{asset}' has no geometry (pass objects explicitly "
                                  "or deactivate the asset to render all managed objects)", "nothing_to_render")
@@ -756,7 +763,11 @@ def _mask_stats(alpha: np.ndarray) -> dict:
 _COMMON = {
     "objects": {"type": "array", "items": OBJ_REF, "maxItems": 500,
                 "description": "Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / "
-                               "asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection."},
+                               "asset.activate) when one is active, otherwise all geometry in the MESHFORGE "
+                               "collection. LOD / collision helper objects (mf_role) are left out of this default."},
+    "include_auxiliary": {"type": "boolean", "default": False,
+                          "description": "Default object list only: also render LOD objects (optimization.lod). "
+                                         "Collision objects are hide_render; name them in 'objects' to see them."},
     "engine": {"type": "string", "enum": ["auto", "eevee", "workbench", "cycles"], "default": "auto",
                "description": "auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported)."},
     "samples": {"type": "integer", "minimum": 1, "maximum": 256, "default": 16},
@@ -812,7 +823,8 @@ _VIEW_PROPS = {
            examples=[{"view": "front", "shading": "wireframe", "resolution": 512},
                      {"view": "custom", "azimuth": 0.6, "elevation": 0.4, "projection": "perspective", "shading": "material"}])
 def render_view(ctx, p):
-    objs = _targets(ctx, p.get("objects"))
+    skipped_aux = []
+    objs = _targets(ctx, p.get("objects"), p["include_auxiliary"], skipped_aux)
     w = p["resolution"]
     h = max(16, int(round(w / p["aspect"])))
     if h > 2048:
@@ -842,9 +854,9 @@ def render_view(ctx, p):
     for f in fallbacks:
         ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
     ctx.artifact(path)
-    return {"images": [path], "camera": cam, "engine": engine, "engine_fallbacks": fallbacks,
+    return {"images": [path], "path": path, "camera": cam, "engine": engine, "engine_fallbacks": fallbacks,
             "shading": p["shading"], "bounds": bounds, "auto_uv": auto_uv, "target": aim,
-            "output_dir": os.path.dirname(path), "objects": [o.name for o in objs],
+            "output_dir": os.path.dirname(path), "objects": [o.name for o in objs], "excluded_auxiliary": skipped_aux,
             "metrics": {**_mask_stats(alpha), "resolution": [w, h], "png_bytes": size, "triangles": tris}}
 
 
@@ -934,7 +946,7 @@ def compose_sheet(cells: list[tuple[str, np.ndarray]], cols: int, cell: int, tit
                                                            "faces blue, back-facing (flipped) faces red; left half = 3/4 "
                                                            "front-right, right half = 3/4 rear-left. Makes the grid 4 columns."},
                    "name": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,40}", "default": "contact_sheet"}},
-           side_effects="writes PNG files; scene is not modified",
+           side_effects="writes PNG files (result 'sheet' = 'path' = images[0]: absolute path of the composed sheet); scene is not modified",
            limitations="Standard cells: front/back/side(right)/top are orthographic clay; three_quarter (front-right) and "
                        "clay (rear-left) are perspective clay; wireframe/material/uv_checker are perspective front-right. "
                        "Objects without UVs get a temporary box-projection UV on the render copy for the checker "
@@ -944,7 +956,8 @@ def compose_sheet(cells: list[tuple[str, np.ndarray]], cols: int, cell: int, tit
                        "rendered with EEVEE or Cycles even when engine='workbench'. Labels use a built-in 5x7 bitmap font (ASCII upper case). Deformation poses are not rendered here.",
            examples=[{"objects": ["Body"], "cell_resolution": 512}])
 def render_contact_sheet(ctx, p):
-    objs = _targets(ctx, p.get("objects"))
+    skipped_aux = []
+    objs = _targets(ctx, p.get("objects"), p["include_auxiliary"], skipped_aux)
     before = {}
     for name, bp in list((p.get("before_views") or {}).items())[:6]:
         f = paths.check_output_path(bp, must_exist_parent=False)
@@ -1060,9 +1073,9 @@ def render_contact_sheet(ctx, p):
     for f in fallbacks:
         ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
     ctx.artifact(sheet_path)
-    return {"images": [sheet_path], "views": views, "cameras": cameras, "camera": cameras["three_quarter"],
+    return {"images": [sheet_path], "sheet": sheet_path, "path": sheet_path, "views": views, "cameras": cameras, "camera": cameras["three_quarter"],
             "legend": legend, "engine": engine, "engine_fallbacks": fallbacks, "bounds": bounds, "auto_uv": auto_uv,
-            "output_dir": out, "crops": crops, "objects": [o.name for o in objs],
+            "output_dir": out, "crops": crops, "objects": [o.name for o in objs], "excluded_auxiliary": skipped_aux,
             "ortho_scale": round(shared, 6) if shared is not None else None,
             "grid": {"cols": cols, "rows": (len(cells) + cols - 1) // cols, "cell": cell, "cells": len(cells),
                      "size": [int(sheet.shape[1]), int(sheet.shape[0])]},
@@ -1143,7 +1156,8 @@ def render_compare_reference(ctx, p):
         raise OperationError(f"reference image not found: {ref_path}", "not_found")
     if p.get("path") and not p["path"].lower().endswith(".png"):
         raise OperationError("path must end with .png", "invalid_params")
-    objs = _targets(ctx, p.get("objects"))
+    skipped_aux = []
+    objs = _targets(ctx, p.get("objects"), p["include_auxiliary"], skipped_aux)
     ref = read_image(ref_path)
     rh, rw = ref.shape[:2]
     s = p["resolution"] / max(rw, rh)
@@ -1187,7 +1201,7 @@ def render_compare_reference(ctx, p):
         ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
     ctx.artifact(overlay_path)
     ctx.artifact(render_path)
-    return {"images": [overlay_path], "render": render_path, "camera": cam, "engine": engine,
+    return {"images": [overlay_path], "path": overlay_path, "render": render_path, "camera": cam, "engine": engine,
             "legend": {"red": "render only", "blue": "reference only", "yellow": "render outline",
                        "cyan": "reference outline"},
             "metrics": {"iou_raw": round(_iou(mask, ref_mask), 5),

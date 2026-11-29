@@ -95,6 +95,13 @@ def check_revision(obj, expected: int | None):
 
 
 ASSET_KEY = "mf_active_asset"
+ROLE_KEY = "mf_role"
+AUX_ROLES = ("lod", "collision")
+
+
+def is_auxiliary(obj) -> bool:
+    """LOD / collision helper objects (tagged mf_role): kept out of default render and QA object lists."""
+    return obj.get(ROLE_KEY) in AUX_ROLES
 
 
 def active_asset_collection():

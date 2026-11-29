@@ -533,6 +533,53 @@ def support_loops(ctx, p):
     return {"objects": [ctx.describe(obj)], "metrics": m}
 
 
+def _face_islands(faces) -> list:
+    """Edge-connected components of a face selection, largest area first."""
+    todo = set(faces)
+    out = []
+    while todo:
+        seed = todo.pop()
+        isl, stack = [seed], [seed]
+        while stack:
+            for e in stack.pop().edges:
+                for lf in e.link_faces:
+                    if lf in todo:
+                        todo.discard(lf)
+                        isl.append(lf)
+                        stack.append(lf)
+        out.append(isl)
+    out.sort(key=lambda i: -sum(f.calc_area() for f in i))
+    return out
+
+
+def _copy_faces(bm, faces):
+    vmap = {}
+    for f in faces:
+        for v in f.verts:
+            if v not in vmap:
+                vmap[v] = bm.verts.new(v.co)
+    for f in faces:
+        bm.faces.new([vmap[v] for v in f.verts])
+
+
+def _margin_survives(faces, margin: float) -> bool:
+    """True when the island still has area after being inset by margin (tested on a scratch copy)."""
+    if margin <= 0:
+        return True
+    tmp = bmesh.new()
+    try:
+        _copy_faces(tmp, faces)
+        tmp.normal_update()
+        try:
+            ring = _inset(tmp, list(tmp.faces), margin, what="margin")
+        except OperationError:
+            return False
+        bmesh.ops.delete(tmp, geom=ring, context="FACES")
+        return bool(tmp.faces) and all(f.calc_area() >= 1e-12 for f in tmp.faces)
+    finally:
+        tmp.free()
+
+
 # ----------------------------------------------------------------------------- armor plate
 @operation(name="hard.armor_plate", category="hard_surface", side_effects="creates object",
            summary="Build a separate armor plate from a face region: shrunk by a margin, floated at a gap, given "
@@ -546,7 +593,9 @@ def support_loops(ctx, p):
                    "name": dict(NAME, default="ArmorPlate")},
            required=["object", "region"],
            limitations="The source mesh is not modified. Region must have a boundary. Chamfer must be smaller "
-                       "than thickness and margin geometry; no fasteners are added (use hard.fastener).",
+                       "than thickness and margin geometry; no fasteners are added (use hard.fastener). Region "
+                       "islands too small for the margin (e.g. recess/groove walls caught by a normal filter) are "
+                       "skipped with a warning (metrics.islands_skipped); it fails only when no island survives.",
            examples=[{"object": "Hull", "region": {"normal": [0, 0, 1]}, "thickness": 0.012, "margin": 0.02, "gap": 0.002}])
 def armor_plate(ctx, p):
     if p["chamfer"] >= p["thickness"]:
@@ -560,13 +609,18 @@ def armor_plate(ctx, p):
         faces = _region_faces(sbm, p["region"])
         if not P.boundary_loops_of_faces(faces):
             raise OperationError("region has no boundary (covers a whole closed surface)", "bad_region")
-        vmap = {}
-        for f in faces:
-            for v in f.verts:
-                if v not in vmap:
-                    vmap[v] = bm.verts.new(v.co)
-        for f in faces:
-            bm.faces.new([vmap[v] for v in f.verts])
+        islands = _face_islands(faces)
+        kept, dropped = [], []
+        for isl in islands:
+            (kept if _margin_survives(isl, p["margin"]) else dropped).append(isl)
+        if not kept:
+            raise OperationError(f"margin of {p['margin']:g} is too large for the region: nothing left of "
+                                 f"{len(islands)} island(s)", "invalid_geometry")
+        if dropped:
+            # e.g. region {normal} also catching small recess/vent/groove walls that face the same way
+            ctx.warn(f"armor plate: {len(dropped)} region island(s) ({sum(len(i) for i in dropped)} faces) are "
+                     f"smaller than the margin and were skipped; plate built from {len(kept)} island(s)")
+        _copy_faces(bm, [f for isl in kept for f in isl])
         bm.normal_update()
         if p["margin"] > 0:
             ring = _inset(bm, list(bm.faces), p["margin"], what="margin")
@@ -601,7 +655,8 @@ def armor_plate(ctx, p):
         obj.parent = src
     else:
         obj.matrix_world = src.matrix_world.copy()
-    m.update({"source": src.name, "thickness": p["thickness"], "gap": p["gap"]})
+    m.update({"source": src.name, "thickness": p["thickness"], "gap": p["gap"],
+              "region_islands": len(islands), "islands_skipped": len(dropped)})
     return {"objects": [ctx.describe(obj)], "metrics": m}
 
 

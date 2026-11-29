@@ -340,3 +340,45 @@ def test_recipe_errors_name_step_id_and_op():
         {"id": "mv", "op": "scene.transform", "params": {"object": "@a.objects.5.name"}}]})
     assert rr["status"] == "failed" and rr["failed_step_id"] == "mv" and rr["failed_op"] == "scene.transform"
     assert rr["error"]["step"]["id"] == "mv" and "RT3" not in bpy.data.objects
+
+
+def test_recipe_step_limit_is_documented_and_enforced():
+    """Backlog #18: the 256-expanded-step limit is stated in the recipe tool descriptions and in the error."""
+    from meshforge.mcp.tools import Provider
+    assert meshdsl.MAX_STEPS == 256 and meshdsl.MAX_REPEAT == 64
+    tools = {t["name"]: t["description"] for t in Provider().list_tools()}
+    for name in ("meshforge_execute_recipe", "meshforge_validate_recipe"):
+        d = tools[name]
+        assert "256 steps" in d and "repeat" in d and "64" in d and "several recipes" in d, d
+    step = lambda i, n: {"op": "test.make_cube", "repeat": {"var": "k", "values": list(range(n))},   # noqa: E731
+                         "params": {"name": f"L{i}"}}
+    ok = meshdsl.run({"meshdsl": 1, "steps": [step(i, 64) for i in range(4)]}, dry_run=True)
+    assert ok["status"] == "valid" and ok["expanded_steps"] == 256, ok
+    over = {"meshdsl": 1, "steps": [step(i, 64) for i in range(4)] + [step(9, 1)]}
+    for r in (meshdsl.run(over, dry_run=True), meshdsl.run(over)):
+        assert r["status"] == "invalid" and r["executed"] is False, r
+        msg = " ".join(e["message"] for e in r["errors"])
+        assert "256" in msg and "several recipes" in msg, msg
+    assert not _managed_names()
+
+
+def test_mcp_render_tool_returns_sheet_path():
+    """Backlog #23: meshforge_render (render.contact_sheet) names the composed sheet file in its result."""
+    import os
+    from meshforge.mcp.tools import Provider
+    executor.execute("test.make_cube", {"name": "RC"})
+    out = {}
+    t = threading.Thread(target=lambda: out.setdefault("r", Provider().call(
+        "meshforge_render", {"cell_resolution": 128, "wait_seconds": 120}, "s")))
+    t.start()
+    _pump_until(lambda: not t.is_alive(), 120)
+    t.join(1)
+    res = out["r"]
+    assert res.data["status"] == "ok", res.data
+    r = res.data["result"]
+    assert r["sheet"] == r["path"] == r["images"][0] and r["sheet"] not in r["views"].values()
+    assert os.path.isabs(r["sheet"]) and os.path.isfile(r["sheet"]) and r["sheet"].lower().endswith(".png")
+    assert open(r["sheet"], "rb").read(8) == b"\x89PNG\r\n\x1a\n"
+    assert len(res.images) == 1 and res.images[0][0] == open(r["sheet"], "rb").read()
+    v = executor.execute("render.view", {"view": "front", "resolution": 96})["result"]
+    assert v["path"] == v["images"][0] and os.path.isfile(v["path"])

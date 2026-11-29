@@ -2119,7 +2119,8 @@ def auto(ctx, p):
     if p["render"]:
         ctx.progress(0.94, "checker render")
         rp = registry.validate_params("render.view", {"objects": [o.name for o in objs], "shading": "uv_checker",
-                                                      "resolution": 512, "path": str(out_dir / "uv_checker.png")})
+                                                      "resolution": 512, "path": str(out_dir / "uv_checker.png"),
+                                                      "overwrite": True})   # own artifact: re-runs replace it
         images += registry.get("render.view").fn(ctx, rp)["images"]
     images.append(str(layout))
     return {"objects": [ctx.describe(o) for o in objs], "images": images,

@@ -253,7 +253,12 @@ def _material_issues(obj) -> tuple[list[str], int]:
                "object": OBJ_REF,
                "objects": {"type": "array", "items": OBJ_REF, "maxItems": 256,
                            "description": "Meshes to validate together as one asset. Default (no object/objects): "
-                                          "all meshes of the ACTIVE ASSET, if one is active."},
+                                          "all meshes of the ACTIVE ASSET, if one is active, without its LOD / "
+                                          "collision helper objects (mf_role; see include_auxiliary)."},
+               "include_auxiliary": {"type": "boolean", "default": False,
+                                     "description": "Default object list only: also validate LOD and collision "
+                                                    "objects created by optimization.lod / optimization.collision "
+                                                    "(otherwise they are listed in excluded_auxiliary)."},
                "profile": {"enum": sorted(PROFILES), "default": "small_prop"},
                "asset": {"type": "string", "minLength": 1, "maxLength": 63, "pattern": r"[A-Za-z0-9_.\-]+",
                          "description": "Asset name for the report; default: the active asset, else the first "
@@ -316,8 +321,12 @@ def _material_issues(obj) -> tuple[list[str], int]:
            mutates=False)
 def validate(ctx, p):
     active = bpy.context.scene.get(ids.ASSET_KEY)
+    excluded_aux = []
     if not p.get("object") and not p.get("objects") and active:
         objs = [o for o in ids.active_asset_collection().all_objects if o.type == "MESH"]
+        if not p["include_auxiliary"]:
+            excluded_aux = [o.name for o in objs if ids.is_auxiliary(o)]
+            objs = [o for o in objs if not ids.is_auxiliary(o)]
         if not objs:
             raise OperationError(f"active asset '{active}' has no mesh objects; give 'object' or 'objects'",
                                  "invalid_params")
@@ -528,4 +537,4 @@ def validate(ctx, p):
     ctx.artifact(str(qa_path))
     slim = {k: v for k, v in report.items() if k != "details"}
     return {"qa_path": str(qa_path), "report": slim, "blocked_export": report["blocked_export"],
-            "objects": [ids.describe(o) for o in objs]}
+            "objects": [ids.describe(o) for o in objs], "excluded_auxiliary": excluded_aux}

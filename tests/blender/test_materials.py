@@ -295,3 +295,24 @@ def test_texture_generate_files_colorspaces_determinism():
     assert run_fail("material.texture_generate", name="../bad")["status"] == "invalid"
     assert run_fail("material.texture_generate", name="bad", asset_dir="C:/Windows/Temp/mf")["error"]["code"] == "path_not_allowed"
     assert len(bpy.data.images) == n_img
+
+
+def test_hazard_decal_with_one_colour_still_shows_stripes():
+    """Backlog #19: a hazard decal given only a dark `color` used to render solid (default color2 was also black)."""
+    same = lambda a, b: all(abs(x - y) < 1e-6 for x, y in zip(a, b))     # noqa: E731
+    assert M.hazard_colors() == (M.HAZARD_YELLOW, M.HAZARD_BLACK)
+    assert M.hazard_colors([0.9, 0.9, 0.9]) == ((0.9, 0.9, 0.9), M.HAZARD_BLACK)
+    assert M.hazard_colors([0.01, 0.01, 0.01]) == ((0.01, 0.01, 0.01), M.HAZARD_YELLOW)
+    assert M.hazard_colors(None, [0.8, 0.1, 0.1]) == (M.HAZARD_BLACK, (0.8, 0.1, 0.1))
+    assert M.hazard_colors([0, 0, 0], [0, 0, 1]) == ((0, 0, 0), (0, 0, 1))     # explicit pair is never changed
+    _cube("Part", 1.0)
+    run("material.create", name="HazBase", preset="plastic_matte", base_color=[0.02, 0.3, 0.02], detail=False)
+    r = run("material.add_layer", material="HazBase",
+            layer={"type": "decal", "pattern": "hazard", "color": [0.01, 0.01, 0.01], "scale": 4.0, "roughness": 0.6})
+    c1, c2 = r["layer"]["colors"]
+    assert same(c1, [0.01, 0.01, 0.01]) and same(c2, M.HAZARD_YELLOW), r["layer"]
+    run("material.assign", object="Part", material="HazBase")
+    px, mask = _render(["Part"], view="front", res=200)
+    yellow = ((px[..., 0] > 0.6) & (px[..., 1] > 0.5) & (px[..., 2] < 0.35))[mask].mean()
+    black = (px.max(axis=2) < 0.3)[mask].mean()
+    assert yellow > 0.25 and black > 0.25, f"expected two-colour stripes, got yellow={yellow:.2f} black={black:.2f}"

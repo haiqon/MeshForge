@@ -43,8 +43,8 @@ Every operation is called through `meshforge_execute_operation` (`operation`, `p
 | `meshforge_describe_operation` | — | `operation` | Full schema, units, side effects, limitations and examples of one operation. |
 | `meshforge_execute_operation` | — | `operation` | Execute one registered operation (schema-validated, transactional, rollback on failure). |
 | `meshforge_edit_geometry` | — | `operation` | Execute a geometry.*/surface.*/hard.* editing operation (same contract as execute_operation). |
-| `meshforge_execute_recipe` | — | `recipe` | Execute a MeshDSL recipe atomically (validated first; whole recipe rolls back on failure). status: ok \| invalid \| failed \| cancelled ('valid' with dry_run=true); errors name the step (steps[N], id, op). |
-| `meshforge_validate_recipe` | — | `recipe` | Validate a MeshDSL recipe without executing anything. Returns status 'valid' (never 'ok': nothing was executed) with valid=true and the expanded steps, or status 'invalid' with valid=false and errors that name each step (steps[N], id, op). |
+| `meshforge_execute_recipe` | — | `recipe` | Execute a MeshDSL recipe atomically (validated first; whole recipe rolls back on failure). status: ok \| invalid \| failed \| cancelled ('valid' with dry_run=true); errors name the step (steps[N], id, op). Limits: at most 256 steps per recipe counted AFTER repeat expansion (a repeat over N values counts as N steps; max 64 values per repeat); larger builds must be split into several recipes (objects persist between recipes; refer to them by name). |
+| `meshforge_validate_recipe` | — | `recipe` | Validate a MeshDSL recipe without executing anything. Returns status 'valid' (never 'ok': nothing was executed) with valid=true and the expanded steps, or status 'invalid' with valid=false and errors that name each step (steps[N], id, op). Limits: at most 256 steps per recipe counted AFTER repeat expansion (a repeat over N values counts as N steps; max 64 values per repeat); larger builds must be split into several recipes (objects persist between recipes; refer to them by name). |
 | `meshforge_get_job_status` | — | `job_id` | Status/result of a job. |
 | `meshforge_cancel_job` | — | `job_id` | Request cancellation: queued jobs never run; running jobs stop at the next checkpoint and roll back. |
 | `meshforge_inspect_scene` | `scene.inspect` |  | List objects in the scene / MESHFORGE collection with UUIDs, revisions, dimensions, triangle counts. (operation scene.inspect) |
@@ -1459,7 +1459,7 @@ Build a separate armor plate from a face region: shrunk by a margin, floated at 
 * Mutates scene: **yes**
 * Side effects: creates object
 * Units: meters, radians
-* Limitations: The source mesh is not modified. Region must have a boundary. Chamfer must be smaller than thickness and margin geometry; no fasteners are added (use hard.fastener).
+* Limitations: The source mesh is not modified. Region must have a boundary. Chamfer must be smaller than thickness and margin geometry; no fasteners are added (use hard.fastener). Region islands too small for the margin (e.g. recess/groove walls caught by a normal filter) are skipped with a warning (metrics.islands_skipped); it fails only when no island survives.
 * Required params: `object`, `region`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -2087,9 +2087,9 @@ Examples:
 Create collision meshes: convex hull, box, or one convex hull per loose part
 
 * Mutates scene: **yes**
-* Side effects: creates collision objects (wire display); source is not modified
+* Side effects: creates collision objects (wire display, tagged mf_role='collision': excluded from default render / QA object lists); source is not modified
 * Units: meters
-* Limitations: convex_parts splits by existing loose parts only - it is not an approximate convex decomposition (no V-HACD): a single concave part still gets one convex hull that fills its concavities. Hulls are not vertex-count limited. The box is axis-aligned in the source object's local space. Engine import behaviour of the names is not verified here.
+* Limitations: convex_parts splits by existing loose parts only - it is not an approximate convex decomposition (no V-HACD): a single concave part still gets one convex hull that fills its concavities. Hulls are not vertex-count limited. Convexity is verified with a tolerance of max(1e-6 m, 0.1% of the hull bbox diagonal) (reported per part); when merging coplanar faces breaks it, the unsimplified triangle hull is kept (planar_simplified=false). The box is axis-aligned in the source object's local space. Engine import behaviour of the names is not verified here.
 * Required params: `object`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -2115,7 +2115,7 @@ Examples:
 Create an LOD chain (<name>_LOD0..N) by decimation with measured silhouette deviation
 
 * Mutates scene: **yes**
-* Side effects: creates one new object per level; the source object is not modified
+* Side effects: creates one new object per level (tagged mf_role='lod': excluded from default render / QA object lists); the source object is not modified
 * Units: meters
 * Limitations: Decimate (collapse) is not silhouette-aware by construction: silhouette preservation is only MEASURED (sampled two-sided surface distance + bbox change) and enforced through the deviation limit. Views are not rendered - check LODs in a render at the intended distance. Modifiers are baked into the LOD meshes. UVs are preserved by decimate but can distort; rig weights are kept as vertex groups without quality guarantees. Achieved triangle counts are approximate and reported.
 * Required params: `object`
@@ -2703,7 +2703,8 @@ Run QUALITY_STANDARD technical gates on meshes and write qa.json
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string |  |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `objects` | array<string> |  |  | maxItems=`256`; items: minLength=`1`; maxLength=`128` | Meshes to validate together as one asset. Default (no object/objects): all meshes of the ACTIVE ASSET, if one is active. |
+| `objects` | array<string> |  |  | maxItems=`256`; items: minLength=`1`; maxLength=`128` | Meshes to validate together as one asset. Default (no object/objects): all meshes of the ACTIVE ASSET, if one is active, without its LOD / collision helper objects (mf_role; see include_auxiliary). |
+| `include_auxiliary` | boolean |  | `false` |  | Default object list only: also validate LOD and collision objects created by optimization.lod / optimization.collision (otherwise they are listed in excluded_auxiliary). |
 | `profile` | enum |  | `"small_prop"` | one of `"custom"`, `"environment_module"`, `"hero_mech"`, `"large_prop"`, `"ps1"`, `"small_prop"`, `"stylized_character"` |  |
 | `asset` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\-]+"` | Asset name for the report; default: the active asset, else the first object's name. |
 | `triangle_budget` | integer |  |  | minimum=`1` | Overrides the profile budget (required for profile custom). |
@@ -2738,7 +2739,8 @@ Render the same view at a reference image's aspect, compute silhouette IoU and w
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
-| `objects` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection. |
+| `objects` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection. LOD / collision helper objects (mf_role) are left out of this default. |
+| `include_auxiliary` | boolean |  | `false` |  | Default object list only: also render LOD objects (optimization.lod). Collision objects are hide_render; name them in 'objects' to see them. |
 | `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported). |
 | `samples` | integer |  | `16` | minimum=`1`; maximum=`256` |  |
 | `background` | array<number> |  | `[0.86, 0.87, 0.89]` | minItems=`3`; maxItems=`3`; items: minimum=`0`; maximum=`1` | Display-space RGB behind the object. |
@@ -2773,14 +2775,15 @@ Examples:
 Render the required QA set (front, back, side, top, 3/4, clay, wireframe, material, UV checker + optional detail crops / before images) and compose one labelled grid PNG.
 
 * Mutates scene: **no**
-* Side effects: writes PNG files; scene is not modified
+* Side effects: writes PNG files (result 'sheet' = 'path' = images[0]: absolute path of the composed sheet); scene is not modified
 * Units: meters, radians
 * Limitations: Standard cells: front/back/side(right)/top are orthographic clay; three_quarter (front-right) and clay (rear-left) are perspective clay; wireframe/material/uv_checker are perspective front-right. Objects without UVs get a temporary box-projection UV on the render copy for the checker cell (labelled AUTO UV; it says nothing about real UV quality). The NORMALS/BACKFACE cell is two half-size perspective renders (front-right, rear-left), so faces seen only from below can be missed; red also appears legitimately on open/single-sided surfaces seen from behind; it is rendered with EEVEE or Cycles even when engine='workbench'. Labels use a built-in 5x7 bitmap font (ASCII upper case). Deformation poses are not rendered here.
 * Required params: none
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
-| `objects` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection. |
+| `objects` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection. LOD / collision helper objects (mf_role) are left out of this default. |
+| `include_auxiliary` | boolean |  | `false` |  | Default object list only: also render LOD objects (optimization.lod). Collision objects are hide_render; name them in 'objects' to see them. |
 | `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported). |
 | `samples` | integer |  | `16` | minimum=`1`; maximum=`256` |  |
 | `background` | array<number> |  | `[0.86, 0.87, 0.89]` | minItems=`3`; maxItems=`3`; items: minimum=`0`; maximum=`1` | Display-space RGB behind the object. |
@@ -2813,7 +2816,8 @@ Render one auto-framed review image (clay/material/wireframe/uv_checker/normals/
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
-| `objects` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection. |
+| `objects` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection. LOD / collision helper objects (mf_role) are left out of this default. |
+| `include_auxiliary` | boolean |  | `false` |  | Default object list only: also render LOD objects (optimization.lod). Collision objects are hide_render; name them in 'objects' to see them. |
 | `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported). |
 | `samples` | integer |  | `16` | minimum=`1`; maximum=`256` |  |
 | `background` | array<number> |  | `[0.86, 0.87, 0.89]` | minItems=`3`; maxItems=`3`; items: minimum=`0`; maximum=`1` | Display-space RGB behind the object. |
@@ -3094,11 +3098,12 @@ Copy a user object into the MESHFORGE collection so it can be edited non-destruc
 
 ### `scene.delete`
 
-Delete managed objects (never user objects outside MESHFORGE).
+Delete managed objects (never user objects outside MESHFORGE) together with the SOCKET_* empties parented to them.
 
 * Mutates scene: **yes**
-* Side effects: deletes managed objects
+* Side effects: deletes managed objects and their child SOCKET_* empties
 * Units: meters, radians
+* Limitations: Only socket empties (custom prop mf_socket) directly parented to a deleted object are removed with it (reported as deleted_sockets); other children are kept and become unparented at their current world transform.
 * Required params: `objects`
 
 | Param | Type | Required | Default | Constraints | Description |

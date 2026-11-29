@@ -15,7 +15,9 @@ Recipe::
 * ``"$var"``  – whole-value substitution from ``vars`` or the active repeat variable.
 * ``"@step.path.to.value"`` – value from an earlier step's result (dot path, list indices).
   Referencing a later or unknown step is rejected during validation.
-* ``repeat`` – bounded expansion over explicit ``values`` (<= 256 total expanded steps).
+* ``repeat`` – bounded expansion over explicit ``values`` (<= 64 values per repeat).
+* Limit: <= 256 steps per recipe (MAX_STEPS), counted after repeat expansion; split larger builds into several
+  recipes (objects persist between recipes and can be referenced by name).
 * Strings starting with ``$$``/``@@`` are literal ``$``/``@``.
 Validation happens for every step before any mutation; execution is atomic.
 
@@ -34,6 +36,7 @@ import time
 from . import registry, schema as S
 
 MAX_STEPS = 256
+MAX_REPEAT = 64
 _ID = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,40}")
 
 RECIPE_SCHEMA = {
@@ -52,7 +55,7 @@ RECIPE_SCHEMA = {
                            "note": {"type": "string"},
                            "repeat": {"type": "object", "required": ["var", "values"], "additionalProperties": False,
                                       "properties": {"var": {"type": "string", "pattern": _ID.pattern},
-                                                     "values": {"type": "array", "minItems": 1, "maxItems": 64}}}}}},
+                                                     "values": {"type": "array", "minItems": 1, "maxItems": MAX_REPEAT}}}}}},
     },
 }
 
@@ -158,7 +161,9 @@ def expand(recipe: dict) -> tuple[list[dict], list[dict]]:
             if "repeat" in st:
                 ids.update(f"{st['id']}_{j}" for j in range(len(values)))
         if len(out) > MAX_STEPS:
-            errors.append({"code": "invalid_recipe", "message": f"more than {MAX_STEPS} expanded steps"})
+            errors.append({"code": "invalid_recipe", "limit": MAX_STEPS,
+                           "message": f"more than {MAX_STEPS} expanded steps (limit counts repeat expansions); "
+                                      "split the build into several recipes"})
             break
     return out, errors
 

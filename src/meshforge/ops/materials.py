@@ -370,11 +370,32 @@ def _group_node(nt, name, x=-600, y=0, **values):
 
 # ----------------------------------------------------------------------------- layers
 
+HAZARD_YELLOW, HAZARD_BLACK = (0.9, 0.62, 0.02), (0.02, 0.02, 0.02)
+
+
+def hazard_colors(color=None, color2=None):
+    """Stripe colour pair of a hazard decal. A missing colour defaults to whichever of hazard yellow / near-black
+    contrasts with the given one, so a decal with only one (possibly dark) colour never renders solid."""
+    lum = lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]  # noqa: E731
+    pick = lambda other: HAZARD_YELLOW if lum(other) < 0.2 else HAZARD_BLACK  # noqa: E731
+    if color is None and color2 is None:
+        return HAZARD_YELLOW, HAZARD_BLACK
+    if color2 is None:
+        return tuple(color[:3]), pick(color)
+    if color is None:
+        return pick(color2), tuple(color2[:3])
+    return tuple(color[:3]), tuple(color2[:3])
+
+
 LAYER_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["type"],
     "properties": {
         "type": {"type": "string", "enum": ["edge_wear", "dirt", "scratches", "decal"]},
-        "color": COLOR, "color2": COLOR, "roughness": UNIT, "metallic": UNIT,
+        "color": COLOR,
+        "color2": {**COLOR, "description": "decal hazard: second stripe colour. Default contrasts with 'color': "
+                                           "near-black for a light colour, hazard yellow for a dark one (a "
+                                           "hazard decal with only 'color' never renders solid)."},
+        "roughness": UNIT, "metallic": UNIT,
         "amount": {**UNIT, "description": "Coverage/intensity 0..1."},
         "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 10,
                   "description": "edge_wear: edge band width; dirt: AO distance (meters)."},
@@ -472,8 +493,10 @@ def add_layer(mat, spec: dict) -> dict:
                             Scale=spec.get("scale", 4.0), Width=spec.get("stripe_width", 0.5))
             if pattern == "hazard":
                 cm = _n(nt, "ShaderNodeMix", -600, y, data_type="RGBA")
-                _set(cm.inputs[6], spec.get("color2", (0.02, 0.02, 0.02)))
-                _set(cm.inputs[7], spec.get("color", (0.9, 0.62, 0.02)))
+                c1, c2 = hazard_colors(spec.get("color"), spec.get("color2"))
+                _set(cm.inputs[6], c2)
+                _set(cm.inputs[7], c1)
+                info["colors"] = [list(c1), list(c2)]
                 nt.links.new(g.outputs["Mask"], cm.inputs[0])
                 color = cm.outputs[2]
                 fac = _n(nt, "ShaderNodeValue", -600, y - 200).outputs[0]

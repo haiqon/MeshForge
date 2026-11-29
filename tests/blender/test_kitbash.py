@@ -169,3 +169,30 @@ def test_invalid_kitbash_inputs_leave_scene_unchanged():
     f = run_fail("kitbash.attach", object="Plain", target_object="M")
     assert f["error"]["code"] == "no_socket"
     assert run("kitbash.list_sockets", object="Plain")["count"] == 0
+
+
+def test_scene_delete_removes_child_socket_empties():
+    """Backlog #24: deleting an object must not leave its SOCKET_* empties behind."""
+    run("hard.socket", socket="arm", name="Flange", location=[0.2, 0, 0.1])
+    run("hard.socket", socket="leg", name="Other", location=[1.0, 0, 0.1])
+    run("kitbash.spawn", component="housing", name="HA", location=[0, 1, 0], params={"height": 0.05})
+    assert bpy.data.objects["SOCKET_arm"].parent == bpy.data.objects["Flange"]
+    run("hard.fastener", type="hex_bolt", size="M8", points=[[0, 0, 0]], name="Rider")
+    run("scene.transform", object="Rider", location=[0.2, 0.1, 0.3], parent="Flange")
+    before = wm("Rider").translation.copy()
+    r = run("scene.delete", objects=["Flange"])
+    assert r["deleted"] == ["Flange"] and r["deleted_sockets"] == ["SOCKET_arm"], r
+    assert "Flange" not in bpy.data.objects and "SOCKET_arm" not in bpy.data.objects
+    # non-socket children survive in place; other objects' sockets are untouched
+    rider = bpy.data.objects["Rider"]
+    assert rider.parent is None
+    approx(list(wm("Rider").translation), list(before), 1e-6)
+    assert bpy.data.objects["SOCKET_leg"].parent == bpy.data.objects["Other"]
+    assert run("kitbash.list_sockets", object="Other")["count"] == 1
+    # naming the child socket together with its parent is not an error and is not reported twice
+    r = run("scene.delete", objects=["HA_Body", "SOCKET_bottom"])
+    assert r["deleted"] == ["HA_Body", "SOCKET_bottom"] and r["deleted_sockets"] == [], r
+    assert "SOCKET_bottom" not in bpy.data.objects
+    lid = bpy.data.objects["HA_Lid"]                      # kept child: its own socket stays with it
+    assert lid.parent is None and bpy.data.objects["SOCKET_top"].parent == lid
+    assert not [o.name for o in bpy.data.objects if "mf_socket" in o and o.parent is None], "orphan socket empties"
