@@ -1,0 +1,25 @@
+{
+ "asset": "B10_damaged",
+ "created": "2026-11-29T13:04:25",
+ "profile": "small_prop",
+ "triangle_budget": 20000,
+ "target_engine": "godot",
+ "brief": {
+  "purpose": "B10 benchmark: intentionally damaged mesh to test detection + repair",
+  "style": "technical test body: 0.4x0.3x0.25 m block with an intersecting slab",
+  "dimensions_m": [
+   0.4,
+   0.3,
+   0.33
+  ],
+  "triangle_budget": 20000,
+  "texture_size": 0,
+  "rig": "none",
+  "lod": "none",
+  "assumptions": [
+   "defects are intentional: duplicate verts, flipped faces, hole, loose verts, zero-area face, duplicate face, self-intersection",
+   "UVs not required (repair benchmark)",
+   "budget raised to 20k because voxel remesh output is dense"
+  ]
+ }
+}

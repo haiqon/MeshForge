@@ -1,0 +1,254 @@
+{
+ "status": "ok",
+ "warnings": [],
+ "artifacts": [
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\exports\\B02_robot_arm.glb",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\exports\\B02_robot_arm.blend",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\export_last.json"
+ ],
+ "scene_revision": 158,
+ "elapsed": 0.1929,
+ "result": {
+  "operation": "export.asset",
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\exports\\B02_robot_arm.glb",
+  "format": "glb",
+  "profile": "godot",
+  "file_size": 297772,
+  "sidecar_files": [],
+  "exported_objects": [
+   "B02_Base",
+   "B02_BaseBolts",
+   "B02_Turntable",
+   "B02_YokeL",
+   "B02_YokeR",
+   "B02_ShoulderMotor",
+   "B02_MotorBolts",
+   "B02_ShoulderPin",
+   "B02_UpperArm",
+   "B02_ElbowCheekL",
+   "B02_ElbowCheekR",
+   "B02_ElbowPin",
+   "B02_Forearm",
+   "B02_WristEarL",
+   "B02_WristEarR",
+   "B02_WristPin",
+   "B02_Wrist",
+   "B02_ToolFlange",
+   "B02_Palm",
+   "B02_FingerL",
+   "B02_FingerR",
+   "B02_FingerPivots",
+   "B02_Rig"
+  ],
+  "source": {
+   "mesh_objects": 22,
+   "armatures": 1,
+   "bones": 7,
+   "triangles": 5258,
+   "triangles_per_object": {
+    "B02_Base": 450,
+    "B02_BaseBolts": 840,
+    "B02_Turntable": 216,
+    "B02_YokeL": 124,
+    "B02_YokeR": 124,
+    "B02_ShoulderMotor": 144,
+    "B02_MotorBolts": 944,
+    "B02_ShoulderPin": 232,
+    "B02_UpperArm": 240,
+    "B02_ElbowCheekL": 112,
+    "B02_ElbowCheekR": 112,
+    "B02_ElbowPin": 312,
+    "B02_Forearm": 196,
+    "B02_WristEarL": 88,
+    "B02_WristEarR": 88,
+    "B02_WristPin": 240,
+    "B02_Wrist": 88,
+    "B02_ToolFlange": 176,
+    "B02_Palm": 12,
+    "B02_FingerL": 24,
+    "B02_FingerR": 24,
+    "B02_FingerPivots": 472
+   },
+   "bounds_min": [
+    -0.1995128095149994,
+    -0.19987817108631134,
+    0.0
+   ],
+   "bounds_max": [
+    0.8199999928474426,
+    0.19987817108631134,
+    0.9800000190734846
+   ],
+   "dimensions": [
+    1.019512802362442,
+    0.3997563421726227,
+    0.9800000190734846
+   ],
+   "materials": [
+    "B02_Dark",
+    "B02_Orange",
+    "B02_Rubber",
+    "B02_Steel"
+   ]
+  },
+  "source_actions": [],
+  "profile_notes": "Godot 4: GLB recommended (+Y up, meters). Object name suffixes -col/-convcol/-colonly/-convcolonly are passed through unchanged for Godot's importer.",
+  "exporter_options": {
+   "export_format": "GLB",
+   "use_selection": true,
+   "use_active_scene": true,
+   "export_yup": true,
+   "export_apply": true,
+   "export_materials": "EXPORT",
+   "export_animations": false,
+   "export_skins": true,
+   "export_tangents": false
+  },
+  "collision_objects": [],
+  "source_blend": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\exports\\B02_robot_arm.blend",
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 22,
+     "observed": 22,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 5258,
+     "observed": 5258,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       -0.199513,
+       -0.199878,
+       0.0
+      ],
+      "max": [
+       0.82,
+       0.199878,
+       0.98
+      ]
+     },
+     "observed": {
+      "min": [
+       -0.199513,
+       -0.199878,
+       -0.0
+      ],
+      "max": [
+       0.82,
+       0.199878,
+       0.98
+      ],
+      "max_error": 1.6142175096600653e-07
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 4,
+     "observed": 4,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "PASS",
+     "expected": 1,
+     "observed": 1
+    },
+    {
+     "check": "bone_count",
+     "status": "PASS",
+     "expected": 7,
+     "observed": 7
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 22,
+    "armatures": 1,
+    "bones": 7,
+    "triangles": 5258,
+    "triangles_per_object": {
+     "B02_Base.001": 450,
+     "B02_BaseBolts.001": 840,
+     "B02_ElbowCheekL.001": 112,
+     "B02_ElbowCheekR.001": 112,
+     "B02_ElbowPin.001": 312,
+     "B02_FingerL.001": 24,
+     "B02_FingerPivots.001": 472,
+     "B02_FingerR.001": 24,
+     "B02_Forearm.001": 196,
+     "B02_MotorBolts.001": 944,
+     "B02_Palm.001": 12,
+     "B02_ShoulderMotor.001": 144,
+     "B02_ShoulderPin.001": 232,
+     "B02_ToolFlange.001": 176,
+     "B02_Turntable.001": 216,
+     "B02_UpperArm.001": 240,
+     "B02_Wrist.001": 88,
+     "B02_WristEarL.001": 88,
+     "B02_WristEarR.001": 88,
+     "B02_WristPin.001": 240,
+     "B02_YokeL.001": 124,
+     "B02_YokeR.001": 124
+    },
+    "bounds_min": [
+     -0.1995128099925321,
+     -0.1998781946747343,
+     -2.6855402511657707e-08
+    ],
+    "bounds_max": [
+     0.8200001542691936,
+     0.1998781993672431,
+     0.9799999823353355
+    ],
+    "dimensions": [
+     1.0195129642617258,
+     0.3997563940419774,
+     0.9800000091907379
+    ],
+    "materials": [
+     "B02_Dark.001",
+     "B02_Orange.001",
+     "B02_Rubber.001",
+     "B02_Steel.001"
+    ]
+   }
+  },
+  "qa": {
+   "record": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\export_last.json",
+   "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json",
+   "qa_export_status": "PASS"
+  }
+ },
+ "job_id": "job_58693e9a0acb4e0b"
+}

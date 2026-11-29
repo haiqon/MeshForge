@@ -1,0 +1,501 @@
+{
+ "rest": {
+  "requested": [],
+  "effective": {
+   "turntable": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "upper_arm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "forearm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "wrist": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "finger_L": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "finger_R": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  "follow": {
+   "B02_Palm": {
+    "centroid": [
+     0.662,
+     0.0,
+     0.93
+    ],
+    "d_head": 0.112,
+    "d_tail": 0.0
+   },
+   "B02_UpperArm": {
+    "centroid": [
+     0.0,
+     0.0,
+     0.6329
+    ],
+    "d_head": 0.25291,
+    "d_tail": 0.29709
+   },
+   "B02_Forearm": {
+    "centroid": [
+     0.269,
+     -0.0,
+     0.93
+    ],
+    "d_head": 0.269,
+    "d_tail": 0.281
+   },
+   "B02_FingerL": {
+    "centroid": [
+     0.7357,
+     0.0357,
+     0.9515
+    ],
+    "d_head": 0.0781,
+    "d_tail": 0.08815
+   },
+   "B02_Turntable": {
+    "centroid": [
+     -0.0,
+     -0.0,
+     0.1566
+    ],
+    "d_head": 0.03159,
+    "d_tail": 0.22341
+   }
+  },
+  "max_rigid_dev_m": 0.0,
+  "centroid_moved_m": {
+   "B02_Palm": 0.0,
+   "B02_UpperArm": 0.0,
+   "B02_Forearm": 0.0,
+   "B02_FingerL": 0.0,
+   "B02_Turntable": 0.0
+  },
+  "render_dir": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\renders\\rest_20261129-131015-003",
+  "render_status": "ok"
+ },
+ "pose1_reach": {
+  "requested": [
+   {
+    "bone": "turntable",
+    "rotation_euler": [
+     0,
+     0.7,
+     0
+    ]
+   },
+   {
+    "bone": "upper_arm",
+    "rotation_euler": [
+     0,
+     0,
+     -0.9
+    ]
+   },
+   {
+    "bone": "forearm",
+    "rotation_euler": [
+     -0.3,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "wrist",
+    "rotation_euler": [
+     0.6,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "finger_L",
+    "rotation_euler": [
+     0,
+     0,
+     0.45
+    ]
+   },
+   {
+    "bone": "finger_R",
+    "rotation_euler": [
+     0,
+     0,
+     -0.45
+    ]
+   }
+  ],
+  "effective": {
+   "turntable": [
+    0.0,
+    0.7,
+    0.0
+   ],
+   "upper_arm": [
+    0.0,
+    -0.0,
+    -0.9
+   ],
+   "forearm": [
+    -0.3,
+    0.0,
+    -0.0
+   ],
+   "wrist": [
+    0.6,
+    0.0,
+    -0.0
+   ],
+   "finger_L": [
+    -0.0,
+    -0.0,
+    0.45
+   ],
+   "finger_R": [
+    0.0,
+    -0.0,
+    -0.45
+   ]
+  },
+  "follow": {
+   "B02_Palm": {
+    "centroid": [
+     0.5526,
+     0.4655,
+     0.146
+    ],
+    "d_head": 0.112,
+    "d_tail": 0.0
+   },
+   "B02_UpperArm": {
+    "centroid": [
+     0.1515,
+     0.1276,
+     0.5372
+    ],
+    "d_head": 0.25291,
+    "d_tail": 0.29709
+   },
+   "B02_Forearm": {
+    "centroid": [
+     0.4041,
+     0.3403,
+     0.4712
+    ],
+    "d_head": 0.269,
+    "d_tail": 0.281
+   },
+   "B02_FingerL": {
+    "centroid": [
+     0.5632,
+     0.5648,
+     0.1228
+    ],
+    "d_head": 0.0781,
+    "d_tail": 0.08815
+   },
+   "B02_Turntable": {
+    "centroid": [
+     0.0,
+     -0.0,
+     0.1566
+    ],
+    "d_head": 0.03159,
+    "d_tail": 0.22341
+   }
+  },
+  "max_rigid_dev_m": 0.0,
+  "centroid_moved_m": {
+   "B02_Palm": 0.91832,
+   "B02_UpperArm": 0.21998,
+   "B02_Forearm": 0.58699,
+   "B02_FingerL": 0.99822,
+   "B02_Turntable": 0.0
+  },
+  "render_dir": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\renders\\pose1_reach_20261129-131018-004",
+  "render_status": "ok"
+ },
+ "pose2_stow": {
+  "requested": [
+   {
+    "bone": "turntable",
+    "rotation_euler": [
+     0,
+     -1.2,
+     0
+    ]
+   },
+   {
+    "bone": "upper_arm",
+    "rotation_euler": [
+     0,
+     0,
+     0.6
+    ]
+   },
+   {
+    "bone": "forearm",
+    "rotation_euler": [
+     1.6,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "wrist",
+    "rotation_euler": [
+     -1.2,
+     0,
+     0
+    ]
+   }
+  ],
+  "effective": {
+   "turntable": [
+    0.0,
+    -1.2,
+    0.0
+   ],
+   "upper_arm": [
+    -0.0,
+    -0.0,
+    0.6
+   ],
+   "forearm": [
+    1.6,
+    -0.0,
+    0.0
+   ],
+   "wrist": [
+    -1.2,
+    0.0,
+    0.0
+   ],
+   "finger_L": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "finger_R": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "follow": {
+   "B02_Palm": {
+    "centroid": [
+     -0.2079,
+     0.5347,
+     1.3729
+    ],
+    "d_head": 0.112,
+    "d_tail": 0.0
+   },
+   "B02_UpperArm": {
+    "centroid": [
+     -0.0517,
+     0.1331,
+     0.5887
+    ],
+    "d_head": 0.25291,
+    "d_tail": 0.29709
+   },
+   "B02_Forearm": {
+    "centroid": [
+     -0.1699,
+     0.437,
+     1.0514
+    ],
+    "d_head": 0.269,
+    "d_tail": 0.281
+   },
+   "B02_FingerL": {
+    "centroid": [
+     -0.1667,
+     0.5274,
+     1.4465
+    ],
+    "d_head": 0.0781,
+    "d_tail": 0.08815
+   },
+   "B02_Turntable": {
+    "centroid": [
+     -0.0,
+     0.0,
+     0.1566
+    ],
+    "d_head": 0.03159,
+    "d_tail": 0.22341
+   }
+  },
+  "max_rigid_dev_m": 0.0,
+  "centroid_moved_m": {
+   "B02_Palm": 1.11301,
+   "B02_UpperArm": 0.14947,
+   "B02_Forearm": 0.63114,
+   "B02_FingerL": 1.14067,
+   "B02_Turntable": 0.0
+  },
+  "render_dir": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\renders\\pose2_stow_20261129-131019-005",
+  "render_status": "ok"
+ },
+ "pose3_overlimit": {
+  "requested": [
+   {
+    "bone": "turntable",
+    "rotation_euler": [
+     0,
+     3.5,
+     0
+    ]
+   },
+   {
+    "bone": "upper_arm",
+    "rotation_euler": [
+     0.5,
+     0,
+     2.0
+    ]
+   },
+   {
+    "bone": "forearm",
+    "rotation_euler": [
+     -1.2,
+     0.4,
+     0
+    ]
+   },
+   {
+    "bone": "wrist",
+    "rotation_euler": [
+     2.5,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "finger_L",
+    "rotation_euler": [
+     0,
+     0,
+     1.0
+    ]
+   },
+   {
+    "bone": "finger_R",
+    "rotation_euler": [
+     0,
+     0,
+     -1.0
+    ]
+   }
+  ],
+  "effective": {
+   "turntable": [
+    -0.0,
+    -2.783,
+    -0.0
+   ],
+   "upper_arm": [
+    0.0,
+    -0.0,
+    0.785
+   ],
+   "forearm": [
+    -0.44,
+    -0.0,
+    0.0
+   ],
+   "wrist": [
+    1.571,
+    0.0,
+    0.0
+   ],
+   "finger_L": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "finger_R": [
+    0.0,
+    -0.0,
+    -0.5
+   ]
+  },
+  "follow": {
+   "B02_Palm": {
+    "centroid": [
+     -0.0852,
+     -0.0319,
+     1.0605
+    ],
+    "d_head": 0.112,
+    "d_tail": 0.0
+   },
+   "B02_UpperArm": {
+    "centroid": [
+     0.1674,
+     0.0627,
+     0.5589
+    ],
+    "d_head": 0.25291,
+    "d_tail": 0.29709
+   },
+   "B02_Forearm": {
+    "centroid": [
+     0.127,
+     0.0476,
+     0.86
+    ],
+    "d_head": 0.269,
+    "d_tail": 0.281
+   },
+   "B02_FingerL": {
+    "centroid": [
+     -0.018,
+     -0.0845,
+     1.1205
+    ],
+    "d_head": 0.0781,
+    "d_tail": 0.08815
+   },
+   "B02_Turntable": {
+    "centroid": [
+     -0.0,
+     0.0,
+     0.1566
+    ],
+    "d_head": 0.03159,
+    "d_tail": 0.22341
+   }
+  },
+  "max_rigid_dev_m": 0.0,
+  "centroid_moved_m": {
+   "B02_Palm": 0.75918,
+   "B02_UpperArm": 0.19347,
+   "B02_Forearm": 0.16532,
+   "B02_FingerL": 0.78171,
+   "B02_Turntable": 0.0
+  },
+  "render_dir": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\renders\\pose3_overlimit_20261129-131020-006",
+  "render_status": "ok"
+ }
+}

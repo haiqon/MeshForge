@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "warnings": [],
+ "artifacts": [],
+ "scene_revision": 4,
+ "elapsed": 0.2605,
+ "result": {
+  "operation": "topology.remesh",
+  "objects": [
+   {
+    "name": "B10_Damaged",
+    "uuid": "71fe5b86d5ee48a890fe23868a1fd1b4",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.4,
+     0.3,
+     0.33
+    ],
+    "parent": null,
+    "managed": true,
+    "mesh": {
+     "vertices": 6752,
+     "edges": 13500,
+     "faces": 6750,
+     "triangles": 13500
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "mode": "voxel",
+  "before": {
+   "verts": 107,
+   "faces": 102,
+   "triangles": 206
+  },
+  "after": {
+   "verts": 6752,
+   "faces": 6750,
+   "triangles": 13500,
+   "quads": 6750,
+   "tri_faces": 0,
+   "ngons": 0
+  },
+  "deviation": {
+   "a_to_b": {
+    "samples": 2313,
+    "mean": 0.004620930973099596,
+    "max": 0.0955410748720169,
+    "rms": 0.016800156721587058
+   },
+   "b_to_a": {
+    "samples": 22252,
+    "mean": 7.444566960751235e-05,
+    "max": 0.005862534046173096,
+    "rms": 0.00048000218556182566
+   },
+   "hausdorff": 0.0955410748720169,
+   "hausdorff_relative": 0.1594788633453013,
+   "bbox_diagonal": 0.5990829936199932,
+   "points_subsampled": false
+  }
+ },
+ "job_id": "job_8fad71dc7a8a4cfa"
+}

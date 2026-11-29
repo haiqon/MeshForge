@@ -1,0 +1,178 @@
+{
+ "status": "ok",
+ "warnings": [],
+ "artifacts": [
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\exports\\B10_damaged.glb",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\exports\\B10_damaged.blend",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\export_last.json"
+ ],
+ "scene_revision": 4,
+ "elapsed": 0.192,
+ "result": {
+  "operation": "export.asset",
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\exports\\B10_damaged.glb",
+  "format": "glb",
+  "profile": "godot",
+  "file_size": 268812,
+  "sidecar_files": [],
+  "exported_objects": [
+   "B10_Damaged"
+  ],
+  "source": {
+   "mesh_objects": 1,
+   "armatures": 0,
+   "bones": 0,
+   "triangles": 13500,
+   "triangles_per_object": {
+    "B10_Damaged": 13500
+   },
+   "bounds_min": [
+    -0.2000000923871994,
+    -0.15000011026859283,
+    -9.96515154838562e-08
+   ],
+   "bounds_max": [
+    0.2000000923871994,
+    0.15000011026859283,
+    0.3300001323223114
+   ],
+   "dimensions": [
+    0.4000001847743988,
+    0.30000022053718567,
+    0.3300002319738269
+   ],
+   "materials": []
+  },
+  "source_actions": [],
+  "profile_notes": "Godot 4: GLB recommended (+Y up, meters). Object name suffixes -col/-convcol/-colonly/-convcolonly are passed through unchanged for Godot's importer.",
+  "exporter_options": {
+   "export_format": "GLB",
+   "use_selection": true,
+   "use_active_scene": true,
+   "export_yup": true,
+   "export_apply": true,
+   "export_materials": "EXPORT",
+   "export_animations": false,
+   "export_skins": true,
+   "export_tangents": false
+  },
+  "collision_objects": [],
+  "source_blend": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\exports\\B10_damaged.blend",
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 1,
+     "observed": 1,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 13500,
+     "observed": 13500,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       -0.2,
+       -0.15,
+       -0.0
+      ],
+      "max": [
+       0.2,
+       0.15,
+       0.33
+      ]
+     },
+     "observed": {
+      "min": [
+       -0.2,
+       -0.15,
+       -0.0
+      ],
+      "max": [
+       0.2,
+       0.15,
+       0.33
+      ],
+      "max_error": 0.0
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 0,
+     "observed": 0,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "bone_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no armature exported or format has no skeleton"
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 1,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 13500,
+    "triangles_per_object": {
+     "B10_Damaged.001": 13500
+    },
+    "bounds_min": [
+     -0.2000000923871994,
+     -0.15000011026859283,
+     -9.96515154838562e-08
+    ],
+    "bounds_max": [
+     0.2000000923871994,
+     0.15000011026859283,
+     0.3300001323223114
+    ],
+    "dimensions": [
+     0.4000001847743988,
+     0.30000022053718567,
+     0.3300002319738269
+    ],
+    "materials": []
+   }
+  },
+  "qa": {
+   "record": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\export_last.json",
+   "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json",
+   "qa_export_status": "PASS"
+  }
+ },
+ "job_id": "job_d2e5d145b1f84dfc"
+}

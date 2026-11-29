@@ -1,0 +1,1152 @@
+{
+ "status": "ok",
+ "warnings": [],
+ "artifacts": [
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json"
+ ],
+ "scene_revision": 158,
+ "elapsed": 11.039,
+ "result": {
+  "operation": "quality.validate",
+  "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json",
+  "report": {
+   "asset": "B02_robot_arm",
+   "profile": "large_prop",
+   "checks": [
+    {
+     "name": "nan_inf",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'nan_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "zero_area_faces",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'zero_area_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "zero_length_edges",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'zero_length_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "duplicate_vertices",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'duplicate_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "duplicate_faces",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'duplicate_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "loose_geometry",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'loose_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": false
+    },
+    {
+     "name": "closed_manifold",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'non_manifold_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "self_intersection",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "per object only (inter-object overlaps are not tested); topology.inspect 'self_intersecting_face_pairs' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "normals",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "winding consistency + inverted closed shells only; shading artifacts need render review; topology.inspect 'inconsistent_normal_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "triangle_count",
+     "status": "PASS",
+     "observed": 5258,
+     "threshold": 20000,
+     "evidence": "evaluated + triangulated; budget source: override; per object {'B02_Base': 450, 'B02_BaseBolts': 840, 'B02_Turntable': 216, 'B02_YokeL': 124, 'B02_YokeR': 124, 'B02_ShoulderMotor': 144, 'B02_MotorBolts': 944, 'B02_ShoulderPin': 232, 'B02_UpperArm': 240, 'B02_ElbowCheekL': 112, 'B02_ElbowCheekR': 112, 'B02_ElbowPin': 312, 'B02_Forearm': 196, 'B02_WristEarL': 88, 'B02_WristEarR': 88, 'B02_WristPin': 240, 'B02_Wrist': 88, 'B02_ToolFlange': 176, 'B02_Palm': 12, 'B02_FingerL': 24, 'B02_FingerR': 24, 'B02_FingerPivots': 472}",
+     "critical": true
+    },
+    {
+     "name": "uv_present",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "all objects have an active UV layer",
+     "critical": false
+    },
+    {
+     "name": "uv_overlap",
+     "status": "PASS",
+     "observed": 0.0,
+     "threshold": 0.001,
+     "evidence": "uv.analyze 'uv_overlap' at 2048px per object {'B02_Base': 0.0, 'B02_BaseBolts': 0.0, 'B02_Turntable': 0.0, 'B02_YokeL': 0.0, 'B02_YokeR': 0.0, 'B02_ShoulderMotor': 0.0, 'B02_MotorBolts': 0.0, 'B02_ShoulderPin': 0.0, 'B02_UpperArm': 0.0, 'B02_ElbowCheekL': 0.0, 'B02_ElbowCheekR': 0.0, 'B02_ElbowPin': 0.0, 'B02_Forearm': 0.0, 'B02_WristEarL': 0.0, 'B02_WristEarR': 0.0, 'B02_WristPin': 0.0, 'B02_Wrist': 0.0, 'B02_ToolFlange': 0.0, 'B02_Palm': 0.0, 'B02_FingerL': 0.0, 'B02_FingerR': 0.0, 'B02_FingerPivots': 0.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "uv_bounds",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "uv.analyze 'uv_bounds_0_1' at 2048px per object {'B02_Base': 0, 'B02_BaseBolts': 0, 'B02_Turntable': 0, 'B02_YokeL': 0, 'B02_YokeR': 0, 'B02_ShoulderMotor': 0, 'B02_MotorBolts': 0, 'B02_ShoulderPin': 0, 'B02_UpperArm': 0, 'B02_ElbowCheekL': 0, 'B02_ElbowCheekR': 0, 'B02_ElbowPin': 0, 'B02_Forearm': 0, 'B02_WristEarL': 0, 'B02_WristEarR': 0, 'B02_WristPin': 0, 'B02_Wrist': 0, 'B02_ToolFlange': 0, 'B02_Palm': 0, 'B02_FingerL': 0, 'B02_FingerR': 0, 'B02_FingerPivots': 0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": false
+    },
+    {
+     "name": "uv_padding",
+     "status": "PASS",
+     "observed": 7.0,
+     "threshold": 4.0,
+     "evidence": "uv.analyze 'uv_padding_px' at 2048px per object {'B02_Base': 9.0, 'B02_BaseBolts': 9.0, 'B02_Turntable': '>=16.0', 'B02_YokeL': 7.0, 'B02_YokeR': 7.0, 'B02_ShoulderMotor': '>=16.0', 'B02_MotorBolts': 11.0, 'B02_ShoulderPin': 11.0, 'B02_UpperArm': 7.0, 'B02_ElbowCheekL': 7.0, 'B02_ElbowCheekR': 7.0, 'B02_ElbowPin': 9.0, 'B02_Forearm': '>=16.0', 'B02_WristEarL': 7.0, 'B02_WristEarR': 9.0, 'B02_WristPin': 9.0, 'B02_Wrist': 11.0, 'B02_ToolFlange': 7.0, 'B02_Palm': '>=16.0', 'B02_FingerL': '>=16.0', 'B02_FingerR': 11.0, 'B02_FingerPivots': 11.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\qa.json#details",
+     "critical": false
+    },
+    {
+     "name": "texel_density",
+     "status": "PASS",
+     "observed": 0.998654,
+     "threshold": 0.95,
+     "evidence": "combined over 22 objects sharing one 2048px texture: fraction of total world area within +/-20% of the combined area-weighted mean 1394.295 px/m must be >= 0.95 AND every object's own mean must be within +/-20% of it (objects outside: none); per-object mean px/m {'B02_Base': 1394.664, 'B02_BaseBolts': 1394.316, 'B02_Turntable': 1393.873, 'B02_YokeL': 1394.447, 'B02_YokeR': 1394.447, 'B02_ShoulderMotor': 1394.567, 'B02_MotorBolts': 1393.41, 'B02_ShoulderPin': 1394.701, 'B02_UpperArm': 1393.795, 'B02_ElbowCheekL': 1394.317, 'B02_ElbowCheekR': 1394.317, 'B02_ElbowPin': 1394.701, 'B02_Forearm': 1394.58, 'B02_WristEarL': 1394.443, 'B02_WristEarR': 1394.443, 'B02_WristPin': 1394.701, 'B02_Wrist': 1392.839, 'B02_ToolFlange': 1394.701, 'B02_Palm': 1394.701, 'B02_FingerL': 1394.702, 'B02_FingerR': 1394.702, 'B02_FingerPivots': 1393.15} (max/min ratio 1.0013); texel_density_scope=per_object checks each object only against itself",
+     "critical": false
+    },
+    {
+     "name": "transforms_applied",
+     "status": "PASS",
+     "observed": "scale = 1 on all objects",
+     "threshold": "scale (1,1,1) +/-1e-4",
+     "evidence": "object transforms {'B02_Base': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_BaseBolts': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, -0.0, 0.025]}, 'B02_Turntable': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_YokeL': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_YokeR': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_ShoulderMotor': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.38]}, 'B02_MotorBolts': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.16, 0.38]}, 'B02_ShoulderPin': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.38]}, 'B02_UpperArm': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_ElbowCheekL': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_ElbowCheekR': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_ElbowPin': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.93]}, 'B02_Forearm': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_WristEarL': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_WristEarR': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_WristPin': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.55, 0.0, 0.93]}, 'B02_Wrist': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_ToolFlange': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.62, 0.0, 0.93]}, 'B02_Palm': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}, 'B02_FingerL': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.9455]}, 'B02_FingerR': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.9455]}, 'B02_FingerPivots': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.662, 0.0, 0.9575]}}",
+     "critical": false
+    },
+    {
+     "name": "texture_references",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "0 image texture nodes checked on 22 objects",
+     "critical": true
+    },
+    {
+     "name": "deformation",
+     "status": "NOT_APPLICABLE",
+     "observed": null,
+     "threshold": null,
+     "evidence": "no armature modifiers on the validated objects",
+     "critical": false
+    },
+    {
+     "name": "export",
+     "threshold": "round-trip without transform/scale change",
+     "critical": false,
+     "status": "PASS",
+     "observed": {
+      "failed": [],
+      "checks": {
+       "object_count": "PASS",
+       "triangle_count": "PASS",
+       "bounds": "PASS",
+       "material_count": "PASS",
+       "image_references": "PASS",
+       "armature_count": "PASS",
+       "bone_count": "PASS",
+       "action_count": "NOT_APPLICABLE"
+      }
+     },
+     "evidence": "export.asset re-import verification of C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B02_robot_arm\\exports\\B02_robot_arm.glb (glb, profile godot); record export_last.json"
+    }
+   ],
+   "visual_review": [
+    {
+     "criterion": "silhouette",
+     "status": "PASS",
+     "finding": "Rest sheet front/back/3-4: clear L-shaped arm on a flanged pedestal, lightening slot in the upper arm and open gripper read at thumbnail size; poses 1-3 stay readable."
+    },
+    {
+     "criterion": "proportion",
+     "status": "REVISE",
+     "finding": "Links are slender plates (upper arm 0.11 m thick, yoke cheeks 25 mm) against a heavy 0.40 m pedestal; gripper jaws are 12 mm flat plates and look undersized/toy-like in side and 3/4 views."
+    },
+    {
+     "criterion": "shape_hierarchy",
+     "status": "UNCERTAIN",
+     "finding": "Primary (base, 2 links) and secondary (yoke, motor, forked elbow, wrist clevis, flange) forms exist; tertiary level is only bolts and pins."
+    },
+    {
+     "criterion": "functional_plausibility",
+     "status": "REVISE",
+     "finding": "Every joint has a real pin through real holes and fork/tongue clearances, and the arm stays assembled in 3 poses, but only the shoulder has a drive housing: elbow, wrist and gripper have no motors/actuators/cables; turntable has no visible bearing/drive."
+    },
+    {
+     "criterion": "surface_shading",
+     "status": "REVISE",
+     "finding": "Flat shading everywhere: revolved pedestal/turntable/motor show facets in clay views; extruded plates have razor-sharp unbevelled edges (no bevel/weighted normals pass was done)."
+    },
+    {
+     "criterion": "detail_distribution",
+     "status": "REVISE",
+     "finding": "Fasteners concentrated on the base flange and motor cap; the long faces of both links are bare apart from one slot."
+    },
+    {
+     "criterion": "material_contrast",
+     "status": "PASS",
+     "finding": "Material cell: orange links vs dark pedestal/motor/wrist vs steel pins/flange vs black jaws separate clearly; flat colours only (no wear/roughness variation)."
+    },
+    {
+     "criterion": "reference_fit",
+     "status": "UNCERTAIN",
+     "finding": "No reference image used; original design, judged only against the brief."
+    }
+   ],
+   "blocked_export": false,
+   "summary": {
+    "critical_fails": [],
+    "non_critical_fails": [],
+    "not_run": [],
+    "technical_pass": true,
+    "visual_review_pending": [
+     "shape_hierarchy",
+     "reference_fit"
+    ],
+    "visual_review_revise": [
+     "proportion",
+     "functional_plausibility",
+     "surface_shading",
+     "detail_distribution"
+    ],
+    "note": "Technical pass is necessary but is not artistic approval."
+   },
+   "objects": [
+    "B02_Base",
+    "B02_BaseBolts",
+    "B02_Turntable",
+    "B02_YokeL",
+    "B02_YokeR",
+    "B02_ShoulderMotor",
+    "B02_MotorBolts",
+    "B02_ShoulderPin",
+    "B02_UpperArm",
+    "B02_ElbowCheekL",
+    "B02_ElbowCheekR",
+    "B02_ElbowPin",
+    "B02_Forearm",
+    "B02_WristEarL",
+    "B02_WristEarR",
+    "B02_WristPin",
+    "B02_Wrist",
+    "B02_ToolFlange",
+    "B02_Palm",
+    "B02_FingerL",
+    "B02_FingerR",
+    "B02_FingerPivots"
+   ],
+   "triangle_budget": 20000,
+   "texture_size": 2048,
+   "generated": "2026-11-29T13:11:42",
+   "blender": "4.5.17 LTS",
+   "declarations": {
+    "allow_open_boundaries": false,
+    "allow_self_intersections": false,
+    "mirrored_uv_declared": false,
+    "require_uv": true
+   },
+   "texel_density_combined": {
+    "fraction_area_within": 0.998653607372376,
+    "mean": 1394.295,
+    "objects_outside": [],
+    "per_object_mean": {
+     "B02_Base": 1394.664,
+     "B02_BaseBolts": 1394.316,
+     "B02_Turntable": 1393.873,
+     "B02_YokeL": 1394.447,
+     "B02_YokeR": 1394.447,
+     "B02_ShoulderMotor": 1394.567,
+     "B02_MotorBolts": 1393.41,
+     "B02_ShoulderPin": 1394.701,
+     "B02_UpperArm": 1393.795,
+     "B02_ElbowCheekL": 1394.317,
+     "B02_ElbowCheekR": 1394.317,
+     "B02_ElbowPin": 1394.701,
+     "B02_Forearm": 1394.58,
+     "B02_WristEarL": 1394.443,
+     "B02_WristEarR": 1394.443,
+     "B02_WristPin": 1394.701,
+     "B02_Wrist": 1392.839,
+     "B02_ToolFlange": 1394.701,
+     "B02_Palm": 1394.701,
+     "B02_FingerL": 1394.702,
+     "B02_FingerR": 1394.702,
+     "B02_FingerPivots": 1393.15
+    },
+    "min": 563.4129743247914,
+    "max": 5749.067648427697,
+    "tolerance": 0.2,
+    "object_mean_ratio": 1.0013,
+    "texture_size": 2048,
+    "unit": "px/m"
+   }
+  },
+  "blocked_export": false,
+  "objects": [
+   {
+    "name": "B02_Base",
+    "uuid": "42beaa42a816445e8ef25476fbd96378",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.399513,
+     0.399756,
+     0.12
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 227,
+     "edges": 495,
+     "faces": 270,
+     "triangles": 450
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Dark"
+    ]
+   },
+   {
+    "name": "B02_BaseBolts",
+    "uuid": "8f313904545b431f860b73c48412dc2e",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     -0.0,
+     0.025
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.3271,
+     0.377713,
+     0.01
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 432,
+     "edges": 720,
+     "faces": 300,
+     "triangles": 840
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Steel"
+    ]
+   },
+   {
+    "name": "B02_Turntable",
+    "uuid": "09d0a4a55ca748ffbfc8e510a917f4d7",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.25,
+     0.25,
+     0.055
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 110,
+     "edges": 252,
+     "faces": 144,
+     "triangles": 216
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Dark"
+    ]
+   },
+   {
+    "name": "B02_YokeL",
+    "uuid": "041fb793f66746be97e84585f8a1d901",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.17,
+     0.025,
+     0.264526
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 62,
+     "edges": 155,
+     "faces": 93,
+     "triangles": 124
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Orange"
+    ]
+   },
+   {
+    "name": "B02_YokeR",
+    "uuid": "73dd8daa18b3497cb80a55ecb9a0e39d",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.17,
+     0.025,
+     0.264526
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 62,
+     "edges": 155,
+     "faces": 93,
+     "triangles": 124
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Orange"
+    ]
+   },
+   {
+    "name": "B02_ShoulderMotor",
+    "uuid": "4c7165dcb9ee4f7287f338c45b57d38d",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.38
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.11,
+     0.075,
+     0.11
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 74,
+     "edges": 168,
+     "faces": 96,
+     "triangles": 144
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Dark"
+    ]
+   },
+   {
+    "name": "B02_MotorBolts",
+    "uuid": "c705b600d32a42288462ec6e0d224849",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.16,
+     0.38
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.07,
+     0.006,
+     0.07
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 480,
+     "edges": 864,
+     "faces": 392,
+     "triangles": 944
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Steel"
+    ]
+   },
+   {
+    "name": "B02_ShoulderPin",
+    "uuid": "237031cf615540d79fb1e528f434400c",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.38
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.063906,
+     0.178,
+     0.063812
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 118,
+     "edges": 261,
+     "faces": 145,
+     "triangles": 232
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Steel"
+    ]
+   },
+   {
+    "name": "B02_UpperArm",
+    "uuid": "623f326107574016a7dbf8654ee24724",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.12,
+     0.11,
+     0.654104
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 116,
+     "edges": 302,
+     "faces": 182,
+     "triangles": 240
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Orange"
+    ]
+   },
+   {
+    "name": "B02_ElbowCheekL",
+    "uuid": "73a48fb602ee44828585037d68a70d8d",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.18,
+     0.02,
+     0.1
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 56,
+     "edges": 140,
+     "faces": 84,
+     "triangles": 112
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Orange"
+    ]
+   },
+   {
+    "name": "B02_ElbowCheekR",
+    "uuid": "40c69a5a45d7448db2e6898604cbb2c7",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.18,
+     0.02,
+     0.1
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 56,
+     "edges": 140,
+     "faces": 84,
+     "triangles": 112
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Orange"
+    ]
+   },
+   {
+    "name": "B02_ElbowPin",
+    "uuid": "c1d55833844b475eb9ce2b96c156d9f2",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.93
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.051621,
+     0.176,
+     0.052
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 158,
+     "edges": 338,
+     "faces": 182,
+     "triangles": 312
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Steel"
+    ]
+   },
+   {
+    "name": "B02_Forearm",
+    "uuid": "aa56cf3297aa44cdb36ee084fc3640ac",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.395,
+     0.16,
+     0.1
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 100,
+     "edges": 180,
+     "faces": 82,
+     "triangles": 196
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Orange"
+    ]
+   },
+   {
+    "name": "B02_WristEarL",
+    "uuid": "fa1396cdb9114f3f9488d491eaed41f2",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.109544,
+     0.015,
+     0.06
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 44,
+     "edges": 110,
+     "faces": 66,
+     "triangles": 88
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Orange"
+    ]
+   },
+   {
+    "name": "B02_WristEarR",
+    "uuid": "bce2fdb4738f4fa68e94dffdded52e99",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.109544,
+     0.015,
+     0.06
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 44,
+     "edges": 110,
+     "faces": 66,
+     "triangles": 88
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Orange"
+    ]
+   },
+   {
+    "name": "B02_WristPin",
+    "uuid": "3c9a150eba894d71be1a1ecc7100a116",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.55,
+     0.0,
+     0.93
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.032,
+     0.102,
+     0.032
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 122,
+     "edges": 260,
+     "faces": 140,
+     "triangles": 240
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Steel"
+    ]
+   },
+   {
+    "name": "B02_Wrist",
+    "uuid": "8b4ebcf4b86546b384166d4ee825c6eb",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.097575,
+     0.055,
+     0.056
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 44,
+     "edges": 110,
+     "faces": 66,
+     "triangles": 88
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Dark"
+    ]
+   },
+   {
+    "name": "B02_ToolFlange",
+    "uuid": "b251da9ee9a948d681e0fa15610f05e6",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.62,
+     0.0,
+     0.93
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.02,
+     0.09,
+     0.089084
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 90,
+     "edges": 198,
+     "faces": 110,
+     "triangles": 176
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Steel"
+    ]
+   },
+   {
+    "name": "B02_Palm",
+    "uuid": "bc8ef542c50e4e01b56e5bb3db9683f5",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.044,
+     0.15,
+     0.03
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 8,
+     "edges": 12,
+     "faces": 6,
+     "triangles": 12
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Dark"
+    ]
+   },
+   {
+    "name": "B02_FingerL",
+    "uuid": "c3f1718848af4119a60d2c93b9dd498b",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.9455
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.175,
+     0.06,
+     0.012
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 14,
+     "edges": 21,
+     "faces": 9,
+     "triangles": 24
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Rubber"
+    ]
+   },
+   {
+    "name": "B02_FingerR",
+    "uuid": "43de3b5f7ee846e389f6d51cdcde0b91",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.9455
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.175,
+     0.06,
+     0.012
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 14,
+     "edges": 21,
+     "faces": 9,
+     "triangles": 24
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Rubber"
+    ]
+   },
+   {
+    "name": "B02_FingerPivots",
+    "uuid": "2b5b7b2cb28646ceb7a68fa375342151",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.662,
+     0.0,
+     0.9575
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.013,
+     0.113,
+     0.008
+    ],
+    "parent": "B02_Rig",
+    "managed": true,
+    "mesh": {
+     "vertices": 240,
+     "edges": 432,
+     "faces": 196,
+     "triangles": 472
+    },
+    "modifiers": [],
+    "materials": [
+     "B02_Steel"
+    ]
+   }
+  ]
+ },
+ "job_id": "job_ba93dc4802f845de"
+}

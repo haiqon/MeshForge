@@ -1,0 +1,570 @@
+{
+ "status": "ok",
+ "warnings": [
+  "no UV layer on: ['B10_Damaged']; the UV checker cell shows a temporary box-projection AUTO UV on the render copy only (the objects themselves still have no UVs)"
+ ],
+ "artifacts": [
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\front.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\back.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\side.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\top.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\three_quarter.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\clay.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\wireframe.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\material.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\uv_checker.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\after.png"
+ ],
+ "scene_revision": 4,
+ "elapsed": 1.2448,
+ "result": {
+  "operation": "render.contact_sheet",
+  "images": [
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\after.png"
+  ],
+  "views": {
+   "front": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\front.png",
+   "back": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\back.png",
+   "side": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\side.png",
+   "top": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\top.png",
+   "three_quarter": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\three_quarter.png",
+   "clay": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\clay.png",
+   "wireframe": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\wireframe.png",
+   "material": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\material.png",
+   "uv_checker": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002\\uv_checker.png"
+  },
+  "cameras": {
+   "front": {
+    "projection": "orthographic",
+    "azimuth": 0.0,
+    "elevation": 0.0,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "ortho_scale": 0.6832,
+    "pixel_world": 0.6832,
+    "matrix_world": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      0.005
+     ],
+     [
+      0.0,
+      0.0,
+      -1.0,
+      -2.260632
+     ],
+     [
+      -0.0,
+      1.0,
+      0.0,
+      0.2
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 2.285632,
+    "clip_start": 0.928544,
+    "clip_end": 4.571264,
+    "view": "front"
+   },
+   "back": {
+    "projection": "orthographic",
+    "azimuth": 3.141593,
+    "elevation": 0.0,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "ortho_scale": 0.6832,
+    "pixel_world": 0.6832,
+    "matrix_world": [
+     [
+      -1.0,
+      0.0,
+      0.0,
+      0.005
+     ],
+     [
+      0.0,
+      -0.0,
+      1.0,
+      2.310632
+     ],
+     [
+      0.0,
+      1.0,
+      0.0,
+      0.2
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 2.285632,
+    "clip_start": 0.928544,
+    "clip_end": 4.571264,
+    "view": "back"
+   },
+   "side": {
+    "projection": "orthographic",
+    "azimuth": 1.570796,
+    "elevation": 0.0,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "ortho_scale": 0.6832,
+    "pixel_world": 0.6832,
+    "matrix_world": [
+     [
+      0.0,
+      0.0,
+      1.0,
+      2.290632
+     ],
+     [
+      1.0,
+      0.0,
+      -0.0,
+      0.025
+     ],
+     [
+      -0.0,
+      1.0,
+      0.0,
+      0.2
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 2.285632,
+    "clip_start": 0.928544,
+    "clip_end": 4.571264,
+    "view": "right"
+   },
+   "top": {
+    "projection": "orthographic",
+    "azimuth": 0.0,
+    "elevation": 1.570796,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "ortho_scale": 0.6832,
+    "pixel_world": 0.6832,
+    "matrix_world": [
+     [
+      1.0,
+      -0.0,
+      0.0,
+      0.005
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0,
+      0.025
+     ],
+     [
+      0.0,
+      0.0,
+      1.0,
+      2.485632
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 2.285632,
+    "clip_start": 0.928544,
+    "clip_end": 4.571264,
+    "view": "top"
+   },
+   "three_quarter": {
+    "projection": "perspective",
+    "azimuth": 0.610865,
+    "elevation": 0.436332,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "lens": 50.0,
+    "pixel_world": 0.919683859,
+    "matrix_world": [
+     [
+      0.819152,
+      -0.242404,
+      0.519837,
+      0.669008
+     ],
+     [
+      0.573576,
+      0.346189,
+      -0.742404,
+      -0.923301
+     ],
+     [
+      -0.0,
+      0.906308,
+      0.422618,
+      0.739827
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 1.277339,
+    "clip_start": 0.424397,
+    "clip_end": 3.562971,
+    "view": "three_quarter"
+   },
+   "clay": {
+    "projection": "perspective",
+    "azimuth": 3.752458,
+    "elevation": 0.436332,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "lens": 50.0,
+    "pixel_world": 0.919683859,
+    "matrix_world": [
+     [
+      -0.819152,
+      0.242404,
+      -0.519837,
+      -0.659008
+     ],
+     [
+      -0.573576,
+      -0.346189,
+      0.742404,
+      0.973301
+     ],
+     [
+      0.0,
+      0.906308,
+      0.422618,
+      0.739827
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 1.277339,
+    "clip_start": 0.424397,
+    "clip_end": 3.562971,
+    "view": "three_quarter_rear"
+   },
+   "wireframe": {
+    "projection": "perspective",
+    "azimuth": 0.610865,
+    "elevation": 0.436332,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "lens": 50.0,
+    "pixel_world": 0.919683859,
+    "matrix_world": [
+     [
+      0.819152,
+      -0.242404,
+      0.519837,
+      0.669008
+     ],
+     [
+      0.573576,
+      0.346189,
+      -0.742404,
+      -0.923301
+     ],
+     [
+      -0.0,
+      0.906308,
+      0.422618,
+      0.739827
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 1.277339,
+    "clip_start": 0.424397,
+    "clip_end": 3.562971,
+    "view": "three_quarter"
+   },
+   "material": {
+    "projection": "perspective",
+    "azimuth": 0.610865,
+    "elevation": 0.436332,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "lens": 50.0,
+    "pixel_world": 0.919683859,
+    "matrix_world": [
+     [
+      0.819152,
+      -0.242404,
+      0.519837,
+      0.669008
+     ],
+     [
+      0.573576,
+      0.346189,
+      -0.742404,
+      -0.923301
+     ],
+     [
+      -0.0,
+      0.906308,
+      0.422618,
+      0.739827
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 1.277339,
+    "clip_start": 0.424397,
+    "clip_end": 3.562971,
+    "view": "three_quarter"
+   },
+   "uv_checker": {
+    "projection": "perspective",
+    "azimuth": 0.610865,
+    "elevation": 0.436332,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "lens": 50.0,
+    "pixel_world": 0.919683859,
+    "matrix_world": [
+     [
+      0.819152,
+      -0.242404,
+      0.519837,
+      0.669008
+     ],
+     [
+      0.573576,
+      0.346189,
+      -0.742404,
+      -0.923301
+     ],
+     [
+      -0.0,
+      0.906308,
+      0.422618,
+      0.739827
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 1.277339,
+    "clip_start": 0.424397,
+    "clip_end": 3.562971,
+    "view": "three_quarter"
+   }
+  },
+  "camera": {
+   "projection": "perspective",
+   "azimuth": 0.610865,
+   "elevation": 0.436332,
+   "aspect": 1.0,
+   "sensor_width": 36.0,
+   "lens": 50.0,
+   "pixel_world": 0.919683859,
+   "matrix_world": [
+    [
+     0.819152,
+     -0.242404,
+     0.519837,
+     0.669008
+    ],
+    [
+     0.573576,
+     0.346189,
+     -0.742404,
+     -0.923301
+    ],
+    [
+     -0.0,
+     0.906308,
+     0.422618,
+     0.739827
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "distance": 1.277339,
+   "clip_start": 0.424397,
+   "clip_end": 3.562971,
+   "view": "three_quarter"
+  },
+  "legend": {
+   "FRONT (CLAY, ORTHO)": {
+    "col": 0,
+    "row": 0,
+    "rect": [
+     6,
+     52,
+     512,
+     512
+    ]
+   },
+   "BACK (CLAY, ORTHO)": {
+    "col": 1,
+    "row": 0,
+    "rect": [
+     524,
+     52,
+     512,
+     512
+    ]
+   },
+   "SIDE/RIGHT (CLAY, ORTHO)": {
+    "col": 2,
+    "row": 0,
+    "rect": [
+     1042,
+     52,
+     512,
+     512
+    ]
+   },
+   "TOP (CLAY, ORTHO)": {
+    "col": 0,
+    "row": 1,
+    "rect": [
+     6,
+     590,
+     512,
+     512
+    ]
+   },
+   "3/4 FRONT (CLAY)": {
+    "col": 1,
+    "row": 1,
+    "rect": [
+     524,
+     590,
+     512,
+     512
+    ]
+   },
+   "CLAY 3/4 REAR": {
+    "col": 2,
+    "row": 1,
+    "rect": [
+     1042,
+     590,
+     512,
+     512
+    ]
+   },
+   "WIREFRAME (REAL EDGES)": {
+    "col": 0,
+    "row": 2,
+    "rect": [
+     6,
+     1128,
+     512,
+     512
+    ]
+   },
+   "MATERIAL": {
+    "col": 1,
+    "row": 2,
+    "rect": [
+     524,
+     1128,
+     512,
+     512
+    ]
+   },
+   "UV CHECKER (AUTO UV - OBJECT HAS NONE)": {
+    "col": 2,
+    "row": 2,
+    "rect": [
+     1042,
+     1128,
+     512,
+     512
+    ]
+   }
+  },
+  "engine": "BLENDER_EEVEE_NEXT",
+  "engine_fallbacks": [],
+  "bounds": {
+   "min": [
+    -0.2,
+    -0.15,
+    -0.0
+   ],
+   "max": [
+    0.2,
+    0.15,
+    0.33
+   ]
+  },
+  "auto_uv": [
+   "B10_Damaged"
+  ],
+  "output_dir": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\renders\\after_20261129-130456-002",
+  "crops": {},
+  "objects": [
+   "B10_Damaged"
+  ],
+  "ortho_scale": 0.6832,
+  "grid": {
+   "cols": 3,
+   "rows": 3,
+   "cell": 512,
+   "cells": 9,
+   "size": [
+    1560,
+    1646
+   ]
+  },
+  "metrics": {
+   "coverage": {
+    "front": 0.24869,
+    "back": 0.24869,
+    "side": 0.17427,
+    "top": 0.25749,
+    "three_quarter": 0.2025,
+    "clay": 0.19055,
+    "wireframe": 0.20582,
+    "material": 0.2025,
+    "uv_checker": 0.2025
+   },
+   "png_bytes": 499245,
+   "triangles": 13500
+  }
+ },
+ "job_id": "job_d61e0498d36641e8"
+}

@@ -1,0 +1,295 @@
+{
+ "status": "ok",
+ "warnings": [],
+ "artifacts": [
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json"
+ ],
+ "scene_revision": 4,
+ "elapsed": 1.2947,
+ "result": {
+  "operation": "quality.validate",
+  "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json",
+  "report": {
+   "asset": "B10_damaged",
+   "profile": "small_prop",
+   "checks": [
+    {
+     "name": "nan_inf",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'nan_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "zero_area_faces",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'zero_area_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "zero_length_edges",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'zero_length_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "duplicate_vertices",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'duplicate_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "duplicate_faces",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'duplicate_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "loose_geometry",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'loose_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json#details",
+     "critical": false
+    },
+    {
+     "name": "closed_manifold",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "topology.inspect 'non_manifold_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "self_intersection",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "per object only (inter-object overlaps are not tested); topology.inspect 'self_intersecting_face_pairs' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "normals",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "winding consistency + inverted closed shells only; shading artifacts need render review; topology.inspect 'inconsistent_normal_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\qa.json#details",
+     "critical": true
+    },
+    {
+     "name": "triangle_count",
+     "status": "PASS",
+     "observed": 13500,
+     "threshold": 20000,
+     "evidence": "evaluated + triangulated; budget source: override; per object {'B10_Damaged': 13500}",
+     "critical": true
+    },
+    {
+     "name": "uv_present",
+     "status": "NOT_APPLICABLE",
+     "observed": null,
+     "threshold": null,
+     "evidence": "require_uv=false declared by the caller",
+     "critical": false
+    },
+    {
+     "name": "uv_overlap",
+     "status": "NOT_APPLICABLE",
+     "observed": null,
+     "threshold": null,
+     "evidence": "require_uv=false declared by the caller",
+     "critical": true
+    },
+    {
+     "name": "uv_bounds",
+     "status": "NOT_APPLICABLE",
+     "observed": null,
+     "threshold": null,
+     "evidence": "require_uv=false declared by the caller",
+     "critical": false
+    },
+    {
+     "name": "uv_padding",
+     "status": "NOT_APPLICABLE",
+     "observed": null,
+     "threshold": null,
+     "evidence": "require_uv=false declared by the caller",
+     "critical": false
+    },
+    {
+     "name": "texel_density",
+     "status": "NOT_APPLICABLE",
+     "observed": null,
+     "threshold": null,
+     "evidence": "require_uv=false declared by the caller",
+     "critical": false
+    },
+    {
+     "name": "transforms_applied",
+     "status": "PASS",
+     "observed": "scale = 1 on all objects",
+     "threshold": "scale (1,1,1) +/-1e-4",
+     "evidence": "object transforms {'B10_Damaged': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}}",
+     "critical": false
+    },
+    {
+     "name": "texture_references",
+     "status": "PASS",
+     "observed": 0,
+     "threshold": 0,
+     "evidence": "0 image texture nodes checked on 1 objects (no materials assigned)",
+     "critical": true
+    },
+    {
+     "name": "deformation",
+     "status": "NOT_APPLICABLE",
+     "observed": null,
+     "threshold": null,
+     "evidence": "no armature modifiers on the validated objects",
+     "critical": false
+    },
+    {
+     "name": "export",
+     "threshold": "round-trip without transform/scale change",
+     "critical": false,
+     "status": "PASS",
+     "observed": {
+      "failed": [],
+      "checks": {
+       "object_count": "PASS",
+       "triangle_count": "PASS",
+       "bounds": "PASS",
+       "material_count": "PASS",
+       "image_references": "PASS",
+       "armature_count": "NOT_APPLICABLE",
+       "bone_count": "NOT_APPLICABLE",
+       "action_count": "NOT_APPLICABLE"
+      }
+     },
+     "evidence": "export.asset re-import verification of C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B10_damaged\\exports\\B10_damaged.glb (glb, profile godot); record export_last.json"
+    }
+   ],
+   "visual_review": [
+    {
+     "criterion": "silhouette",
+     "status": "PASS",
+     "finding": "After sheet (same cameras as before): block + slab silhouette preserved in front/back/side/top; front hole is closed; bbox shrank from 0.61x0.45x0.40 to 0.40x0.30x0.33 only because 3 loose verts were deleted."
+    },
+    {
+     "criterion": "proportion",
+     "status": "PASS",
+     "finding": "Dimensions 0.400x0.300x0.330 m match the intended block (0.4x0.3x0.25) plus slab to z=0.33."
+    },
+    {
+     "criterion": "shape_hierarchy",
+     "status": "UNCERTAIN",
+     "finding": "Test body, two boxes only; not an art asset."
+    },
+    {
+     "criterion": "functional_plausibility",
+     "status": "UNCERTAIN",
+     "finding": "Not applicable to a repair test body."
+    },
+    {
+     "criterion": "surface_shading",
+     "status": "REVISE",
+     "finding": "Voxel remesh (10 mm) left a visible ~1-voxel fillet/step ring where the slab meets the top, and banding on the slab faces in back/top views; outer edges softened by up to 5.9 mm (measured b_to_a max). Flat faces are clean."
+    },
+    {
+     "criterion": "detail_distribution",
+     "status": "UNCERTAIN",
+     "finding": "No details intended; uniform 10 mm quad grid (13.5k tris) is wasteful on flat faces - no decimation pass was done."
+    },
+    {
+     "criterion": "material_contrast",
+     "status": "UNCERTAIN",
+     "finding": "No material assigned (repair benchmark)."
+    },
+    {
+     "criterion": "reference_fit",
+     "status": "PASS",
+     "finding": "Before/after sheets compared cell by cell: only differences are the closed hole, the fused slab junction and the dense wireframe."
+    }
+   ],
+   "blocked_export": false,
+   "summary": {
+    "critical_fails": [],
+    "non_critical_fails": [],
+    "not_run": [],
+    "technical_pass": true,
+    "visual_review_pending": [
+     "shape_hierarchy",
+     "functional_plausibility",
+     "detail_distribution",
+     "material_contrast"
+    ],
+    "visual_review_revise": [
+     "surface_shading"
+    ],
+    "note": "Technical pass is necessary but is not artistic approval."
+   },
+   "objects": [
+    "B10_Damaged"
+   ],
+   "triangle_budget": 20000,
+   "texture_size": 1024,
+   "generated": "2026-11-29T13:05:33",
+   "blender": "4.5.17 LTS",
+   "declarations": {
+    "allow_open_boundaries": false,
+    "allow_self_intersections": false,
+    "mirrored_uv_declared": false,
+    "require_uv": false
+   }
+  },
+  "blocked_export": false,
+  "objects": [
+   {
+    "name": "B10_Damaged",
+    "uuid": "71fe5b86d5ee48a890fe23868a1fd1b4",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.4,
+     0.3,
+     0.33
+    ],
+    "parent": null,
+    "managed": true,
+    "mesh": {
+     "vertices": 6752,
+     "edges": 13500,
+     "faces": 6750,
+     "triangles": 13500
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ]
+ },
+ "job_id": "job_785bcfb66d2a46f8"
+}

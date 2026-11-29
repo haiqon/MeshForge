@@ -1,0 +1,28 @@
+{
+ "asset": "B02_robot_arm",
+ "created": "2026-11-29T13:08:21",
+ "profile": "large_prop",
+ "triangle_budget": 20000,
+ "target_engine": "godot",
+ "brief": {
+  "purpose": "B02 benchmark: rigid-rig robotic arm, game prop",
+  "style": "industrial hard-surface, orange/dark/steel",
+  "dimensions_m": [
+   1.02,
+   0.4,
+   0.98
+  ],
+  "triangle_budget": 20000,
+  "texture_size": 2048,
+  "target_engine": "Godot GLB",
+  "rig": "rigid bone-parent, 5 revolute joints + 2 gripper jaws, limits",
+  "lod": "none",
+  "collision": "none",
+  "assumptions": [
+   "rest pose: upper arm vertical, forearm horizontal +X",
+   "no hydraulics/cables (would need extra tracking bones)",
+   "flat PBR colours without procedural detail so GLB matches renders",
+   "no IK (pose tests are FK)"
+  ]
+ }
+}

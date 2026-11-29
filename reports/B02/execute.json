@@ -1,0 +1,475 @@
+{
+ "status": "ok",
+ "name": "B02_robot_arm",
+ "steps": [
+  {
+   "label": "steps[0]",
+   "id": null,
+   "op": "cad.revolve_profile",
+   "elapsed": 0.0028,
+   "objects": [
+    "B02_Base"
+   ]
+  },
+  {
+   "label": "steps[1]",
+   "id": null,
+   "op": "hard.fastener",
+   "elapsed": 0.0131,
+   "objects": [
+    "B02_BaseBolts"
+   ]
+  },
+  {
+   "label": "steps[2]",
+   "id": null,
+   "op": "cad.revolve_profile",
+   "elapsed": 0.0017,
+   "objects": [
+    "B02_Turntable"
+   ]
+  },
+  {
+   "label": "steps[3]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.0018,
+   "objects": [
+    "B02_YokeL"
+   ]
+  },
+  {
+   "label": "steps[4]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.0021,
+   "objects": [
+    "B02_YokeR"
+   ]
+  },
+  {
+   "label": "steps[5]",
+   "id": null,
+   "op": "cad.revolve_profile",
+   "elapsed": 0.0016,
+   "objects": [
+    "B02_ShoulderMotor"
+   ]
+  },
+  {
+   "label": "steps[6]",
+   "id": null,
+   "op": "hard.fastener",
+   "elapsed": 0.0143,
+   "objects": [
+    "B02_MotorBolts"
+   ]
+  },
+  {
+   "label": "steps[7]",
+   "id": null,
+   "op": "cad.revolve_profile",
+   "elapsed": 0.0019,
+   "objects": [
+    "B02_ShoulderPin"
+   ]
+  },
+  {
+   "label": "steps[8]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.0033,
+   "objects": [
+    "B02_UpperArm"
+   ]
+  },
+  {
+   "label": "steps[9]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.0019,
+   "objects": [
+    "B02_ElbowCheekL"
+   ]
+  },
+  {
+   "label": "steps[10]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.002,
+   "objects": [
+    "B02_ElbowCheekR"
+   ]
+  },
+  {
+   "label": "steps[11]",
+   "id": null,
+   "op": "cad.revolve_profile",
+   "elapsed": 0.0023,
+   "objects": [
+    "B02_ElbowPin"
+   ]
+  },
+  {
+   "label": "steps[12]",
+   "id": null,
+   "op": "surface.loft",
+   "elapsed": 0.0055,
+   "objects": [
+    "B02_Forearm"
+   ]
+  },
+  {
+   "label": "steps[13]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.002,
+   "objects": [
+    "B02_WristEarL"
+   ]
+  },
+  {
+   "label": "steps[14]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.002,
+   "objects": [
+    "B02_WristEarR"
+   ]
+  },
+  {
+   "label": "steps[15]",
+   "id": null,
+   "op": "cad.revolve_profile",
+   "elapsed": 0.0026,
+   "objects": [
+    "B02_WristPin"
+   ]
+  },
+  {
+   "label": "steps[16]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.0021,
+   "objects": [
+    "B02_Wrist"
+   ]
+  },
+  {
+   "label": "steps[17]",
+   "id": null,
+   "op": "cad.revolve_profile",
+   "elapsed": 0.0024,
+   "objects": [
+    "B02_ToolFlange"
+   ]
+  },
+  {
+   "label": "steps[18]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.002,
+   "objects": [
+    "B02_Palm"
+   ]
+  },
+  {
+   "label": "steps[19]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.0016,
+   "objects": [
+    "B02_FingerL"
+   ]
+  },
+  {
+   "label": "steps[20]",
+   "id": null,
+   "op": "cad.sketch_extrude",
+   "elapsed": 0.0016,
+   "objects": [
+    "B02_FingerR"
+   ]
+  },
+  {
+   "label": "steps[21]",
+   "id": null,
+   "op": "hard.fastener",
+   "elapsed": 0.0099,
+   "objects": [
+    "B02_FingerPivots"
+   ]
+  },
+  {
+   "label": "steps[22]",
+   "id": null,
+   "op": "material.create",
+   "elapsed": 0.0005,
+   "objects": []
+  },
+  {
+   "label": "steps[23]",
+   "id": null,
+   "op": "material.create",
+   "elapsed": 0.0004,
+   "objects": []
+  },
+  {
+   "label": "steps[24]",
+   "id": null,
+   "op": "material.create",
+   "elapsed": 0.0004,
+   "objects": []
+  },
+  {
+   "label": "steps[25]",
+   "id": null,
+   "op": "material.create",
+   "elapsed": 0.0003,
+   "objects": []
+  },
+  {
+   "label": "steps[26]#0",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0003,
+   "objects": [
+    "B02_YokeL"
+   ]
+  },
+  {
+   "label": "steps[26]#1",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0002,
+   "objects": [
+    "B02_YokeR"
+   ]
+  },
+  {
+   "label": "steps[26]#2",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0003,
+   "objects": [
+    "B02_UpperArm"
+   ]
+  },
+  {
+   "label": "steps[26]#3",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0002,
+   "objects": [
+    "B02_ElbowCheekL"
+   ]
+  },
+  {
+   "label": "steps[26]#4",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0002,
+   "objects": [
+    "B02_ElbowCheekR"
+   ]
+  },
+  {
+   "label": "steps[26]#5",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0002,
+   "objects": [
+    "B02_Forearm"
+   ]
+  },
+  {
+   "label": "steps[26]#6",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0002,
+   "objects": [
+    "B02_WristEarL"
+   ]
+  },
+  {
+   "label": "steps[26]#7",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0002,
+   "objects": [
+    "B02_WristEarR"
+   ]
+  },
+  {
+   "label": "steps[27]#0",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0004,
+   "objects": [
+    "B02_Base"
+   ]
+  },
+  {
+   "label": "steps[27]#1",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0003,
+   "objects": [
+    "B02_Turntable"
+   ]
+  },
+  {
+   "label": "steps[27]#2",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0002,
+   "objects": [
+    "B02_ShoulderMotor"
+   ]
+  },
+  {
+   "label": "steps[27]#3",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0002,
+   "objects": [
+    "B02_Wrist"
+   ]
+  },
+  {
+   "label": "steps[27]#4",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0001,
+   "objects": [
+    "B02_Palm"
+   ]
+  },
+  {
+   "label": "steps[28]#0",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0005,
+   "objects": [
+    "B02_BaseBolts"
+   ]
+  },
+  {
+   "label": "steps[28]#1",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0006,
+   "objects": [
+    "B02_MotorBolts"
+   ]
+  },
+  {
+   "label": "steps[28]#2",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0003,
+   "objects": [
+    "B02_ShoulderPin"
+   ]
+  },
+  {
+   "label": "steps[28]#3",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0003,
+   "objects": [
+    "B02_ElbowPin"
+   ]
+  },
+  {
+   "label": "steps[28]#4",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0003,
+   "objects": [
+    "B02_WristPin"
+   ]
+  },
+  {
+   "label": "steps[28]#5",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0002,
+   "objects": [
+    "B02_ToolFlange"
+   ]
+  },
+  {
+   "label": "steps[28]#6",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0003,
+   "objects": [
+    "B02_FingerPivots"
+   ]
+  },
+  {
+   "label": "steps[29]#0",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0001,
+   "objects": [
+    "B02_FingerL"
+   ]
+  },
+  {
+   "label": "steps[29]#1",
+   "id": null,
+   "op": "material.assign",
+   "elapsed": 0.0001,
+   "objects": [
+    "B02_FingerR"
+   ]
+  },
+  {
+   "label": "steps[30]",
+   "id": null,
+   "op": "rig.armature_create",
+   "elapsed": 0.0047,
+   "objects": [
+    "B02_Rig"
+   ]
+  },
+  {
+   "label": "steps[31]",
+   "id": null,
+   "op": "rig.bind_rigid",
+   "elapsed": 0.0318,
+   "objects": [
+    "B02_Base",
+    "B02_BaseBolts",
+    "B02_Turntable",
+    "B02_YokeL",
+    "B02_YokeR",
+    "B02_ShoulderMotor",
+    "B02_MotorBolts",
+    "B02_ShoulderPin",
+    "B02_UpperArm",
+    "B02_ElbowCheekL",
+    "B02_ElbowCheekR",
+    "B02_ElbowPin",
+    "B02_Forearm",
+    "B02_WristEarL",
+    "B02_WristEarR",
+    "B02_WristPin",
+    "B02_Wrist",
+    "B02_ToolFlange",
+    "B02_Palm",
+    "B02_FingerPivots",
+    "B02_FingerL",
+    "B02_FingerR"
+   ]
+  }
+ ],
+ "results": {},
+ "warnings": [],
+ "artifacts": [],
+ "scene_revision": 113,
+ "elapsed": 0.1405,
+ "job_id": "job_0402468bd1c54a51"
+}
