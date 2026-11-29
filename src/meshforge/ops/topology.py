@@ -533,10 +533,28 @@ def repair_bmesh(bm, p: dict) -> dict:
             bmesh.ops.delete(bm, geom=bad, context="VERTS")
     tol = _local_tolerance(bm, p.get("merge_distance"))
     ch["tolerance_local"] = tol
+    weld_dups = 0
     if p["merge_duplicates"]:
-        n0 = len(bm.verts)
-        bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=max(tol, 1e-12))
+        n0, f0 = len(bm.verts), len(bm.faces)
+        # remove_doubles == find_doubles + weld_verts; done in two steps so that faces the weld itself deletes
+        # (faces that become identical to another face once their vertices are merged) can be attributed
+        targetmap = bmesh.ops.find_doubles(bm, verts=list(bm.verts), dist=max(tol, 1e-12))["targetmap"]
+        seen, collapsed, dups = set(), 0, 0
+        for f in bm.faces:
+            key = frozenset(targetmap.get(v, v) for v in f.verts)
+            if len(key) < 3:
+                collapsed += 1          # degenerates to an edge/point, not a duplicate
+            elif key in seen:
+                dups += 1
+            else:
+                seen.add(key)
+        del seen
+        bmesh.ops.weld_verts(bm, targetmap=targetmap)
         ch["verts_merged"] = n0 - len(bm.verts)
+        lost = f0 - len(bm.faces)
+        weld_dups = max(0, min(dups, lost - min(collapsed, lost)))
+        ch["duplicate_faces_removed_by_weld"] = weld_dups
+        ch["duplicate_faces_removed"] = weld_dups
     if p["remove_duplicate_faces"]:
         seen, extra = set(), []
         bm.verts.index_update()
@@ -546,7 +564,7 @@ def repair_bmesh(bm, p: dict) -> dict:
                 extra.append(f)
             else:
                 seen.add(key)
-        ch["duplicate_faces_removed"] = len(extra)
+        ch["duplicate_faces_removed"] = weld_dups + len(extra)      # welded-away duplicates count too
         if extra:
             bmesh.ops.delete(bm, geom=extra, context="FACES_ONLY")
     if p["remove_degenerate"]:

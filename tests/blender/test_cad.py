@@ -63,6 +63,25 @@ def test_sketch_extrude_rect_with_circular_hole_volume():
     rel(s["area"], 2 * (area_outer - poly_area(n, 0.01)) + 0.32 * 0.02 + perim_hole * 0.02, 1e-6)
 
 
+def test_sketch_extrude_far_offset_float32_volume_tolerance():
+    # BACKLOG #1: 12 mm deep sketch at offset 0.9455 m; float32 vertex coords far from the origin give a
+    # relative volume error of a few 1e-6, which must not trip the internal solid check.
+    for plane in ("XY", "XZ", "YZ"):
+        r = run("cad.sketch_extrude", profile={"rect": {"center": [0.31, -0.27], "size": [0.05, 0.03]}},
+                holes=[{"circle": {"center": [0.31, -0.27], "radius": 0.006}}], depth=0.012, offset=0.9455,
+                plane=plane, tolerance=1e-5, name="Far" + plane)
+        m = r["metrics"]
+        s = stats("Far" + plane)
+        assert m["closed_manifold"] and s["manifold"] and s["degenerate"] == 0
+        rel(m["volume"], m["expected_volume"], 1e-4)
+        ax = {"XY": 2, "XZ": 1, "YZ": 0}[plane]
+        approx(s["min"][ax], 0.9455, 1e-6); approx(s["max"][ax], 0.9575, 1e-6)
+    # a really wrong solid is still rejected: the tolerance is relative, not a blanket pass
+    from meshforge.ops import cad
+    assert cad._volume_matches(1.00005e-6, 1.0e-6) and not cad._volume_matches(1.001e-6, 1.0e-6)
+    assert cad._volume_matches(0.0, 0.0) and not cad._volume_matches(1e-12, 0.0)
+
+
 def test_sketch_extrude_arcs_planes_and_winding():
     # stadium: 0.1 x 0.04 with two semicircular ends (bulge 1 = CCW half circle)
     prof = [[-0.03, -0.02], [0.03, -0.02, 1], [0.03, 0.02], [-0.03, 0.02, 1]]
@@ -198,6 +217,86 @@ def test_revolve_axis_poles_partial_and_arcs():
     r = run("cad.revolve_profile", profile=[[0.5, 0], [0.5, 1]], closed=False, segments=12, name="Tube")
     assert r["metrics"]["closed_manifold"] is False and r["metrics"]["volume"] is None
     assert stats("Tube")["f"] == 12 and r["metrics"]["boundary_edges"] == 24
+
+
+def _corner_normals(name):
+    """{(poly index, vertex index): unit corner normal} from the evaluated shading data of the mesh."""
+    me = bpy.data.objects[name].data
+    cn = me.corner_normals
+    return me, {(pl.index, me.loops[li].vertex_index): cn[li].vector.copy()
+                for pl in me.polygons for li in pl.loop_indices}
+
+
+def _shading_report(name, axis=2, eps=1e-4):
+    """Classify edges of a solid of revolution/extrusion about `axis` and compare corner normals across them."""
+    me, cn = _corner_normals(name)
+    faces_of = {}
+    for pl in me.polygons:
+        for k in pl.edge_keys:
+            faces_of.setdefault(k, []).append(pl.index)
+    out = {"wall_smooth": 0, "wall_split": 0, "cap_smooth": 0, "cap_split": 0, "max_wall_normal_axis": 0.0}
+    for (a, b), fs in faces_of.items():
+        assert len(fs) == 2
+        n0, n1 = (me.polygons[f].normal for f in fs)
+        is_cap = [abs(abs(n[axis]) - 1.0) < 1e-5 for n in (n0, n1)]
+        if all(is_cap):
+            continue                                              # inside a triangulated cap
+        same = all((cn[(fs[0], v)] - cn[(fs[1], v)]).length < eps for v in (a, b))
+        if any(is_cap):
+            out["cap_smooth" if same else "cap_split"] += 1
+            for f, c in zip(fs, is_cap):                          # corners on the rim keep their own face normal
+                for v in (a, b):
+                    assert (cn[(f, v)] - me.polygons[f].normal).length < eps if c else abs(cn[(f, v)][axis]) < eps
+        else:
+            out["wall_smooth" if same else "wall_split"] += 1
+            for f in fs:
+                for v in (a, b):
+                    out["max_wall_normal_axis"] = max(out["max_wall_normal_axis"], abs(cn[(f, v)][axis]))
+    return me, out
+
+
+def test_revolve_and_extrude_smooth_shading_by_angle():
+    # BACKLOG #13: curved walls are smooth shaded, cap/side edges stay sharp
+    r = run("cad.revolve_profile", profile=[[0, 0], [0.05, 0], [0.05, 0.1], [0, 0.1]], tolerance=1e-4, name="Cyl")
+    n = r["metrics"]["segments"]
+    assert 360.0 / n < 30.0 and r["metrics"]["shading"] == "smooth_by_angle" and r["metrics"]["smooth_angle_deg"] == 30.0
+    me, rep = _shading_report("Cyl")
+    assert all(pl.use_smooth for pl in me.polygons)
+    assert rep["wall_smooth"] == n and rep["wall_split"] == 0, rep      # adjacent side corner normals are equal
+    assert rep["cap_split"] == 2 * n and rep["cap_smooth"] == 0, rep    # both rims stay crisp
+    assert rep["max_wall_normal_axis"] < 1e-4
+    assert sum(1 for e in me.edges if e.use_edge_sharp) == 2 * n == r["metrics"]["sharp_edges"]
+    # the smooth side normal at a rim vertex is exactly radial
+    _, cn = _corner_normals("Cyl")
+    for (f, v), nrm in cn.items():
+        if abs(me.polygons[f].normal.z) < 1e-5:
+            co = me.vertices[v].co
+            approx([nrm.x, nrm.y, nrm.z], [co.x / 0.05, co.y / 0.05, 0.0], 1e-4)
+    # geometry is untouched by the shading parameter
+    flat = run("cad.revolve_profile", profile=[[0, 0], [0.05, 0], [0.05, 0.1], [0, 0.1]], tolerance=1e-4,
+               smooth_angle_deg=0, name="CylFlat")
+    assert flat["metrics"]["volume"] == r["metrics"]["volume"] and flat["metrics"]["shading"] == "flat"
+    mf, cnf = _corner_normals("CylFlat")
+    assert not any(pl.use_smooth for pl in mf.polygons)
+    assert all((nrm - mf.polygons[f].normal).length < 1e-5 for (f, v), nrm in cnf.items())
+    # coarse override: 60 degree steps exceed the 30 degree threshold -> walls stay faceted (honest hard edges) ...
+    run("cad.revolve_profile", profile=[[0, 0], [0.05, 0], [0.05, 0.1], [0, 0.1]], segments=6, name="Hex")
+    _, rep = _shading_report("Hex")
+    assert rep["wall_split"] == 6 and rep["wall_smooth"] == 0, rep
+    # ... unless the caller raises the angle
+    run("cad.revolve_profile", profile=[[0, 0], [0.05, 0], [0.05, 0.1], [0, 0.1]], segments=6,
+        smooth_angle_deg=70, name="Hex70")
+    _, rep = _shading_report("Hex70")
+    assert rep["wall_smooth"] == 6 and rep["cap_split"] == 12, rep
+    # sketch_extrude: the curved hole wall is smooth, the 4 box corners and all cap edges stay sharp
+    r = run("cad.sketch_extrude", profile={"rect": {"center": [0, 0], "size": [0.1, 0.06]}},
+            holes=[{"circle": {"center": [0.02, 0.0], "radius": 0.01}}], depth=0.02, tolerance=1e-5, name="PlateS")
+    k = r["metrics"]["hole_points"][0]
+    me, rep = _shading_report("PlateS")
+    assert rep["wall_smooth"] == k and rep["wall_split"] == 4, rep
+    assert rep["cap_split"] == 2 * (k + 4) and rep["cap_smooth"] == 0, rep
+    f = run_fail("cad.revolve_profile", profile=[[0, 0], [0.05, 0], [0.05, 0.1], [0, 0.1]], smooth_angle_deg=-5)
+    assert f["status"] == "invalid" and "Cyl-5" not in bpy.data.objects
 
 
 def test_revolve_invalid_inputs():

@@ -83,15 +83,44 @@ def _find_armature(ctx, obj, ref=None):
     return None
 
 
+def _euler_limits(pb):
+    """Per-axis (lo, hi) or None from the bone's active local-space XYZ LIMIT_ROTATION constraints."""
+    lim = [None, None, None]
+    for con in pb.constraints:
+        if (con.type != "LIMIT_ROTATION" or con.mute or con.influence < 1.0 or con.owner_space != "LOCAL"
+                or getattr(con, "euler_order", "XYZ") not in ("AUTO", "XYZ")):
+            continue
+        for i, ax in enumerate("xyz"):
+            if getattr(con, f"use_limit_{ax}"):
+                lo, hi = getattr(con, f"min_{ax}"), getattr(con, f"max_{ax}")
+                if lim[i] is not None:
+                    lo, hi = max(lo, lim[i][0]), min(hi, lim[i][1])
+                lim[i] = (lo, hi)
+    return lim
+
+
 def _set_rotation(pb, spec):
+    """Set the bone rotation. Returns {"requested", "channel", "clamped"} (None when spec has no rotation).
+
+    XYZ-euler bones with rotation limits get the *requested angle* clamped per axis before it is written:
+    the LIMIT_ROTATION constraint only sees the rotation matrix, where 3.5 rad is indistinguishable from
+    3.5 - 2*pi, so an out-of-range request would otherwise wrap to the other side instead of stopping at
+    the limit.
+    """
     if "rotation_euler" in spec and "rotation_quaternion" in spec:
         raise OperationError(f"bone '{pb.name}': give rotation_euler or rotation_quaternion, not both",
                              "invalid_params")
     if "rotation_euler" in spec:
-        e = spec["rotation_euler"]
+        e = [float(v) for v in spec["rotation_euler"]]
         if pb.rotation_mode == "XYZ":
-            pb.rotation_euler = e
-            return
+            out, clamped = list(e), False
+            for i, lim in enumerate(_euler_limits(pb)):
+                if lim is not None and lim[0] <= lim[1]:
+                    c = min(max(e[i], lim[0]), lim[1])
+                    clamped = clamped or abs(c - e[i]) > 1e-9
+                    out[i] = c
+            pb.rotation_euler = out
+            return {"requested": e, "channel": out, "clamped": clamped}
         q = Euler(e, "XYZ").to_quaternion()
     elif "rotation_quaternion" in spec:
         q = Quaternion(spec["rotation_quaternion"])
@@ -99,7 +128,11 @@ def _set_rotation(pb, spec):
             raise OperationError(f"bone '{pb.name}': zero quaternion", "invalid_params")
         q.normalize()
     else:
-        return
+        return None
+    requested = spec["rotation_euler"] if "rotation_euler" in spec else list(q.to_euler("XYZ"))
+    requested = [float(v) for v in requested]
+    if pb.rotation_mode == "XYZ":      # quaternion input on a euler bone: same limit clamp as above
+        return _set_rotation(pb, {"rotation_euler": requested})
     if pb.rotation_mode == "QUATERNION":
         pb.rotation_quaternion = q
     elif pb.rotation_mode == "AXIS_ANGLE":
@@ -107,6 +140,7 @@ def _set_rotation(pb, spec):
         pb.rotation_axis_angle = (ang, axis.x, axis.y, axis.z)
     else:
         pb.rotation_euler = q.to_euler(pb.rotation_mode)
+    return {"requested": requested, "channel": None, "clamped": False}
 
 
 def _reset_pose(arm):
@@ -115,16 +149,21 @@ def _reset_pose(arm):
 
 
 def _apply_pose(arm, specs, reset=False):
+    """Apply pose specs; returns {bone name: rotation info from _set_rotation} for bones given a rotation."""
     if reset:
         _reset_pose(arm)
+    info = {}
     for s in specs:
         pb = _pose_bone(arm, s["bone"])
-        _set_rotation(pb, s)
+        rot = _set_rotation(pb, s)
+        if rot is not None:
+            info[pb.name] = rot
         if "location" in s:
             if pb.bone.use_connect and pb.bone.parent is not None and any(abs(v) > 0 for v in s["location"]):
                 raise OperationError(f"bone '{pb.name}' is connected to its parent; pose location has no "
                                      "effect (create it with connected=false)", "invalid_params")
             pb.location = s["location"]
+    return info
 
 
 def _evaluated_bones(arm, names=None) -> list:
@@ -506,13 +545,36 @@ def rig_limits(ctx, p):
                       "description": "Reset every pose bone to rest before applying."}},
     required=["armature"], side_effects="changes the armature pose",
     limitations="rotation_euler is XYZ order; for bones in another rotation mode it is converted. Returned "
-                "effective values come from the evaluated pose (after constraints such as limits and IK).",
+                "effective values come from the evaluated pose (after constraints such as limits and IK). "
+                "On XYZ-euler bones with rotation limits (rig.limits) an out-of-range euler is clamped per axis "
+                "to the limit before it is written (never wrapped by 2*pi); each bone reports requested / "
+                "applied (evaluated with constraints) / clamped. 'clamped' only reflects rotation limits, not "
+                "IK or other constraints (compare requested and applied for those).",
     examples=[{"armature": "ArmRig", "bones": [{"bone": "upper", "rotation_euler": [0.6, 0, 0]}]}])
 def rig_pose(ctx, p):
     arm = ctx.resolve(p["armature"], expect_type="ARMATURE", managed=True)
-    _apply_pose(arm, p["bones"], p["reset"])
+    info = _apply_pose(arm, p["bones"], p["reset"])
     ids.bump(arm)
-    return {"objects": [ctx.describe(arm)], "bones": _evaluated_bones(arm)}
+    bones = _evaluated_bones(arm)
+    bpy.context.view_layer.update()
+    ae = arm.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    for b in bones:
+        rot = info.get(b["bone"])
+        if rot is None:
+            b.update({"requested": None, "applied": b["effective_rotation_euler"], "clamped": False})
+            continue
+        pb = ae.pose.bones[b["bone"]]
+        loc = ae.convert_space(pose_bone=pb, matrix=pb.matrix, from_space="POSE", to_space="LOCAL")
+        # same evaluated rotation as effective_rotation_euler, but expressed on the euler branch closest to
+        # the written channel value, so an in-range request beyond +-pi is not reported as wrapped
+        ref = Euler(rot["channel"] if rot["channel"] is not None else rot["requested"], "XYZ")
+        applied = [round(v, 6) for v in loc.to_euler("XYZ", ref)]
+        b.update({"requested": [round(v, 6) for v in rot["requested"]], "applied": applied,
+                  "clamped": rot["clamped"]})
+        if rot["clamped"]:
+            ctx.warn(f"bone '{b['bone']}': requested rotation {b['requested']} is outside its limits; "
+                     f"clamped to {applied}")
+    return {"objects": [ctx.describe(arm)], "bones": bones}
 
 
 # --------------------------------------------------------------------------- weights

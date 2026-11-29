@@ -144,10 +144,68 @@ def test_b02_limits_clamp_out_of_range_rotation():
     approx(_world("Upper"), list(up), 1e-5)
     approx(_world("Fore"), list(fore), 1e-5)
     approx(_world("Base"), [0, 0, 0.25], 1e-5)
-    # the raw (unclamped) channel value is still what was requested: the clamp is the constraint
-    approx(list(arm.pose.bones["upper"].rotation_euler), [3.0, 0.7, -0.4], 1e-6)
+    # BACKLOG #9: the requested angles are clamped per axis before being written (no 2*pi wrap), and reported
+    approx(list(arm.pose.bones["upper"].rotation_euler), [1.0, 0.0, 0.0], 1e-6)
+    approx(by["upper"]["requested"], [3.0, 0.7, -0.4], 1e-6); approx(by["upper"]["applied"], [1.0, 0, 0], 1e-5)
+    assert by["upper"]["clamped"] and by["fore"]["clamped"] and by["base"]["clamped"]
     f = run_fail("rig.limits", armature="ArmRig", limits=[{"bone": "upper", "min": [1, 0, 0], "max": [0, 0, 0]}])
     assert f["error"]["code"] == "invalid_params"
+
+
+def test_pose_out_of_range_euler_is_clamped_not_wrapped():
+    # BACKLOG #9: yaw 3.5 rad with a +-2.967 rad (170 deg) limit must stop at the limit, not wrap to 3.5 - 2*pi
+    lim = 2.967
+    for axis in (0, 1, 2):
+        for o in list(bpy.data.objects):
+            bpy.data.objects.remove(o)
+        run("rig.armature_create", name="Turret", bones=[
+            {"name": "root", "head": [0, 0, 0], "tail": [0, 0, 0.3]},
+            {"name": "yaw", "head": [0, 0, 0.3], "tail": [0, 0, 0.8], "parent": "root", "connected": True}])
+        lo, hi = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+        lo[axis], hi[axis] = -lim, lim
+        run("rig.limits", armature="Turret", limits=[{"bone": "yaw", "min": lo, "max": hi}])
+        arm = bpy.data.objects["Turret"]
+
+        def pose(angle):
+            e = [0.0, 0.0, 0.0]
+            e[axis] = angle
+            env = executor.execute("rig.pose", {"armature": "Turret", "bones": [{"bone": "yaw", "rotation_euler": e}]})
+            assert env["status"] == "ok", env
+            by = {b["bone"]: b for b in env["result"]["bones"]}
+            return env, by["yaw"], by["root"]
+
+        def local_rotation():          # evaluated (constraints applied) bone rotation relative to rest
+            bpy.context.view_layer.update()
+            ae = arm.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            pb = ae.pose.bones["yaw"]
+            return ae.convert_space(pose_bone=pb, matrix=pb.matrix, from_space="POSE",
+                                    to_space="LOCAL").to_3x3()
+
+        def same(m, angle):
+            ref = Matrix.Rotation(angle, 3, "XYZ"[axis])
+            return max(abs(a - b) for ra, rb in zip(m, ref) for a, b in zip(ra, rb)) < 1e-5
+
+        r, b, root = pose(3.5)
+        approx(b["requested"][axis], 3.5, 1e-6)
+        approx(b["applied"][axis], lim, 1e-5)
+        assert b["clamped"] is True, b
+        assert [abs(round(v, 5)) for i, v in enumerate(b["applied"]) if i != axis] == [0.0, 0.0], b
+        assert same(local_rotation(), lim) and not same(local_rotation(), 3.5 - 2 * math.pi), f"axis {axis}"
+        assert any("clamped" in w for w in r["warnings"])
+        assert root["requested"] is None and root["clamped"] is False
+        r, b, _ = pose(-3.5)
+        approx(b["applied"][axis], -lim, 1e-5)
+        assert b["clamped"] is True and same(local_rotation(), -lim)
+        # in range: untouched, not flagged
+        r, b, _ = pose(2.5)
+        approx(b["requested"][axis], 2.5, 1e-6); approx(b["applied"][axis], 2.5, 1e-5)
+        assert b["clamped"] is False and same(local_rotation(), 2.5) and not r["warnings"]
+    # bone without limits: nothing is clamped, large angles are reported as requested
+    run("rig.armature_create", name="Free", bones=[{"name": "b", "head": [0, 0, 0], "tail": [0, 0, 1]}])
+    r = run("rig.pose", armature="Free", bones=[{"bone": "b", "rotation_euler": [0, 0, 3.5]}])
+    b = r["bones"][0]
+    approx(b["applied"], [0, 0, 3.5], 1e-5)
+    assert b["clamped"] is False
 
 
 def test_ik_reaches_target():

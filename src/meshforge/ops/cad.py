@@ -209,6 +209,40 @@ def _closed_stats(bm) -> dict:
             "surface_area": sum(f.calc_area() for f in bm.faces)}
 
 
+VOLUME_REL_TOL = 1e-4   # relative; bmesh stores float32 coords, so a thin solid far from the origin loses ~1e-6..1e-5
+VOLUME_ABS_TOL = 1e-15  # m^3, floor for vanishing volumes
+
+
+def _volume_matches(volume, expected) -> bool:
+    """Sanity check of a mesh volume against the analytic one.
+
+    The tolerance is relative: float32 vertex coordinates quantize at ~6e-8 * |coord|, so the error of a
+    12 mm slab at 0.95 m is already ~3e-6 of its volume. Topological errors (missing/flipped faces) are
+    caught by the closed-manifold test and change the volume by far more than 1e-4.
+    """
+    return abs(volume - expected) <= max(VOLUME_REL_TOL * abs(expected), VOLUME_ABS_TOL)
+
+
+SMOOTH_ANGLE = {"type": "number", "minimum": 0, "maximum": 180, "default": 30.0,
+                "description": "shading only (geometry is unchanged): faces are smooth shaded and edges whose face "
+                               "angle exceeds this many degrees are marked sharp, so curved walls look round while "
+                               "caps and real corners stay crisp. 0 = flat shading"}
+
+
+def _shade_by_angle(me, angle_deg: float) -> dict:
+    """Smooth shading with sharp edges by face angle (Mesh.set_sharp_from_angle); 0 = flat. Data API only."""
+    n = len(me.polygons)
+    if angle_deg <= 0 or n == 0:
+        me.polygons.foreach_set("use_smooth", [False] * n)
+        me.update()
+        return {"smooth_angle_deg": 0.0, "shading": "flat", "sharp_edges": 0}
+    me.polygons.foreach_set("use_smooth", [True] * n)
+    me.set_sharp_from_angle(angle=math.radians(min(angle_deg, 180.0)))
+    me.update()
+    return {"smooth_angle_deg": angle_deg, "shading": "smooth_by_angle",
+            "sharp_edges": sum(1 for e in me.edges if e.use_edge_sharp)}
+
+
 def _new_object(ctx, bm, name, p, extra):
     bm.normal_update()
     metrics = G.mesh_metrics(bm)
@@ -216,6 +250,7 @@ def _new_object(ctx, bm, name, p, extra):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
+    extra = dict(extra, **_shade_by_angle(me, p["smooth_angle_deg"]))
     obj = ctx.new_object(name, me)
     obj.location = p.get("location", [0, 0, 0])
     obj.rotation_mode = "XYZ"
@@ -237,7 +272,7 @@ def _new_object(ctx, bm, name, p, extra):
                              "description": "sketch plane; profile (x, y) maps to (X,Y) / (X,Z) / (Y,Z); extrusion along +Z / +Y / +X"},
                    "offset": {"type": "number", "default": 0.0, "description": "start of the extrusion along the plane normal"},
                    "symmetric": {"type": "boolean", "default": False, "description": "center the depth on the sketch plane (+offset)"},
-                   "tolerance": TOL, "name": NAME,
+                   "tolerance": TOL, "smooth_angle_deg": SMOOTH_ANGLE, "name": NAME,
                    "location": dict(VEC3, default=[0, 0, 0]), "rotation": dict(VEC3, default=[0, 0, 0])},
            required=["profile", "depth"], units="meters, radians",
            limitations="Mesh-based (no B-rep): arcs are polylines within 'tolerance' (inscribed, so area/volume are slightly "
@@ -299,7 +334,7 @@ def sketch_extrude(ctx, p):
         bm.normal_update()
         st = _closed_stats(bm)
         expected = area * depth
-        if not st["closed_manifold"] or abs(st["volume"] - expected) > 1e-6 * max(expected, 1e-12) + 1e-15:
+        if not st["closed_manifold"] or not _volume_matches(st["volume"], expected):
             _err(f"internal check failed: closed={st['closed_manifold']} volume={st['volume']} expected={expected}",
                  "solid_check_failed")
     except BaseException:
@@ -321,6 +356,7 @@ def sketch_extrude(ctx, p):
                    "segments": {"type": "integer", "minimum": 1, "maximum": MAX_SEGMENTS,
                                 "description": "override the tolerance-derived segment count (deviation is then reported, not bounded)"},
                    "cap_ends": {"type": "boolean", "default": True, "description": "partial angle + closed profile: close both ends"},
+                   "smooth_angle_deg": SMOOTH_ANGLE,
                    "name": NAME, "location": dict(VEC3, default=[0, 0, 0]), "rotation": dict(VEC3, default=[0, 0, 0])},
            required=["profile"], units="meters, radians",
            limitations="Mesh-based: the circle of radius r is an inscribed polygon; reported max_deviation = "

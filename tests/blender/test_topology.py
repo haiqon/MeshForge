@@ -164,6 +164,48 @@ def test_b10_repair_yields_manifold_consistent_mesh_and_saves_metrics():
     print("B10 metrics saved to", out)
 
 
+def test_repair_counts_duplicate_faces_removed_by_weld():
+    # BACKLOG #5: a coincident copy of a face with its OWN vertices is deleted by the vertex weld itself;
+    # it must still be reported in duplicate_faces_removed (delta shows duplicate_faces 1 -> 0).
+    def build(bm, shared=False):
+        bmesh.ops.create_cube(bm, size=1.0)
+        bm.faces.ensure_lookup_table()
+        src, src2 = bm.faces[0], bm.faces[1]
+        bm.faces.new([bm.verts.new(v.co) for v in src.verts])       # unwelded duplicate (4 new verts)
+        if shared:
+            src2.copy(verts=False, edges=False)                     # duplicate sharing the same verts
+    _obj("Dup", build)
+    r = run("topology.repair", object="Dup")
+    assert r["delta"]["duplicate_faces"] == {"before": 1, "after": 0}
+    assert r["delta"]["faces"] == {"before": 7, "after": 6}
+    ch = r["changes"]
+    assert ch["verts_merged"] == 4
+    assert ch["duplicate_faces_removed_by_weld"] == 1 and ch["duplicate_faces_removed"] == 1, ch
+    assert r["after"]["is_manifold"] and r["after"]["is_watertight"]
+    # weld only (explicit duplicate-face pass off): the welded-away face is still attributed
+    _obj("Dup2", build)
+    r = run("topology.repair", object="Dup2", remove_duplicate_faces=False)
+    assert r["changes"]["duplicate_faces_removed"] == 1 and r["after"]["duplicate_faces"] == 0
+    # both kinds together: the total equals the number of faces that disappeared, never double counted
+    _obj("Dup3", lambda bm: build(bm, True))
+    r = run("topology.repair", object="Dup3")
+    assert r["delta"]["duplicate_faces"] == {"before": 2, "after": 0}
+    assert r["delta"]["faces"] == {"before": 8, "after": 6}
+    assert r["changes"]["duplicate_faces_removed"] == 2, r["changes"]
+    # no weld: the explicit pass alone removes and counts the shared-vertex duplicate only
+    _obj("Dup4", lambda bm: build(bm, True))
+    r = run("topology.repair", object="Dup4", merge_duplicates=False)
+    assert r["changes"]["duplicate_faces_removed"] == 1 and r["delta"]["faces"] == {"before": 8, "after": 7}
+    # a face that merely collapses in the weld is not a duplicate
+    def sliver(bm):
+        bmesh.ops.create_cube(bm, size=1.0)
+        a, b, c = bm.verts.new((3, 0, 0)), bm.verts.new((4, 0, 0)), bm.verts.new((4, 1e-9, 0))
+        bm.faces.new((a, b, c))
+    _obj("Sliver", sliver)
+    r = run("topology.repair", object="Sliver")
+    assert r["changes"]["duplicate_faces_removed"] == 0 and r["changes"]["verts_merged"] == 1
+
+
 def test_repair_is_selective():
     me, _, _ = damaged.build_damaged_mesh()
     ids.new_object("B10", me)
