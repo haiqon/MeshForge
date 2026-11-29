@@ -14,11 +14,17 @@ from ..core.schema import NAME, OBJ_REF
 
 @operation(name="scene.inspect", category="scene", mutates=False, side_effects="none",
            summary="List scene objects (default: MESHFORGE collection only) with UUID, revision, dims, tris.",
-           params={"scope": {"type": "string", "enum": ["managed", "all"], "default": "managed"},
+           params={"scope": {"type": "string", "enum": ["managed", "all", "asset"], "default": "managed",
+                             "description": "asset = only the active asset's collection"},
                    "limit": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 200}},
            examples=[{"scope": "managed"}])
 def scene_inspect(ctx, p):
     col = bpy.data.collections.get(ids.COLLECTION)
+    if p["scope"] == "asset":
+        col = ids.active_asset_collection()
+        if col is None:
+            raise OperationError("no active asset", "not_found")
+        p = dict(p, scope="managed")
     objs = list(col.all_objects) if (p["scope"] == "managed" and col) else (
         [] if p["scope"] == "managed" else list(bpy.context.scene.objects))
     tris = 0
@@ -171,8 +177,9 @@ def system_wait(ctx, p):
     return {"waited": p["seconds"]}
 
 
-@operation(name="asset.create", category="workflow", mutates=False,
-           side_effects="creates asset output folder with brief.json",
+@operation(name="asset.create", category="workflow", mutates=True,
+           side_effects="creates asset output folder with brief.json; makes the asset active so new objects go to "
+                        "collection MESHFORGE/MF_<asset>",
            summary="Create an asset workspace folder (outputs/<asset>/) and record the brief and chosen profile.",
            params={"asset": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,60}"},
                    "brief": {"type": "object"},
@@ -190,4 +197,64 @@ def asset_create(ctx, p):
     bp = d / "brief.json"
     bp.write_text(json.dumps(brief, indent=1, ensure_ascii=False), encoding="utf-8")
     ctx.artifact(str(bp))
-    return {"asset_dir": str(d), "brief_path": str(bp)}
+    bpy.context.scene[ids.ASSET_KEY] = p["asset"]
+    col = ids.active_asset_collection()
+    return {"asset_dir": str(d), "brief_path": str(bp), "collection": col.name, "active_asset": p["asset"]}
+
+
+@operation(name="asset.activate", category="workflow",
+           summary="Set (or clear with asset=null) the active asset: new objects go to its collection MF_<asset>.",
+           params={"asset": {"type": ["string", "null"], "pattern": r"[A-Za-z0-9_\-]{1,60}"}}, required=["asset"],
+           side_effects="sets scene active-asset property")
+def asset_activate(ctx, p):
+    sc = bpy.context.scene
+    if p["asset"] is None:
+        sc.pop(ids.ASSET_KEY, None)
+        return {"active_asset": None}
+    if not (paths.outputs() / p["asset"]).is_dir():
+        raise OperationError(f"asset '{p['asset']}' has no workspace; call asset.create first", "not_found")
+    sc[ids.ASSET_KEY] = p["asset"]
+    col = ids.active_asset_collection()
+    return {"active_asset": p["asset"], "collection": col.name, "objects": [o.name for o in col.all_objects]}
+
+
+@operation(name="asset.objects", category="workflow", mutates=False,
+           summary="List objects of an asset collection (default: active asset).",
+           params={"asset": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,60}"}})
+def asset_objects(ctx, p):
+    name = p.get("asset") or bpy.context.scene.get(ids.ASSET_KEY)
+    col = bpy.data.collections.get(f"MF_{name}") if name else None
+    if col is None:
+        raise OperationError("no such asset collection (or no active asset)", "not_found")
+    return {"asset": name, "objects": [ids.describe(o) for o in col.all_objects]}
+
+
+_TEXT_EXT = (".json", ".md", ".txt")
+
+
+@operation(name="asset.save_file", category="workflow", mutates=False,
+           side_effects="writes a text file inside the asset workspace",
+           summary="Save a text artifact (recipe.json, iteration_log.md, notes) into outputs/<asset>/.",
+           params={"asset": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,60}"},
+                   "filename": {"type": "string", "pattern": r"[A-Za-z0-9_\-][A-Za-z0-9_.\-]{0,80}"},
+                   "content": {"type": "string", "maxLength": 1_000_000},
+                   "json": {"description": "Alternative to content: any JSON value, written pretty-printed."},
+                   "overwrite": {"type": "boolean", "default": True}},
+           required=["asset", "filename"],
+           limitations="Only .json/.md/.txt files, max 1 MB, inside the asset folder (no subfolders).")
+def asset_save_file(ctx, p):
+    fn = p["filename"]
+    if not fn.lower().endswith(_TEXT_EXT) or ".." in fn:
+        raise OperationError(f"filename must end with {_TEXT_EXT} and contain no '..'", "invalid_params")
+    d = paths.outputs() / p["asset"]
+    if not d.is_dir():
+        raise OperationError(f"asset '{p['asset']}' has no workspace; call asset.create first", "not_found")
+    if ("content" in p) == ("json" in p):
+        raise OperationError("give exactly one of content / json", "invalid_params")
+    target = d / fn
+    if target.exists() and not p["overwrite"]:
+        raise OperationError(f"{fn} exists (overwrite=false)", "exists")
+    text = p["content"] if "content" in p else json.dumps(p["json"], indent=1, ensure_ascii=False)
+    target.write_text(text, encoding="utf-8")
+    ctx.artifact(str(target))
+    return {"path": str(target), "bytes": len(text.encode("utf-8"))}

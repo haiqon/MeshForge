@@ -36,6 +36,8 @@ RECIPE_SCHEMA = {
         "meshdsl": {"const": 1}, "name": {"type": "string", "maxLength": 80},
         "description": {"type": "string", "maxLength": 2000},
         "seed": {"type": "integer", "default": 0},
+        "verbose": {"type": "boolean", "default": False,
+                    "description": "Return full step results (default: compact names/uuids/dimensions/metrics)."},
         "vars": {"type": "object"},
         "steps": {"type": "array", "minItems": 1, "maxItems": MAX_STEPS, "items": {
             "type": "object", "required": ["op"], "additionalProperties": False,
@@ -172,6 +174,18 @@ def _resolve(raw, env, results, ids_set):
     return r(raw)
 
 
+def _compact(r: dict) -> dict:
+    """Short per-step result (MCP responses must stay small): object identity/size + metrics."""
+    out = {}
+    if isinstance(r.get("objects"), list):
+        out["objects"] = [{k: o.get(k) for k in ("name", "uuid", "revision", "dimensions")}
+                          for o in r["objects"] if isinstance(o, dict)]
+    for k in ("metrics", "images", "path", "paths", "warnings"):
+        if k in r:
+            out[k] = r[k]
+    return out
+
+
 def run(recipe: dict, job=None, dry_run: bool = False) -> dict:
     """Validate then (unless dry_run) execute the recipe atomically on the main thread."""
     from . import executor, ids, transactions
@@ -202,7 +216,7 @@ def run(recipe: dict, job=None, dry_run: bool = False) -> dict:
             if s["id"]:
                 results[s["id"]] = r
             log.append({"label": s["label"], "id": s["id"], "op": s["op"], "elapsed": round(time.perf_counter() - ts, 4),
-                        "summary": {k: r[k] for k in ("objects", "metrics") if k in r}})
+                        "objects": [o.get("name") for o in r.get("objects", []) if isinstance(o, dict)]})
     except BaseException as e:  # noqa: BLE001
         err = executor._error_dict(e)
         try:
@@ -216,6 +230,8 @@ def run(recipe: dict, job=None, dry_run: bool = False) -> dict:
                 "elapsed": round(time.perf_counter() - t0, 4)}
     transactions.discard(snap)
     executor._undo_push(recipe.get("name", "recipe"))
+    if not recipe.get("verbose"):
+        results = {k: _compact(v) for k, v in results.items()}
     return {"status": "ok", "name": recipe.get("name"), "steps": log, "results": results,
             "warnings": ctx.warnings, "artifacts": ctx.artifacts, "scene_revision": ids.scene_rev(),
             "elapsed": round(time.perf_counter() - t0, 4)}

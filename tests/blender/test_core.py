@@ -245,3 +245,26 @@ def test_mcp_http_protocol_auth_and_tool_call():
     ex = json.loads(res["exec"]["result"]["content"][0]["text"])
     assert ex["status"] == "ok" and "Net" in bpy.data.objects, ex
     assert "error" in res["unknown_tool"] and res["big"] == 413
+
+
+def test_asset_scoping_save_file_and_compact_recipe():
+    r = run("asset.create", asset="T_asset", brief={"purpose": "test"})
+    assert r["collection"] == "MF_T_asset"
+    o = run("test.make_cube", name="InAsset")["objects"][0]
+    assert "InAsset" in bpy.data.collections["MF_T_asset"].objects
+    assert [x["name"] for x in run("scene.inspect", scope="asset")["objects"]] == ["InAsset"]
+    sv = run("asset.save_file", asset="T_asset", filename="recipe.json", json={"meshdsl": 1})
+    import json as _j, pathlib
+    assert _j.loads(pathlib.Path(sv["path"]).read_text())["meshdsl"] == 1
+    assert run_fail("asset.save_file", asset="T_asset", filename="..evil.py", content="x")["status"] in ("invalid", "failed")
+    assert run_fail("asset.save_file", asset="T_asset", filename="x.py", content="x")["status"] in ("invalid", "failed")
+    run("asset.activate", asset=None)
+    run("test.make_cube", name="Loose")
+    assert "Loose" not in bpy.data.collections["MF_T_asset"].objects
+    rec = {"meshdsl": 1, "steps": [{"id": "a", "op": "test.make_cube", "params": {"name": "C2"}}]}
+    res = meshdsl.run(rec)
+    assert set(res["results"]["a"]["objects"][0]) == {"name", "uuid", "revision", "dimensions"}, res["results"]
+    # rollback must keep the asset sub-collection structure
+    run("asset.activate", asset="T_asset")
+    executor.execute("test.make_cube", {"name": "Bad", "fail": True})
+    assert "InAsset" in bpy.data.collections["MF_T_asset"].objects

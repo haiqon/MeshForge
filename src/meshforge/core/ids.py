@@ -94,9 +94,27 @@ def check_revision(obj, expected: int | None):
                              "revision_conflict", {"current": cur})
 
 
+ASSET_KEY = "mf_active_asset"
+
+
+def active_asset_collection():
+    """Sub-collection MESHFORGE/<asset> of the active asset (set by asset.create / asset.activate), or None."""
+    name = bpy.context.scene.get(ASSET_KEY)
+    if not name:
+        return None
+    root = managed_collection()
+    col = bpy.data.collections.get(f"MF_{name}")
+    if col is None:
+        col = bpy.data.collections.new(f"MF_{name}")
+        col["mf_asset"] = name
+    if col.name not in root.children:
+        root.children.link(col)
+    return col
+
+
 def new_object(name: str, data=None, collection=None):
     obj = bpy.data.objects.new(name, data)
-    (collection or managed_collection()).objects.link(obj)
+    (collection or active_asset_collection() or managed_collection()).objects.link(obj)
     ensure_uuid(obj)
     bump(obj)
     try:
