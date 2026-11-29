@@ -440,9 +440,38 @@ class _Stage:
         self.mats[key] = m
         return m
 
+    def _auto_uv(self, me):
+        """Box-projection UVs on a TEMP mesh copy (dominant normal axis per face, uniform world scale)."""
+        nl, npoly = len(me.loops), len(me.polygons)
+        vi = np.empty(nl, np.int32)
+        me.loops.foreach_get("vertex_index", vi)
+        co = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)[vi]
+        nrm = np.empty(npoly * 3, np.float32)
+        me.polygons.foreach_get("normal", nrm)
+        tot = np.empty(npoly, np.int32)
+        me.polygons.foreach_get("loop_total", tot)
+        start = np.empty(npoly, np.int32)
+        me.polygons.foreach_get("loop_start", start)
+        axis = np.empty(nl, np.int64)
+        axis[np.repeat(start, tot) + (np.arange(int(tot.sum())) - np.repeat(np.cumsum(tot) - tot, tot))] = \
+            np.repeat(np.abs(nrm.reshape(-1, 3)).argmax(axis=1), tot)
+        ext = float(max(self.bmax - self.bmin)) or 1.0
+        rel = (co - self.bmin.astype(np.float32)) / ext
+        u = np.where(axis == 0, rel[:, 1], rel[:, 0])
+        v = np.where(axis == 2, rel[:, 1], rel[:, 2])
+        layer = me.uv_layers.new(name=TMP_PREFIX + "auto_uv")
+        layer.data.foreach_set("uv", np.stack([u, v], axis=1).astype(np.float32).ravel())
+        return layer.name
+
     def set_mode(self, mode: str, cam: dict, width: int, wire_px: float):
         for c in self.copies:
             ob, me = c["obj"], c["mesh"]
+            if mode == "uv_checker" and not c["has_uv"] and not c.get("auto_uv") and len(me.polygons):
+                c["auto_uv"] = self._auto_uv(me)
+            elif mode != "uv_checker" and c.get("auto_uv"):
+                me.uv_layers.remove(me.uv_layers[c.pop("auto_uv")])
             for mod in list(ob.modifiers):
                 ob.modifiers.remove(mod)
             me.materials.clear()
@@ -649,8 +678,10 @@ def render_view(ctx, p):
     with _Stage(ctx, objs, p["background"], p["samples"]) as st:
         cam = _camera_for(st, p, w / h)
         rgb, alpha = st.render(p["shading"], cam, w, h, p["engine"], p["wire_px"])
-        if p["shading"] == "uv_checker" and st.uv_missing():
-            ctx.warn(f"no UV layer on: {st.uv_missing()} (checker is meaningless there)")
+        auto_uv = st.uv_missing() if p["shading"] == "uv_checker" else []
+        if auto_uv:
+            ctx.warn(f"no UV layer on: {auto_uv}; checker shows a temporary box-projection AUTO UV on the render "
+                     "copy only (the object itself still has no UVs)")
         size = write_png(path, _to_u8(rgb))
         engine, fallbacks, tris = st.engine, st.fallbacks, st.tris
         bounds = {"min": [round(float(v), 6) for v in st.bmin], "max": [round(float(v), 6) for v in st.bmax]}
@@ -658,7 +689,7 @@ def render_view(ctx, p):
         ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
     ctx.artifact(path)
     return {"images": [path], "camera": cam, "engine": engine, "engine_fallbacks": fallbacks,
-            "shading": p["shading"], "bounds": bounds,
+            "shading": p["shading"], "bounds": bounds, "auto_uv": auto_uv,
             "metrics": {**_mask_stats(alpha), "resolution": [w, h], "png_bytes": size, "triangles": tris}}
 
 
@@ -720,11 +751,15 @@ def compose_sheet(cells: list[tuple[str, np.ndarray]], cols: int, cell: int, tit
                    "before_views": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 400},
                                     "description": "name -> PNG path from a previous sheet ('views'); shown as BEFORE cells "
                                                    "next to the new renders (max 6)."},
+                   "consistent_scale": {"type": "boolean", "default": True,
+                                        "description": "One ortho_scale for front/back/side/top (fits the largest extent) so "
+                                                       "all orthographic cells share the same scale; false = frame each view."},
                    "name": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,40}", "default": "contact_sheet"}},
            side_effects="writes PNG files; scene is not modified",
            limitations="Standard cells: front/back/side(right)/top are orthographic clay; three_quarter (front-right) and "
                        "clay (rear-left) are perspective clay; wireframe/material/uv_checker are perspective front-right. "
-                       "Labels use a built-in 5x7 bitmap font (ASCII upper case). Deformation poses are not rendered here.",
+                       "Objects without UVs get a temporary box-projection UV on the render copy for the checker "
+                       "cell (labelled AUTO UV; it says nothing about real UV quality). Labels use a built-in 5x7 bitmap font (ASCII upper case). Deformation poses are not rendered here.",
            examples=[{"objects": ["Body"], "cell_resolution": 512}])
 def render_contact_sheet(ctx, p):
     objs = _targets(ctx, p.get("objects"))
@@ -745,12 +780,23 @@ def render_contact_sheet(ctx, p):
     views, cameras, cells, metrics = {}, {}, [], {}
     with _Stage(ctx, objs, p["background"], p["samples"]) as st:
         bgc = tuple(int(v) for v in _to_u8(st.background))
+        given = p.get("cameras") or {}
+        std_ortho = [s for s in specs if s["projection"] == "orthographic" and "frame_min" not in s]
+        shared = None
+        if p["consistent_scale"]:
+            fixed = [given[s["name"]]["ortho_scale"] for s in std_ortho
+                     if s["name"] in given and given[s["name"]].get("ortho_scale")]
+            # reused cameras (before/after) dictate the scale; otherwise fit the largest extent of all ortho views
+            shared = max(fixed) if fixed else max(_camera_for(st, s, 1.0)["ortho_scale"] for s in std_ortho)
         for i, s in enumerate(specs):
             ctx.check_cancel()
             ctx.progress(i / len(specs), s["name"])
-            if s["name"] in (p.get("cameras") or {}):
-                s["camera"] = p["cameras"][s["name"]]
+            if s["name"] in given:
+                s["camera"] = given[s["name"]]
             cam = _camera_for(st, s, 1.0)
+            if shared is not None and s in std_ortho and "camera" not in s:
+                cam["ortho_scale"] = round(shared, 6)
+                cam["pixel_world"] = round(shared, 9)
             rgb, alpha = st.render(s["shading"], cam, cell, cell, p["engine"], p["wire_px"])
             u8 = _to_u8(rgb)
             path = os.path.join(out, f"{s['name']}.png")
@@ -758,7 +804,10 @@ def render_contact_sheet(ctx, p):
             ctx.artifact(path)
             views[s["name"]], cameras[s["name"]] = path, cam
             metrics[s["name"]] = _mask_stats(alpha)["coverage"]
-            cells.append((_LABELS.get(s["name"], s["name"].upper().replace("_", " ")), u8))
+            label = _LABELS.get(s["name"], s["name"].upper().replace("_", " "))
+            if s["shading"] == "uv_checker" and st.uv_missing():
+                label = "UV CHECKER (AUTO UV - OBJECT HAS NONE)" if s["name"] == "uv_checker" else label + " (AUTO UV)"
+            cells.append((label, u8))
             if s["name"] in before:
                 b = _to_u8(read_image(before[s["name"]])[..., :3])
                 cells.append(("BEFORE " + s["name"].upper().replace("_", " "), _fit_into(b, cell, cell, bgc)))
@@ -766,8 +815,10 @@ def render_contact_sheet(ctx, p):
             if name not in views:
                 b = _to_u8(read_image(f)[..., :3])
                 cells.append(("BEFORE " + name.upper().replace("_", " "), _fit_into(b, cell, cell, bgc)))
-        if st.uv_missing():
-            ctx.warn(f"no UV layer on: {st.uv_missing()} (uv_checker cell is not meaningful for them)")
+        auto_uv = st.uv_missing()
+        if auto_uv:
+            ctx.warn(f"no UV layer on: {auto_uv}; the UV checker cell shows a temporary box-projection AUTO UV on the "
+                     "render copy only (the objects themselves still have no UVs)")
         engine, fallbacks, tris = st.engine, st.fallbacks, st.tris
         bounds = {"min": [round(float(v), 6) for v in st.bmin], "max": [round(float(v), 6) for v in st.bmax]}
     title = p.get("title") or (", ".join(o.name for o in objs[:3]) + (" ..." if len(objs) > 3 else ""))
@@ -789,7 +840,8 @@ def render_contact_sheet(ctx, p):
         ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
     ctx.artifact(sheet_path)
     return {"images": [sheet_path], "views": views, "cameras": cameras, "camera": cameras["three_quarter"],
-            "legend": legend, "engine": engine, "engine_fallbacks": fallbacks, "bounds": bounds,
+            "legend": legend, "engine": engine, "engine_fallbacks": fallbacks, "bounds": bounds, "auto_uv": auto_uv,
+            "ortho_scale": round(shared, 6) if shared is not None else None,
             "grid": {"cols": cols, "rows": (len(cells) + cols - 1) // cols, "cell": cell, "cells": len(cells),
                      "size": [int(sheet.shape[1]), int(sheet.shape[0])]},
             "metrics": {"coverage": metrics, "png_bytes": size, "triangles": tris}}

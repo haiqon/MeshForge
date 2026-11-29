@@ -247,3 +247,74 @@ def test_invalid_inputs_fail_without_scene_change():
     assert run_fail("render.view")["error"]["code"] == "nothing_to_render"
     empty = ids.new_object("Empty", None)
     assert run_fail("render.view", objects=[empty.name])["error"]["code"] == "wrong_type"
+
+
+def _box(name, dims, uv=False):
+    o = _mesh_obj(name, uv=uv)
+    for v in o.data.vertices:
+        v.co.x *= dims[0]
+        v.co.y *= dims[1]
+        v.co.z *= dims[2]
+    o.data.update()
+    bpy.context.view_layer.update()
+    return o
+
+
+BG = np.array([0.86, 0.87, 0.89], np.float32)
+
+
+def test_contact_sheet_ortho_views_share_one_scale():
+    _box("Box", (0.4, 0.3, 0.2), uv=True)
+    r = run("render.contact_sheet", cell_resolution=128)
+    ortho = ("front", "back", "side", "top")
+    scales = {n: r["cameras"][n]["ortho_scale"] for n in ortho}
+    assert len(set(scales.values())) == 1, scales
+    expect = 0.4 * 1.12                                        # largest extent across the ortho views
+    assert abs(scales["front"] - expect) < 1e-5 and r["ortho_scale"] == scales["front"]
+    # same pixels-per-metre in every ortho cell: measured silhouette sizes follow the real dimensions
+    ppm = 128 / expect
+    size = {}
+    for n in ortho:
+        m = R.read_image(r["views"][n])[..., :3]
+        ys, xs = np.where(np.abs(m - BG).max(axis=2) > 0.03)
+        size[n] = (xs.max() - xs.min() + 1, ys.max() - ys.min() + 1)
+    for n, (w, h) in {"front": (0.4, 0.2), "back": (0.4, 0.2), "side": (0.3, 0.2), "top": (0.4, 0.3)}.items():
+        assert abs(size[n][0] - w * ppm) < 2.5 and abs(size[n][1] - h * ppm) < 2.5, (n, size[n], w * ppm, h * ppm)
+    # before/after: reused cameras keep the scale even when the object grows
+    for v in bpy.data.objects["Box"].data.vertices:
+        v.co.z *= 3
+    bpy.data.objects["Box"].data.update()
+    r2 = run("render.contact_sheet", cell_resolution=128, cameras=r["cameras"])
+    assert {r2["cameras"][n]["ortho_scale"] for n in ortho} == {scales["front"]}
+    # without reused cameras the grown object gets a new, still shared, scale
+    r4 = run("render.contact_sheet", cell_resolution=128)
+    assert {round(r4["cameras"][n]["ortho_scale"], 5) for n in ortho} == {round(0.6 * 1.12, 5)}
+    # opt-out: per-view framing
+    r3 = run("render.contact_sheet", cell_resolution=128, consistent_scale=False)
+    s3 = {n: r3["cameras"][n]["ortho_scale"] for n in ortho}
+    assert r3["ortho_scale"] is None and len(set(s3.values())) > 1, s3
+
+
+def test_uv_checker_auto_uv_when_object_has_none():
+    from meshforge.core import executor
+    o = _box("NoUV", (0.4, 0.3, 0.2))
+    assert len(o.data.uv_layers) == 0
+    n_meshes = len(bpy.data.meshes)
+    r = run("render.contact_sheet", cell_resolution=512)
+    assert "UV CHECKER (AUTO UV - OBJECT HAS NONE)" in r["legend"] and "UV CHECKER" not in r["legend"], list(r["legend"])
+    assert r["auto_uv"] == ["NoUV"]
+    px = R.read_image(r["views"]["uv_checker"])[..., :3]
+    mask = np.abs(px - BG).max(axis=2) > 0.03
+    assert px[mask].std(axis=0).max() > 0.08, "auto-UV checker cell must not be a flat colour"
+    hues = {tuple(c) for c in (px[mask] * 4).astype(int)}
+    assert len(hues) >= 6, f"expected several checker colours, got {len(hues)}"
+    o = bpy.data.objects["NoUV"]
+    assert len(o.data.uv_layers) == 0 and len(bpy.data.meshes) == n_meshes, "the managed mesh must stay untouched"
+    env = executor.execute("render.view", {"shading": "uv_checker", "resolution": 128})
+    assert env["status"] == "ok" and env["result"]["auto_uv"] == ["NoUV"]
+    assert any("AUTO UV" in w for w in env["warnings"]), env["warnings"]
+    assert len(bpy.data.objects["NoUV"].data.uv_layers) == 0
+    # an object that has UVs is not flagged
+    _box("HasUV", (0.2, 0.2, 0.2), uv=True)
+    r = run("render.contact_sheet", objects=["HasUV"], cell_resolution=128)
+    assert r["auto_uv"] == [] and "UV CHECKER" in r["legend"]
