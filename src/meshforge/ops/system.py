@@ -1,0 +1,193 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""System/scene operations: inspection, adoption of user objects, checkpoints, test wait."""
+from __future__ import annotations
+
+import json
+import time
+
+import bpy
+
+from ..core import ids, paths, transactions
+from ..core.registry import OperationError, operation
+from ..core.schema import NAME, OBJ_REF
+
+
+@operation(name="scene.inspect", category="scene", mutates=False, side_effects="none",
+           summary="List scene objects (default: MESHFORGE collection only) with UUID, revision, dims, tris.",
+           params={"scope": {"type": "string", "enum": ["managed", "all"], "default": "managed"},
+                   "limit": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 200}},
+           examples=[{"scope": "managed"}])
+def scene_inspect(ctx, p):
+    col = bpy.data.collections.get(ids.COLLECTION)
+    objs = list(col.all_objects) if (p["scope"] == "managed" and col) else (
+        [] if p["scope"] == "managed" else list(bpy.context.scene.objects))
+    tris = 0
+    out = []
+    for o in objs[: p["limit"]]:
+        d = ids.describe(o)
+        tris += d.get("mesh", {}).get("triangles", 0)
+        out.append(d)
+    return {"objects": out, "count": len(objs), "truncated": len(objs) > p["limit"],
+            "metrics": {"triangles_base_mesh": tris}, "scene_revision": ids.scene_rev(),
+            "unit_system": bpy.context.scene.unit_settings.system,
+            "scale_length": bpy.context.scene.unit_settings.scale_length}
+
+
+@operation(name="scene.inspect_object", category="scene", mutates=False,
+           summary="Detailed description of one object: transforms, bounds, modifiers, materials, custom props.",
+           params={"object": OBJ_REF}, required=["object"])
+def scene_inspect_object(ctx, p):
+    o = ctx.resolve(p["object"])
+    d = ids.describe(o)
+    from mathutils import Vector
+    bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    d["world_bounds"] = {"min": [round(min(v[i] for v in bb), 6) for i in range(3)],
+                         "max": [round(max(v[i] for v in bb), 6) for i in range(3)]}
+    d["custom_properties"] = {k: (v if isinstance(v, (int, float, str)) else str(v)) for k, v in o.items()
+                              if not k.startswith("_")}
+    if o.type == "MESH":
+        d["modifiers"] = []
+        for m in o.modifiers:
+            md = {"name": m.name, "type": m.type, "show_viewport": m.show_viewport}
+            for attr in ("levels", "width", "segments", "thickness", "count", "operation", "ratio", "angle_limit"):
+                if hasattr(m, attr):
+                    v = getattr(m, attr)
+                    md[attr] = v if isinstance(v, (int, float, str, bool)) else str(v)
+            d["modifiers"].append(md)
+        d["uv_layers"] = [u.name for u in o.data.uv_layers]
+        d["attributes"] = [{"name": a.name, "domain": a.domain, "type": a.data_type} for a in o.data.attributes
+                           if not a.name.startswith(".")]
+    d["children"] = [c.name for c in o.children]
+    return {"objects": [d]}
+
+
+@operation(name="scene.adopt", category="scene", side_effects="creates a copy inside MESHFORGE collection",
+           summary="Copy a user object into the MESHFORGE collection so it can be edited non-destructively.",
+           params={"object": OBJ_REF, "name": NAME, "hide_original": {"type": "boolean", "default": False}},
+           required=["object"])
+def scene_adopt(ctx, p):
+    src = ctx.resolve(p["object"])
+    if ids.is_managed(src):
+        raise OperationError("object is already managed", "already_managed")
+    o = src.copy()
+    if src.data is not None:
+        o.data = src.data.copy()
+    for k in (ids.UUID_KEY, ids.REV_KEY):
+        if k in o:
+            del o[k]
+    o.name = p.get("name") or (src.name + "_mf")
+    ids.managed_collection().objects.link(o)
+    ids.ensure_uuid(o)
+    ids.bump(o)
+    if p["hide_original"]:
+        src.hide_set(True)
+    return {"objects": [ids.describe(o)], "source": src.name}
+
+
+@operation(name="scene.delete", category="scene", side_effects="deletes managed objects",
+           summary="Delete managed objects (never user objects outside MESHFORGE).",
+           params={"objects": {"type": "array", "items": OBJ_REF, "minItems": 1, "maxItems": 500}},
+           required=["objects"])
+def scene_delete(ctx, p):
+    names = []
+    for r in p["objects"]:
+        o = ctx.resolve(r, managed=True)
+        names.append(o.name)
+        data = o.data
+        bpy.data.objects.remove(o, do_unlink=True)
+        if data is not None and data.users == 0 and hasattr(bpy.data, "meshes") and isinstance(data, bpy.types.Mesh):
+            bpy.data.meshes.remove(data)
+    ids.scene_bump()
+    return {"deleted": names}
+
+
+@operation(name="scene.transform", category="scene", side_effects="modifies object transform",
+           summary="Set location/rotation(radians, XYZ euler)/scale/parent of a managed object.",
+           params={"object": OBJ_REF, "location": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                   "rotation": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                   "scale": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                   "parent": {"type": ["string", "null"]},
+                   "expected_revision": {"type": "integer"}},
+           required=["object"])
+def scene_transform(ctx, p):
+    o = ctx.resolve(p["object"], managed=True)
+    ids.check_revision(o, p.get("expected_revision"))
+    if "location" in p:
+        o.location = p["location"]
+    if "rotation" in p:
+        o.rotation_mode = "XYZ"
+        o.rotation_euler = p["rotation"]
+    if "scale" in p:
+        o.scale = p["scale"]
+    if "parent" in p:
+        if p["parent"] is None:
+            mw = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = mw
+        else:
+            par = ctx.resolve(p["parent"], managed=True)
+            if par == o:
+                raise OperationError("object cannot parent itself", "invalid_params")
+            mw = o.matrix_world.copy()
+            o.parent = par
+            o.matrix_parent_inverse = par.matrix_world.inverted()
+            o.matrix_world = mw
+    ids.bump(o)
+    bpy.context.view_layer.update()
+    return {"objects": [ids.describe(o)]}
+
+
+@operation(name="system.checkpoint_create", category="system", mutates=False,
+           side_effects="writes a .blend snapshot to the user data directory",
+           summary="Persistent checkpoint of the MESHFORGE collection.",
+           params={"label": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,40}", "default": "checkpoint"}})
+def checkpoint_create(ctx, p):
+    s = transactions.snapshot(p["label"], persistent=True)
+    return {"checkpoint": {k: v for k, v in s.meta.items() if k != "names"}}
+
+
+@operation(name="system.checkpoint_restore", category="system", side_effects="replaces MESHFORGE collection content",
+           summary="List checkpoints (action=list) or restore one by id/label (action=restore).",
+           params={"action": {"type": "string", "enum": ["list", "restore"], "default": "list"},
+                   "checkpoint": {"type": "string", "maxLength": 80}})
+def checkpoint_restore(ctx, p):
+    if p["action"] == "list":
+        return {"checkpoints": transactions.list_checkpoints()}
+    if not p.get("checkpoint"):
+        raise OperationError("checkpoint id or label required for restore", "invalid_params")
+    snap = transactions.load_checkpoint(p["checkpoint"])
+    return {"restored": transactions.restore(snap)}
+
+
+@operation(name="system.wait", category="system", mutates=False,
+           summary="Cooperative wait (testing cancellation/timeouts). Checks cancellation every 50 ms.",
+           params={"seconds": {"type": "number", "minimum": 0, "maximum": 30, "default": 1}})
+def system_wait(ctx, p):
+    end = time.perf_counter() + p["seconds"]
+    while time.perf_counter() < end:
+        ctx.check_cancel()
+        ctx.progress(1 - (end - time.perf_counter()) / max(p["seconds"], 1e-6))
+        time.sleep(0.05)
+    return {"waited": p["seconds"]}
+
+
+@operation(name="asset.create", category="workflow", mutates=False,
+           side_effects="creates asset output folder with brief.json",
+           summary="Create an asset workspace folder (outputs/<asset>/) and record the brief and chosen profile.",
+           params={"asset": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,60}"},
+                   "brief": {"type": "object"},
+                   "profile": {"type": "string", "enum": ["small_prop", "large_prop", "hero_mech", "stylized_character",
+                                                          "environment_module", "ps1", "custom"], "default": "custom"},
+                   "triangle_budget": {"type": "integer", "minimum": 12, "maximum": 5_000_000},
+                   "target_engine": {"type": "string", "enum": ["godot", "unreal", "unity", "generic"], "default": "godot"}},
+           required=["asset", "brief"])
+def asset_create(ctx, p):
+    d = paths.outputs() / p["asset"]
+    for s in ("renders", "exports", "qa", "source"):
+        (d / s).mkdir(parents=True, exist_ok=True)
+    brief = {"asset": p["asset"], "created": time.strftime("%Y-%m-%dT%H:%M:%S"), "profile": p["profile"],
+             "triangle_budget": p.get("triangle_budget"), "target_engine": p["target_engine"], "brief": p["brief"]}
+    bp = d / "brief.json"
+    bp.write_text(json.dumps(brief, indent=1, ensure_ascii=False), encoding="utf-8")
+    ctx.artifact(str(bp))
+    return {"asset_dir": str(d), "brief_path": str(bp)}

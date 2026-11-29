@@ -1,0 +1,247 @@
+"""P03 core: schema, transactions, rollback, cancellation, idempotency, checkpoints, MeshDSL, MCP over HTTP."""
+import json
+import threading
+import time
+import urllib.request
+
+import bpy
+
+from helpers import run, run_fail
+from meshforge.core import executor, ids, meshdsl, registry
+from meshforge.core.dispatch import DISPATCHER
+from meshforge.core.registry import OperationError, operation
+
+
+@operation(name="test.make_cube", category="test", summary="test: create a cube mesh",
+           params={"name": {"type": "string", "default": "TCube"}, "fail": {"type": "boolean", "default": False}})
+def _make_cube(ctx, p):
+    import bmesh
+    me = bpy.data.meshes.new(p["name"])
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); bm.to_mesh(me); bm.free()
+    mat = bpy.data.materials.new(p["name"] + "_mat"); me.materials.append(mat)
+    o = ctx.new_object(p["name"], me)
+    if p["fail"]:
+        raise OperationError("intentional failure after mutation", "test_failure")
+    return {"objects": [ctx.describe(o)]}
+
+
+@operation(name="test.edit_cube", category="test", summary="test: move verts then optionally crash",
+           params={"object": {"type": "string"}, "crash": {"type": "boolean", "default": False}}, required=["object"])
+def _edit_cube(ctx, p):
+    o = ctx.resolve(p["object"], managed=True)
+    for v in o.data.vertices:
+        v.co.z += 5.0
+    ids.bump(o)
+    if p["crash"]:
+        raise ZeroDivisionError("simulated bug")
+    return {"objects": [ctx.describe(o)]}
+
+
+def _managed_names():
+    col = bpy.data.collections.get(ids.COLLECTION)
+    return sorted(o.name for o in col.all_objects) if col else []
+
+
+def test_schema_rejects_before_mutation():
+    r = executor.execute("test.make_cube", {"name": 5})
+    assert r["status"] == "invalid" and _managed_names() == []
+    r = executor.execute("nope.nothing", {})
+    assert r["status"] == "invalid" and r["errors"][0]["code"] == "unknown_operation"
+    r = executor.execute("test.make_cube", {"bogus": 1})
+    assert r["status"] == "invalid" and "unknown property" in json.dumps(r)
+
+
+def test_rollback_on_failure_removes_new_object_and_datablocks():
+    run("test.make_cube", name="Keep")
+    nmesh, nmat = len(bpy.data.meshes), len(bpy.data.materials)
+    r = executor.execute("test.make_cube", {"name": "Bad", "fail": True})
+    assert r["status"] == "failed" and r["rolled_back"], r
+    assert _managed_names() == ["Keep"], _managed_names()
+    assert len(bpy.data.meshes) == nmesh and len(bpy.data.materials) == nmat
+    assert bpy.data.objects["Keep"].data.materials[0].name == "Keep_mat"
+
+
+def test_rollback_restores_edited_geometry_after_crash():
+    run("test.make_cube", name="E")
+    z0 = sorted(v.co.z for v in bpy.data.objects["E"].data.vertices)
+    uuid0 = bpy.data.objects["E"][ids.UUID_KEY]
+    r = executor.execute("test.edit_cube", {"object": "E", "crash": True})
+    assert r["status"] == "failed" and r["error"]["code"] == "internal_error"
+    o = bpy.data.objects["E"]
+    assert sorted(v.co.z for v in o.data.vertices) == z0
+    assert o[ids.UUID_KEY] == uuid0, "UUID must survive rollback"
+    assert o.data.name == "E", o.data.name
+
+
+def test_user_objects_are_protected():
+    me = bpy.data.meshes.new("UserMesh")
+    user = bpy.data.objects.new("UserObj", me)
+    bpy.context.scene.collection.objects.link(user)
+    r = executor.execute("test.edit_cube", {"object": "UserObj"})
+    assert r["status"] == "failed" and r["error"]["code"] == "not_managed"
+    res = run("scene.adopt", object="UserObj")
+    assert res["objects"][0]["managed"] and res["objects"][0]["name"] == "UserObj_mf"
+    # rollback of a later failure must not delete the user's object
+    executor.execute("test.make_cube", {"name": "X", "fail": True})
+    assert "UserObj" in bpy.data.objects
+
+
+def test_revision_conflict():
+    o = run("test.make_cube", name="R")["objects"][0]
+    run("scene.transform", object=o["uuid"], location=[1, 2, 3], expected_revision=o["revision"])
+    r = executor.execute("scene.transform", {"object": "R", "location": [0, 0, 0], "expected_revision": o["revision"]})
+    assert r["status"] == "failed" and r["error"]["code"] == "revision_conflict"
+    assert tuple(bpy.data.objects["R"].location) == (1, 2, 3)
+
+
+def test_persistent_checkpoint_restore():
+    run("test.make_cube", name="A")
+    cp = run("system.checkpoint_create", label="before_b")["checkpoint"]
+    run("test.make_cube", name="B")
+    run("scene.transform", object="A", location=[9, 9, 9])
+    assert _managed_names() == ["A", "B"]
+    run("system.checkpoint_restore", action="restore", checkpoint=cp["id"])
+    assert _managed_names() == ["A"], _managed_names()
+    assert tuple(bpy.data.objects["A"].location) == (0, 0, 0)
+    lst = run("system.checkpoint_restore", action="list")["checkpoints"]
+    assert any(c["id"] == cp["id"] for c in lst)
+
+
+def _pump_until(pred, timeout=10):
+    end = time.time() + timeout
+    while time.time() < end and not pred():
+        DISPATCHER.pump(0.05)
+        time.sleep(0.005)
+
+
+def test_cancellation_running_job_rolls_back():
+    from meshforge.mcp.tools import Provider
+    prov = Provider()
+    out = {}
+    recipe = {"meshdsl": 1, "steps": [{"op": "test.make_cube", "params": {"name": "C1"}},
+                                      {"op": "system.wait", "params": {"seconds": 5}}]}
+    t = threading.Thread(target=lambda: out.setdefault("r", prov.call("meshforge_execute_recipe",
+                                                                      {"recipe": recipe, "wait_seconds": 20}, "s")))
+    from meshforge.core.jobs import JOBS
+
+    def canceller():  # runs off the main thread while the main thread executes the recipe
+        end = time.time() + 10
+        while time.time() < end:
+            running = [j for j in JOBS.recent(3) if j["status"] == "running"]
+            if running:
+                time.sleep(0.3)
+                JOBS.cancel(running[0]["job_id"])
+                return
+            time.sleep(0.02)
+    t.start()
+    threading.Thread(target=canceller, daemon=True).start()
+    _pump_until(lambda: not t.is_alive(), 15)
+    t.join(1)
+    data = out["r"].data
+    assert data["status"] == "cancelled", data
+    assert data["rolled_back"] and "C1" not in bpy.data.objects
+
+
+def test_cancel_queued_job_never_runs_and_idempotency():
+    from meshforge.mcp.tools import Provider
+    from meshforge.core.jobs import JOBS
+    prov = Provider()
+    r = prov.call("meshforge_execute_operation", {"operation": "test.make_cube", "params": {"name": "Q"},
+                                                  "wait_seconds": 0, "idempotency_key": "k1"}, "s")
+    assert r.data["status"] == "queued"
+    JOBS.cancel(r.data["job_id"])
+    DISPATCHER.pump(0.1)
+    assert "Q" not in bpy.data.objects
+    r2 = prov.call("meshforge_execute_operation", {"operation": "test.make_cube", "params": {"name": "Q"},
+                                                   "wait_seconds": 0, "idempotency_key": "k1"}, "s")
+    assert r2.data.get("job_id") == r.data["job_id"], "same idempotency key must return the same job"
+
+
+def test_meshdsl_dry_run_refs_repeat_and_rollback():
+    recipe = {"meshdsl": 1, "name": "t", "vars": {"nm": "D0"},
+              "steps": [{"id": "a", "op": "test.make_cube", "params": {"name": "$nm"}},
+                        {"op": "scene.transform", "repeat": {"var": "x", "values": [1, 2, 3]},
+                         "params": {"object": "@a.objects.0.uuid", "location": ["$x", 0, 0]}}]}
+    v = meshdsl.run(recipe, dry_run=True)
+    assert v["status"] == "valid" and v["expanded_steps"] == 4, v
+    assert bpy.data.objects.get("D0") is None
+    r = meshdsl.run(recipe)
+    assert r["status"] == "ok", r
+    assert tuple(bpy.data.objects["D0"].location) == (3, 0, 0)
+    bad = {"meshdsl": 1, "steps": [{"op": "scene.transform", "params": {"object": "@later.x"}},
+                                   {"id": "later", "op": "test.make_cube"}]}
+    assert meshdsl.run(bad)["status"] == "invalid"
+    unknown = {"meshdsl": 1, "steps": [{"op": "test.make_cube", "params": {"name": "Z"}}, {"op": "evil.exec"}]}
+    assert meshdsl.run(unknown)["status"] == "invalid" and "Z" not in bpy.data.objects
+    failing = {"meshdsl": 1, "steps": [{"op": "test.make_cube", "params": {"name": "F1"}},
+                                       {"op": "test.make_cube", "params": {"name": "F2", "fail": True}}]}
+    r = meshdsl.run(failing)
+    assert r["status"] == "failed" and r["rolled_back"] and "F1" not in bpy.data.objects
+
+
+def _rpc(url, token, body, sid=None, extra=None):
+    h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+         "MCP-Protocol-Version": "2025-06-18"}
+    if token is not None:
+        h["Authorization"] = f"Bearer {token}"
+    if sid:
+        h["Mcp-Session-Id"] = sid
+    h.update(extra or {})
+    req = urllib.request.Request(url, json.dumps(body).encode(), h, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = resp.read()
+            return resp.status, (json.loads(raw) if raw else None), resp.headers
+    except urllib.error.HTTPError as e:
+        return e.code, None, e.headers
+
+
+def test_mcp_http_protocol_auth_and_tool_call():
+    import meshforge.runtime as rt
+    from meshforge.mcp import config
+    rt.stop_server()
+    r = rt.start_server(56123)
+    assert r["ok"], r
+    url, tok = rt.SERVER.endpoint, config.load_or_create_token()
+    res = {}
+
+    def client():
+        res["noauth"] = _rpc(url, None, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})[0]
+        res["badtok"] = _rpc(url, "x" * 43, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})[0]
+        res["badhost"] = _rpc(url, tok, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                              extra={"Host": "evil.example.com"})[0]
+        res["badorigin"] = _rpc(url, tok, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                                extra={"Origin": "http://evil.example.com"})[0]
+        st, body, hdr = _rpc(url, tok, {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                                        "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                                                   "clientInfo": {"name": "t", "version": "0"}}})
+        sid = hdr["Mcp-Session-Id"]
+        res["init"] = (st, body)
+        res["nosession"] = _rpc(url, tok, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})[0]
+        _rpc(url, tok, {"jsonrpc": "2.0", "method": "notifications/initialized"}, sid)
+        res["list"] = _rpc(url, tok, {"jsonrpc": "2.0", "id": 3, "method": "tools/list"}, sid)[1]
+        res["ping"] = _rpc(url, tok, {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+                                      "params": {"name": "meshforge_ping", "arguments": {}}}, sid)[1]
+        res["exec"] = _rpc(url, tok, {"jsonrpc": "2.0", "id": 5, "method": "tools/call",
+                                      "params": {"name": "meshforge_execute_operation",
+                                                 "arguments": {"operation": "test.make_cube", "params": {"name": "Net"}}}}, sid)[1]
+        res["unknown_tool"] = _rpc(url, tok, {"jsonrpc": "2.0", "id": 6, "method": "tools/call",
+                                              "params": {"name": "bpy_exec", "arguments": {}}}, sid)[1]
+        res["big"] = _rpc(url, tok, {"jsonrpc": "2.0", "id": 7, "method": "ping", "params": {"pad": "x" * 3_000_000}}, sid)[0]
+        res["done"] = True
+
+    t = threading.Thread(target=client)
+    t.start()
+    _pump_until(lambda: res.get("done"), 30)
+    t.join(2)
+    rt.stop_server()
+    assert res["noauth"] == 401 and res["badtok"] == 401, res
+    assert res["badhost"] == 403 and res["badorigin"] == 403, res
+    assert res["init"][0] == 200 and res["init"][1]["result"]["protocolVersion"] == "2025-06-18"
+    assert res["nosession"] == 400
+    names = {t["name"] for t in res["list"]["result"]["tools"]}
+    assert {"meshforge_ping", "meshforge_execute_operation", "meshforge_inspect_scene"} <= names, names
+    assert json.loads(res["ping"]["result"]["content"][0]["text"])["main_thread_responsive"] is True
+    ex = json.loads(res["exec"]["result"]["content"][0]["text"])
+    assert ex["status"] == "ok" and "Net" in bpy.data.objects, ex
+    assert "error" in res["unknown_tool"] and res["big"] == 413

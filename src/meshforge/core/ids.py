@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Stable object identity, managed collection and revisions (main thread only)."""
+from __future__ import annotations
+
+import uuid
+
+import bpy
+
+from .registry import OperationError
+
+COLLECTION = "MESHFORGE"
+UUID_KEY = "mf_uuid"
+REV_KEY = "mf_rev"
+SCENE_REV_KEY = "mf_scene_rev"
+
+
+def managed_collection(scene=None) -> bpy.types.Collection:
+    scene = scene or bpy.context.scene
+    col = bpy.data.collections.get(COLLECTION)
+    if col is None:
+        col = bpy.data.collections.new(COLLECTION)
+    if col.name not in scene.collection.children:
+        scene.collection.children.link(col)
+    return col
+
+
+def ensure_uuid(obj) -> str:
+    u = obj.get(UUID_KEY)
+    if not u:
+        u = uuid.uuid4().hex
+        obj[UUID_KEY] = u
+        obj[REV_KEY] = 0
+    return u
+
+
+def bump(obj) -> int:
+    ensure_uuid(obj)
+    obj[REV_KEY] = int(obj.get(REV_KEY, 0)) + 1
+    scene_bump()
+    return obj[REV_KEY]
+
+
+def scene_rev() -> int:
+    return int(bpy.context.scene.get(SCENE_REV_KEY, 0))
+
+
+def scene_bump() -> int:
+    sc = bpy.context.scene
+    sc[SCENE_REV_KEY] = int(sc.get(SCENE_REV_KEY, 0)) + 1
+    return sc[SCENE_REV_KEY]
+
+
+def find_by_uuid(u: str):
+    for o in bpy.data.objects:
+        if o.get(UUID_KEY) == u:
+            return o
+    return None
+
+
+def is_managed(obj) -> bool:
+    col = bpy.data.collections.get(COLLECTION)
+    return col is not None and obj.name in col.all_objects
+
+
+def resolve(ref: str, expect_type: str | None = None, managed: bool = False):
+    """Find object by mf UUID or name. ``managed=True`` (required for mutation) rejects
+    objects outside the MESHFORGE collection so user content is never modified."""
+    if not isinstance(ref, str) or not ref:
+        raise OperationError("object reference must be a non-empty string", "bad_reference")
+    obj = find_by_uuid(ref) if len(ref) == 32 else None
+    if obj is None:
+        obj = bpy.data.objects.get(ref)
+    if obj is None:
+        raise OperationError(f"object '{ref}' not found", "not_found")
+    if expect_type and obj.type != expect_type:
+        raise OperationError(f"object '{obj.name}' is {obj.type}, expected {expect_type}", "wrong_type")
+    if managed and not is_managed(obj):
+        raise OperationError(f"object '{obj.name}' is not in the {COLLECTION} collection; "
+                             "use scene.adopt to copy it in before editing", "not_managed")
+    ensure_uuid(obj)
+    return obj
+
+
+def resolve_mesh(ref: str, managed: bool = True):
+    return resolve(ref, "MESH", managed)
+
+
+def check_revision(obj, expected: int | None):
+    if expected is None:
+        return
+    cur = int(obj.get(REV_KEY, 0))
+    if cur != expected:
+        raise OperationError(f"revision conflict on '{obj.name}': expected {expected}, current {cur}",
+                             "revision_conflict", {"current": cur})
+
+
+def new_object(name: str, data=None, collection=None):
+    obj = bpy.data.objects.new(name, data)
+    (collection or managed_collection()).objects.link(obj)
+    ensure_uuid(obj)
+    bump(obj)
+    return obj
+
+
+def describe(obj) -> dict:
+    d = {
+        "name": obj.name, "uuid": ensure_uuid(obj), "type": obj.type,
+        "revision": int(obj.get(REV_KEY, 0)),
+        "location": [round(v, 6) for v in obj.location],
+        "rotation_euler": [round(v, 6) for v in obj.rotation_euler],
+        "scale": [round(v, 6) for v in obj.scale],
+        "dimensions": [round(v, 6) for v in obj.dimensions],
+        "parent": obj.parent.name if obj.parent else None,
+        "managed": is_managed(obj),
+    }
+    if obj.type == "MESH":
+        me = obj.data
+        d["mesh"] = {"vertices": len(me.vertices), "edges": len(me.edges), "faces": len(me.polygons),
+                     "triangles": sum(len(p.vertices) - 2 for p in me.polygons)}
+        d["modifiers"] = [{"name": m.name, "type": m.type} for m in obj.modifiers]
+        d["materials"] = [m.name if m else None for m in me.materials]
+    return d

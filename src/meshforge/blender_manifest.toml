@@ -1,0 +1,22 @@
+schema_version = "1.0.0"
+
+id = "meshforge"
+version = "0.1.0"
+name = "MESH FORGE"
+tagline = "Local MCP modeling toolkit for Claude Code"
+maintainer = "MESH FORGE contributors"
+type = "add-on"
+
+tags = ["Modeling", "Mesh", "Pipeline"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 MESH FORGE contributors"]
+
+[permissions]
+network = "Local loopback MCP server for Claude Code"
+files = "Checkpoints, renders and exports in user data folder"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", "/tests/", ".*"]
