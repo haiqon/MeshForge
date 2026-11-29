@@ -6,7 +6,7 @@ Recipe::
     {"meshdsl": 1, "name": "enclosure", "seed": 7,
      "vars": {"w": 0.4, "h": 0.25},
      "steps": [
-       {"id": "body", "op": "geometry.primitive", "params": {"kind": "cube", "size": ["$w", 0.3, "$h"]}},
+       {"id": "body", "op": "geometry.primitive", "params": {"type": "cube", "size": ["$w", 0.3, "$h"]}},
        {"id": "bev",  "op": "geometry.bevel", "params": {"object": "@body.objects.0.name", "width": 0.01}},
        {"op": "hard.vent", "repeat": {"var": "x", "values": [-0.1, 0, 0.1]},
         "params": {"object": "@body.objects.0.name", "offset": ["$x", 0, 0]}}
