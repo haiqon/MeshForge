@@ -77,6 +77,10 @@ KIT_PARAMS = {
                     "description": "Ramp run along Y (m). Default: rise/limit rounded up to the grid."},
     "accessible": {"type": "boolean", "default": True,
                    "description": "Ramp slope limit: true = 1:12 (accessible), false = 1:3."},
+    "trim_left": _num(0.0, "Wall pieces: shorten the left end (local x=0) by this much (m), e.g. one wall "
+                           "thickness where a corner post takes the joint. The pivot, the snap points and the "
+                           "door/window position stay on the untrimmed grid module.", lo=0),
+    "trim_right": _num(0.0, "Wall pieces: shorten the right end (local x=width) by this much (m).", lo=0),
     "frame_width": _num(0.1, "Doorway frame member width (m).", excl=0),
     "rail_height": _num(1.0, "Railing height (m).", excl=0),
     "chamfer": _num(0.0, "Brutalist chamfer on primary convex edges (m); 0 = off. Bounds stay exact.", lo=0),
@@ -208,14 +212,19 @@ def _build_piece(piece, k):
     G, H, t, ft = k["grid"], k["height"], k["thickness"], k["floor_thickness"]
     W = _mult(k.get("width", G), G, "width")
     c = k["chamfer"]
-    extra, col, primary, do_chamfer = {}, [], None, False
+    extra, col, primary, do_chamfer, shift_x = {}, [], None, False, 0.0
     if piece in ("wall", "wall_door", "wall_window"):
         if t >= G:
             _fail("thickness must be smaller than grid")
+        Wf = W                                   # full grid module; W becomes the trimmed solid length
+        tl, tr = float(k.get("trim_left", 0.0)), float(k.get("trim_right", 0.0))
+        if tl + tr >= Wf - 1e-4:
+            _fail(f"trim_left + trim_right ({tl + tr} m) leave nothing of a {Wf} m wall", "trim_too_large")
+        W, shift_x = Wf - tl - tr, tl
         op = None
         if piece == "wall_door":
             dw, dh = k["door_width"], k["door_height"]
-            x0 = k.get("door_offset", (W - dw) / 2)
+            x0 = k.get("door_offset", (Wf - dw) / 2) - tl
             if x0 <= 1e-4 or x0 + dw >= W - 1e-4 or dh >= H - 1e-4:
                 _fail(f"door opening {dw}x{dh} m at offset {x0} does not fit a {W}x{H} m wall", "door_does_not_fit")
             op = (x0, x0 + dw, -1.0, dh)
@@ -224,8 +233,8 @@ def _build_piece(piece, k):
                    ("box", [x0, 0, dh], [x0 + dw, t, H])]
         elif piece == "wall_window":
             ww, wh, ws = k["window_width"], k["window_height"], k["window_sill"]
-            x0 = (W - ww) / 2
-            if x0 <= 1e-4 or ws + wh >= H - 1e-4:
+            x0 = (Wf - ww) / 2 - tl
+            if x0 <= 1e-4 or x0 + ww >= W - 1e-4 or ws + wh >= H - 1e-4:
                 _fail(f"window {ww}x{wh} m (sill {ws}) does not fit a {W}x{H} m wall", "window_does_not_fit")
             op = (x0, x0 + ww, ws, ws + wh)
             extra["window"] = [x0, ww, ws, wh]
@@ -290,8 +299,15 @@ def _build_piece(piece, k):
         bm = _voxel_bm(xs, ys, zs, fn)
         primary = ([0, W] + ([op[0], op[1]] if op else []), [0, t], [0, H] + ([op[2], op[3]] if op else []))
         do_chamfer = True
-        bounds = ([0, 0, 0], [W, t, H])
-        snaps = _wall_snaps(W, H)
+        bounds = ([tl, 0, 0], [Wf - tr, t, H])
+        snaps = _wall_snaps(Wf, H)
+        if tl:                                   # built at local x in [0, W]; moved to [tl, Wf - tr] below
+            col = [(sh, [a[0] + tl, a[1], a[2]], [b[0] + tl, b[1], b[2]]) for sh, a, b in col]
+            for key in ("door", "window"):
+                if key in extra:
+                    extra[key][0] += tl
+        if tl or tr:
+            extra["trim"] = [tl, tr]
         extra["style"] = {"chamfer": c, "panel": [inset, pd] if panel else None, "ribs": nribs,
                           "board_form": bh if grooves else 0, "grooves": len(bands)}
     elif piece in ("floor", "ceiling"):
@@ -398,6 +414,8 @@ def _build_piece(piece, k):
     else:
         _fail(f"unknown piece '{piece}'")
     chamfered = _chamfer(bm, c, primary) if (do_chamfer and c > 0) else 0
+    if shift_x:
+        bmesh.ops.translate(bm, verts=bm.verts[:], vec=(shift_x, 0.0, 0.0))
     _box_uv(bm)
     bm.normal_update()
     extra["chamfered_edges"] = chamfered
@@ -412,6 +430,7 @@ def _piece_mesh(name, piece, k):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
+    me["mf_uv_tiling"] = True     # world-scale box UVs overlap by design (quality.validate: tiling declared)
     d["mesh"] = me
     return d
 
@@ -435,7 +454,7 @@ def _add_snap_empties(ctx, obj, snaps):
     out = []
     col = obj.users_collection[0]
     for n, (loc, rot) in snaps.items():
-        e = ctx.new_object(f"SNAP_{n}", None, col)
+        e = ctx.new_object(f"SNAP_{obj.name}_{n}", None, col)
         e.parent = obj
         e.location = loc
         e.rotation_euler = rot
@@ -467,7 +486,7 @@ def _subcollection(name, create):
     if not create:
         _fail(f"collection '{name}' not found", "not_found")
     col = bpy.data.collections.new(name)
-    root.children.link(col)
+    (ids.active_asset_collection() or root).children.link(col)   # inside the active asset (asset.objects, QA)
     return col
 
 
@@ -480,6 +499,32 @@ def _modules(collection=None):
         return []
     return sorted((o for o in col.all_objects if "mf_env_kind" in o and "mf_env_bounds" in o),
                   key=lambda o: o.name)
+
+
+def _scope_modules(collection=None):
+    """Modules a check works on. Explicit collection wins; else the single layout of the active asset (or of
+    MESHFORGE when no asset is active); else the loose kit modules of that scope. Several layouts = ambiguous."""
+    if collection:
+        return _modules(collection), {"collection": collection, "source": "param"}
+    root = bpy.data.collections.get(ids.COLLECTION)
+    if root is None:
+        return [], {"collection": None, "source": "none"}
+    active = bpy.context.scene.get(ids.ASSET_KEY)
+    acol = bpy.data.collections.get(f"MF_{active}") if active else None
+    if acol is not None and acol.name not in {c.name for c in root.children_recursive}:
+        acol = None
+    base = acol or root
+    mods = sorted((o for o in base.all_objects if "mf_env_kind" in o and "mf_env_bounds" in o),
+                  key=lambda o: o.name)
+    layouts = sorted({str(o["mf_env_layout"]) for o in mods if "mf_env_layout" in o})
+    where = f"active asset '{active}'" if acol is not None else ids.COLLECTION
+    if len(layouts) > 1:
+        _fail(f"{len(layouts)} layouts in {where} ({', '.join(layouts)}): give 'collection'",
+              "ambiguous_collection", {"layouts": layouts})
+    if layouts:
+        return ([o for o in mods if o.get("mf_env_layout") == layouts[0]],
+                {"collection": layouts[0], "source": "single_layout", "within": base.name})
+    return mods, {"collection": base.name, "source": "active_asset" if acol is not None else "all_modules"}
 
 
 def _aabb(obj):
@@ -511,16 +556,18 @@ def _r(v, n=6):
                    "rotation": {"type": "integer", "enum": [0, 90, 180, 270], "default": 0,
                                 "description": "Rotation about Z at the pivot (degrees)."},
                    "snap_empties": {"type": "boolean", "default": True,
-                                    "description": "Create child empties SNAP_<name> (snap data is always "
-                                                   "stored in custom properties too)."},
+                                    "description": "Create child empties SNAP_<module>_<snap> (snap data is "
+                                                   "always stored in custom properties too)."},
                    **KIT_PARAMS},
            required=["piece"], side_effects="creates a mesh object (+ child empties) in MESHFORGE",
            units="meters",
            limitations="Rectilinear geometry only (no curved walls/arches). doorway_frame, pillar and railing are "
                        "not grid-sized by nature. Styling (panel/ribs/board-form) applies to wall pieces; chamfer "
-                       "to walls, corners, pillars and frames. Blender may suffix duplicate empty names "
-                       "(SNAP_left.001); the snap name is in the 'mf_env_snap' property. UVs are a box "
-                       "projection at 1 UV unit per meter. Faces are n-gons (triangulate on export).",
+                       "to walls, corners, pillars and frames. Snap empties are named SNAP_<module>_<snap> "
+                       "(stable per module; the bare snap name is in the 'mf_env_snap' property; Blender "
+                       "truncates object names at 63 bytes). UVs are a box projection at 1 UV unit per meter "
+                       "(tiling, overlapping by design: the mesh is tagged mf_uv_tiling so quality.validate "
+                       "does not gate overlap/bounds/padding). Faces are n-gons (triangulate on export).",
            examples=[{"piece": "wall_door", "chamfer": 0.02, "panel_inset": 0.25, "board_form": 0.15},
                      {"piece": "stairs", "stair_height": 3.0}])
 def kit_module(ctx, p):
@@ -556,7 +603,32 @@ _EDGE_SPEC = {"type": "object", "additionalProperties": False, "required": ["x",
                              "side": {"type": "string", "enum": ["N", "E", "S", "W"]}}}
 
 
-def _cells_from_map(rows, doors, windows, ceiling, level):
+# cell corner (as the layout rotation of a corner post) -> the two cell sides meeting there
+_CORNER_SIDES = {0: ("S", "W"), 90: ("S", "E"), 180: ("N", "E"), 270: ("N", "W")}
+# wall side -> {corner rotation: 0 = the wall's left end (local x=0), 1 = its right end}
+_WALL_END = {"S": {0: 0, 90: 1}, "E": {90: 0, 180: 1}, "N": {180: 0, 270: 1}, "W": {270: 0, 0: 1}}
+
+
+def _corner_posts(grid, walls):
+    """Corner squares (thickness x thickness, inside a cell) that need a post, and the wall ends to trim.
+    joint: both walls of one cell run into the square (they would interpenetrate with coplanar faces);
+    fill: the square is empty but walls of the two side neighbours end on its faces (a notch)."""
+    posts, trims = {}, {}
+    for (x, y) in sorted(grid):
+        for rot, (s1, s2) in _CORNER_SIDES.items():
+            w1, w2 = (x, y, s1) in walls, (x, y, s2) in walls
+            if w1 and w2:
+                posts[(x, y, rot)] = "joint"
+                for sd in (s1, s2):
+                    trims.setdefault((x, y, sd), [0, 0])[_WALL_END[sd][rot]] = 1
+            elif not w1 and not w2:
+                d1, d2 = _SIDE_D[s1], _SIDE_D[s2]
+                if (x + d2[0], y + d2[1], s1) in walls and (x + d1[0], y + d1[1], s2) in walls:
+                    posts[(x, y, rot)] = "fill"
+    return posts, trims
+
+
+def _cells_from_map(rows, doors, windows, ceiling, level, corners="posts"):
     void = " ."
     h = len(rows)
     grid = {}
@@ -594,9 +666,13 @@ def _cells_from_map(rows, doors, windows, ceiling, level):
         cells.append({"x": x, "y": y, "level": level, "piece": "floor", "rotation": 0, "room": ch})
         if ceiling:
             cells.append({"x": x, "y": y, "level": level, "piece": "ceiling", "rotation": 0, "room": ch})
+    posts, trims = _corner_posts(grid, walls) if corners == "posts" else ({}, {})
     for (x, y, side), piece in sorted(walls.items()):
         cells.append({"x": x, "y": y, "level": level, "piece": piece, "rotation": _SIDE_ROT[side],
-                      "room": grid[(x, y)]})
+                      "room": grid[(x, y)], "trim": tuple(trims.get((x, y, side), (0, 0)))})
+    for (x, y, rot), kind in sorted(posts.items()):
+        cells.append({"x": x, "y": y, "level": level, "piece": "corner_outer", "rotation": rot,
+                      "room": grid[(x, y)], "post": kind})
     return cells, sorted(set(grid.values()))
 
 
@@ -628,6 +704,14 @@ def _footprint(bounds, rot, G):
                                             "the bottom row = 0)."},
                    "windows": {"type": "array", "items": _EDGE_SPEC, "default": []},
                    "ceiling": {"type": "boolean", "default": False, "description": "Add ceiling slabs (map)."},
+                   "corners": {"type": "string", "enum": ["posts", "overlap"], "default": "posts",
+                               "description": "Map walls at corners. posts (default): a corner_outer post "
+                                              "(thickness x thickness) takes every wall corner / T-junction and "
+                                              "the wall ends are shortened by one thickness (trimmed mesh "
+                                              "variants), so no two modules interpenetrate; notches at outer "
+                                              "(reflex) corners get a post too. overlap: legacy full-length "
+                                              "walls that interpenetrate with coplanar faces (z-fighting; "
+                                              "reported as a warning)."},
                    "level": {"type": "integer", "default": 0, "description": "Level of the map cells."},
                    "cells": {"type": "array", "maxItems": 5000, "default": [],
                              "items": {"type": "object", "additionalProperties": False,
@@ -649,24 +733,31 @@ def _footprint(bounds, rot, G):
                            "default": {}, "description": "Kit parameters shared by all pieces "
                                                          "(see env.kit_module)."}},
            side_effects="creates a sub-collection with linked-duplicate module objects", units="meters",
-           limitations="One shared kit parameter set per layout (one mesh per piece type). Map walls are one "
-                       "module wide and sit inside the owning cell (boundary walls inside the room cell; shared "
-                       "walls inside the west/south cell). Walls meeting at a corner interpenetrate by one wall "
-                       "thickness (reported as corner joints, not overlaps). Occupancy is checked per cell slot "
-                       "(floor, ceiling, each edge, corner, volume), not by exact solid intersection.",
+           limitations="One shared kit parameter set per layout (one mesh per piece type, plus up to three "
+                       "end-trimmed variants per wall type with corners=posts). Map walls are one module wide "
+                       "and sit inside the owning cell (boundary walls inside the room cell; shared walls "
+                       "inside the west/south cell). Corner posts and trims are generated for map walls only: "
+                       "walls given as explicit 'cells' are placed full length and may interpenetrate at "
+                       "corners (reported as corner joints with a z-fighting warning); an explicit corner piece "
+                       "in a slot that already holds an automatic post is an occupancy_overlap. Occupancy is "
+                       "checked per cell slot (floor, ceiling, each edge, corner, volume), not by exact solid "
+                       "intersection. The sub-collection is created inside the active asset's collection when "
+                       "an asset is active, else directly in MESHFORGE.",
            examples=[{"name": "Plan", "map": ["AABBCC", "AABBCC"],
                       "doors": [{"x": 1, "y": 0, "side": "E"}, {"x": 3, "y": 0, "side": "E"}]}])
 def layout(ctx, p):
     k = _kit(p["kit"])
-    k.pop("width", None)
-    k.pop("depth", None)
-    G = k["grid"]
+    for key in ("width", "depth"):
+        k.pop(key, None)
+    k["trim_left"] = k["trim_right"] = 0.0          # per-wall trims come from the corner analysis only
+    G, t = k["grid"], k["thickness"]
     LH = p.get("level_height", k["height"] + k["floor_thickness"])
     if "stair_height" not in k:
         k["stair_height"] = LH
     cells, rooms = [], []
     if "map" in p:
-        cells, rooms = _cells_from_map(p["map"], p["doors"], p["windows"], p["ceiling"], p["level"])
+        cells, rooms = _cells_from_map(p["map"], p["doors"], p["windows"], p["ceiling"], p["level"],
+                                       p["corners"])
     elif p["doors"] or p["windows"]:
         _fail("doors/windows require 'map'")
     cells = cells + [dict(c) for c in p["cells"]]
@@ -681,11 +772,18 @@ def layout(ctx, p):
         _fail(f"collection '{name}' already exists; choose another layout name", "already_exists")
     # build prototypes (validates kit params) and check occupancy before touching the scene collections
     protos, made = {}, []
+
+    def variant(c):
+        tl, tr = c.get("trim", (0, 0))
+        return (c["piece"], int(bool(tl)), int(bool(tr)))
     try:
         for c in cells:
-            if c["piece"] not in protos:
-                protos[c["piece"]] = _piece_mesh(f"{name}_{c['piece']}", c["piece"], k)
-                made.append(protos[c["piece"]]["mesh"])
+            key = variant(c)
+            if key not in protos:
+                label = key[0] + {(0, 0): "", (1, 0): "_tL", (0, 1): "_tR", (1, 1): "_tLR"}[key[1:]]
+                kk = dict(k, trim_left=key[1] * t, trim_right=key[2] * t)
+                protos[key] = dict(_piece_mesh(f"{name}_{label}", key[0], kk), k=kk, label=label)
+                made.append(protos[key]["mesh"])
         occ = {}
         for c in cells:
             piece, rot = c["piece"], c.get("rotation", 0)
@@ -698,7 +796,7 @@ def layout(ctx, p):
                 slots = [(c["x"], c["y"], lvl, f"corner{rot}")]
             else:
                 slots = [(c["x"] + i, c["y"] + j, lvl, "volume")
-                         for i, j in _footprint(protos[piece]["bounds"], rot, G)]
+                         for i, j in _footprint(protos[variant(c)]["bounds"], rot, G)]
             for s in slots:
                 if s in occ:
                     _fail(f"overlapping occupancy at cell ({s[0]},{s[1]}) level {s[2]} slot '{s[3]}': "
@@ -715,13 +813,15 @@ def layout(ctx, p):
             ctx.check_cancel()
             ctx.progress(n / len(cells), "placing modules")
         piece, rot, lvl = c["piece"], c.get("rotation", 0), c.get("level", 0)
-        d = protos[piece]
+        d = protos[variant(c)]
         ox, oy = _ROT_OFF[rot]
         o = ctx.new_object(f"{name}_{piece}_{c['x']}_{c['y']}_{lvl}_{rot}", d["mesh"], col)
         o.location = (origin[0] + (c["x"] + ox) * G, origin[1] + (c["y"] + oy) * G, origin[2] + lvl * LH)
         o.rotation_euler = (0, 0, math.radians(rot))
-        _tag(o, piece, k, d)
+        _tag(o, piece, d["k"], d)
         o["mf_env_layout"] = name
+        if c.get("post"):
+            o["mf_env_corner_post"] = c["post"]
         o["mf_env_cell"] = [c["x"], c["y"], lvl]
         o["mf_env_rot"] = rot
         if c.get("room"):
@@ -737,17 +837,28 @@ def layout(ctx, p):
         _fail("internal error: layout produced off-grid or duplicated modules", "layout_invalid", v)
     for ov in v["overlaps"]:
         ctx.warn(f"modules overlap: {ov['a']} / {ov['b']}")
-    counts = {}
+    zf = [c for c in v["corner_overlaps"] if c["coplanar_faces"]]
+    if zf:
+        ctx.warn(f"{len(zf)} wall corner joint(s) interpenetrate with coplanar faces (z-fighting risk), e.g. "
+                 f"{zf[0]['a']} / {zf[0]['b']}: use corners='posts' for map walls or trim_left/trim_right + a "
+                 "corner_outer piece for explicit cells")
+    counts, posts = {}, {"joint": 0, "fill": 0}
     for c in cells:
         counts[c["piece"]] = counts.get(c["piece"], 0) + 1
+        if c.get("post"):
+            posts[c["post"]] += 1
     return {"collection": col.name, "objects": [ctx.describe(o) for o in objs[:40]],
             "objects_truncated": len(objs) > 40, "module_names": [o.name for o in objs],
             "doors": doors, "rooms": rooms,
             "metrics": {"modules": len(objs), "unique_meshes": len(protos), "pieces": counts,
-                        "instancing": {pc: {"mesh": d["mesh"].name, "users": d["mesh"].users}
-                                       for pc, d in protos.items()},
+                        "instancing": {d["label"]: {"mesh": d["mesh"].name, "users": d["mesh"].users}
+                                       for d in protos.values()},
                         "grid": G, "level_height": LH, "overlaps": len(v["overlaps"]),
-                        "gaps": len(v["gaps"]), "corner_joints": v["corner_joints"]}}
+                        "gaps": len(v["gaps"]), "corner_joints": v["corner_joints"],
+                        "z_fighting_corners": len(zf),
+                        "corner_overlap_volume": round(sum(c["volume"] for c in v["corner_overlaps"]), 9),
+                        "corners": p["corners"], "corner_posts": posts,
+                        "trimmed_wall_ends": sum(sum(1 for e in c.get("trim", ()) if e) for c in cells)}}
 
 
 # ----------------------------------------------------------------------------- env.snap
@@ -786,6 +897,12 @@ def snap(ctx, p):
 
 
 # ----------------------------------------------------------------------------- env.validate_grid
+_SCOPE_DESC = ("Layout sub-collection to check ('MESHFORGE' = every kit module in the scene). Default: the "
+               "single env.layout of the active asset (or of MESHFORGE when no asset is active); several "
+               "layouts -> error ambiguous_collection; no layout -> the loose kit modules of the active asset "
+               "(or of MESHFORGE). The scope used is returned as 'scope'.")
+
+
 def _orient(lo, hi):
     dx, dy = hi[0] - lo[0], hi[1] - lo[1]
     return "x" if dx > dy + 1e-6 else ("y" if dy > dx + 1e-6 else None)
@@ -809,7 +926,7 @@ def _validate(mods, grid, tol, gap_max, z_step):
             off.append({"name": o.name, "location": _r(loc, 7), "position_error": round(max(errs), 9),
                         "rotation_or_scale_error": round(rot_err, 9)})
         boxes.append(_aabb(o))
-    overlaps, gaps, dups, joints = [], [], [], 0
+    overlaps, gaps, dups, joints, corner_ov = [], [], [], 0, []
     n = len(mods)
     for i in range(n):
         ai, bi = boxes[i]
@@ -827,6 +944,10 @@ def _validate(mods, grid, tol, gap_max, z_step):
                 if (mods[i]["mf_env_kind"] in WALL_LIKE and mods[j]["mf_env_kind"] in WALL_LIKE
                         and ext[0] <= tm + 1e-6 and ext[1] <= tm + 1e-6 and (oi != oj or oi is None)):
                     joints += 1
+                    cop = [sg + "xyz"[a] for a in range(3)
+                           for sg, u, w in (("-", ai[a], aj[a]), ("+", bi[a], bj[a])) if abs(u - w) <= 1e-5]
+                    corner_ov.append({"a": mods[i].name, "b": mods[j].name, "extent": _r(ext),
+                                      "volume": round(ext[0] * ext[1] * ext[2], 9), "coplanar_faces": cop})
                     continue
                 overlaps.append({"a": mods[i].name, "b": mods[j].name, "extent": _r(ext)})
             else:
@@ -834,14 +955,17 @@ def _validate(mods, grid, tol, gap_max, z_step):
                 if len(neg) == 1 and tol < -ext[neg[0]] <= gap_max:
                     gaps.append({"a": mods[i].name, "b": mods[j].name, "axis": "xyz"[neg[0]],
                                  "gap": round(-ext[neg[0]], 7)})
-    return {"off_grid": off, "overlaps": overlaps, "gaps": gaps, "duplicates": dups, "corner_joints": joints}
+    return {"off_grid": off, "overlaps": overlaps, "gaps": gaps, "duplicates": dups, "corner_joints": joints,
+            "corner_overlaps": corner_ov}
 
 
 @operation(name="env.validate_grid", category="environment", mutates=False,
            summary="Report off-grid modules, gaps/overlaps between modules (bounds comparison) and duplicated "
                    "coincident pieces.",
-           params={"collection": {**NAME, "description": "Layout sub-collection. Default: all kit modules in "
-                                                         "MESHFORGE."},
+           params={"collection": {**NAME, "description": _SCOPE_DESC},
+                   "strict_corners": {"type": "boolean", "default": False,
+                                      "description": "true: wall corner joints that interpenetrate "
+                                                     "(corner_overlaps) fail the check like overlaps."},
                    "grid": {"type": "number", "exclusiveMinimum": 0,
                             "description": "Grid to test against. Default: each module's own kit grid."},
                    "tolerance": _num(1e-6, "Position tolerance (m).", excl=0),
@@ -849,29 +973,44 @@ def _validate(mods, grid, tol, gap_max, z_step):
                    "z_step": _num(0.0, "If > 0, pivot Z must be a multiple of this (m).", lo=0)},
            limitations="Axis-aligned bounds of the declared module envelope, not exact solids: openings and "
                        "styling are ignored. Wall-to-wall interpenetration no larger than one wall thickness in "
-                       "plan is counted as a corner joint (only for non-parallel pieces), not an overlap. O(n^2) pairs.",
+                       "plan (non-parallel pieces only) is a corner joint: it is listed in corner_overlaps with "
+                       "its real overlap extent/volume and the coplanar faces (z-fighting risk, also returned "
+                       "as a warning) but fails the check only with strict_corners=true. O(n^2) pairs.",
            examples=[{"collection": "Plan"}])
 def validate_grid(ctx, p):
     _update()
-    mods = _modules(p.get("collection"))
+    mods, scope = _scope_modules(p.get("collection"))
     if not mods:
-        _fail("no kit modules found", "not_found")
+        _fail("no kit modules found", "not_found", {"scope": scope})
     v = _validate(mods, p.get("grid"), p["tolerance"], p["gap_max"], p["z_step"])
-    v["passed"] = not (v["off_grid"] or v["overlaps"] or v["gaps"] or v["duplicates"])
+    zf = [c for c in v["corner_overlaps"] if c["coplanar_faces"]]
+    if zf:
+        ctx.warn(f"{len(zf)} wall corner joint(s) interpenetrate with coplanar faces (z-fighting risk), e.g. "
+                 f"{zf[0]['a']} / {zf[0]['b']} over {zf[0]['extent']} m")
+    v["passed"] = not (v["off_grid"] or v["overlaps"] or v["gaps"] or v["duplicates"]
+                       or (p["strict_corners"] and v["corner_overlaps"]))
+    v["scope"] = scope
     v["metrics"] = {"modules": len(mods), "off_grid": len(v["off_grid"]), "overlaps": len(v["overlaps"]),
-                    "gaps": len(v["gaps"]), "duplicates": len(v["duplicates"])}
+                    "gaps": len(v["gaps"]), "duplicates": len(v["duplicates"]),
+                    "corner_joints": v["corner_joints"], "z_fighting_corners": len(zf),
+                    "corner_overlap_volume": round(sum(c["volume"] for c in v["corner_overlaps"]), 9)}
     return v
 
 
 # ----------------------------------------------------------------------------- env.navigation_check
-def _collision_bvh(exclude=()):
-    """World-space triangle BVH of visible managed meshes (evaluated), with triangle -> object owner."""
+def _collision_bvh(exclude=(), modules=None):
+    """World-space triangle BVH of visible managed meshes (evaluated), with triangle -> object owner.
+    modules: names of the kit modules in scope; other kit modules (and their children) are left out."""
     col = bpy.data.collections.get(ids.COLLECTION)
     dg = bpy.context.evaluated_depsgraph_get()
     verts, tris, owner, objs = [], [], [], []
     for o in sorted(col.all_objects if col else [], key=lambda o: o.name):
         if o.type != "MESH" or o.hide_viewport or "mf_env_collision_of" in o or o.name in exclude:
             continue
+        if modules is not None:
+            owner_mod = o if "mf_env_kind" in o else (o.parent if o.parent and "mf_env_kind" in o.parent else None)
+            if owner_mod is not None and owner_mod.name not in modules:
+                continue
         ev = o.evaluated_get(dg)
         me = ev.to_mesh()
         me.calc_loop_triangles()
@@ -940,8 +1079,8 @@ _POINT = {"anyOf": [OBJ_REF, {"type": "array", "items": {"type": "integer"}, "mi
            summary="Walkability check for one level: walkable lattice over floor modules, capsule-agent "
                    "collision against scene geometry, per-door clearance, stair/ramp limits and shortest-path "
                    "connectivity between start and goal with the list of blocking elements.",
-           params={"collection": {**NAME, "description": "Layout sub-collection (floors define the walkable "
-                                                         "area). Default: all kit modules."},
+           params={"collection": {**NAME, "description": "Floors of these modules define the walkable area. "
+                                                         + _SCOPE_DESC},
                    "start": _POINT, "goal": _POINT,
                    "level": {"type": "integer", "default": 0},
                    "agent_radius": _num(0.3, "Agent radius (m).", excl=0),
@@ -955,7 +1094,8 @@ _POINT = {"anyOf": [OBJ_REF, {"type": "array", "items": {"type": "integer"}, "mi
                        "stairs and ramps are validated by their parameters (rise/run/slope), not traversed. "
                        "Agent is a capsule sampled on a lattice (resolution = cell_size); openings barely wider "
                        "than 2*radius may be missed between lattice points. Collision is against mesh surfaces "
-                       "of visible MESHFORGE objects (collision proxies excluded), so the hollow interior of a "
+                       "of visible MESHFORGE objects (collision proxies excluded; kit modules outside the "
+                       "checked scope are ignored, any non-kit object is an obstacle), so the hollow interior of a "
                        "large closed obstacle is not marked. Door clearance is measured by rays inside the "
                        "opening and assumes closed (watertight) obstacles.",
            examples=[{"collection": "Plan", "start": [0, 0], "goal": [5, 0]}])
@@ -964,14 +1104,14 @@ def navigation_check(ctx, p):
     r, h, cs, step = p["agent_radius"], p["agent_height"], p["cell_size"], p["max_step"]
     if h - step < 2 * r:
         _fail("agent_height - max_step must be at least 2*agent_radius")
-    mods = _modules(p.get("collection"))
+    mods, scope = _scope_modules(p.get("collection"))
     lvl = p["level"]
     def on_level(o):
         c = o.get("mf_env_cell")
         return c is None or int(c[2]) == lvl
     floors = [o for o in mods if o["mf_env_kind"] == "floor" and on_level(o)]
     if not floors:
-        _fail("no floor modules on this level", "not_found")
+        _fail("no floor modules on this level", "not_found", {"scope": scope})
     z0 = floors[0].matrix_world.translation.z
     G = float(floors[0]["mf_env_grid"])
     fboxes = [_aabb(o) for o in floors]
@@ -985,7 +1125,7 @@ def navigation_check(ctx, p):
         i0, i1 = int(math.ceil((lo[0] - xmin) / cs - 1e-6)), int(math.floor((hi[0] - xmin) / cs + 1e-6))
         j0, j1 = int(math.ceil((lo[1] - ymin) / cs - 1e-6)), int(math.floor((hi[1] - ymin) / cs + 1e-6))
         ground[i0:i1 + 1, j0:j1 + 1] = True
-    bvh, owner, objs = _collision_bvh()
+    bvh, owner, objs = _collision_bvh(modules={o.name for o in mods})
     nz = max(1, int(math.ceil((h - step - 2 * r) / (r / 2))) + 1)
     zc = [z0 + step + r + (h - step - 2 * r) * (i / (nz - 1) if nz > 1 else 0.5) for i in range(nz)]
     blocked = {}
@@ -1112,8 +1252,8 @@ def navigation_check(ctx, p):
             "path": path, "blocking_elements": blockers, "endpoint_errors": endpoint_errors,
             "start": sinfo, "goal": ginfo, "doors": doors, "doors_ok": doors_ok,
             "stairs": stairs, "stairs_ok": stairs_ok,
-            "passed": bool(reachable and doors_ok and stairs_ok),
-            "metrics": {"nodes": int(ground.sum()), "blocked_nodes": len(blocked), "cell_size": cs,
+            "passed": bool(reachable and doors_ok and stairs_ok), "scope": scope,
+            "metrics": {"nodes": int(ground.sum()), "modules": len(mods), "blocked_nodes": len(blocked), "cell_size": cs,
                         "floor_z": round(z0, 6), "agent": {"radius": r, "height": h},
                         "collision_objects": len(objs)}}
 
@@ -1288,11 +1428,11 @@ def place_props(ctx, p):
             if o["mf_env_kind"] != "wall":
                 continue
             lo, hi = json.loads(o["mf_env_bounds"])
-            W, t = hi[0], hi[1]
+            W, t = hi[0] - lo[0], hi[1]
             n = max(1, int(W / stepc + 1e-9))
             rz = o.matrix_world.to_euler().z
             for i in range(n):
-                x = W * (i + 0.5) / n
+                x = lo[0] + W * (i + 0.5) / n
                 for y, rot in ((t + R + p["wall_gap"], rz), (-(R + p["wall_gap"]), rz + math.pi)):
                     q = o.matrix_world @ Vector((x, y, 0))
                     cands.append((q.x, q.y, rot))

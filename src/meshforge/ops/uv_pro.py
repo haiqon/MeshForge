@@ -658,8 +658,9 @@ def _auto_grid(n):
 
 
 def _pack(ctx, datas, *, texture_size, margin_px, rotations=4, restarts=3, time_budget_s=20.0, grid=None,
-          lock_overlapping=False, progress=(0.0, 1.0)):
-    """Pack the islands of all datas jointly into one 0-1 tile (pts edited in place). Returns metrics (no QA)."""
+          lock_overlapping=False, progress=(0.0, 1.0), max_scale=None):
+    """Pack the islands of all datas jointly into one 0-1 tile (pts edited in place). Returns metrics (no QA).
+    max_scale: upper bound for the common island scale factor (fixed target texel density)."""
     t0 = time.perf_counter()
     items = []
     for data in datas:
@@ -691,7 +692,11 @@ def _pack(ctx, datas, *, texture_size, margin_px, rotations=4, restarts=3, time_
         s_ub = inner / maxdim
         if tot_area > 1e-14:
             s_ub = min(s_ub, inner / math.sqrt(tot_area))
+        if max_scale is not None and max_scale < s_ub:
+            s_ub, capped[0] = max_scale, True
         return kd, border, s_ub
+
+    capped = [False]
 
     rng = random.Random(ctx.seed)
     keys = [[-it.area for it in items], [-it.maxdim for it in items], [-it.perim for it in items]]
@@ -719,7 +724,7 @@ def _pack(ctx, datas, *, texture_size, margin_px, rotations=4, restarts=3, time_
     kd, border, s_ub = setup(G_search)
     best = None                                   # (scale, placements, grid, order index)
     hi = s_ub * (1.0 + 1e-9)
-    s = s_ub * (1.0 - 1e-9) if n <= 3 else 0.86 * s_ub
+    s = s_ub * (1.0 - 1e-9) if (n <= 3 or capped[0]) else 0.86 * s_ub   # a density cap usually fits at once
     for _ in range(200):
         r = fits(s, orders[0], G_search, kd, border)
         if r is not None:
@@ -779,7 +784,9 @@ def _pack(ctx, datas, *, texture_size, margin_px, rotations=4, restarts=3, time_
         deg = round(math.degrees(it.bases[bi][0]) + 90.0 * k, 3) % 360.0
         rot_used[deg] = rot_used.get(deg, 0) + 1
     kd, border = _grid_params(G, margin_px, texture_size)
-    return {"scale": s, "grid": G, "search_grid": G_search, "cell_px": texture_size / G,
+    return {"scale": s, "max_scale": max_scale, "scale_capped": bool(max_scale is not None and
+                                                                     s >= max_scale * (1.0 - 1e-6)),
+            "grid": G, "search_grid": G_search, "cell_px": texture_size / G,
             "margin_cells": kd, "effective_margin_px_guaranteed": kd * texture_size / G,
             "groups": n, "locked_groups": sum(1 for it in items if len(it.islands) > 1),
             "trials": stats["trials"], "budget_exhausted": stats["budget_exhausted"],
@@ -814,7 +821,7 @@ def _pack_and_check(ctx, objs, datas, p, progress=(0.0, 1.0)):
     ts = p["texture_size"]
     stats = _pack(ctx, datas, texture_size=ts, margin_px=p["margin_px"], rotations=p["rotations"],
                   restarts=p["restarts"], time_budget_s=p["time_budget_s"], grid=p.get("grid"),
-                  lock_overlapping=p["lock_overlapping"], progress=progress)
+                  lock_overlapping=p["lock_overlapping"], progress=progress, max_scale=p.get("_max_scale"))
     grp = {}
     for gi, (di, isl) in enumerate(stats.pop("_items")):
         for i in isl:
@@ -882,6 +889,7 @@ def pack_pro(ctx, p):
     datas = [_UVData(o, p.get("uv_layer")) for o in objs]
     qa = _pack_and_check(ctx, objs, datas, p)
     for o in objs:
+        uvmod.set_tiling(o, False)
         ids.bump(o)
     return {"objects": [ctx.describe(o) for o in objs], "metrics": qa}
 
@@ -2043,8 +2051,15 @@ def layout_image(ctx, p):
                    "orient": {"type": "boolean", "default": True},
                    "align_up": {"type": "boolean", "default": False, "description": "See uv.orient."},
                    "target_px_per_m": {"type": "number", "exclusiveMinimum": 0,
-                                       "description": "Only reported against: the packer rescales all islands by "
-                                                      "one factor, the achieved density is in the result."},
+                                       "description": "Fixed texel density (px/m at texture_size): the packer's "
+                                                      "common island scale is capped so the atlas lands on this "
+                                                      "density instead of filling the tile - give every module "
+                                                      "of a kit the same value (and texture_size) so their "
+                                                      "separate atlases share one density (quality.validate "
+                                                      "combined texel_density). If the islands do not fit the "
+                                                      "tile at that density the largest fitting scale is used "
+                                                      "and a warning + target_reached=false are returned "
+                                                      "(raise texture_size or lower the target)."},
                    "uv_layer": {"type": "string", "minLength": 1, "maxLength": 63,
                                 "description": "UV layer to write; created if missing. Default: active or 'UVMap'."},
                    "render": {"type": "boolean", "default": True,
@@ -2103,14 +2118,24 @@ def auto(ctx, p):
         datas.append(data)
     ctx.check_cancel()
     shared = {"texel_normalize": _texel_normalize(ctx, datas, texture_size=ts)}
+    target = p.get("target_px_per_m")
+    if target is not None:      # islands are at one density now; the pack scale multiplies it
+        p = dict(p, _max_scale=target / shared["texel_normalize"]["target_px_per_m"])
     after = _pack_and_check(ctx, objs, datas, p, progress=(0.5, 0.92))
-    shared["pack_pro"] = {k: after[k] for k in ("scale", "grid", "trials", "budget_exhausted", "pack_time_s",
-                                                "rotations_deg", "effective_margin_px_guaranteed")}
-    if p.get("target_px_per_m") is not None:
+    shared["pack_pro"] = {k: after[k] for k in ("scale", "max_scale", "scale_capped", "grid", "trials",
+                                                "budget_exhausted", "pack_time_s", "rotations_deg",
+                                                "effective_margin_px_guaranteed")}
+    if target is not None:
         mean = after["texel_density_overall"]["mean_px_per_m"]
-        after["target_px_per_m"] = p["target_px_per_m"]
-        after["target_density_ratio"] = (mean / p["target_px_per_m"]) if mean else None
+        ratio = (mean / target) if mean else None
+        after["target_px_per_m"] = target
+        after["target_density_ratio"] = ratio
+        after["target_reached"] = bool(ratio is not None and abs(ratio - 1.0) <= 0.02)
+        if not after["target_reached"]:
+            ctx.warn(f"target_px_per_m {target:g} not reached: the islands only fit a {ts}px tile at "
+                     f"{(mean or 0):.1f} px/m (ratio {(ratio or 0):.3f}); raise texture_size or lower the target")
     for obj in objs:
+        uvmod.set_tiling(obj, False)
         ids.bump(obj)
     out_dir = _out_dir(p, objs[0])
     images = []

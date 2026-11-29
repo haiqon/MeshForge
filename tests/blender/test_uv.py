@@ -289,3 +289,28 @@ def test_invalid_inputs_leave_scene_unchanged():
     assert bpy.data.objects["NoUV"].mode == "OBJECT"
     ids.new_object("EmptyMesh", bpy.data.meshes.new("E"))
     assert run_fail("uv.smart_project", object="EmptyMesh")["error"]["code"] == "empty_mesh"
+
+
+# ------------------------------------------------------------------ backlog #41: declared tiling UVs
+def test_cube_project_tiling_flag_is_set_and_cleared_by_unique_uv_ops():
+    from meshforge.ops import uv as uvmod
+    _cube()
+    o = bpy.data.objects["Cube"]
+    r = run("uv.cube_project", object="Cube", cube_size=2.0, tiling=True)
+    assert r["tiling_declared"] is True and o.data["mf_uv_tiling"] and uvmod.is_tiling(o)
+    # the declaration does not hide the measurement: uv.analyze still reports the real overlap
+    a = run("uv.analyze", object="Cube", texture_size=512)
+    assert a["metrics"]["overlap_fraction"] > 0.9 and _verdicts(a)["uv_overlap"]["status"] == "FAIL"
+    r = run("uv.cube_project", object="Cube", cube_size=2.0)                    # default: not declared
+    assert r["tiling_declared"] is False and "mf_uv_tiling" not in o.data and not uvmod.is_tiling(o)
+    for op, kw in (("uv.smart_project", {"island_margin": 0.02}), ("uv.unwrap", {"seams_sharp_angle_deg": 60}),
+                   ("uv.pack", {"texture_size": 512, "margin_px": 4})):
+        run("uv.cube_project", object="Cube", cube_size=2.0, tiling=True)
+        assert uvmod.is_tiling(o)
+        run(op, object="Cube", **kw)
+        assert not uvmod.is_tiling(o), op
+    o["mf_uv_tiling"] = True                         # the object-level property is honoured too
+    assert uvmod.is_tiling(o)
+    uvmod.set_tiling(o, False)
+    assert "mf_uv_tiling" not in o and not uvmod.is_tiling(o)
+    assert run_fail("uv.cube_project", object="Cube", tiling="yes")["status"] == "invalid"

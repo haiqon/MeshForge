@@ -20,6 +20,24 @@ SAMPLE_OFFSET = (0.5137, 0.5071)   # pixel sample point; off-centre so UVs on te
 
 
 # --------------------------------------------------------------------------- helpers
+TILING_KEY = "mf_uv_tiling"
+
+
+def is_tiling(obj) -> bool:
+    """Tiling / trim UVs declared (custom prop mf_uv_tiling on the mesh data or the object): the UVs repeat a
+    tiling texture, so overlap, 0-1 bounds and island padding are not defects."""
+    return bool((obj.data is not None and obj.data.get(TILING_KEY)) or obj.get(TILING_KEY))
+
+
+def set_tiling(obj, flag: bool):
+    """Declare (on the mesh data, shared by linked instances) or clear the tiling-UV flag."""
+    for holder in (obj, obj.data):
+        if holder is not None and TILING_KEY in holder:
+            del holder[TILING_KEY]
+    if flag:
+        obj.data[TILING_KEY] = True
+
+
 def _require_object_mode(obj):
     if obj.mode != "OBJECT":
         raise OperationError(f"object '{obj.name}' is in {obj.mode} mode; switch to Object mode first",
@@ -203,6 +221,7 @@ def unwrap(ctx, p):
         _run(bpy.ops.uv.unwrap, "uv.unwrap", method=p["method"], fill_holes=p["fill_holes"],
              correct_aspect=p["correct_aspect"], margin=p["margin"])
     _hidden_warning(ctx, me)
+    set_tiling(obj, False)
     ids.bump(obj)
     s = _summary(obj, layer)
     if s["uv_area_used"] < 1e-6:
@@ -235,6 +254,7 @@ def smart_project(ctx, p):
              island_margin=p["island_margin"], area_weight=p["area_weight"],
              correct_aspect=p["correct_aspect"], scale_to_bounds=p["scale_to_bounds"])
     _hidden_warning(ctx, me)
+    set_tiling(obj, False)
     ids.bump(obj)
     return {"objects": [ctx.describe(obj)], "metrics": _summary(obj, layer)}
 
@@ -247,14 +267,22 @@ def smart_project(ctx, p):
                "correct_aspect": {"type": "boolean", "default": True},
                "clip_to_bounds": {"type": "boolean", "default": False},
                "scale_to_bounds": {"type": "boolean", "default": False},
+               "tiling": {"type": "boolean", "default": False,
+                          "description": "Declare the result as tiling / world-space UVs: sets custom property "
+                                         "mf_uv_tiling on the mesh data, so quality.validate reports uv_overlap, "
+                                         "uv_bounds and uv_padding as NOT_APPLICABLE for this mesh (texel "
+                                         "density is still gated per object). false clears the flag."},
                "uv_layer": _LAYER,
            },
-           required=["object"], side_effects="writes the UV layer", units="object units",
+           required=["object"], side_effects="writes the UV layer; sets/clears mesh property mf_uv_tiling",
+           units="object units",
            limitations="Opposite sides project onto the same UV area, so the result OVERLAPS by design "
-                       "(fine for tiling materials, not for baking or lightmaps). Neighbouring sides stay "
+                       "(fine for tiling materials, not for baking or lightmaps): pass tiling=true to declare "
+                       "that, otherwise quality.validate fails uv_overlap. Neighbouring sides stay "
                        "connected in UV space, so uv.pack cannot separate the overlap - use uv.unwrap or "
-                       "uv.smart_project for unique UVs.",
-           examples=[{"object": "Wall", "cube_size": 2.0}], mutates=True)
+                       "uv.smart_project for unique UVs. The tiling flag is per mesh (active UV layer); "
+                       "uv.unwrap, uv.smart_project, uv.pack, uv.pack_pro and uv.auto clear it.",
+           examples=[{"object": "Wall", "cube_size": 2.0, "tiling": True}], mutates=True)
 def cube_project(ctx, p):
     obj = ctx.resolve(p["object"], expect_type="MESH", managed=True)
     me = obj.data
@@ -265,8 +293,9 @@ def cube_project(ctx, p):
              correct_aspect=p["correct_aspect"], clip_to_bounds=p["clip_to_bounds"],
              scale_to_bounds=p["scale_to_bounds"])
     _hidden_warning(ctx, me)
+    set_tiling(obj, p["tiling"])
     ids.bump(obj)
-    return {"objects": [ctx.describe(obj)], "metrics": _summary(obj, layer)}
+    return {"objects": [ctx.describe(obj)], "tiling_declared": p["tiling"], "metrics": _summary(obj, layer)}
 
 
 # --------------------------------------------------------------------------- pack
@@ -319,6 +348,7 @@ def pack(ctx, p):
                         rotate_method=p["rotate_method"], shape_method=p["shape_method"], scale=p["scale"],
                         merge_overlap=p["merge_overlap"])
     _hidden_warning(ctx, me)
+    set_tiling(obj, False)
     ids.bump(obj)
     m, verdicts = analyze_object(obj, uv_layer=layer, texture_size=p["texture_size"])
     keys = ("uv_layer", "islands", "in_bounds", "uv_min", "uv_max", "overlap_fraction", "uv_area_used",

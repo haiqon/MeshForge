@@ -3,7 +3,7 @@
 > GENERATED FILE — do not edit by hand. Regenerate with
 > `blender -b --factory-startup --python tools/gen_operations_doc.py -- docs/OPERATIONS.md`.
 
-Generated from the live registry on Blender 4.5.17 LTS; extension version 0.1.0. **147 operations** in **22 categories**; **23 MCP tools**.
+Generated from the live registry on Blender 4.5.17 LTS; extension version 0.1.0. **148 operations** in **22 categories**; **23 MCP tools**.
 
 Every operation is called through `meshforge_execute_operation` (`operation`, `params`), as a step of a MeshDSL recipe (`meshforge_execute_recipe`), or through its dedicated MCP tool where one exists. Parameters are validated against the schema below before anything is mutated; unknown parameters are rejected (`additionalProperties: false`).
 
@@ -81,7 +81,7 @@ Operation-backed tools also accept `wait_seconds` (0–600, default 120) and `id
 * **quality** (1): `quality.validate`
 * **render** (3): `render.compare_reference`, `render.contact_sheet`, `render.view`
 * **rigging** (10): `rig.armature_create`, `rig.bind_auto`, `rig.bind_rigid`, `rig.deformation_test`, `rig.ik`, `rig.inspect`, `rig.limits`, `rig.normalize_weights`, `rig.pose`, `rig.weights_check`
-* **scene** (5): `scene.adopt`, `scene.delete`, `scene.inspect`, `scene.inspect_object`, `scene.transform`
+* **scene** (6): `scene.adopt`, `scene.delete`, `scene.inspect`, `scene.inspect_object`, `scene.instance`, `scene.transform`
 * **surfaces** (8): `surface.curve`, `surface.curve_to_mesh`, `surface.loft`, `surface.patch`, `surface.profile`, `surface.revolve`, `surface.sweep`, `surface.thickness`
 * **system** (3): `system.checkpoint_create`, `system.checkpoint_restore`, `system.wait`
 * **topology** (4): `topology.inspect`, `topology.remesh`, `topology.repair`, `topology.surface_deviation`
@@ -309,7 +309,7 @@ Chamfer selected edges with an exact setback distance along both adjacent faces.
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | edge selector |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | edge selector |
 | `distance` | number | yes |  | exclusiveMinimum=`0` | setback from the edge along each adjacent face |
 | `expected_revision` | integer |  |  |  | Fail with revision_conflict unless the object has this revision. |
 
@@ -332,7 +332,7 @@ Round selected edges with an exact radius (circular bevel profile, segments from
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | edge selector |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | edge selector |
 | `radius` | number | yes |  | exclusiveMinimum=`0` |  |
 | `tolerance` | number |  | `0.0001` | maximum=`1.0`; exclusiveMinimum=`0` | max chordal deviation of curved edges from the ideal curve, meters |
 | `segments` | integer |  |  | minimum=`2`; maximum=`128` | override tolerance-derived count |
@@ -528,7 +528,7 @@ Create one parametric grid-aligned kit piece (wall/door/window/floor/ceiling/cor
 * Mutates scene: **yes**
 * Side effects: creates a mesh object (+ child empties) in MESHFORGE
 * Units: meters
-* Limitations: Rectilinear geometry only (no curved walls/arches). doorway_frame, pillar and railing are not grid-sized by nature. Styling (panel/ribs/board-form) applies to wall pieces; chamfer to walls, corners, pillars and frames. Blender may suffix duplicate empty names (SNAP_left.001); the snap name is in the 'mf_env_snap' property. UVs are a box projection at 1 UV unit per meter. Faces are n-gons (triangulate on export).
+* Limitations: Rectilinear geometry only (no curved walls/arches). doorway_frame, pillar and railing are not grid-sized by nature. Styling (panel/ribs/board-form) applies to wall pieces; chamfer to walls, corners, pillars and frames. Snap empties are named SNAP_<module>_<snap> (stable per module; the bare snap name is in the 'mf_env_snap' property; Blender truncates object names at 63 bytes). UVs are a box projection at 1 UV unit per meter (tiling, overlapping by design: the mesh is tagged mf_uv_tiling so quality.validate does not gate overlap/bounds/padding). Faces are n-gons (triangulate on export).
 * Required params: `piece`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -537,7 +537,7 @@ Create one parametric grid-aligned kit piece (wall/door/window/floor/ceiling/cor
 | `name` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` |  |
 | `location` | array<number> |  | `[0, 0, 0]` | minItems=`3`; maxItems=`3` | Pivot (grid corner) position. |
 | `rotation` | integer |  | `0` | one of `0`, `90`, `180`, `270` | Rotation about Z at the pivot (degrees). |
-| `snap_empties` | boolean |  | `true` |  | Create child empties SNAP_<name> (snap data is always stored in custom properties too). |
+| `snap_empties` | boolean |  | `true` |  | Create child empties SNAP_<module>_<snap> (snap data is always stored in custom properties too). |
 | `grid` | number |  | `2.0` | exclusiveMinimum=`0` | Module grid size (m). |
 | `height` | number |  | `3.0` | exclusiveMinimum=`0` | Storey clear height / wall height (m). |
 | `thickness` | number |  | `0.2` | exclusiveMinimum=`0` | Wall thickness (m). |
@@ -559,6 +559,8 @@ Create one parametric grid-aligned kit piece (wall/door/window/floor/ceiling/cor
 | `ramp_rise` | number |  | `0.5` | exclusiveMinimum=`0` | Ramp total rise (m). |
 | `ramp_length` | number |  |  | exclusiveMinimum=`0` | Ramp run along Y (m). Default: rise/limit rounded up to the grid. |
 | `accessible` | boolean |  | `true` |  | Ramp slope limit: true = 1:12 (accessible), false = 1:3. |
+| `trim_left` | number |  | `0.0` | minimum=`0` | Wall pieces: shorten the left end (local x=0) by this much (m), e.g. one wall thickness where a corner post takes the joint. The pivot, the snap points and the door/window position stay on the untrimmed grid module. |
+| `trim_right` | number |  | `0.0` | minimum=`0` | Wall pieces: shorten the right end (local x=width) by this much (m). |
 | `frame_width` | number |  | `0.1` | exclusiveMinimum=`0` | Doorway frame member width (m). |
 | `rail_height` | number |  | `1.0` | exclusiveMinimum=`0` | Railing height (m). |
 | `chamfer` | number |  | `0.0` | minimum=`0` | Brutalist chamfer on primary convex edges (m); 0 = off. Bounds stay exact. |
@@ -585,7 +587,7 @@ Build a modular layout from a 2D char map (rooms, auto walls, doors/windows) and
 * Mutates scene: **yes**
 * Side effects: creates a sub-collection with linked-duplicate module objects
 * Units: meters
-* Limitations: One shared kit parameter set per layout (one mesh per piece type). Map walls are one module wide and sit inside the owning cell (boundary walls inside the room cell; shared walls inside the west/south cell). Walls meeting at a corner interpenetrate by one wall thickness (reported as corner joints, not overlaps). Occupancy is checked per cell slot (floor, ceiling, each edge, corner, volume), not by exact solid intersection.
+* Limitations: One shared kit parameter set per layout (one mesh per piece type, plus up to three end-trimmed variants per wall type with corners=posts). Map walls are one module wide and sit inside the owning cell (boundary walls inside the room cell; shared walls inside the west/south cell). Corner posts and trims are generated for map walls only: walls given as explicit 'cells' are placed full length and may interpenetrate at corners (reported as corner joints with a z-fighting warning); an explicit corner piece in a slot that already holds an automatic post is an occupancy_overlap. Occupancy is checked per cell slot (floor, ceiling, each edge, corner, volume), not by exact solid intersection. The sub-collection is created inside the active asset's collection when an asset is active, else directly in MESHFORGE.
 * Required params: none
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -595,12 +597,13 @@ Build a modular layout from a 2D char map (rooms, auto walls, doors/windows) and
 | `doors` | array<object> |  | `[]` | items: keys: `x`, `y`, `side` | Door openings on wall edges of map cells (x from left, y from the bottom row = 0). |
 | `windows` | array<object> |  | `[]` | items: keys: `x`, `y`, `side` |  |
 | `ceiling` | boolean |  | `false` |  | Add ceiling slabs (map). |
+| `corners` | string |  | `"posts"` | one of `"posts"`, `"overlap"` | Map walls at corners. posts (default): a corner_outer post (thickness x thickness) takes every wall corner / T-junction and the wall ends are shortened by one thickness (trimmed mesh variants), so no two modules interpenetrate; notches at outer (reflex) corners get a post too. overlap: legacy full-length walls that interpenetrate with coplanar faces (z-fighting; reported as a warning). |
 | `level` | integer |  | `0` |  | Level of the map cells. |
 | `cells` | array<object> |  | `[]` | maxItems=`5000`; items: keys: `x`, `y`, `level`, `piece`, `rotation` | Explicit placements (added to the map result). |
 | `origin` | array<number> |  | `[0, 0, 0]` | minItems=`3`; maxItems=`3` | World position of cell (0,0); x,y must be multiples of grid. |
 | `level_height` | number |  |  | exclusiveMinimum=`0` | Vertical pitch between levels. Default height + floor_thickness. |
 | `snap_empties` | boolean |  | `false` |  |  |
-| `kit` | object |  | `{}` | keys: `grid`, `height`, `thickness`, `floor_thickness`, `width`, `depth`, `door_width`, `door_height`, `door_offset`, `window_width`, `window_height`, `window_sill`, `pillar_size`, `stair_height`, `steps`, `stair_length`, `max_rise`, `min_run`, `ramp_rise`, `ramp_length`, `accessible`, `frame_width`, `rail_height`, `chamfer`, `panel_inset`, `panel_depth`, `ribs`, `rib_width`, `board_form`, `groove_width`, `groove_depth`, `style_sides` | Kit parameters shared by all pieces (see env.kit_module). |
+| `kit` | object |  | `{}` | keys: `grid`, `height`, `thickness`, `floor_thickness`, `width`, `depth`, `door_width`, `door_height`, `door_offset`, `window_width`, `window_height`, `window_sill`, `pillar_size`, `stair_height`, `steps`, `stair_length`, `max_rise`, `min_run`, `ramp_rise`, `ramp_length`, `accessible`, `trim_left`, `trim_right`, `frame_width`, `rail_height`, `chamfer`, `panel_inset`, `panel_depth`, `ribs`, `rib_width`, `board_form`, `groove_width`, `groove_depth`, `style_sides` | Kit parameters shared by all pieces (see env.kit_module). |
 
 Examples:
 
@@ -644,12 +647,12 @@ Walkability check for one level: walkable lattice over floor modules, capsule-ag
 * Mutates scene: **no**
 * Side effects: none
 * Units: meters, radians
-* Limitations: Single-level 2.5D check: connectivity is computed on the flat floor of one level; stairs and ramps are validated by their parameters (rise/run/slope), not traversed. Agent is a capsule sampled on a lattice (resolution = cell_size); openings barely wider than 2*radius may be missed between lattice points. Collision is against mesh surfaces of visible MESHFORGE objects (collision proxies excluded), so the hollow interior of a large closed obstacle is not marked. Door clearance is measured by rays inside the opening and assumes closed (watertight) obstacles.
+* Limitations: Single-level 2.5D check: connectivity is computed on the flat floor of one level; stairs and ramps are validated by their parameters (rise/run/slope), not traversed. Agent is a capsule sampled on a lattice (resolution = cell_size); openings barely wider than 2*radius may be missed between lattice points. Collision is against mesh surfaces of visible MESHFORGE objects (collision proxies excluded; kit modules outside the checked scope are ignored, any non-kit object is an obstacle), so the hollow interior of a large closed obstacle is not marked. Door clearance is measured by rays inside the opening and assumes closed (watertight) obstacles.
 * Required params: `start`, `goal`
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
-| `collection` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Layout sub-collection (floors define the walkable area). Default: all kit modules. |
+| `collection` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Floors of these modules define the walkable area. Layout sub-collection to check ('MESHFORGE' = every kit module in the scene). Default: the single env.layout of the active asset (or of MESHFORGE when no asset is active); several layouts -> error ambiguous_collection; no layout -> the loose kit modules of the active asset (or of MESHFORGE). The scope used is returned as 'scope'. |
 | `start` | string \| array<integer> | yes |  |  | Object name/UUID (its world XY is used) or layout cell [x, y] (cell centre). |
 | `goal` | string \| array<integer> | yes |  |  | Object name/UUID (its world XY is used) or layout cell [x, y] (cell centre). |
 | `level` | integer |  | `0` |  |  |
@@ -730,12 +733,13 @@ Report off-grid modules, gaps/overlaps between modules (bounds comparison) and d
 * Mutates scene: **no**
 * Side effects: none
 * Units: meters, radians
-* Limitations: Axis-aligned bounds of the declared module envelope, not exact solids: openings and styling are ignored. Wall-to-wall interpenetration no larger than one wall thickness in plan is counted as a corner joint (only for non-parallel pieces), not an overlap. O(n^2) pairs.
+* Limitations: Axis-aligned bounds of the declared module envelope, not exact solids: openings and styling are ignored. Wall-to-wall interpenetration no larger than one wall thickness in plan (non-parallel pieces only) is a corner joint: it is listed in corner_overlaps with its real overlap extent/volume and the coplanar faces (z-fighting risk, also returned as a warning) but fails the check only with strict_corners=true. O(n^2) pairs.
 * Required params: none
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
-| `collection` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Layout sub-collection. Default: all kit modules in MESHFORGE. |
+| `collection` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Layout sub-collection to check ('MESHFORGE' = every kit module in the scene). Default: the single env.layout of the active asset (or of MESHFORGE when no asset is active); several layouts -> error ambiguous_collection; no layout -> the loose kit modules of the active asset (or of MESHFORGE). The scope used is returned as 'scope'. |
+| `strict_corners` | boolean |  | `false` |  | true: wall corner joints that interpenetrate (corner_overlaps) fail the check like overlaps. |
 | `grid` | number |  |  | exclusiveMinimum=`0` | Grid to test against. Default: each module's own kit grid. |
 | `tolerance` | number |  | `1e-06` | exclusiveMinimum=`0` | Position tolerance (m). |
 | `gap_max` | number |  | `0.05` | exclusiveMinimum=`0` | Separations in (tolerance, gap_max] along one axis are gaps (m). |
@@ -860,7 +864,7 @@ Bevel edges (selector or sharp edges by angle) destructively, or add/configure a
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object |  |  |  | edge selector; omit to use sharp edges >= sharp_angle_deg. In modifier mode a selector is written to bevel weights. |
+| `select` | object |  |  | keys: `region`, `faces_by_normal`, `sharp_edges` | edge selector; omit to use sharp edges >= sharp_angle_deg. In modifier mode a selector is written to bevel weights. |
 | `sharp_angle_deg` | number |  | `30.0` | minimum=`0`; maximum=`180` |  |
 | `width` | number | yes |  | exclusiveMinimum=`0` |  |
 | `segments` | integer |  | `1` | minimum=`1`; maximum=`64` |  |
@@ -948,8 +952,8 @@ Bridge two (or more) edge loops with faces.
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | edges of all loops to bridge |
-| `select_b` | object |  |  |  | optional second loop (unioned with 'select') |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | edges of all loops to bridge |
+| `select_b` | object |  |  | keys: `region`, `faces_by_normal`, `sharp_edges` | optional second loop (unioned with 'select') |
 | `twist` | integer |  | `0` |  | twist offset for closed loops |
 | `cyclic` | boolean |  | `false` |  | also connect last loop to first |
 | `expected_revision` | integer |  |  |  | Fail with revision_conflict unless the object has this revision. |
@@ -974,7 +978,7 @@ Dissolve verts/edges/faces by selector, or limited dissolve by angle.
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
 | `mode` | string | yes |  | one of `"verts"`, `"edges"`, `"faces"`, `"limited"` |  |
-| `select` | object |  |  |  | elements to dissolve; in 'limited' mode restricts the affected edges (default all) |
+| `select` | object |  |  | keys: `region`, `faces_by_normal`, `sharp_edges` | elements to dissolve; in 'limited' mode restricts the affected edges (default all) |
 | `angle_deg` | number |  | `5.0` | maximum=`180`; exclusiveMinimum=`0` | limited dissolve: max angle between faces |
 | `dissolve_verts` | boolean |  | `true` |  | edges/faces mode: also dissolve leftover 2-edge vertices |
 | `expected_revision` | integer |  |  |  | Fail with revision_conflict unless the object has this revision. |
@@ -998,7 +1002,7 @@ Extrude a face region along its normals or along a vector by an exact distance.
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
 | `distance` | number | yes |  |  | meters; negative extrudes inward |
 | `direction` | array<number> |  |  | minItems=`3`; maxItems=`3` | object-space direction (normalized internally). Omit to move along the averaged normals of the region. |
 | `individual` | boolean |  | `false` |  | extrude each face separately along its own normal |
@@ -1023,7 +1027,7 @@ Fill between two edge chains, or a single closed edge loop, with a quad grid.
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | edges: two open chains of equal length, or one closed loop |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | edges: two open chains of equal length, or one closed loop |
 | `span` | integer |  |  | minimum=`1` | closed loop: edges per rail (default loop/4) |
 | `offset` | integer |  | `0` |  | closed loop: rotate the rail start |
 | `simple_blend` | boolean |  | `false` |  |  |
@@ -1048,7 +1052,7 @@ Inset faces by thickness (and optional depth), as a region or individually.
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
 | `thickness` | number | yes |  | exclusiveMinimum=`0` |  |
 | `depth` | number |  | `0.0` |  |  |
 | `individual` | boolean |  | `false` |  |  |
@@ -1098,7 +1102,7 @@ Insert edge loops across the quad edge ring(s) containing the selected edge(s).
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | one or more seed edges of the ring to cut |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | one or more seed edges of the ring to cut |
 | `cuts` | integer |  | `1` | minimum=`1`; maximum=`64` |  |
 | `expand_ring` | boolean |  | `true` |  | false: cut exactly the selected edges |
 | `expected_revision` | integer |  |  |  | Fail with revision_conflict unless the object has this revision. |
@@ -1244,7 +1248,7 @@ Resolve a selector on a mesh: counts, bounds, centroid, area/length, optional in
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object |  | `{"all": true}` |  | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. |
+| `select` | object |  | `{"all": true}` | keys: `region`, `faces_by_normal`, `sharp_edges` | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
 | `domain` | string |  | `"faces"` | one of `"verts"`, `"edges"`, `"faces"` |  |
 | `space` | string |  | `"object"` | one of `"object"`, `"world"` | space of the reported bounds/centroid/area |
 | `include_indices` | boolean |  | `false` |  |  |
@@ -1342,7 +1346,7 @@ Split geometry: detach a face region from its surroundings, or split along edges
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
 | `mode` | string |  | `"faces"` | one of `"faces"`, `"edges"` |  |
 | `expected_revision` | integer |  |  |  | Fail with revision_conflict unless the object has this revision. |
 
@@ -1365,7 +1369,7 @@ Store a selector result as a named boolean attribute that survives topology edit
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
 | `domain` | string |  | `"faces"` | one of `"verts"`, `"edges"`, `"faces"` |  |
 | `name` | string | yes |  | pattern=`"[A-Za-z_][A-Za-z0-9_]{0,40}"` |  |
 | `expected_revision` | integer |  |  |  | Fail with revision_conflict unless the object has this revision. |
@@ -1389,7 +1393,7 @@ Subdivide selected edges (default all) with N cuts and optional smoothing.
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object |  | `{"all": true}` |  | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. |
+| `select` | object |  | `{"all": true}` | keys: `region`, `faces_by_normal`, `sharp_edges` | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
 | `cuts` | integer |  | `1` | minimum=`1`; maximum=`64` |  |
 | `smooth` | number |  | `0.0` | minimum=`0`; maximum=`1` |  |
 | `expected_revision` | integer |  |  |  | Fail with revision_conflict unless the object has this revision. |
@@ -1413,7 +1417,7 @@ Translate/rotate/scale selected mesh elements (order: scale, rotate, translate) 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object | yes |  |  | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. |
+| `select` | object | yes |  | keys: `region`, `faces_by_normal`, `sharp_edges` | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
 | `domain` | string |  | `"verts"` | one of `"verts"`, `"edges"`, `"faces"` |  |
 | `translate` | array<number> |  |  | minItems=`3`; maxItems=`3` |  |
 | `scale` | array<number> |  |  | minItems=`3`; maxItems=`3` |  |
@@ -1441,7 +1445,7 @@ Merge vertices by distance.
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
-| `select` | object |  | `{"all": true}` |  | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. |
+| `select` | object |  | `{"all": true}` | keys: `region`, `faces_by_normal`, `sharp_edges` | Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
 | `distance` | number |  | `0.0001` | exclusiveMinimum=`0` |  |
 | `expected_revision` | integer |  |  |  | Fail with revision_conflict unless the object has this revision. |
 
@@ -2716,6 +2720,7 @@ Run QUALITY_STANDARD technical gates on meshes and write qa.json
 | `allow_open_boundaries` | boolean |  | `false` |  | Declare the asset an open sheet (boundaries permitted). |
 | `allow_self_intersections` | boolean |  | `false` |  | Declare intersections as intended assembled overlaps. Also permits coincident vertices between separate closed shells (duplicate_vertices counts only the others). |
 | `mirrored_uv_declared` | boolean |  | `false` |  |  |
+| `uv_tiling_declared` | boolean |  | `false` |  | Declare ALL validated objects as tiling / trim-sheet UVs (repeating texture): uv_overlap, uv_bounds and uv_padding become NOT_APPLICABLE for them. Per mesh the same is declared by custom property mf_uv_tiling (set by uv.cube_project tiling=true and on env.kit_module / env.layout meshes; cleared by unwrap/pack ops). Tiling objects are gated on texel density per object and are left out of the combined texel_density (separate texture set). Declared objects are listed in the report as uv_tiling_declared. |
 | `require_uv` | boolean |  | `true` |  | False: UV checks become NOT_APPLICABLE (e.g. vertex-colour assets). |
 | `visual_review` | array<object> |  |  | maxItems=`64`; items: keys: `criterion`, `status`, `finding` | The caller's own critique of real renders, keyed by the ART_DIRECTION rubric: silhouette, proportion, shape_hierarchy, functional_plausibility, surface_shading, detail_distribution, material_contrast, reference_fit. Names are case/space-insensitive; listed aliases are mapped; any other name is rejected (invalid_params, allowed names listed). Several entries for one criterion are merged (worst status, findings joined). Criteria not supplied stay UNCERTAIN / 'requires render review'. |
 
@@ -3143,6 +3148,29 @@ Detailed description of one object: transforms, bounds, modifiers, materials, cu
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+
+### `scene.instance`
+
+Place linked-data instances of a managed object (e.g. a customised kit module): every instance shares the source's mesh data and has its own transform; custom properties (kit metadata, snap data), modifiers and material slots are carried over.
+
+* Mutates scene: **yes**
+* Side effects: creates managed objects that share the source object's data (and its snap empties)
+* Units: meters, radians
+* Limitations: Instances are unparented (placements are world transforms). Mesh data is SHARED: any geometry/UV edit of one instance changes all of them; per-instance mesh edits need scene.adopt-style copies instead. Kit instances keep the source's mf_env_* metadata (including mf_env_layout, so they count as modules of that layout) but not its mf_env_cell. SOCKET_* empties and other children are not duplicated. Runs in the operation transaction like every mutating op (rolled back on failure, restorable via checkpoints).
+* Required params: `object`, `placements`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `placements` | array<object> | yes |  | minItems=`1`; maxItems=`2000`; items: keys: `location`, `rotation`, `scale`, `name` |  |
+| `collection` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Existing collection inside MESHFORGE to link the instances to. Default: the source's collection. |
+| `snap_empties` | boolean |  | `true` |  | Also duplicate the source's child SNAP empties (mf_env_snap) under each instance as SNAP_<instance>_<snap>. |
+
+Examples:
+
+```json
+{"object": "KIT_wall_custom", "placements": [{"location": [2, 0, 0]}, {"location": [4, 0, 0], "rotation": [0, 0, 1.570796]}]}
+```
 
 ### `scene.transform`
 
@@ -3625,7 +3653,7 @@ One-shot UVs: auto seams -> unwrap -> straighten quad grids -> orient -> equal t
 | `straighten_max_stretch` | number |  | `0.4` | minimum=`0`; maximum=`8` | See uv.straighten max_stretch. |
 | `orient` | boolean |  | `true` |  |  |
 | `align_up` | boolean |  | `false` |  | See uv.orient. |
-| `target_px_per_m` | number |  |  | exclusiveMinimum=`0` | Only reported against: the packer rescales all islands by one factor, the achieved density is in the result. |
+| `target_px_per_m` | number |  |  | exclusiveMinimum=`0` | Fixed texel density (px/m at texture_size): the packer's common island scale is capped so the atlas lands on this density instead of filling the tile - give every module of a kit the same value (and texture_size) so their separate atlases share one density (quality.validate combined texel_density). If the islands do not fit the tile at that density the largest fitting scale is used and a warning + target_reached=false are returned (raise texture_size or lower the target). |
 | `uv_layer` | string |  |  | minLength=`1`; maxLength=`63` | UV layer to write; created if missing. Default: active or 'UVMap'. |
 | `render` | boolean |  | `true` |  | Write a 512 px UV-checker render (render.view) next to the layout. |
 | `layout_size` | integer |  | `1024` | minimum=`64`; maximum=`4096` |  |
@@ -3700,9 +3728,9 @@ Examples:
 Cube (box) projection UVs
 
 * Mutates scene: **yes**
-* Side effects: writes the UV layer
+* Side effects: writes the UV layer; sets/clears mesh property mf_uv_tiling
 * Units: object units
-* Limitations: Opposite sides project onto the same UV area, so the result OVERLAPS by design (fine for tiling materials, not for baking or lightmaps). Neighbouring sides stay connected in UV space, so uv.pack cannot separate the overlap - use uv.unwrap or uv.smart_project for unique UVs.
+* Limitations: Opposite sides project onto the same UV area, so the result OVERLAPS by design (fine for tiling materials, not for baking or lightmaps): pass tiling=true to declare that, otherwise quality.validate fails uv_overlap. Neighbouring sides stay connected in UV space, so uv.pack cannot separate the overlap - use uv.unwrap or uv.smart_project for unique UVs. The tiling flag is per mesh (active UV layer); uv.unwrap, uv.smart_project, uv.pack, uv.pack_pro and uv.auto clear it.
 * Required params: `object`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -3712,12 +3740,13 @@ Cube (box) projection UVs
 | `correct_aspect` | boolean |  | `true` |  |  |
 | `clip_to_bounds` | boolean |  | `false` |  |  |
 | `scale_to_bounds` | boolean |  | `false` |  |  |
+| `tiling` | boolean |  | `false` |  | Declare the result as tiling / world-space UVs: sets custom property mf_uv_tiling on the mesh data, so quality.validate reports uv_overlap, uv_bounds and uv_padding as NOT_APPLICABLE for this mesh (texel density is still gated per object). false clears the flag. |
 | `uv_layer` | string |  |  | minLength=`1`; maxLength=`63` | UV layer name; created if missing. Default: active layer (or new 'UVMap'). |
 
 Examples:
 
 ```json
-{"object": "Wall", "cube_size": 2.0}
+{"object": "Wall", "cube_size": 2.0, "tiling": true}
 ```
 
 ### `uv.layout_image`
@@ -4016,7 +4045,7 @@ Create an asset workspace folder (outputs/<asset>/) and record the brief and cho
 
 ### `asset.objects`
 
-List objects of an asset collection (default: active asset).
+List objects of an asset collection (default: active asset), including objects in its sub-collections (env.layout / props / lights collections created while the asset is active).
 
 * Mutates scene: **no**
 * Side effects: none

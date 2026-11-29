@@ -9,7 +9,7 @@ import bpy
 
 from ..core import ids, paths, transactions
 from ..core.registry import OperationError, operation
-from ..core.schema import NAME, OBJ_REF
+from ..core.schema import NAME, OBJ_REF, VEC3
 
 
 @operation(name="scene.inspect", category="scene", mutates=False, side_effects="none",
@@ -121,6 +121,102 @@ def scene_delete(ctx, p):
         c.matrix_world = mw
     ids.scene_bump()
     return {"deleted": names, "deleted_sockets": socket_names}
+
+
+@operation(name="scene.instance", category="scene",
+           side_effects="creates managed objects that share the source object's data (and its snap empties)",
+           summary="Place linked-data instances of a managed object (e.g. a customised kit module): every "
+                   "instance shares the source's mesh data and has its own transform; custom properties (kit "
+                   "metadata, snap data), modifiers and material slots are carried over.",
+           params={"object": OBJ_REF,
+                   "placements": {"type": "array", "minItems": 1, "maxItems": 2000,
+                                  "items": {"type": "object", "additionalProperties": False,
+                                            "required": ["location"],
+                                            "properties": {
+                                                "location": dict(VEC3, description="World position (m)."),
+                                                "rotation": dict(VEC3, description="XYZ euler, RADIANS. Default: "
+                                                                                   "the source's world rotation."),
+                                                "scale": dict(VEC3, description="Default: the source's scale."),
+                                                "name": dict(NAME, description="Default: <source>_inst_NNN.")}}},
+                   "collection": dict(NAME, description="Existing collection inside MESHFORGE to link the "
+                                                        "instances to. Default: the source's collection."),
+                   "snap_empties": {"type": "boolean", "default": True,
+                                    "description": "Also duplicate the source's child SNAP empties (mf_env_snap) "
+                                                   "under each instance as SNAP_<instance>_<snap>."}},
+           required=["object", "placements"], units="meters, radians",
+           limitations="Instances are unparented (placements are world transforms). Mesh data is SHARED: any "
+                       "geometry/UV edit of one instance changes all of them; per-instance mesh edits need "
+                       "scene.adopt-style copies instead. Kit instances keep the source's mf_env_* metadata "
+                       "(including mf_env_layout, so they count as modules of that layout) but not its "
+                       "mf_env_cell. SOCKET_* empties and other children are not duplicated. Runs in the "
+                       "operation transaction like every mutating op (rolled back on failure, restorable via "
+                       "checkpoints).",
+           examples=[{"object": "KIT_wall_custom", "placements": [{"location": [2, 0, 0]},
+                                                                 {"location": [4, 0, 0], "rotation": [0, 0, 1.570796]}]}])
+def scene_instance(ctx, p):
+    src = ctx.resolve(p["object"], managed=True)
+    if src.data is None:
+        raise OperationError(f"'{src.name}' has no data to share (empty)", "wrong_type")
+    root = ids.managed_collection()
+    if p.get("collection"):
+        col = bpy.data.collections.get(p["collection"])
+        if col is None:
+            raise OperationError(f"collection '{p['collection']}' not found", "not_found")
+        if col is not root and col.name not in {c.name for c in root.children_recursive}:
+            raise OperationError(f"collection '{p['collection']}' is outside {ids.COLLECTION}", "not_managed")
+    else:
+        managed = {root.name} | {c.name for c in root.children_recursive}
+        col = next((c for c in src.users_collection if c.name in managed), root)
+    names, n = [], 1
+    for pl in p["placements"]:
+        nm = pl.get("name")
+        if nm is None:
+            while f"{src.name}_inst_{n:03d}" in bpy.data.objects or f"{src.name}_inst_{n:03d}" in names:
+                n += 1
+            nm = f"{src.name}_inst_{n:03d}"
+        elif nm in bpy.data.objects or nm in names:
+            raise OperationError(f"object '{nm}' already exists", "already_exists")
+        if len(nm.encode()) > 63:
+            raise OperationError(f"name '{nm}' exceeds Blender's 63 byte limit", "name_too_long")
+        names.append(nm)
+    bpy.context.view_layer.update()
+    src_rot = src.matrix_world.to_euler("XYZ")
+    snaps = [c for c in src.children if c.type == "EMPTY" and "mf_env_snap" in c] if p["snap_empties"] else []
+    out, empties = [], []
+    for i, (pl, nm) in enumerate(zip(p["placements"], names)):
+        if i % 50 == 0:
+            ctx.check_cancel()
+        o = src.copy()                       # object copy: data, modifiers, material slots, custom props shared/copied
+        for k in (ids.UUID_KEY, ids.REV_KEY, "mf_env_cell"):
+            if k in o:
+                del o[k]
+        o.name = nm
+        o.parent = None
+        o.matrix_parent_inverse.identity()
+        o.rotation_mode = "XYZ"
+        o.location = pl["location"]
+        o.rotation_euler = pl.get("rotation", src_rot)
+        o.scale = pl.get("scale", src.scale)
+        o["mf_instance_of"] = src.name
+        col.objects.link(o)
+        ids.ensure_uuid(o)
+        ids.bump(o)
+        for c in snaps:
+            e = c.copy()
+            for k in (ids.UUID_KEY, ids.REV_KEY):
+                if k in e:
+                    del e[k]
+            e.name = f"SNAP_{o.name}_{c['mf_env_snap']}"
+            e.parent = o
+            col.objects.link(e)
+            ids.ensure_uuid(e)
+            ids.bump(e)
+            empties.append(e.name)
+        out.append(o)
+    bpy.context.view_layer.update()
+    return {"objects": [ids.describe(o) for o in out[:40]], "objects_truncated": len(out) > 40,
+            "instance_names": [o.name for o in out], "snap_empties": empties, "collection": col.name,
+            "metrics": {"instances": len(out), "shared_data": src.data.name, "data_users": src.data.users}}
 
 
 @operation(name="scene.transform", category="scene", side_effects="modifies object transform",
@@ -247,14 +343,17 @@ def asset_activate(ctx, p):
 
 
 @operation(name="asset.objects", category="workflow", mutates=False,
-           summary="List objects of an asset collection (default: active asset).",
+           summary="List objects of an asset collection (default: active asset), including objects in its "
+                   "sub-collections (env.layout / props / lights collections created while the asset is active).",
            params={"asset": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,60}"}})
 def asset_objects(ctx, p):
     name = p.get("asset") or bpy.context.scene.get(ids.ASSET_KEY)
     col = bpy.data.collections.get(f"MF_{name}") if name else None
     if col is None:
         raise OperationError("no such asset collection (or no active asset)", "not_found")
-    return {"asset": name, "objects": [ids.describe(o) for o in col.all_objects]}
+    subs = {c.name: [o.name for o in c.objects] for c in col.children_recursive}
+    return {"asset": name, "objects": [ids.describe(o) for o in col.all_objects], "count": len(col.all_objects),
+            "direct_objects": [o.name for o in col.objects], "sub_collections": subs}
 
 
 _TEXT_EXT = (".json", ".md", ".txt")

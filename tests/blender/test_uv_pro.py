@@ -593,3 +593,53 @@ def test_auto_rerun_into_same_asset_dir_replaces_its_own_checker_render():
     # a user's own explicit render path is still protected
     assert run_fail("render.view", objects=["HS"], shading="uv_checker", resolution=96,
                     path=checker[0])["error"]["code"] == "file_exists"
+
+
+# ------------------------------------------------------------------ backlog #42: uv.auto target density
+def _cube_obj(name, size):
+    def build(bm):
+        bmesh.ops.create_cube(bm, size=size)
+    return _obj(name, build)
+
+
+def test_auto_target_px_per_m_gives_per_module_atlases_one_density():
+    _cube_obj("ModA", 1.0)
+    _cube_obj("ModB", 0.5)
+    ts, target = 512, 96.0
+    for name in ("ModA", "ModB"):
+        env = executor.execute("uv.auto", {"object": name, "texture_size": ts, "margin_px": 4, "render": False,
+                                           "target_px_per_m": target})
+        assert env["status"] == "ok", env
+        after = env["result"]["metrics"]["after"]
+        assert after["target_px_per_m"] == target and after["target_reached"] is True, after
+        assert abs(after["target_density_ratio"] - 1.0) < 0.01, after["target_density_ratio"]
+        assert env["result"]["metrics"]["steps"]["pack_pro"]["scale_capped"] is True
+        assert not any("target_px_per_m" in w for w in env["warnings"])
+        m = run("uv.analyze", object=name, texture_size=ts)["metrics"]       # independent measurement
+        assert abs(m["texel_density"]["mean"] - target) < 0.01 * target, m["texel_density"]
+        assert m["overlap_pixels"] == 0 and m["in_bounds"] and _padding(m) >= 3.0
+    r = run("quality.validate", objects=["ModA", "ModB"], texture_size=ts, asset="kit_density")
+    c = {x["name"]: x for x in r["report"]["checks"]}["texel_density"]
+    assert c["status"] == "PASS", c
+    assert abs(r["report"]["texel_density_combined"]["object_mean_ratio"] - 1.0) < 0.02
+    # without the option every module fills its own tile: 2x density mismatch, gate fails
+    for name in ("ModA", "ModB"):
+        after = run("uv.auto", object=name, texture_size=ts, margin_px=4, render=False)["metrics"]["after"]
+        assert "target_reached" not in after
+    r = run("quality.validate", objects=["ModA", "ModB"], texture_size=ts, asset="kit_density")
+    c = {x["name"]: x for x in r["report"]["checks"]}["texel_density"]
+    assert c["status"] == "FAIL" and r["report"]["texel_density_combined"]["object_mean_ratio"] > 1.8
+
+
+def test_auto_target_px_per_m_unreachable_is_reported_not_faked():
+    _cube_obj("Big", 1.0)
+    env = executor.execute("uv.auto", {"object": "Big", "texture_size": 256, "margin_px": 4, "render": False,
+                                       "target_px_per_m": 2048.0})
+    assert env["status"] == "ok", env
+    after = env["result"]["metrics"]["after"]
+    assert after["target_reached"] is False and 0 < after["target_density_ratio"] < 0.2, after
+    assert env["result"]["metrics"]["steps"]["pack_pro"]["scale_capped"] is False
+    assert any("target_px_per_m 2048 not reached" in w for w in env["warnings"]), env["warnings"]
+    m = run("uv.analyze", object="Big", texture_size=256)["metrics"]
+    assert m["in_bounds"] and m["overlap_pixels"] == 0
+    assert run_fail("uv.auto", object="Big", target_px_per_m=0)["status"] == "invalid"

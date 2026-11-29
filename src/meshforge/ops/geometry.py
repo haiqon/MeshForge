@@ -43,7 +43,25 @@ SELECTOR = {"type": "object",
             "description": "Selector spec: {all:true} | {index:[..]} | {faces_by_normal:{direction,max_angle_deg,space}} | "
                            "{region:{min,max,space,mode}} | {sharp_edges:{min_angle_deg}} | {boundary:true} | "
                            "{attribute:name} | {vertex_group:{name,min_weight}} | {and:[..]} | {or:[..]} | {not:{..}}; "
-                           "optional 'domain' per leaf. Indices are not stable across topology changes."}
+                           "optional 'domain' per leaf. Indices are not stable across topology changes. "
+                           "region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is "
+                           "selected when all its vertices are inside) or 'center' (its centre is inside); "
+                           "space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, "
+                           "min_angle_deg).",
+            "properties": {
+                "region": {"type": "object",
+                           "properties": {"space": {"type": "string", "enum": ["object", "world"],
+                                                    "description": "Coordinate space of min/max. Default object."},
+                                          "mode": {"type": "string", "enum": ["all_verts", "center"],
+                                                   "description": "all_verts (default): every vertex of the "
+                                                                  "element inside the box; center: the element "
+                                                                  "centre inside the box."}}},
+                "faces_by_normal": {"type": "object",
+                                    "properties": {"max_angle_deg": {"description": "DEGREES (0..180); default 1."},
+                                                   "space": {"description": "'object' (default) or 'world'."}}},
+                "sharp_edges": {"type": "object",
+                                "properties": {"min_angle_deg": {"description": "DEGREES between the two face "
+                                                                                "normals."}}}}}
 REV = {"type": "integer", "description": "Fail with revision_conflict unless the object has this revision."}
 DOMAIN = {"type": "string", "enum": list(DOMAINS)}
 

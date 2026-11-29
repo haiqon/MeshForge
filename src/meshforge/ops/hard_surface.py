@@ -31,7 +31,11 @@ REGION = {"type": "object", "additionalProperties": False,
           "description": "Face region (object space), criteria intersected: faces=[indices], normal+angle, "
                          "box_min/box_max (face centers), attribute (bool face attribute).",
           "properties": {"faces": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1},
-                         "normal": VEC3, "angle": {"type": "number", "minimum": 0, "maximum": math.pi, "default": 0.1},
+                         "normal": dict(VEC3, description="Direction (object space) the face normals are "
+                                                          "compared with."),
+                         "angle": {"type": "number", "minimum": 0, "maximum": math.pi, "default": 0.1,
+                                   "description": "Max angle between a face normal and 'normal', in RADIANS "
+                                                  "(0..pi; default 0.1 rad = 5.73 deg; 10 deg = 0.1745)."},
                          "box_min": VEC3, "box_max": VEC3,
                          "attribute": {"type": "string", "minLength": 1, "maxLength": 64}}}
 SEGMENTS = {"type": "integer", "minimum": 6, "maximum": 256, "default": 32, "description": "radial segments"}

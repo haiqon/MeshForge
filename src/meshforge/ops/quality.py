@@ -294,6 +294,17 @@ def _material_issues(obj) -> tuple[list[str], int]:
                                                            "closed shells (duplicate_vertices counts only the "
                                                            "others)."},
                "mirrored_uv_declared": {"type": "boolean", "default": False},
+               "uv_tiling_declared": {"type": "boolean", "default": False,
+                                      "description": "Declare ALL validated objects as tiling / trim-sheet UVs "
+                                                     "(repeating texture): uv_overlap, uv_bounds and uv_padding "
+                                                     "become NOT_APPLICABLE for them. Per mesh the same is "
+                                                     "declared by custom property mf_uv_tiling (set by "
+                                                     "uv.cube_project tiling=true and on env.kit_module / "
+                                                     "env.layout meshes; cleared by unwrap/pack ops). Tiling "
+                                                     "objects are gated on texel density per object and are "
+                                                     "left out of the combined texel_density (separate "
+                                                     "texture set). Declared objects are listed in the report "
+                                                     "as uv_tiling_declared."},
                "require_uv": {"type": "boolean", "default": True,
                               "description": "False: UV checks become NOT_APPLICABLE (e.g. vertex-colour assets)."},
                "visual_review": {"type": "array", "maxItems": 64, "items": {
@@ -357,7 +368,7 @@ def validate(ctx, p):
     ev_file = str(qa_path)
 
     names = [o.name for o in objs]
-    topo, uvm, details, extra = {}, {}, {}, {}
+    topo, uvm, details, extra, tiling = {}, {}, {}, {}, []
     tri_counts, scale_issues, transform_info = {}, [], {}
     for i, o in enumerate(objs):
         ctx.check_cancel()
@@ -369,6 +380,12 @@ def validate(ctx, p):
         if p["require_uv"] and o.data.uv_layers.active is not None and len(o.data.polygons):
             um, uverd = U.analyze_object(o, texture_size=tex, mirrored_overlap_declared=p["mirrored_uv_declared"],
                                          check_cancel=ctx.check_cancel)
+            if p["uv_tiling_declared"] or U.is_tiling(o):
+                tiling.append(o.name)
+                for v in uverd:          # measured values stay as evidence; they are just not defects here
+                    if v["gate"] in ("uv_overlap", "uv_bounds_0_1", "uv_padding_px"):
+                        v["status"] = "NOT_APPLICABLE"
+                        v["note"] = "tiling UVs declared (mf_uv_tiling / uv_tiling_declared)"
             uvm[o.name] = (um, {v["gate"]: v for v in uverd})
             details[o.name]["uv"] = um
         sc = [round(v, 6) for v in o.scale]
@@ -460,8 +477,11 @@ def validate(ctx, p):
                 else:
                     st = "PASS"
                 per = {n: r["observed"] for n, r in rows.items()}
-                add(check, st, observed_fn(per), threshold,
-                    f"uv.analyze '{gate}' at {tex}px per object {per}; {ev_file}#details")
+                gated = {n: v for n, v in per.items() if rows[n]["status"] != "NOT_APPLICABLE"}
+                na = sorted(n for n in rows if rows[n]["status"] == "NOT_APPLICABLE" and n in tiling)
+                add(check, st, observed_fn(gated), threshold,
+                    f"uv.analyze '{gate}' at {tex}px per object {per}; {ev_file}#details"
+                    + (f"; not gated (tiling UVs declared): {', '.join(na)}" if na else ""))
 
             def worst_max(per):
                 v = [x for x in per.values() if isinstance(x, (int, float))]
@@ -475,14 +495,21 @@ def validate(ctx, p):
             uv_gate("uv_overlap", "uv_overlap", worst_max, 0.001)
             uv_gate("uv_bounds", "uv_bounds_0_1", worst_max, 0)
             uv_gate("uv_padding", "uv_padding_px", worst_min, first["padding_threshold_px"])
-            if len(uvm) > 1 and p["texel_density_scope"] == "combined":
-                td = combined_texel_density([o for o in objs if o.name in uvm], tex)
+            atlas = [o for o in objs if o.name in uvm and o.name not in tiling]
+            if tiling:
+                extra["uv_tiling_declared"] = sorted(tiling)
+            if len(atlas) > 1 and p["texel_density_scope"] == "combined":
+                td = combined_texel_density(atlas, tex)
                 fa = td["fraction_area_within"]
                 extra["texel_density_combined"] = td
                 bad = td["objects_outside"]
-                add("texel_density", "NOT_RUN" if fa is None else ("PASS" if fa >= 0.95 and not bad else "FAIL"),
+                # tiling objects use their own repeating texture: each is gated against itself only
+                til_bad = sorted(n for n in tiling if uvm[n][1]["texel_density"]["status"] == "FAIL")
+                add("texel_density", "NOT_RUN" if fa is None else
+                    ("PASS" if fa >= 0.95 and not bad and not til_bad else "FAIL"),
                     None if fa is None else round(fa, 6), 0.95,
-                    f"combined over {len(uvm)} objects sharing one {tex}px texture: fraction of total world area "
+                    (f"tiling objects gated per object (failing: {til_bad or 'none'}); " if tiling else "") +
+                    f"combined over {len(atlas)} objects sharing one {tex}px texture: fraction of total world area "
                     f"within +/-20% of the combined area-weighted mean {td['mean']} px/m must be >= 0.95 AND every "
                     f"object's own mean must be within +/-20% of it (objects outside: {bad or 'none'}); per-object "
                     f"mean px/m {td['per_object_mean']} (max/min ratio {td.get('object_mean_ratio')}); "

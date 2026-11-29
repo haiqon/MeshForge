@@ -334,3 +334,48 @@ def test_duplicate_vertices_between_declared_overlapping_shells_do_not_block():
     c = _by_name(_load_and_check_schema(r["qa_path"]))
     assert c["duplicate_vertices"]["status"] == "FAIL" and c["duplicate_vertices"]["observed"] == 2
     assert r["blocked_export"] is True
+
+
+# ------------------------------------------------------------------ backlog #41: tiling UVs declared
+def test_declared_tiling_uvs_do_not_fail_overlap_bounds_padding():
+    _cube("Wall", 2.0, uv=False)
+    run("uv.cube_project", object="Wall", cube_size=1.0)             # world-space box UVs: overlap + outside 0-1
+    c = _by_name(run("quality.validate", object="Wall", texture_size=1024)["report"])
+    assert c["uv_overlap"]["status"] == "FAIL" and c["uv_bounds"]["status"] == "FAIL", (c["uv_overlap"], c["uv_bounds"])
+    # 1) declared on the mesh by the UV op
+    run("uv.cube_project", object="Wall", cube_size=1.0, tiling=True)
+    r = run("quality.validate", object="Wall", texture_size=1024)
+    c = _by_name(r["report"])
+    for n in ("uv_overlap", "uv_bounds", "uv_padding"):
+        assert c[n]["status"] == "NOT_APPLICABLE" and "tiling UVs declared" in c[n]["evidence"], (n, c[n])
+    assert c["uv_present"]["status"] == "PASS" and c["texel_density"]["status"] == "PASS"
+    assert r["report"]["uv_tiling_declared"] == ["Wall"] and r["blocked_export"] is False
+    data = _load_and_check_schema(r["qa_path"])
+    assert data["details"]["Wall"]["uv"]["overlap_fraction"] > 0.4     # the measurement is still recorded
+    # 2) declared by the caller for objects without the property
+    run("uv.cube_project", object="Wall", cube_size=1.0)
+    c = _by_name(run("quality.validate", object="Wall", texture_size=1024, uv_tiling_declared=True)["report"])
+    assert c["uv_overlap"]["status"] == "NOT_APPLICABLE" and c["uv_bounds"]["status"] == "NOT_APPLICABLE"
+    # 3) a mixed asset: the atlas object is still gated, the tiling one neither hides nor causes a failure
+    run("uv.cube_project", object="Wall", cube_size=1.0, tiling=True)
+    _cube("Crate", 0.1)
+    r = run("quality.validate", objects=["Wall", "Crate"], texture_size=1024, asset="mixed_tiling")
+    c = _by_name(r["report"])
+    assert c["uv_overlap"]["status"] == "PASS" and c["uv_bounds"]["status"] == "PASS", c["uv_overlap"]
+    assert "not gated (tiling UVs declared): Wall" in c["uv_overlap"]["evidence"]
+    assert c["texel_density"]["status"] == "PASS"            # different texture sets: no combined mismatch
+    assert "texel_density_combined" not in r["report"]
+    crate = bpy.data.objects["Crate"]
+    uvl = crate.data.uv_layers.active.data
+    corners = [(0.3, 0.3), (0.7, 0.3), (0.7, 0.7), (0.3, 0.7)]
+    for pl in crate.data.polygons:                           # stack all six faces: a real atlas defect
+        for k, li in enumerate(pl.loop_indices):
+            uvl[li].uv = corners[k]
+    c = _by_name(run("quality.validate", objects=["Wall", "Crate"], texture_size=1024, asset="mixed_tiling")["report"])
+    assert c["uv_overlap"]["status"] == "FAIL", c["uv_overlap"]
+    # 4) kit modules are tiling by construction
+    run("env.kit_module", piece="wall", name="KitWall", snap_empties=False)
+    assert bpy.data.objects["KitWall"].data["mf_uv_tiling"]
+    c = _by_name(run("quality.validate", object="KitWall", texture_size=1024, profile="environment_module")["report"])
+    assert c["uv_overlap"]["status"] == "NOT_APPLICABLE" and c["uv_bounds"]["status"] == "NOT_APPLICABLE"
+    assert c["texel_density"]["status"] == "PASS"

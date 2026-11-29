@@ -792,3 +792,23 @@ def test_mesh_from_data_allow_defects_builds_countable_defects():
     bad = run_fail("geometry.mesh_from_data", vertices=v[:4], faces=f[:1], edges=[[2, 2]], allow_defects=True)
     assert bad["error"]["code"] == "degenerate_edge"
     assert run_fail("geometry.mesh_from_data", vertices=v[:4], faces=f[:1], edges=[[0, 1, 2]])["status"] == "invalid"
+
+
+# ------------------------------------------------------------------ backlog #46: selector schema
+def test_selector_schema_lists_region_mode_enum_and_units():
+    from meshforge.core import registry
+    sel = registry.get("geometry.query").describe()["params_schema"]["properties"]["select"]
+    region = sel["properties"]["region"]["properties"]
+    assert region["mode"]["enum"] == ["all_verts", "center"] and region["space"]["enum"] == ["object", "world"]
+    assert "all_verts (default)" in region["mode"]["description"]
+    assert "DEGREES" in sel["properties"]["faces_by_normal"]["properties"]["max_angle_deg"]["description"]
+    assert "DEGREES" in sel["properties"]["sharp_edges"]["properties"]["min_angle_deg"]["description"]
+    assert "'all_verts'" in sel["description"] and "'center'" in sel["description"]
+    run("geometry.primitive", type="cube", name="SB", size=2.0)
+    box = {"min": [-0.5, -2, -2], "max": [2, 2, 2]}
+    a = run("geometry.query", object="SB", select={"region": dict(box, mode="all_verts")}, domain="faces")
+    c = run("geometry.query", object="SB", select={"region": dict(box, mode="center")}, domain="faces")
+    assert a["selection"]["count"] == 1 and c["selection"]["count"] == 5, (a["selection"], c["selection"])
+    bad = run_fail("geometry.query", object="SB", select={"region": dict(box, mode="centre")})
+    assert bad["status"] == "invalid" and "all_verts" in str(bad), bad       # the enum is in the schema error
+    assert run_fail("geometry.query", object="SB", select={"region": dict(box, space="global")})["status"] == "invalid"

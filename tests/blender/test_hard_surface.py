@@ -620,3 +620,29 @@ def test_vent_reports_slot_direction_in_result_and_errors():
     assert f["error"]["code"] == "bad_region" and len(bpy.data.objects["VE"].data.polygons) == 6
     r = run("hard.vent", object="VE", region=TOP, count=3)
     assert abs(abs(r["metrics"]["slot_direction"][0]) - 1.0) < 1e-6 and r["metrics"]["direction_source"].startswith("default")
+
+
+# ------------------------------------------------------------------ backlog #46: units in the region schema
+def test_region_schema_states_angle_units():
+    from meshforge.core import registry
+    for op in ("hard.recess", "hard.panel_lines"):
+        reg = registry.get(op).describe()["params_schema"]["properties"]["region"]
+        ang = reg["properties"]["angle"]
+        assert "RADIANS" in ang["description"] and ang["maximum"] == math.pi and ang["default"] == 0.1
+        assert "object space" in reg["properties"]["normal"]["description"]
+    # the documented unit is the one applied: 0.1 rad keeps a 5 deg tilted face, 0.05 rad drops it
+    box("Tilt")
+    me = bpy.data.objects["Tilt"].data
+    top = [v for v in me.vertices if v.co.z > 0 and v.co.x > 0]
+    for v in top:
+        v.co.z += 2.0 * math.tan(math.radians(5.0))
+    me.update()
+    assert run("hard.recess", object="Tilt", region={"normal": [0, 0, 1], "angle": 0.1}, margin=0.2,
+               depth=0.05)["metrics"]["region_islands"] == 1
+    box("Tilt2")
+    me = bpy.data.objects["Tilt2"].data
+    for v in [v for v in me.vertices if v.co.z > 0 and v.co.x > 0]:
+        v.co.z += 2.0 * math.tan(math.radians(5.0))
+    me.update()
+    assert run_fail("hard.recess", object="Tilt2", region={"normal": [0, 0, 1], "angle": 0.05}, margin=0.2,
+                    depth=0.05)["error"]["code"] == "bad_region"

@@ -9,7 +9,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from helpers import approx, run, run_fail
-from meshforge.core import ids
+from meshforge.core import executor, ids
 
 PLAN = dict(name="Plan", map=["AABBCC", "AABBCC"],
             doors=[{"x": 1, "y": 0, "side": "E"}, {"x": 3, "y": 0, "side": "E"}])
@@ -183,19 +183,25 @@ def test_other_pieces_watertight():
 def test_layout_three_rooms_grid_and_instancing():
     r = run("env.layout", **PLAN)
     m = r["metrics"]
-    assert m["modules"] == 32 and m["pieces"] == {"floor": 12, "wall": 18, "wall_door": 2}, m
-    assert m["unique_meshes"] == 3 and r["rooms"] == ["A", "B", "C"] and len(r["doors"]) == 2
+    assert m["modules"] == 40 and m["pieces"] == {"floor": 12, "wall": 18, "wall_door": 2,
+                                                  "corner_outer": 8}, m
+    # 4 room corners + 4 T-junctions get a post; wall meshes: untrimmed + left/right trimmed variants
+    assert m["corner_posts"] == {"joint": 8, "fill": 0} and m["trimmed_wall_ends"] == 16
+    assert m["unique_meshes"] == 6 and sorted(m["instancing"]) == [
+        "corner_outer", "floor", "wall", "wall_door_tL", "wall_tL", "wall_tR"], m["instancing"]
+    assert sum(v["users"] for v in m["instancing"].values()) == 40
+    assert r["rooms"] == ["A", "B", "C"] and len(r["doors"]) == 2
     col = bpy.data.collections["Plan"]
     assert col.name in ids.managed_collection().children
     objs = list(col.objects)
-    assert len(objs) == 32
+    assert len(objs) == 40
     for o in objs:
         for i in (0, 1):
             assert abs(o.location[i] / 2.0 - round(o.location[i] / 2.0)) * 2.0 <= 1e-6, (o.name, o.location)
         assert abs(o.location.z) <= 1e-6
         assert o.data.users > 1
     meshes = {o.data.name for o in objs}
-    assert len(meshes) == 3
+    assert len(meshes) == 6
     assert bpy.data.objects["Plan_floor_0_0_0_0"].data.users == 12
     assert bpy.data.objects["Plan_floor_0_0_0_0"].data is bpy.data.objects["Plan_floor_5_1_0_0"].data
     d = bpy.data.objects["Plan_wall_door_1_0_0_90"]
@@ -205,7 +211,7 @@ def test_layout_three_rooms_grid_and_instancing():
     v = run("env.validate_grid", collection="Plan")
     assert v["passed"] and v["off_grid"] == [] and v["overlaps"] == [] and v["gaps"] == [] \
         and v["duplicates"] == [], v
-    assert v["corner_joints"] > 0
+    assert v["corner_joints"] == 0 and v["corner_overlaps"] == []      # corner posts: nothing interpenetrates
 
 
 def test_layout_cells_rotation_and_levels():
@@ -257,7 +263,7 @@ def test_validate_grid_detects_offgrid_overlap_duplicate_gap():
     w.location.x += 0.013
     run("env.kit_module", piece="wall", name="Long", width=4.0, snap_empties=False)      # on grid, overlapping
     run("env.kit_module", piece="floor", name="Twin", location=[4, 2, 0], snap_empties=False)  # coincident
-    v = run("env.validate_grid")
+    v = run("env.validate_grid", collection="MESHFORGE")      # layout + loose modules (default: the layout only)
     assert not v["passed"]
     assert [e["name"] for e in v["off_grid"]] == [w.name], v["off_grid"]
     approx(v["off_grid"][0]["position_error"], 0.013, 1e-6)
@@ -265,7 +271,7 @@ def test_validate_grid_detects_offgrid_overlap_duplicate_gap():
     assert frozenset(("Long", "Plan_wall_0_0_0_0")) in pairs and frozenset(("Long", "Plan_wall_1_0_0_0")) in pairs
     assert frozenset((w.name, "Plan_wall_3_1_0_180")) in pairs          # shifted wall runs into its neighbour
     gaps = {frozenset((e["a"], e["b"])): e for e in v["gaps"]}
-    g = gaps[frozenset((w.name, "Plan_wall_1_1_0_180"))]
+    g = gaps[frozenset((w.name, "Plan_corner_outer_1_1_0_180"))]     # the T-junction post it used to touch
     assert g["axis"] == "x"
     approx(g["gap"], 0.013, 1e-6)
     assert [frozenset((e["a"], e["b"])) for e in v["duplicates"]] == [frozenset(("Twin", "Plan_floor_2_1_0_0"))]
@@ -372,7 +378,7 @@ def test_collision_proxies_naming():
     run("env.layout", **PLAN)
     before_mod = len(bpy.data.collections["Plan"].objects)
     r = run("env.collision_proxies", collection="Plan", engine="godot")
-    assert r["metrics"]["proxies"] == 12 + 18 + 2 * 3 and r["metrics"]["unique_meshes"] == 5
+    assert r["metrics"]["proxies"] == 12 + 18 + 2 * 3 + 8 and r["metrics"]["unique_meshes"] == 8
     assert all(n.endswith("-col") for n in r["proxies"])
     assert "Plan_wall_0_0_0_0_00-col" in r["proxies"]
     door = bpy.data.objects["Plan_wall_door_1_0_0_90"]
@@ -387,11 +393,11 @@ def test_collision_proxies_naming():
         hi = [max(q[i] for q in pts) for i in range(3)]
         assert not all(lo[i] - 1e-6 <= centre[i] <= hi[i] + 1e-6 for i in range(3)), c.name
         vol += (hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2])
-    approx(vol, (2 * 3 - 1.0 * 2.1) * 0.2, 1e-5)      # exactly the wall minus the door opening
+    approx(vol, (1.8 * 3 - 1.0 * 2.1) * 0.2, 1e-5)    # exactly the (corner-trimmed) wall minus the door opening
     # proxies do not disturb navigation
     assert run("env.navigation_check", collection="Plan", start=[0, 0], goal=[5, 0])["reachable"]
     r = run("env.collision_proxies", collection="Plan", engine="unreal")
-    assert r["metrics"]["removed"] == 36 and len(r["proxies"]) == 36
+    assert r["metrics"]["removed"] == 44 and len(r["proxies"]) == 44
     assert all(n.startswith("UCX_") and n[-3] == "_" and n[-2:].isdigit() for n in r["proxies"])
     assert "UCX_Plan_wall_door_1_0_0_90_02" in r["proxies"]
     assert not [o for o in bpy.data.objects if o.name.endswith("-col")]
@@ -484,3 +490,260 @@ def test_lighting_setup_inside_managed_collection():
     run_fail("env.lighting_setup", collection="Missing")
     run_fail("env.lighting_setup", collection="Plan", energy=-5)
     assert _state() == before
+
+
+# ------------------------------------------------------------------ backlog #37 #38 #39 #43 #44 #47 (B07)
+def _world_box(o):
+    pts = [o.matrix_world @ v.co for v in o.data.vertices]
+    return [min(q[i] for q in pts) for i in range(3)], [max(q[i] for q in pts) for i in range(3)]
+
+
+def _solid_overlaps(objs, tol=1e-6):
+    """Pairs of module meshes whose real (vertex) world boxes interpenetrate."""
+    boxes = [(o.name, *_world_box(o)) for o in objs]
+    out = []
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            a, b = boxes[i], boxes[j]
+            if all(min(a[2][k], b[2][k]) - max(a[1][k], b[1][k]) > tol for k in range(3)):
+                out.append((a[0], b[0]))
+    return out
+
+
+def test_layout_corner_posts_remove_wall_overlap():
+    """#37/#38: a room's walls no longer interpenetrate at the corners; a post takes each corner."""
+    r = run("env.layout", name="Room", map=["A"])
+    m = r["metrics"]
+    assert m["pieces"] == {"floor": 1, "wall": 4, "corner_outer": 4}, m
+    assert m["corner_posts"] == {"joint": 4, "fill": 0} and m["trimmed_wall_ends"] == 8
+    assert m["corner_joints"] == 0 and m["z_fighting_corners"] == 0 and m["overlaps"] == 0 and m["gaps"] == 0
+    objs = [o for o in bpy.data.collections["Room"].objects if o["mf_env_kind"] != "floor"]
+    assert _solid_overlaps(objs) == []
+    # exact geometry: the S wall spans x 0.2..1.8, the posts fill the four 0.2 x 0.2 corner squares
+    lo, hi = _world_box(bpy.data.objects["Room_wall_0_0_0_0"])
+    approx(lo, [0.2, 0.0, 0.0], 1e-6)
+    approx(hi, [1.8, 0.2, 3.0], 1e-6)
+    exp = {0: ([0, 0], [0.2, 0.2]), 90: ([1.8, 0], [2, 0.2]), 180: ([1.8, 1.8], [2, 2]), 270: ([0, 1.8], [0.2, 2])}
+    for rot, (plo, phi) in exp.items():
+        post = bpy.data.objects[f"Room_corner_outer_0_0_0_{rot}"]
+        assert post["mf_env_corner_post"] == "joint"
+        lo, hi = _world_box(post)
+        approx(lo[:2], plo, 1e-6)
+        approx(hi[:2], phi, 1e-6)
+        approx([lo[2], hi[2]], [0.0, 3.0], 1e-6)
+    # walls + posts tile the wall ring exactly: total volume = ring area * height
+    vol = sum(_manifold(o)[1] for o in objs)
+    approx(vol, (2 * 2 - 1.6 * 1.6) * 3.0, 1e-5)
+    assert all(_manifold(o)[0] for o in objs)
+    # pivots stay on the grid and the trimmed walls keep their grid snap points
+    w = bpy.data.objects["Room_wall_0_0_0_0"]
+    approx(list(w.location), [0, 0, 0], 1e-9)
+    assert json.loads(w["mf_env_snaps"])["right"][0] == [2.0, 0, 0]
+    assert json.loads(w["mf_env_bounds"]) == [[0.2, 0, 0], [1.8, 0.2, 3.0]]
+    v = run("env.validate_grid", collection="Room")
+    assert v["passed"] and v["corner_joints"] == 0 and v["corner_overlaps"] == [] and v["gaps"] == []
+
+
+def test_layout_legacy_overlap_is_reported_as_z_fighting():
+    """#37: the legacy mode still builds, but the real overlap is counted and warned about."""
+    env = executor.execute("env.layout", {"name": "Old", "map": ["A"], "corners": "overlap"})
+    assert env["status"] == "ok", env
+    m = env["result"]["metrics"]
+    assert m["pieces"] == {"floor": 1, "wall": 4} and m["corner_posts"] == {"joint": 0, "fill": 0}
+    assert m["corner_joints"] == 4 and m["z_fighting_corners"] == 4
+    approx(m["corner_overlap_volume"], 4 * 0.2 * 0.2 * 3.0, 1e-6)
+    assert any("z-fighting" in w for w in env["warnings"]), env["warnings"]
+    walls = [o for o in bpy.data.collections["Old"].objects if o["mf_env_kind"] == "wall"]
+    assert len(_solid_overlaps(walls)) == 4
+    env = executor.execute("env.validate_grid", {"collection": "Old"})
+    v = env["result"]
+    assert v["passed"] and len(v["corner_overlaps"]) == 4 and v["metrics"]["z_fighting_corners"] == 4
+    assert any("z-fighting" in w for w in env["warnings"])
+    c = v["corner_overlaps"][0]
+    approx(c["extent"], [0.2, 0.2, 3.0], 1e-6)
+    approx(c["volume"], 0.12, 1e-6)
+    assert "+z" in c["coplanar_faces"] and "-z" in c["coplanar_faces"] and len(c["coplanar_faces"]) >= 3
+    strict = run("env.validate_grid", collection="Old", strict_corners=True)
+    assert not strict["passed"]
+
+
+def test_layout_outer_corner_notch_gets_a_post():
+    """#38: the reflex corner of an L-shaped room is filled by a post instead of leaving a 0.2 m notch."""
+    r = run("env.layout", name="L", map=["A.", "AA"])
+    m = r["metrics"]
+    assert m["corner_posts"] == {"joint": 5, "fill": 1}, m
+    fill = [o for o in bpy.data.collections["L"].objects if o.get("mf_env_corner_post") == "fill"]
+    assert [o.name for o in fill] == ["L_corner_outer_0_0_0_180"]
+    lo, hi = _world_box(fill[0])
+    approx(lo[:2], [1.8, 1.8], 1e-6)          # the notch square at the reflex vertex (2, 2), inside cell (0, 0)
+    approx(hi[:2], [2.0, 2.0], 1e-6)
+    # the two walls ending at the notch touch the post face to face (no gap, no overlap)
+    n_wall = _world_box(bpy.data.objects["L_wall_1_0_0_180"])
+    e_wall = _world_box(bpy.data.objects["L_wall_0_1_0_90"])
+    approx(n_wall[0][0], 2.0, 1e-6)
+    approx([n_wall[0][1], n_wall[1][1]], [1.8, 2.0], 1e-6)
+    approx(e_wall[0][1], 2.0, 1e-6)
+    approx([e_wall[0][0], e_wall[1][0]], [1.8, 2.0], 1e-6)
+    objs = [o for o in bpy.data.collections["L"].objects if o["mf_env_kind"] != "floor"]
+    assert _solid_overlaps(objs) == []
+    v = run("env.validate_grid", collection="L")
+    assert v["passed"] and v["corner_joints"] == 0
+    legacy = run("env.layout", name="L2", map=["A.", "AA"], corners="overlap", origin=[20, 0, 0])
+    assert legacy["metrics"]["corner_posts"] == {"joint": 0, "fill": 0} and legacy["metrics"]["corner_joints"] == 5
+    # the door of a trimmed door wall stays where the untrimmed module has it
+    run("env.layout", name="D", map=["A"], doors=[{"x": 0, "y": 0, "side": "S"}], origin=[40, 0, 0])
+    d = bpy.data.objects["D_wall_door_0_0_0_0"]
+    x0, dw, dh, t = json.loads(d["mf_env_extra"])["door"]
+    approx([x0, dw, dh], [0.5, 1.0, 2.1], 1e-9)
+    free = _opening(d, 1.0, 0.1, 1.0)
+    approx(free[0], 0.5, 1e-5)
+    approx(free[1], 0.5, 1e-5)
+    nav = run("env.navigation_check", collection="D", start=[0, 0], goal=[0, 0])
+    approx(nav["doors"][0]["clear_width"], 1.0, 1e-3)
+
+
+def test_kit_module_trim_parameters():
+    r = run("env.kit_module", piece="wall_window", name="TW", trim_left=0.2, trim_right=0.3)
+    assert r["metrics"]["bounds_min"] == [0.2, 0, 0] and r["metrics"]["bounds_max"] == [1.7, 0.2, 3.0]
+    lo, hi = _bounds(bpy.data.objects["TW"])
+    approx(lo, [0.2, 0, 0], 1e-6)
+    approx(hi, [1.7, 0.2, 3.0], 1e-6)
+    assert r["metrics"]["window"][0] == 0.5 and r["metrics"]["watertight"]
+    free = _opening(bpy.data.objects["TW"], 1.0, 0.1, 1.5)
+    approx(free[:2], [0.5, 0.5], 1e-5)
+    assert run_fail("env.kit_module", piece="wall", trim_left=1.5, trim_right=0.5)["error"]["code"] == "trim_too_large"
+    assert run_fail("env.kit_module", piece="wall_door", trim_left=0.6)["error"]["code"] == "door_does_not_fit"
+
+
+def test_snap_empty_names_are_stable_per_module():
+    """#47: SNAP empties carry the module name, so a second module does not get SNAP_left.001."""
+    a = run("env.kit_module", piece="wall", name="WA")
+    b = run("env.kit_module", piece="wall", name="WB", location=[2, 0, 0])
+    assert a["snap_empties"] == ["SNAP_WA_left", "SNAP_WA_right", "SNAP_WA_top"]
+    assert b["snap_empties"] == ["SNAP_WB_left", "SNAP_WB_right", "SNAP_WB_top"]
+    assert not any(".0" in o.name for o in bpy.data.objects)
+    for n in a["snap_empties"] + b["snap_empties"]:
+        e = bpy.data.objects[n]
+        assert e.parent.name == n.split("_")[1] and n.endswith("_" + e["mf_env_snap"])
+    r = run("env.layout", name="S", map=["A"], snap_empties=True, origin=[10, 0, 0])
+    assert bpy.data.objects["SNAP_S_wall_0_0_0_90_left"].parent.name == "S_wall_0_0_0_90"
+    assert not any(".0" in o.name for o in bpy.data.objects)
+
+
+def test_scene_instance_shares_mesh_data():
+    """#39: linked-data instances of a customised module, managed and rolled back on failure."""
+    run("env.kit_module", piece="wall_door", name="Custom", chamfer=0.02)
+    src = bpy.data.objects["Custom"]
+    r = run("scene.instance", object="Custom",
+            placements=[{"location": [2, 0, 0]}, {"location": [4, 2, 0], "rotation": [0, 0, math.pi / 2]},
+                        {"location": [6, 0, 0], "name": "Named"}])
+    assert r["instance_names"] == ["Custom_inst_001", "Custom_inst_002", "Named"]
+    assert r["metrics"] == {"instances": 3, "shared_data": src.data.name, "data_users": 4}
+    for n in r["instance_names"]:
+        o = bpy.data.objects[n]
+        assert o.data is src.data and ids.is_managed(o) and o.parent is None
+        assert o[ids.UUID_KEY] != src[ids.UUID_KEY] and o["mf_instance_of"] == "Custom"
+        assert o["mf_env_kind"] == "wall_door" and o["mf_env_bounds"] == src["mf_env_bounds"]
+        snaps = sorted(c.name for c in o.children)
+        assert snaps == [f"SNAP_{n}_left", f"SNAP_{n}_right", f"SNAP_{n}_top"], snaps
+    o2 = bpy.data.objects["Custom_inst_002"]
+    approx(list(o2.location), [4, 2, 0], 1e-9)
+    approx(o2.rotation_euler.z, math.pi / 2, 1e-6)
+    q = bpy.data.objects["SNAP_Custom_inst_002_right"].matrix_world.translation
+    approx([q.x, q.y, q.z], [4, 4, 0], 1e-5)                  # snap follows the instance transform
+    assert len(set(o[ids.UUID_KEY] for o in bpy.data.objects if ids.UUID_KEY in o)) == \
+        len([o for o in bpy.data.objects if ids.UUID_KEY in o])
+    # the instances are real kit modules: grid validation and snapping work on them
+    v = run("env.validate_grid")
+    assert v["metrics"]["modules"] == 4 and v["off_grid"] == [] and v["scope"]["source"] == "all_modules"
+    run("env.snap", object="Named", snap="left", target="Custom_inst_001", target_snap="right")
+    approx(list(bpy.data.objects["Named"].location), [4, 0, 0], 1e-6)
+    # an edit of the shared mesh shows up in every instance
+    nv = len(src.data.vertices)
+    run("geometry.transform_elements", object="Custom_inst_001", select={"all": True}, translate=[0, 0, 0.25])
+    assert len(src.data.vertices) == nv and abs(min(v.co.z for v in src.data.vertices) - 0.25) < 1e-6
+    run("geometry.transform_elements", object="Custom", select={"all": True}, translate=[0, 0, -0.25])
+    # failures change nothing; an undo-style rollback removes created instances
+    before = _state()
+    assert run_fail("scene.instance", object="Custom", placements=[{"location": [0, 0, 0], "name": "Named"}]
+                    )["error"]["code"] == "already_exists"
+    assert run_fail("scene.instance", object="Custom", placements=[{"location": [8, 0, 0], "name": "X1"},
+                                                                  {"location": [9, 0, 0], "name": "X1"}]
+                    )["error"]["code"] == "already_exists"
+    assert run_fail("scene.instance", object="Custom", placements=[{"location": [0, 0, 0]}],
+                    collection="NoSuchCol")["error"]["code"] == "not_found"
+    assert run_fail("scene.instance", object="Custom", placements=[])["status"] == "invalid"
+    assert _state() == before
+    user = bpy.data.objects.new("UserObj", bpy.data.meshes.new("um"))
+    bpy.context.scene.collection.objects.link(user)
+    assert run_fail("scene.instance", object="UserObj", placements=[{"location": [0, 0, 0]}]
+                    )["error"]["code"] == "not_managed"
+    # without snap empties, into a named sub-collection
+    run("env.layout", name="Tgt", map=["A"], origin=[20, 0, 0])
+    r = run("scene.instance", object="Custom", placements=[{"location": [30, 0, 0]}], collection="Tgt",
+            snap_empties=False)
+    o = bpy.data.objects[r["instance_names"][0]]
+    assert r["snap_empties"] == [] and len(o.children) == 0 and o.name in bpy.data.collections["Tgt"].objects
+
+
+def test_checks_default_to_the_layout_not_every_kit_module():
+    """#43: validate_grid / navigation_check without 'collection' use the single layout, not showroom modules."""
+    run("env.layout", **PLAN)
+    # showroom kit modules that are NOT part of the layout: one overlaps a layout wall, one blocks door A|B
+    run("env.kit_module", piece="wall", name="Show_wall", width=4.0, snap_empties=False)
+    run("env.kit_module", piece="pillar", name="Show_pillar", location=[4, 0, 0], pillar_size=2.0,
+        snap_empties=False)
+    run("env.kit_module", piece="floor", name="Show_floor", location=[40, 40, 0], snap_empties=False)
+    v = run("env.validate_grid")
+    assert v["passed"] and v["metrics"]["modules"] == 40, v["metrics"]
+    assert v["scope"] == {"collection": "Plan", "source": "single_layout", "within": "MESHFORGE"}
+    everything = run("env.validate_grid", collection="MESHFORGE")
+    assert not everything["passed"] and everything["metrics"]["modules"] == 43
+    assert any("Show_wall" in (e["a"], e["b"]) for e in everything["overlaps"])
+    nav = run("env.navigation_check", start=[0, 0], goal=[5, 0])
+    assert nav["reachable"] and nav["passed"] and nav["scope"]["collection"] == "Plan"
+    assert nav["metrics"]["modules"] == 40
+    approx(nav["path"][-1], [11.0, 1.0], 1e-6)
+    same = run("env.navigation_check", collection="Plan", start=[0, 0], goal=[5, 0])
+    assert same["path_length"] == nav["path_length"] and same["metrics"]["nodes"] == nav["metrics"]["nodes"]
+    # asked for every module, the showroom pillar in the doorway does block
+    allnav = run("env.navigation_check", collection="MESHFORGE", start=[0, 0], goal=[5, 0])
+    assert not allnav["reachable"]
+    assert allnav["blocking_elements"] and allnav["metrics"]["modules"] == 43
+    assert allnav["metrics"]["collision_objects"] == nav["metrics"]["collision_objects"] + 3
+    assert allnav["metrics"]["blocked_nodes"] > nav["metrics"]["blocked_nodes"]          # the 2 x 2 m pillar
+    # a non-kit obstacle still blocks the default scope
+    _box("Crate", (DOOR_AB[0], DOOR_AB[1], 0.75), (0.6, 0.98, 1.5))
+    assert not run("env.navigation_check", start=[0, 0], goal=[5, 0])["reachable"]
+    # two layouts: the default is ambiguous and says so
+    run("env.layout", name="Other", map=["A"], origin=[0, 20, 0])
+    f = run_fail("env.validate_grid")
+    assert f["error"]["code"] == "ambiguous_collection" and f["error"]["details"]["layouts"] == ["Other", "Plan"]
+    assert run_fail("env.navigation_check", start=[0, 0], goal=[1, 0])["error"]["code"] == "ambiguous_collection"
+    assert run("env.validate_grid", collection="Other")["metrics"]["modules"] == 9
+
+
+def test_layout_lives_inside_the_active_asset():
+    """#44: asset.objects lists the modules of an env.layout made while the asset is active;
+    #43: with an active asset the checks default to that asset's layout."""
+    run("env.layout", name="Foreign", map=["AA"], origin=[0, 40, 0])          # before the asset: not part of it
+    run("asset.create", asset="corridor_t", brief={"what": "test"})
+    run("env.kit_module", piece="pillar", name="Loose", location=[20, 0, 0], snap_empties=False)
+    r = run("env.layout", name="Kit", map=["A"])
+    col = bpy.data.collections["Kit"]
+    assert col.name in bpy.data.collections["MF_corridor_t"].children
+    a = run("asset.objects")
+    names = {o["name"] for o in a["objects"]}
+    assert set(r["module_names"]) <= names and "Loose" in names and a["count"] == len(names) == 10
+    assert a["direct_objects"] == ["Loose"] and sorted(a["sub_collections"]["Kit"]) == sorted(r["module_names"])
+    assert not any(n.startswith("Foreign") for n in names)
+    assert all(ids.is_managed(bpy.data.objects[n]) for n in r["module_names"])
+    scoped = run("scene.inspect", scope="asset")
+    assert scoped["count"] == 10
+    v = run("env.validate_grid")
+    assert v["scope"] == {"collection": "Kit", "source": "single_layout", "within": "MF_corridor_t"}
+    assert v["metrics"]["modules"] == 9 and v["passed"]
+    nav = run("env.navigation_check", start=[0, 0], goal=[0, 0])
+    assert nav["scope"]["collection"] == "Kit" and nav["metrics"]["modules"] == 9
+    run("asset.activate", asset=None)
+    assert run_fail("env.validate_grid")["error"]["code"] == "ambiguous_collection"
