@@ -1,0 +1,720 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Rigging operations: armatures, rigid/automatic binding, IK, limits, poses, weight QA,
+deformation tests. Angles are radians; bone coordinates are in armature local space."""
+from __future__ import annotations
+
+import contextlib
+import math
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Euler, Matrix, Quaternion, Vector
+
+from ..core import ids
+from ..core.registry import OperationError, operation
+from ..core.schema import NAME, OBJ_REF, VEC3
+
+QUAT = {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4,
+        "description": "Quaternion (w, x, y, z)."}
+BONE_POSE = {
+    "type": "object", "additionalProperties": False, "required": ["bone"],
+    "properties": {
+        "bone": NAME,
+        "rotation_euler": {**VEC3, "description": "Local XYZ euler rotation in radians."},
+        "rotation_quaternion": QUAT,
+        "location": {**VEC3, "description": "Local pose translation in metres (bone space)."},
+    },
+}
+LIMIT_CON = "MF_LimitRotation"
+IK_CON = "MF_IK"
+
+
+# --------------------------------------------------------------------------- helpers
+def _window():
+    wm = bpy.context.window_manager
+    return bpy.context.window or (wm.windows[0] if wm.windows else None)
+
+
+@contextlib.contextmanager
+def _armature_edit(arm):
+    """Enter armature edit mode (works in background); restores active object and mode."""
+    if bpy.context.mode != "OBJECT":
+        raise OperationError("this operation requires Object Mode", "wrong_mode")
+    vl = bpy.context.view_layer
+    if arm.name not in vl.objects:
+        raise OperationError(f"armature '{arm.name}' is not in the active view layer", "not_in_view_layer")
+    prev = vl.objects.active
+    vl.objects.active = arm
+    win = _window()
+    with contextlib.ExitStack() as stack:
+        if bpy.context.window is None and win is not None:
+            stack.enter_context(bpy.context.temp_override(window=win))
+        bpy.ops.object.mode_set(mode="EDIT")
+        try:
+            if arm.mode != "EDIT":
+                raise OperationError("could not enter armature edit mode", "mode_switch_failed")
+            yield arm.data.edit_bones
+        finally:
+            if arm.mode != "OBJECT":
+                bpy.ops.object.mode_set(mode="OBJECT")
+            vl.objects.active = prev
+
+
+def _pose_bone(arm, name):
+    pb = arm.pose.bones.get(name)
+    if pb is None:
+        raise OperationError(f"bone '{name}' not found in armature '{arm.name}'", "not_found",
+                             {"bones": [b.name for b in arm.pose.bones][:64]})
+    return pb
+
+
+def _find_armature(ctx, obj, ref=None):
+    if ref:
+        return ctx.resolve(ref, expect_type="ARMATURE")
+    for m in obj.modifiers:
+        if m.type == "ARMATURE" and m.object is not None:
+            return m.object
+    par = obj.parent
+    while par is not None:
+        if par.type == "ARMATURE":
+            return par
+        par = par.parent
+    return None
+
+
+def _set_rotation(pb, spec):
+    if "rotation_euler" in spec and "rotation_quaternion" in spec:
+        raise OperationError(f"bone '{pb.name}': give rotation_euler or rotation_quaternion, not both",
+                             "invalid_params")
+    if "rotation_euler" in spec:
+        e = spec["rotation_euler"]
+        if pb.rotation_mode == "XYZ":
+            pb.rotation_euler = e
+            return
+        q = Euler(e, "XYZ").to_quaternion()
+    elif "rotation_quaternion" in spec:
+        q = Quaternion(spec["rotation_quaternion"])
+        if q.magnitude < 1e-9:
+            raise OperationError(f"bone '{pb.name}': zero quaternion", "invalid_params")
+        q.normalize()
+    else:
+        return
+    if pb.rotation_mode == "QUATERNION":
+        pb.rotation_quaternion = q
+    elif pb.rotation_mode == "AXIS_ANGLE":
+        axis, ang = q.to_axis_angle()
+        pb.rotation_axis_angle = (ang, axis.x, axis.y, axis.z)
+    else:
+        pb.rotation_euler = q.to_euler(pb.rotation_mode)
+
+
+def _reset_pose(arm):
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+
+
+def _apply_pose(arm, specs, reset=False):
+    if reset:
+        _reset_pose(arm)
+    for s in specs:
+        pb = _pose_bone(arm, s["bone"])
+        _set_rotation(pb, s)
+        if "location" in s:
+            if pb.bone.use_connect and pb.bone.parent is not None and any(abs(v) > 0 for v in s["location"]):
+                raise OperationError(f"bone '{pb.name}' is connected to its parent; pose location has no "
+                                     "effect (create it with connected=false)", "invalid_params")
+            pb.location = s["location"]
+
+
+def _evaluated_bones(arm, names=None) -> list:
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    ae = arm.evaluated_get(dg)
+    mw = ae.matrix_world
+    out = []
+    for pb in ae.pose.bones:
+        if names is not None and pb.name not in names:
+            continue
+        loc = ae.convert_space(pose_bone=pb, matrix=pb.matrix, from_space="POSE", to_space="LOCAL")
+        out.append({"bone": pb.name,
+                    "head_world": [round(v, 6) for v in mw @ pb.head],
+                    "tail_world": [round(v, 6) for v in mw @ pb.tail],
+                    "effective_rotation_euler": [round(v, 6) for v in loc.to_euler("XYZ")],
+                    "effective_location": [round(v, 6) for v in loc.to_translation()]})
+    return out
+
+
+def _bone_parent_matrix(arm, pb) -> Matrix:
+    return arm.matrix_world @ pb.matrix @ Matrix.Translation((0.0, pb.bone.length, 0.0))
+
+
+def _parent_keep_world(obj, arm, bone=None):
+    bpy.context.view_layer.update()
+    mw = obj.matrix_world.copy()
+    obj.parent = arm
+    if bone:
+        obj.parent_type = "BONE"
+        obj.parent_bone = bone
+        pm = _bone_parent_matrix(arm, arm.pose.bones[bone])
+    else:
+        obj.parent_type = "OBJECT"
+        pm = arm.matrix_world.copy()
+    obj.matrix_parent_inverse = pm.inverted() @ mw @ obj.matrix_basis.inverted()
+
+
+def _ensure_armature_modifier(obj, arm):
+    for m in obj.modifiers:
+        if m.type == "ARMATURE" and m.object == arm:
+            return m
+    m = obj.modifiers.new("Armature", "ARMATURE")
+    m.object = arm
+    return m
+
+
+def _deform_names(arm):
+    return {b.name for b in arm.data.bones if b.use_deform} if arm is not None else None
+
+
+# --------------------------------------------------------------------------- armature
+@operation(
+    name="rig.armature_create", category="rigging",
+    summary="Create an armature object from a list of bones (head/tail/parent/roll/connected/deform).",
+    params={
+        "name": {**NAME, "default": "Armature"},
+        "bones": {"type": "array", "minItems": 1, "maxItems": 512, "items": {
+            "type": "object", "additionalProperties": False, "required": ["name", "head", "tail"],
+            "properties": {
+                "name": NAME, "head": VEC3, "tail": VEC3,
+                "parent": {**NAME, "description": "Name of another bone in this list."},
+                "roll": {"type": "number", "default": 0.0, "description": "Roll in radians."},
+                "connected": {"type": "boolean", "default": False,
+                              "description": "Snap head to the parent's tail (use_connect)."},
+                "deform": {"type": "boolean", "default": True},
+            }}},
+        "location": {**VEC3, "default": [0, 0, 0], "description": "World location of the armature object."},
+        "rotation_mode": {"type": "string", "enum": ["XYZ", "QUATERNION"], "default": "XYZ",
+                          "description": "Pose bone rotation mode (XYZ euler suits mechanical joints and limits)."},
+    },
+    required=["bones"], side_effects="creates an armature object in the MESHFORGE collection",
+    limitations="Bone head/tail are armature-local. Bones shorter than 1e-5 m are rejected. Creates a new "
+                "armature only (no editing of existing armatures).",
+    examples=[{"name": "ArmRig", "bones": [
+        {"name": "base", "head": [0, 0, 0], "tail": [0, 0, 0.5]},
+        {"name": "upper", "head": [0, 0, 0.5], "tail": [0, 0, 1.2], "parent": "base", "connected": True}]}])
+def armature_create(ctx, p):
+    specs = p["bones"]
+    names = [b["name"] for b in specs]
+    if len(set(names)) != len(names):
+        dup = sorted({n for n in names if names.count(n) > 1})
+        raise OperationError(f"duplicate bone names: {dup}", "invalid_params")
+    by = {b["name"]: b for b in specs}
+    for b in specs:
+        par = b.get("parent")
+        if par is not None and par not in by:
+            raise OperationError(f"bone '{b['name']}': parent '{par}' is not in the bone list", "invalid_params")
+        if (Vector(b["tail"]) - Vector(b["head"])).length < 1e-5:
+            raise OperationError(f"bone '{b['name']}' has zero length", "invalid_params")
+    for b in specs:  # cycle detection
+        seen = {b["name"]}
+        cur = b.get("parent")
+        while cur is not None:
+            if cur in seen:
+                raise OperationError(f"bone parent cycle involving '{cur}'", "parent_cycle")
+            seen.add(cur)
+            cur = by[cur].get("parent")
+    data = bpy.data.armatures.new(p["name"])
+    arm = ctx.new_object(p["name"], data)
+    arm.location = p["location"]
+    with _armature_edit(arm) as ebs:
+        created = {}
+        for b in specs:
+            eb = ebs.new(b["name"])
+            eb.head, eb.tail, eb.roll = b["head"], b["tail"], b["roll"]
+            eb.use_deform = b["deform"]
+            created[b["name"]] = eb
+        for b in specs:
+            if b.get("parent"):
+                eb = created[b["name"]]
+                eb.parent = created[b["parent"]]
+                eb.use_connect = b["connected"]
+    if len(data.bones) != len(specs):
+        raise OperationError("armature creation produced an unexpected bone count", "armature_failed")
+    for pb in arm.pose.bones:
+        pb.rotation_mode = p["rotation_mode"]
+    ids.bump(arm)
+    return {"objects": [ctx.describe(arm)],
+            "bones": [{"name": b.name, "parent": b.parent.name if b.parent else None,
+                       "length": round(b.length, 6), "connected": b.use_connect, "deform": b.use_deform,
+                       "head": [round(v, 6) for v in b.head_local], "tail": [round(v, 6) for v in b.tail_local]}
+                      for b in data.bones]}
+
+
+# --------------------------------------------------------------------------- binding
+@operation(
+    name="rig.bind_rigid", category="rigging",
+    summary="Rigid (mechanical) binding: parent each part to a bone, or give each part 100% weight to one bone.",
+    params={
+        "armature": OBJ_REF,
+        "parts": {"type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": False, "required": ["object", "bone"],
+            "properties": {"object": OBJ_REF, "bone": NAME}}},
+        "mode": {"type": "string", "enum": ["bone_parent", "vertex_groups"], "default": "bone_parent",
+                 "description": "bone_parent: object parented to the bone (no skinning). vertex_groups: "
+                                "armature modifier + one group with weight 1.0 per part."},
+        "join_as": {**NAME, "description": "vertex_groups mode only: build one joined skinned mesh with this "
+                                           "name from the parts (parts themselves are left untouched)."},
+    },
+    required=["armature", "parts"], side_effects="re-parents parts / adds vertex groups and armature modifiers",
+    limitations="World transforms of parts are preserved. join_as uses base meshes (modifiers are not applied) "
+                "and does not fix normals of negatively scaled parts.",
+    examples=[{"armature": "ArmRig", "parts": [{"object": "Base", "bone": "base"}]}])
+def bind_rigid(ctx, p):
+    arm = ctx.resolve(p["armature"], expect_type="ARMATURE", managed=True)
+    pairs = []
+    for part in p["parts"]:
+        o = ctx.resolve(part["object"], expect_type="MESH", managed=True)
+        _pose_bone(arm, part["bone"])
+        pairs.append((o, part["bone"]))
+    if len({o.name for o, _ in pairs}) != len(pairs):
+        raise OperationError("an object is listed more than once in 'parts'", "invalid_params")
+    if p.get("join_as") and p["mode"] != "vertex_groups":
+        raise OperationError("join_as requires mode='vertex_groups'", "invalid_params")
+    out = []
+    if p["mode"] == "bone_parent":
+        for o, bone in pairs:
+            _parent_keep_world(o, arm, bone)
+            ids.bump(o)
+            out.append(o)
+    elif p.get("join_as"):
+        bpy.context.view_layer.update()
+        bm = bmesh.new()
+        dl = bm.verts.layers.deform.verify()
+        me = bpy.data.meshes.new(p["join_as"])
+        groups, mats = [], []
+        for o, bone in pairs:
+            if bone not in groups:
+                groups.append(bone)
+            gi = groups.index(bone)
+            nv, nf = len(bm.verts), len(bm.faces)
+            bm.from_mesh(o.data)
+            bm.verts.ensure_lookup_table()
+            bm.faces.ensure_lookup_table()
+            mw = o.matrix_world
+            for v in bm.verts[nv:]:
+                v.co = mw @ v.co
+                v[dl].clear()
+                v[dl][gi] = 1.0
+            src = list(o.data.materials)
+            for f in bm.faces[nf:]:
+                m = src[f.material_index] if f.material_index < len(src) else None
+                if m not in mats:
+                    mats.append(m)
+                f.material_index = mats.index(m)
+        bm.normal_update()
+        bm.to_mesh(me)
+        bm.free()
+        for m in mats:
+            me.materials.append(m)
+        j = ctx.new_object(p["join_as"], me)
+        for g in groups:
+            j.vertex_groups.new(name=g)
+        _ensure_armature_modifier(j, arm)
+        _parent_keep_world(j, arm)
+        out.append(j)
+    else:
+        deform = _deform_names(arm)
+        for o, bone in pairs:
+            for vg in [g for g in o.vertex_groups if g.name in deform]:
+                o.vertex_groups.remove(vg)
+            vg = o.vertex_groups.new(name=bone)
+            vg.add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+            _ensure_armature_modifier(o, arm)
+            _parent_keep_world(o, arm)
+            ids.bump(o)
+            out.append(o)
+    ids.bump(arm)
+    return {"objects": [ctx.describe(o) for o in out], "mode": p["mode"],
+            "bindings": [{"object": o.name, "bone": b} for o, b in pairs]}
+
+
+@operation(
+    name="rig.bind_auto", category="rigging",
+    summary="Bind a mesh to an armature with automatic (bone heat) or envelope weights, then normalize.",
+    params={"object": OBJ_REF, "armature": OBJ_REF,
+            "method": {"type": "string", "enum": ["auto", "envelope"], "default": "auto"},
+            "max_influences": {"type": "integer", "minimum": 0, "maximum": 16, "default": 4,
+                               "description": "Limit of bone influences per vertex after binding (0 = no limit)."}},
+    required=["object", "armature"], side_effects="adds vertex groups, armature modifier, parents mesh to armature",
+    limitations="Uses Blender's bone-heat solver (bpy.ops.object.parent_set); it fails on meshes with "
+                "disconnected/non-manifold parts or bones outside the mesh — then the operation fails with "
+                "code 'auto_weights_failed' and nothing is changed. Existing deform groups are replaced.",
+    examples=[{"object": "Tube", "armature": "TubeRig"}])
+def bind_auto(ctx, p):
+    obj = ctx.resolve(p["object"], expect_type="MESH", managed=True)
+    arm = ctx.resolve(p["armature"], expect_type="ARMATURE", managed=True)
+    if bpy.context.mode != "OBJECT":
+        raise OperationError("this operation requires Object Mode", "wrong_mode")
+    vl = bpy.context.view_layer
+    for o in (obj, arm):
+        if o.name not in vl.objects:
+            raise OperationError(f"'{o.name}' is not in the active view layer", "not_in_view_layer")
+    deform = _deform_names(arm)
+    if not deform:
+        raise OperationError("armature has no deform bones", "no_deform_bones")
+    for vg in [g for g in obj.vertex_groups if g.name in deform]:
+        obj.vertex_groups.remove(vg)
+    for m in [m for m in obj.modifiers if m.type == "ARMATURE" and m.object == arm]:
+        obj.modifiers.remove(m)
+    win = _window()
+    kw = dict(active_object=arm, object=arm, selected_objects=[obj, arm],
+              selected_editable_objects=[obj, arm])
+    if win is not None:
+        kw["window"] = win
+    ptype = "ARMATURE_AUTO" if p["method"] == "auto" else "ARMATURE_ENVELOPE"
+    try:
+        with bpy.context.temp_override(**kw):
+            res = bpy.ops.object.parent_set(type=ptype, keep_transform=True)
+    except RuntimeError as e:
+        raise OperationError(f"automatic weights unavailable: {e}", "auto_weights_failed")
+    if "FINISHED" not in res:
+        raise OperationError(f"automatic weights returned {res}", "auto_weights_failed")
+    names = {g.index: g.name for g in obj.vertex_groups}
+    weighted = sum(1 for v in obj.data.vertices
+                   if any(names.get(g.group) in deform and g.weight > 0 for g in v.groups))
+    if weighted == 0:
+        raise OperationError("bone heat weighting failed: no vertex received a weight "
+                             "(check that bones are inside a connected, manifold mesh)", "auto_weights_failed")
+    stats = _normalize(obj, deform, p["max_influences"])
+    ids.bump(obj)
+    ids.bump(arm)
+    rep = _weights_report(obj, deform, 4 if p["max_influences"] == 0 else p["max_influences"], 1e-4)
+    return {"objects": [ctx.describe(obj)], "method": p["method"], "normalize": stats, "weights": rep}
+
+
+# --------------------------------------------------------------------------- IK / limits / pose
+@operation(
+    name="rig.ik", category="rigging",
+    summary="Add an IK constraint to a bone with a target (and optional pole) empty or existing object.",
+    params={"armature": OBJ_REF, "bone": NAME,
+            "chain_length": {"type": "integer", "minimum": 0, "maximum": 255, "default": 2,
+                             "description": "Number of bones in the chain (0 = up to the root)."},
+            "target": {**VEC3, "description": "World position; an empty is created there."},
+            "target_object": {**OBJ_REF, "description": "Use this existing object as target instead."},
+            "pole": {**VEC3, "description": "World position of a pole empty to create."},
+            "pole_angle": {"type": "number", "default": 0.0},
+            "iterations": {"type": "integer", "minimum": 1, "maximum": 5000, "default": 500},
+            "use_tail": {"type": "boolean", "default": True, "description": "Effector is the bone tail."}},
+    required=["armature", "bone"], side_effects="adds an IK constraint; may create target/pole empties",
+    limitations="Standard (iTaSC-free) Blender IK solver; reachability is not guaranteed — check "
+                "'distance_to_target' in the result. Replaces a previous MESH FORGE IK constraint on the bone.",
+    examples=[{"armature": "ArmRig", "bone": "fore", "chain_length": 2, "target": [0.8, 0, 1.0]}])
+def rig_ik(ctx, p):
+    arm = ctx.resolve(p["armature"], expect_type="ARMATURE", managed=True)
+    pb = _pose_bone(arm, p["bone"])
+    if ("target" in p) == ("target_object" in p):
+        raise OperationError("give exactly one of 'target' (position) or 'target_object'", "invalid_params")
+    created = []
+    if "target" in p:
+        tgt = ctx.new_object(f"{arm.name}_{pb.name}_IK", None)
+        tgt.empty_display_size = 0.1
+        tgt.location = p["target"]
+        created.append(tgt)
+    else:
+        tgt = ctx.resolve(p["target_object"])
+    old = pb.constraints.get(IK_CON)
+    if old is not None:
+        pb.constraints.remove(old)
+    con = pb.constraints.new("IK")
+    con.name = IK_CON
+    con.target = tgt
+    con.chain_count = p["chain_length"]
+    con.iterations = p["iterations"]
+    con.use_tail = p["use_tail"]
+    if "pole" in p:
+        pole = ctx.new_object(f"{arm.name}_{pb.name}_pole", None)
+        pole.empty_display_size = 0.1
+        pole.location = p["pole"]
+        con.pole_target = pole
+        con.pole_angle = p["pole_angle"]
+        created.append(pole)
+    ids.bump(arm)
+    info = _evaluated_bones(arm, {pb.name})[0]
+    eff = Vector(info["tail_world"] if p["use_tail"] else info["head_world"])
+    dist = (eff - tgt.matrix_world.translation).length
+    return {"objects": [ctx.describe(arm)] + [ctx.describe(o) for o in created],
+            "constraint": con.name, "target": tgt.name, "effector_world": [round(v, 6) for v in eff],
+            "distance_to_target": round(dist, 6)}
+
+
+@operation(
+    name="rig.limits", category="rigging",
+    summary="Set per-bone rotation limits (LIMIT_ROTATION constraint in local space + matching IK limits).",
+    params={"armature": OBJ_REF,
+            "limits": {"type": "array", "minItems": 1, "items": {
+                "type": "object", "additionalProperties": False, "required": ["bone", "min", "max"],
+                "properties": {"bone": NAME,
+                               "min": {**VEC3, "description": "Minimum local XYZ euler angles (radians)."},
+                               "max": {**VEC3, "description": "Maximum local XYZ euler angles (radians)."}}}}},
+    required=["armature", "limits"], side_effects="adds/replaces constraints; sets pose bone IK limits",
+    limitations="Limits are XYZ euler; bones in quaternion/axis-angle mode are switched to XYZ euler. "
+                "IK limits are clamped to Blender's range (min in [-pi,0], max in [0,pi]); an axis with "
+                "min=max=0 is locked for IK.",
+    examples=[{"armature": "ArmRig", "limits": [{"bone": "upper", "min": [-1.57, 0, 0], "max": [1.57, 0, 0]}]}])
+def rig_limits(ctx, p):
+    arm = ctx.resolve(p["armature"], expect_type="ARMATURE", managed=True)
+    todo = []
+    for lim in p["limits"]:
+        pb = _pose_bone(arm, lim["bone"])
+        if any(a > b for a, b in zip(lim["min"], lim["max"])):
+            raise OperationError(f"bone '{pb.name}': min must be <= max on every axis", "invalid_params")
+        todo.append((pb, lim))
+    out = []
+    for pb, lim in todo:
+        if pb.rotation_mode != "XYZ":
+            ctx.warn(f"bone '{pb.name}': rotation mode {pb.rotation_mode} switched to XYZ for limits")
+            pb.rotation_mode = "XYZ"
+        old = pb.constraints.get(LIMIT_CON)
+        if old is not None:
+            pb.constraints.remove(old)
+        con = pb.constraints.new("LIMIT_ROTATION")
+        con.name = LIMIT_CON
+        con.owner_space = "LOCAL"
+        if hasattr(con, "euler_order"):
+            con.euler_order = "XYZ"
+        for i, ax in enumerate("xyz"):
+            lo, hi = float(lim["min"][i]), float(lim["max"][i])
+            setattr(con, f"use_limit_{ax}", True)
+            setattr(con, f"min_{ax}", lo)
+            setattr(con, f"max_{ax}", hi)
+            setattr(pb, f"use_ik_limit_{ax}", True)
+            setattr(pb, f"ik_min_{ax}", max(-math.pi, min(0.0, lo)))
+            setattr(pb, f"ik_max_{ax}", min(math.pi, max(0.0, hi)))
+            setattr(pb, f"lock_ik_{ax}", lo == 0.0 and hi == 0.0)
+        out.append({"bone": pb.name, "min": list(lim["min"]), "max": list(lim["max"]),
+                    "constraint": con.name})
+    ids.bump(arm)
+    return {"objects": [ctx.describe(arm)], "limits": out}
+
+
+@operation(
+    name="rig.pose", category="rigging",
+    summary="Set pose bone rotations/locations; returns evaluated (constraint-clamped) bone transforms.",
+    params={"armature": OBJ_REF,
+            "bones": {"type": "array", "items": BONE_POSE, "default": []},
+            "reset": {"type": "boolean", "default": False,
+                      "description": "Reset every pose bone to rest before applying."}},
+    required=["armature"], side_effects="changes the armature pose",
+    limitations="rotation_euler is XYZ order; for bones in another rotation mode it is converted. Returned "
+                "effective values come from the evaluated pose (after constraints such as limits and IK).",
+    examples=[{"armature": "ArmRig", "bones": [{"bone": "upper", "rotation_euler": [0.6, 0, 0]}]}])
+def rig_pose(ctx, p):
+    arm = ctx.resolve(p["armature"], expect_type="ARMATURE", managed=True)
+    _apply_pose(arm, p["bones"], p["reset"])
+    ids.bump(arm)
+    return {"objects": [ctx.describe(arm)], "bones": _evaluated_bones(arm)}
+
+
+# --------------------------------------------------------------------------- weights
+def _vertex_weights(obj, deform):
+    """Yield (vertex, [(group_index, weight)]) for deform groups with weight > 0."""
+    names = {g.index: g.name for g in obj.vertex_groups}
+    for v in obj.data.vertices:
+        ws = [(g.group, g.weight) for g in v.groups
+              if g.weight > 0.0 and (deform is None or names.get(g.group) in deform)]
+        yield v, ws
+
+
+def _weights_report(obj, deform, max_influences, tolerance) -> dict:
+    max_err, unweighted, over, err_count = 0.0, 0, 0, 0
+    for v, ws in _vertex_weights(obj, deform):
+        if not ws:
+            unweighted += 1
+            continue
+        e = abs(sum(w for _, w in ws) - 1.0)
+        max_err = max(max_err, e)
+        if e > tolerance:
+            err_count += 1
+        if len(ws) > max_influences:
+            over += 1
+    gnames = [g.name for g in obj.vertex_groups]
+    without_bones = sorted(n for n in gnames if deform is not None and n not in deform)
+    without_groups = sorted(n for n in (deform or ()) if n not in gnames)
+    ok = max_err <= tolerance and unweighted == 0 and over == 0
+    return {"vertices": len(obj.data.vertices), "max_normalization_error": max_err,
+            "vertices_not_normalized": err_count, "unweighted_vertices": unweighted,
+            "vertices_over_influence_limit": over, "max_influences": max_influences,
+            "tolerance": tolerance, "groups_without_bones": without_bones,
+            "deform_bones_without_groups": without_groups, "status": "PASS" if ok else "FAIL"}
+
+
+def _normalize(obj, deform, max_influences) -> dict:
+    vgs = {g.index: g for g in obj.vertex_groups}
+    changed = removed = 0
+    for vi, ws in [(v.index, ws) for v, ws in _vertex_weights(obj, deform)]:
+        if not ws:
+            continue
+        ws.sort(key=lambda t: -t[1])
+        cut = bool(max_influences) and len(ws) > max_influences
+        if cut:
+            for gi, _ in ws[max_influences:]:
+                vgs[gi].remove([vi])
+                removed += 1
+            ws = ws[:max_influences]
+        total = sum(w for _, w in ws)
+        if cut or abs(total - 1.0) > 1e-7:
+            for gi, w in ws:
+                vgs[gi].add([vi], w / total, "REPLACE")
+            changed += 1
+    return {"vertices_changed": changed, "influences_removed": removed}
+
+
+@operation(
+    name="rig.weights_check", category="rigging", mutates=False,
+    summary="Check skin weights: normalization error, unweighted vertices, >N influences, groups without bones.",
+    params={"object": OBJ_REF,
+            "armature": {**OBJ_REF, "description": "Default: armature of the object's Armature modifier."},
+            "max_influences": {"type": "integer", "minimum": 1, "maximum": 16, "default": 4},
+            "tolerance": {"type": "number", "exclusiveMinimum": 0, "default": 1e-4}},
+    required=["object"], side_effects="none",
+    limitations="Only vertex groups named like deform bones count as skin weights (all groups if the mesh "
+                "has no armature). Pure Python loop: slow above ~500k vertices.",
+    examples=[{"object": "Tube"}])
+def weights_check(ctx, p):
+    obj = ctx.resolve(p["object"], expect_type="MESH")
+    arm = _find_armature(ctx, obj, p.get("armature"))
+    rep = _weights_report(obj, _deform_names(arm), p["max_influences"], p["tolerance"])
+    rep["armature"] = arm.name if arm else None
+    return {"object": obj.name, "weights": rep, "status": rep["status"]}
+
+
+@operation(
+    name="rig.normalize_weights", category="rigging",
+    summary="Normalize deform weights to sum 1 per vertex and limit the number of influences.",
+    params={"object": OBJ_REF, "armature": OBJ_REF,
+            "max_influences": {"type": "integer", "minimum": 0, "maximum": 16, "default": 4,
+                               "description": "Keep only the N largest influences (0 = keep all)."}},
+    required=["object"], side_effects="modifies vertex group weights",
+    limitations="Unweighted vertices stay unweighted (reported). Vertex-group lock flags are ignored.",
+    examples=[{"object": "Tube", "max_influences": 4}])
+def normalize_weights(ctx, p):
+    obj = ctx.resolve(p["object"], expect_type="MESH", managed=True)
+    arm = _find_armature(ctx, obj, p.get("armature"))
+    deform = _deform_names(arm)
+    stats = _normalize(obj, deform, p["max_influences"])
+    ids.bump(obj)
+    rep = _weights_report(obj, deform, p["max_influences"] or 16, 1e-4)
+    return {"objects": [ctx.describe(obj)], "normalize": stats, "weights": rep}
+
+
+# --------------------------------------------------------------------------- deformation test
+def _measure(obj):
+    """World-space vertex positions, edges and signed volume of the evaluated (deformed) mesh."""
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = obj.evaluated_get(dg)
+    me = ev.to_mesh()
+    try:
+        nv, ne = len(me.vertices), len(me.edges)
+        co = np.empty(nv * 3, dtype=np.float64)
+        me.vertices.foreach_get("co", co)
+        m = np.array(ev.matrix_world, dtype=np.float64)
+        co = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+        ed = np.empty(ne * 2, dtype=np.int32)
+        me.edges.foreach_get("vertices", ed)
+        ed = ed.reshape(-1, 2)
+        me.calc_loop_triangles()
+        nt = len(me.loop_triangles)
+        tri = np.empty(nt * 3, dtype=np.int32)
+        me.loop_triangles.foreach_get("vertices", tri)
+        tri = tri.reshape(-1, 3)
+        vol = 0.0
+        if nt:
+            a, b, c = co[tri[:, 0]], co[tri[:, 1]], co[tri[:, 2]]
+            vol = float(np.einsum("ij,ij->i", a, np.cross(b, c)).sum() / 6.0)
+        closed = False
+        if ne and len(me.loops):
+            le = np.empty(len(me.loops), dtype=np.int32)
+            me.loops.foreach_get("edge_index", le)
+            closed = bool((np.bincount(le, minlength=ne) == 2).all())
+        return co, ed, vol, closed
+    finally:
+        ev.to_mesh_clear()
+
+
+@operation(
+    name="rig.deformation_test", category="rigging", mutates=False,
+    summary="Apply test poses and measure edge stretch and volume change of the deformed mesh vs rest.",
+    params={"object": OBJ_REF,
+            "armature": {**OBJ_REF, "description": "Default: armature bound to the object."},
+            "poses": {"type": "array", "minItems": 1, "maxItems": 64, "items": {
+                "type": "object", "additionalProperties": False, "required": ["bones"],
+                "properties": {"name": NAME, "bones": {"type": "array", "items": BONE_POSE, "minItems": 1}}}},
+            "max_stretch": {"type": "number", "exclusiveMinimum": 0, "default": 0.5,
+                            "description": "Allowed max relative edge length change (|L/L0 - 1|)."},
+            "collapse_ratio": {"type": "number", "exclusiveMinimum": 0, "default": 0.1,
+                               "description": "Edges shorter than this fraction of rest length count as collapsed."},
+            "tear_ratio": {"type": "number", "exclusiveMinimum": 1, "default": 3.0,
+                           "description": "Edges longer than this multiple of rest length count as torn."},
+            "max_volume_change": {"type": "number", "exclusiveMinimum": 0, "default": 0.2,
+                                  "description": "Allowed relative volume change (closed meshes only)."}},
+    required=["object", "poses"], side_effects="none (pose is changed temporarily and restored)",
+    limitations="Numeric test only (no render). Rest state = all pose bones at identity (constraints stay "
+                "active). Volume is evaluated only for closed manifold meshes. Skinning cannot literally "
+                "tear a mesh; 'tearing' flags edges stretched beyond tear_ratio. Self-intersection is not tested.",
+    examples=[{"object": "Tube", "poses": [{"name": "bend", "bones": [{"bone": "b2", "rotation_euler": [1.2, 0, 0]}]}]}])
+def deformation_test(ctx, p):
+    obj = ctx.resolve(p["object"], expect_type="MESH")
+    arm = _find_armature(ctx, obj, p.get("armature"))
+    if arm is None:
+        raise OperationError(f"'{obj.name}' is not bound to an armature", "no_armature")
+    for pose in p["poses"]:
+        for s in pose["bones"]:
+            _pose_bone(arm, s["bone"])
+    saved = [(pb, pb.matrix_basis.copy()) for pb in arm.pose.bones]
+    saved_pp = arm.data.pose_position
+    results = []
+    try:
+        arm.data.pose_position = "POSE"
+        _reset_pose(arm)
+        co0, ed, vol0, closed = _measure(obj)
+        if len(ed) == 0:
+            raise OperationError("mesh has no edges", "empty_mesh")
+        l0 = np.linalg.norm(co0[ed[:, 0]] - co0[ed[:, 1]], axis=1)
+        valid = l0 > 1e-9
+        for i, pose in enumerate(p["poses"]):
+            ctx.check_cancel()
+            _apply_pose(arm, pose["bones"], reset=True)
+            co, _, vol, _ = _measure(obj)
+            ratio = np.linalg.norm(co[ed[:, 0]] - co[ed[:, 1]], axis=1)[valid] / l0[valid]
+            stretch = np.abs(ratio - 1.0)
+            collapsed = int((ratio < p["collapse_ratio"]).sum())
+            torn = int((ratio > p["tear_ratio"]).sum())
+            vchange = (vol - vol0) / vol0 if (closed and abs(vol0) > 1e-12) else None
+            flags = []
+            if collapsed:
+                flags.append("collapse")
+            if torn:
+                flags.append("tearing")
+            if float(stretch.max()) > p["max_stretch"]:
+                flags.append("stretch")
+            if vchange is not None and abs(vchange) > p["max_volume_change"]:
+                flags.append("volume")
+            results.append({
+                "pose": pose.get("name", f"pose_{i}"),
+                "edge_stretch_max": float(stretch.max()), "edge_stretch_mean": float(stretch.mean()),
+                "edge_ratio_min": float(ratio.min()), "edge_ratio_max": float(ratio.max()),
+                "collapsed_edges": collapsed, "torn_edges": torn,
+                "volume": vol if closed else None, "volume_change": vchange,
+                "max_displacement": float(np.linalg.norm(co - co0, axis=1).max()),
+                "flags": flags, "status": "FAIL" if flags else "PASS"})
+    finally:
+        for pb, mb in saved:
+            pb.matrix_basis = mb
+        arm.data.pose_position = saved_pp
+        bpy.context.view_layer.update()
+    if not closed:
+        ctx.warn("mesh is not a closed manifold: volume change not evaluated")
+    return {"object": obj.name, "armature": arm.name, "edges": int(len(ed)),
+            "rest_volume": vol0 if closed else None, "closed": closed, "poses": results,
+            "status": "PASS" if all(r["status"] == "PASS" for r in results) else "FAIL"}
