@@ -190,19 +190,21 @@ def test_assign_selectors_and_protection():
     assert [m.name for m in o.data.materials] == ["A"] and r["objects"][0]["revision"] > rev
     r = run("material.assign", object="Box", material="B", selector={"mode": "normal", "normal": [0, 0, 1], "angle": 0.2})
     assert r["metrics"]["faces_assigned"] == 1 and r["metrics"]["slot"] == 1
-    top = [p for p in o.data.polygons if p.normal.z > 0.9][0]
-    assert top.material_index == 1 and sum(p.material_index == 1 for p in o.data.polygons) == 1
+    top_i = [p.index for p in o.data.polygons if p.normal.z > 0.9][0]
+    mi = lambda: bpy.data.objects["Box"].data.polygons[top_i].material_index  # never hold RNA refs across ops
+    assert mi() == 1 and sum(p.material_index == 1 for p in o.data.polygons) == 1
     r = run("material.assign", object="Box", material="C", selector={"mode": "bbox", "min": [0.9, -2, -2], "max": [1.1, 2, 2]})
     assert r["metrics"]["faces_assigned"] == 1
     assert [p.material_index for p in o.data.polygons if p.normal.x > 0.9] == [2]
     r = run("material.assign", object="Box", material="C", selector={"mode": "material_index", "material_index": 1})
-    assert r["metrics"]["faces_assigned"] == 1 and top.material_index == 2
+    assert r["metrics"]["faces_assigned"] == 1 and mi() == 2
     # world-space normal selector follows the object rotation
     o.rotation_euler = (0, 1.5707963, 0)            # local +Z now points to world +X
     bpy.context.view_layer.update()
     r = run("material.assign", object="Box", material="A",
             selector={"mode": "normal", "normal": [1, 0, 0], "angle": 0.2, "space": "world"})
-    assert r["metrics"]["faces_assigned"] == 1 and top.material_index == 0
+    assert r["metrics"]["faces_assigned"] == 1, r
+    assert mi() == 0
     idx = [p.material_index for p in o.data.polygons]
     f = run_fail("material.assign", object="Box", material="B", selector={"mode": "bbox", "min": [5, 5, 5], "max": [6, 6, 6]})
     assert f["error"]["code"] == "empty_selection"
