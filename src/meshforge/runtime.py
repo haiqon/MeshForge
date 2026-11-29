@@ -45,6 +45,11 @@ def start_server(port: int | None = None) -> dict:
         SERVER = server.MCPServer(tools.Provider(), config.load_or_create_token(), tools.INSTRUCTIONS)
         SERVER.start(port)
         LAST_ERROR = ""
+        try:  # used by scripts/test_connection.ps1 and `claude --mcp-config`; lives next to the token
+            from .core import paths
+            config.write_client_config(SERVER.port, config.load_or_create_token(), str(paths.home() / "mcp_config.json"))
+        except OSError:
+            pass
         return {"ok": True, "endpoint": SERVER.endpoint}
     except OSError as e:
         LAST_ERROR = str(e)

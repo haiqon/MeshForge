@@ -8,11 +8,8 @@ from . import runtime
 
 
 def register():
-    from .core import paths
-    try:
-        paths.set_home(bpy.utils.extension_path_user(__package__, create=True))
-    except Exception:
-        pass  # legacy add-on install: falls back to %LOCALAPPDATA%/MeshForge
+    # User data (checkpoints, outputs, library, token) lives in %LOCALAPPDATA%\MeshForge (or MESHFORGE_HOME),
+    # NOT in bpy.utils.extension_path_user(): Blender deletes that folder when the extension is removed.
     runtime.load_operations()
     from .ui import panel
     panel.register()

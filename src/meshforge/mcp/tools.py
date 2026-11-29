@@ -40,6 +40,8 @@ OP_TOOLS = {
     "meshforge_create_asset": ("asset.create", "Create an asset workspace (brief.json, output dir) for the production workflow."),
 }
 
+EDIT_PREFIXES = {"geometry", "surface", "hard", "topology", "uv", "cad", "organic"}
+
 INSTRUCTIONS = (
     "MESH FORGE: Blender modeling via typed operations. Start with meshforge_status and "
     "meshforge_list_capabilities; use meshforge_describe_operation before unfamiliar operations. "
@@ -51,7 +53,6 @@ INSTRUCTIONS = (
 class Provider:
     def __init__(self, server_ref=None):
         self.server_ref = server_ref
-        self.main_thread_timeout = 10.0
 
     # ---------------------------------------------------------------- listing
     def _tool(self, name, description, props, required=()):
@@ -73,7 +74,7 @@ class Provider:
                         "dry_run": {"type": "boolean", "default": False},
                         "seed": {"type": "integer", "default": 0}, **COMMON}, ["operation"]),
             self._tool("meshforge_edit_geometry", "Execute a geometry.*/surface.*/hard.* editing operation (same contract as execute_operation).",
-                       {"operation": {"type": "string", "pattern": r"(geometry|surface|hard|topology|uv)\..+"},
+                       {"operation": {"type": "string", "pattern": r"(geometry|surface|hard|topology|uv|cad|organic)\..+"},
                         "params": {"type": "object"}, **COMMON}, ["operation"]),
             self._tool("meshforge_execute_recipe", "Execute a MeshDSL recipe atomically (validated first; whole recipe rolls back on failure).",
                        {"recipe": {"type": "object"}, "dry_run": {"type": "boolean", "default": False}, **COMMON}, ["recipe"]),
@@ -132,6 +133,10 @@ class Provider:
                                  lambda job: _recipe(args["recipe"], job, dry_run=bool(args.get("dry_run"))), args)
         if name in ("meshforge_execute_operation", "meshforge_edit_geometry"):
             opname = args.get("operation", "")
+            if name == "meshforge_edit_geometry" and not opname.split(".")[0] in EDIT_PREFIXES:
+                return ToolResult({"status": "invalid", "error": {"code": "invalid_params", "message":
+                                   f"meshforge_edit_geometry only runs {sorted(EDIT_PREFIXES)}.* operations; "
+                                   "use meshforge_execute_operation"}}, is_error=True)
             params = args.get("params") or {}
             return self._run_job("operation", opname, lambda job: _execute(opname, params, job,
                                                                           dry_run=bool(args.get("dry_run")),
@@ -212,7 +217,32 @@ def _collect_images(data, max_images: int = 8, max_bytes: int = 7_000_000):
 # ---------------------------------------------------------------- main-thread bodies
 def _execute(opname, params, job, dry_run=False, seed=0):
     from ..core import executor
+    if opname == "export.asset" and not dry_run:
+        blocked = _qa_blocked()
+        if blocked and not params.get("override_blocked_export"):
+            return {"status": "failed", "error": {"code": "export_blocked", "message":
+                    f"qa.json of the active asset has critical FAIL(s) {blocked}; fix them or ask the user and pass "
+                    "override_blocked_export=true (exception must be user-approved)"}}
+        params = {k: v for k, v in params.items() if k != "override_blocked_export"}
     return executor.execute(opname, params, job=job, dry_run=dry_run, seed=seed)
+
+
+def _qa_blocked():
+    """Critical failed checks from the active asset's qa.json (None if no qa.json / not blocked)."""
+    import json
+    import bpy
+    from ..core import ids, paths
+    name = bpy.context.scene.get(ids.ASSET_KEY)
+    if not name:
+        return None
+    q = paths.outputs() / name / "qa.json"
+    try:
+        data = json.loads(q.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not data.get("blocked_export"):
+        return None
+    return [c.get("name") for c in data.get("checks", []) if c.get("status") == "FAIL" and c.get("critical", True)] or True
 
 
 def _recipe(recipe, job, dry_run=False):

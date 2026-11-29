@@ -97,7 +97,8 @@ class MESHFORGE_OT_merge_mcp_json(bpy.types.Operator):
         if not prefs.project_dir:
             self.report({"ERROR"}, "Set the Claude project folder in preferences")
             return {"CANCELLED"}
-        r = config.merge_mcp_json(bpy.path.abspath(prefs.project_dir), prefs.port)
+        port = runtime.SERVER.port if runtime.SERVER else prefs.port
+        r = config.merge_mcp_json(bpy.path.abspath(prefs.project_dir), port)
         self.report({"INFO" if r["ok"] else "ERROR"}, json.dumps(r)[:200])
         return {"FINISHED" if r["ok"] else "CANCELLED"}
 
