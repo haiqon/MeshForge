@@ -18,6 +18,12 @@ Recipe::
 * ``repeat`` – bounded expansion over explicit ``values`` (<= 256 total expanded steps).
 * Strings starting with ``$$``/``@@`` are literal ``$``/``@``.
 Validation happens for every step before any mutation; execution is atomic.
+
+Result ``status``: ``ok`` (executed), ``valid`` (dry run / validate only: the recipe is well-formed and NOTHING
+was executed), ``invalid`` (rejected before any mutation), ``failed`` / ``cancelled`` (rolled back). Every result
+also carries the booleans ``valid`` and ``executed`` so that clients need not special-case the status string.
+Every error names its step three ways: ``step`` (``steps[N]`` or ``steps[N]#J`` for repeats), ``index`` (N),
+``id`` (step id, if the step has one) and ``op``; the same location is spelled out in ``message``.
 """
 from __future__ import annotations
 
@@ -95,6 +101,17 @@ def _has_ref(value) -> bool:
     return False
 
 
+def _where(label: str, op=None, sid=None) -> str:
+    """Human-readable step location: ``steps[19] (op geometry.bevel, id 'bev')``.
+    The op name is included only when it is a registered operation (never echo arbitrary client strings)."""
+    bits = []
+    if isinstance(op, str) and op in registry._REGISTRY:
+        bits.append(f"op {op}")
+    if sid:
+        bits.append(f"id '{sid}'")
+    return label + (f" ({', '.join(bits)})" if bits else "")
+
+
 def expand(recipe: dict) -> tuple[list[dict], list[dict]]:
     """Return (expanded_steps, errors). Each expanded step: {id, op, raw_params, label}."""
     errs = S.validate(recipe, RECIPE_SCHEMA)
@@ -110,10 +127,13 @@ def expand(recipe: dict) -> tuple[list[dict], list[dict]]:
             if "repeat" in st:
                 e[st["repeat"]["var"]] = v
             label = f"steps[{i}]" + (f"#{j}" if "repeat" in st else "")
+            sid = st.get("id")
+            if sid and "repeat" in st:
+                sid = f"{sid}_{j}"
             try:
                 registry.get(st["op"])
                 refs: list = []
-                params = _subst(st.get("params", {}), e, refs, ids, label + ".params")
+                params = _subst(st.get("params", {}), e, refs, ids, "params")
                 op = registry.get(st["op"])
                 if _has_ref(params):
                     sch = copy.deepcopy(op.schema)
@@ -124,16 +144,16 @@ def expand(recipe: dict) -> tuple[list[dict], list[dict]]:
                 else:
                     perr = S.validate(params, op.schema)
                 if perr:
-                    raise registry.OperationError(f"{label} ({st['op']}): " + "; ".join(perr), "invalid_params")
-                sid = st.get("id")
-                if sid and "repeat" in st:
-                    sid = f"{sid}_{j}"
+                    raise registry.OperationError("; ".join(perr), "invalid_params")
                 out.append({"id": sid, "op": st["op"], "params": params, "raw": st.get("params", {}), "env": e, "label": label})
             except registry.OperationError as ex:
-                errors.append({"step": label, "op": st.get("op"), "code": ex.code, "message": str(ex)})
+                errors.append({"step": label, "index": i, "id": sid, "op": st.get("op"), "code": ex.code,
+                               "message": f"{_where(label, st.get('op'), sid)}: {ex}"})
         if st.get("id"):
             if st["id"] in ids:
-                errors.append({"step": f"steps[{i}]", "code": "invalid_recipe", "message": f"duplicate id {st['id']}"})
+                errors.append({"step": f"steps[{i}]", "index": i, "id": st["id"], "op": st.get("op"),
+                               "code": "invalid_recipe",
+                               "message": f"{_where(f'steps[{i}]', st.get('op'), st['id'])}: duplicate id {st['id']}"})
             ids.add(st["id"])
             if "repeat" in st:
                 ids.update(f"{st['id']}_{j}" for j in range(len(values)))
@@ -193,21 +213,24 @@ def run(recipe: dict, job=None, dry_run: bool = False) -> dict:
     t0 = time.perf_counter()
     steps, errors = expand(recipe)
     if errors:
-        return {"status": "invalid", "errors": errors, "note": "nothing executed"}
+        return {"status": "invalid", "valid": False, "executed": False, "errors": errors, "note": "nothing executed"}
     if dry_run:
-        return {"status": "valid", "expanded_steps": len(steps),
-                "steps": [{"id": s["id"], "op": s["op"], "label": s["label"]} for s in steps]}
+        return {"status": "valid", "valid": True, "executed": False, "expanded_steps": len(steps),
+                "steps": [{"id": s["id"], "op": s["op"], "label": s["label"]} for s in steps],
+                "note": "recipe is valid; nothing executed (dry run)"}
     seed = int(recipe.get("seed", 0))
     snap = transactions.snapshot("recipe")
     ctx = OpContext(job=job, seed=seed)
     results: dict = {}
     log = []
+    params = None
     if job is not None:
         job.started = job.started or time.time()
     try:
         for n, s in enumerate(steps):
             ctx.check_cancel()
             ctx.progress(n / len(steps), s["label"])
+            params = None
             params = _resolve(s["raw"], s["env"], results, None)
             params = registry.validate_params(s["op"], params)
             ctx.seed = seed + n
@@ -219,19 +242,33 @@ def run(recipe: dict, job=None, dry_run: bool = False) -> dict:
                         "objects": [o.get("name") for o in r.get("objects", []) if isinstance(o, dict)]})
     except BaseException as e:  # noqa: BLE001
         err = executor._error_dict(e)
+        fs = steps[len(log)] if len(log) < len(steps) else None
+        if fs is not None:
+            # name the failing step in the error itself: label, id, op and the object it was working on
+            raw_obj = params.get("object") if isinstance(params, dict) else None
+            where = {"step": fs["label"], "index": len(log), "id": fs["id"], "op": fs["op"]}
+            if isinstance(raw_obj, str):
+                where["object"] = raw_obj
+            err["step"] = where
+            err["message"] = (f"{_where(fs['label'], fs['op'], fs['id'])}"
+                              + (f" on object '{raw_obj}'" if isinstance(raw_obj, str) else "")
+                              + f": {err.get('message', '')}")
         try:
             rb = transactions.restore(snap)
         except Exception as re_:
             rb = {"rollback_failed": executor._error_dict(re_)}
         transactions.discard(snap)
-        return {"status": "cancelled" if isinstance(e, Cancelled) else "failed", "error": err,
-                "failed_step": steps[len(log)]["label"] if len(log) < len(steps) else None,
+        return {"status": "cancelled" if isinstance(e, Cancelled) else "failed", "valid": True, "executed": False,
+                "error": err,
+                "failed_step": fs["label"] if fs else None,
+                "failed_step_id": fs["id"] if fs else None, "failed_op": fs["op"] if fs else None,
                 "completed": log, "rolled_back": True, "rollback": rb, "warnings": ctx.warnings,
                 "elapsed": round(time.perf_counter() - t0, 4)}
     transactions.discard(snap)
     executor._undo_push(recipe.get("name", "recipe"))
     if not recipe.get("verbose"):
         results = {k: _compact(v) for k, v in results.items()}
-    return {"status": "ok", "name": recipe.get("name"), "steps": log, "results": results,
+    return {"status": "ok", "valid": True, "executed": True, "name": recipe.get("name"), "steps": log,
+            "results": results,
             "warnings": ctx.warnings, "artifacts": ctx.artifacts, "scene_revision": ids.scene_rev(),
             "elapsed": round(time.perf_counter() - t0, 4)}

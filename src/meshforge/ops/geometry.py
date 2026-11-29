@@ -473,15 +473,38 @@ def primitive(ctx, p):
                    "name": NAME, "location": dict(VEC3, default=[0, 0, 0]),
                    "recalc_normals": {"type": "boolean", "default": False,
                                       "description": "Make winding consistent/outward (closed meshes)."},
-                   "allow_loose_vertices": {"type": "boolean", "default": False}},
+                   "allow_loose_vertices": {"type": "boolean", "default": False},
+                   "edges": {"type": "array", "maxItems": 4 * MAX_VERTS, "default": [],
+                             "items": {"type": "array", "items": {"type": "integer", "minimum": 0},
+                                       "minItems": 2, "maxItems": 2},
+                             "description": "Extra edges as vertex index pairs. An edge that no face uses is a "
+                                            "loose (wire) edge and needs allow_defects=true."},
+                   "allow_defects": {"type": "boolean", "default": False,
+                                     "description": "Test fixtures / damaged-mesh reproduction only: keep "
+                                                    "zero-area faces, duplicate faces (same vertex set), loose "
+                                                    "edges and loose vertices instead of rejecting them. Every "
+                                                    "kept defect is counted in metrics.defects and in a warning."}},
            required=["vertices", "faces"],
-           limitations="Max 200k vertices. Rejects out-of-range indices, repeated indices in a face, "
-                       "zero-area faces and duplicate faces. Does not check self-intersection.",
-           examples=[{"vertices": [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], "faces": [[0, 1, 2, 3]]}])
+           limitations="Max 200k vertices. Rejects out-of-range indices, repeated indices in a face or edge, "
+                       "zero-area faces, duplicate faces and loose edges unless allow_defects=true (which never "
+                       "relaxes index checks: a face that repeats a vertex cannot exist in a Blender mesh). "
+                       "Does not check self-intersection. A mesh built with allow_defects fails quality gates "
+                       "until topology.repair is run.",
+           examples=[{"vertices": [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], "faces": [[0, 1, 2, 3]]},
+                     {"vertices": [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [2, 0, 0], [2, 1, 0]],
+                      "faces": [[0, 1, 2, 3], [0, 1, 2, 3]], "edges": [[4, 5]], "allow_defects": True}])
 def mesh_from_data(ctx, p):
-    vs, fs = p["vertices"], p["faces"]
+    vs, fs, es = p["vertices"], p["faces"], p["edges"]
     n = len(vs)
+    defects_ok = p["allow_defects"]
     used = set()
+    for ei, e in enumerate(es):
+        bad = [i for i in e if i >= n]
+        if bad:
+            raise OperationError(f"edge {ei} references vertex {bad[0]} but only {n} vertices exist",
+                                 "index_out_of_range", {"edge": ei})
+        if e[0] == e[1]:
+            raise OperationError(f"edge {ei} repeats a vertex index", "degenerate_edge", {"edge": ei})
     for fi, f in enumerate(fs):
         bad = [i for i in f if i >= n]
         if bad:
@@ -490,26 +513,60 @@ def mesh_from_data(ctx, p):
         if len(set(f)) != len(f):
             raise OperationError(f"face {fi} repeats a vertex index", "degenerate_face", {"face": fi})
         used.update(f)
-    if len(used) != n and not p["allow_loose_vertices"]:
-        raise OperationError(f"{n - len(used)} vertices are not used by any face "
+    in_edge = {i for e in es for i in e}
+    lone = n - len(used | in_edge)
+    if lone and not (p["allow_loose_vertices"] or defects_ok):
+        raise OperationError(f"{lone} vertices are not used by any face "
                              "(pass allow_loose_vertices=true to keep them)", "loose_vertices")
+    defects = {"zero_area_faces": 0, "duplicate_faces": 0, "loose_edges": 0, "loose_vertices": lone}
     bm = bmesh.new()
     try:
         bv = [bm.verts.new(v) for v in vs]
         for fi, f in enumerate(fs):
             if fi % 20000 == 0:
                 ctx.check_cancel()
-            try:
-                face = bm.faces.new([bv[i] for i in f])
-            except ValueError as e:
-                raise OperationError(f"face {fi} is invalid or duplicates another face: {e}",
-                                     "duplicate_face", {"face": fi})
+            fv = [bv[i] for i in f]
+            twin = bm.faces.get(fv) if defects_ok else None
+            if twin is not None:
+                # a second face on the same vertices: bm.faces.new refuses it, a copy that shares the verts and
+                # edges is exactly the defect topology.inspect reports as duplicate_faces
+                face = twin.copy(verts=False, edges=False)
+                tv = list(twin.verts)
+                k = tv.index(fv[0])
+                if tv[(k + 1) % len(tv)] is not fv[1]:
+                    face.normal_flip()      # requested winding is the reverse of the first face
+                defects["duplicate_faces"] += 1
+            else:
+                try:
+                    face = bm.faces.new(fv)
+                except ValueError as e:
+                    raise OperationError(f"face {fi} is invalid or duplicates another face: {e}"
+                                         " (allow_defects=true keeps duplicate faces)",
+                                         "duplicate_face", {"face": fi})
             if face.calc_area() < 1e-14:
-                raise OperationError(f"face {fi} has zero area", "degenerate_face", {"face": fi})
+                if not defects_ok:
+                    raise OperationError(f"face {fi} has zero area (allow_defects=true keeps it)",
+                                         "degenerate_face", {"face": fi})
+                defects["zero_area_faces"] += 1
+        for ei, e in enumerate(es):
+            a, b = bv[e[0]], bv[e[1]]
+            edge = bm.edges.get((a, b)) or bm.edges.new((a, b))
+            if not edge.link_faces and not edge.tag:      # the same pair given twice is one edge
+                edge.tag = True
+                defects["loose_edges"] += 1
+        if defects["loose_edges"] and not defects_ok:
+            raise OperationError(f"{defects['loose_edges']} edges are not used by any face "
+                                 "(pass allow_defects=true to keep loose edges)", "loose_edges")
         if p["recalc_normals"]:
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bm.normal_update()
         metrics = mesh_metrics(bm)
+        if defects_ok:
+            metrics["defects"] = defects
+            kept = {k: v for k, v in defects.items() if v}
+            if kept:
+                ctx.warn("allow_defects kept " + ", ".join(f"{v} {k}" for k, v in kept.items())
+                         + "; the mesh will fail quality gates until topology.repair")
         name = p.get("name") or "Mesh"
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)

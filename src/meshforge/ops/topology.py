@@ -568,6 +568,12 @@ def repair_bmesh(bm, p: dict) -> dict:
         if extra:
             bmesh.ops.delete(bm, geom=extra, context="FACES_ONLY")
     if p["remove_degenerate"]:
+        mode = p["fix_new_ngons"]
+        # remember each face's side count: dissolving a sliver can leave its apex on a neighbour's edge, turning a
+        # tri/quad into an n-gon. Faces that already were n-gons are the author's business and stay untouched.
+        sides = bm.faces.layers.int.new("_mf_sides")
+        for f in bm.faces:
+            f[sides] = len(f.verts)
         n0f, n0e = len(bm.faces), len(bm.edges)
         bmesh.ops.dissolve_degenerate(bm, dist=max(tol, 1e-12), edges=list(bm.edges))
         left = [f for f in bm.faces if f.calc_area() <= tol * tol]
@@ -575,6 +581,38 @@ def repair_bmesh(bm, p: dict) -> dict:
             bmesh.ops.delete(bm, geom=left, context="FACES_ONLY")
         ch["degenerate_faces_removed"] = n0f - len(bm.faces)
         ch["degenerate_edges_removed"] = n0e - len(bm.edges)
+
+        def new_ngons():
+            return [f for f in bm.faces if len(f.verts) > 4 and len(f.verts) > f[sides]]
+        grown = new_ngons()
+        ch["ngons_created_by_degenerate_removal"] = len(grown)
+        if grown and mode != "none":
+            # 1) a leftover vertex with only two edges that lies on a straight boundary is pure noise: removing
+            #    it restores the original face without changing the shape
+            stray = set()
+            for f in grown:
+                for v in f.verts:
+                    if len(v.link_edges) != 2:
+                        continue
+                    a, b = (e.other_vert(v).co - v.co for e in v.link_edges)
+                    if a.length > 0.0 and b.length > 0.0 and a.angle(b) > math.pi - 1e-3:
+                        stray.add(v)
+            if stray:
+                bmesh.ops.dissolve_verts(bm, verts=list(stray))
+            ch["ngon_stray_verts_dissolved"] = len(stray)
+            # 2) a real T-junction (the vertex is used by other faces) cannot be removed: split the n-gon
+            grown = new_ngons()
+            ch["ngons_triangulated"] = len(grown)
+            if grown:
+                tris = bmesh.ops.triangulate(bm, faces=grown)["faces"]
+                if mode == "quads":
+                    q0 = sum(1 for f in bm.faces if len(f.verts) == 4)
+                    bmesh.ops.join_triangles(bm, faces=tris, cmp_seam=True, cmp_sharp=True, cmp_uvs=True,
+                                             cmp_materials=True, angle_face_threshold=math.radians(1.0),
+                                             angle_shape_threshold=math.radians(60.0))
+                    ch["ngon_tris_joined_to_quads"] = sum(1 for f in bm.faces if len(f.verts) == 4) - q0
+        ch["new_ngons_remaining"] = len(new_ngons())
+        bm.faces.layers.int.remove(sides)
     if p["delete_loose"]:
         wires = [e for e in bm.edges if not e.link_faces]
         if wires:
@@ -628,6 +666,13 @@ _REPAIR_FLAGS = {
            params={
                "object": OBJ_REF,
                **{k: {"type": "boolean", "default": d, "description": doc} for k, (d, doc) in _REPAIR_FLAGS.items()},
+               "fix_new_ngons": {"type": "string", "enum": ["quads", "triangulate", "none"], "default": "quads",
+                                 "description": "What to do with faces that remove_degenerate turned into n-gons "
+                                                "(a dissolved sliver leaves its apex on a neighbour's edge): "
+                                                "'quads' = dissolve stray 2-edge vertices, triangulate the rest "
+                                                "and re-join coplanar triangle pairs into quads; 'triangulate' = "
+                                                "same without the re-join; 'none' = leave them. Faces that were "
+                                                "n-gons before the repair are never touched."},
                "merge_distance": {"type": "number", "minimum": 0,
                                   "description": "Local-space distance; default 1e-6 x bbox diagonal."},
                "fill_holes_max_edges": {"type": "integer", "minimum": 0, "default": 32,
@@ -639,7 +684,8 @@ _REPAIR_FLAGS = {
            },
            required=["object"], side_effects="modifies mesh data of the object", units="meters (object local space)",
            limitations="Does not resolve self-intersections (reported in 'after' metrics; use topology.remesh "
-                       "voxel or booleans). Hole filling creates an n-gon per hole without matching surrounding "
+                       "voxel or booleans). fix_new_ngons only handles n-gons created by remove_degenerate in this "
+                       "call; a 5-gon at a T-junction becomes a quad + a triangle, not all quads. Hole filling creates an n-gon per hole without matching surrounding "
                        "curvature and gives the new face no UVs. Open shells get consistent winding but the "
                        "outward direction is Blender's heuristic. Merging can change UV seams at welded "
                        "vertices only if their UVs differed. Custom split normals are not preserved.",

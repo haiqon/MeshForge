@@ -76,9 +76,13 @@ class Provider:
             self._tool("meshforge_edit_geometry", "Execute a geometry.*/surface.*/hard.* editing operation (same contract as execute_operation).",
                        {"operation": {"type": "string", "pattern": r"(geometry|surface|hard|topology|uv|cad|organic)\..+"},
                         "params": {"type": "object"}, **COMMON}, ["operation"]),
-            self._tool("meshforge_execute_recipe", "Execute a MeshDSL recipe atomically (validated first; whole recipe rolls back on failure).",
+            self._tool("meshforge_execute_recipe", "Execute a MeshDSL recipe atomically (validated first; whole recipe rolls back on failure). "
+                       "status: ok | invalid | failed | cancelled ('valid' with dry_run=true); errors name the step "
+                       "(steps[N], id, op).",
                        {"recipe": {"type": "object"}, "dry_run": {"type": "boolean", "default": False}, **COMMON}, ["recipe"]),
-            self._tool("meshforge_validate_recipe", "Validate a MeshDSL recipe without executing anything.",
+            self._tool("meshforge_validate_recipe", "Validate a MeshDSL recipe without executing anything. Returns status 'valid' (never 'ok': "
+                       "nothing was executed) with valid=true and the expanded steps, or status 'invalid' with "
+                       "valid=false and errors that name each step (steps[N], id, op).",
                        {"recipe": {"type": "object"}, **COMMON}, ["recipe"]),
             self._tool("meshforge_get_job_status", "Status/result of a job.", {"job_id": {"type": "string"}}, ["job_id"]),
             self._tool("meshforge_cancel_job", "Request cancellation: queued jobs never run; running jobs stop at the next checkpoint and roll back.",

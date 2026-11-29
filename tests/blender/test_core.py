@@ -268,3 +268,75 @@ def test_asset_scoping_save_file_and_compact_recipe():
     run("asset.activate", asset="T_asset")
     executor.execute("test.make_cube", {"name": "Bad", "fail": True})
     assert "InAsset" in bpy.data.collections["MF_T_asset"].objects
+
+
+def test_validate_recipe_status_valid_and_flags():
+    # BACKLOG #2: validation reports status "valid" (nothing ran, so not "ok") + explicit booleans, also via MCP
+    from meshforge.mcp.tools import Provider
+    recipe = {"meshdsl": 1, "steps": [{"id": "a", "op": "test.make_cube", "params": {"name": "V0"}}]}
+    v = meshdsl.run(recipe, dry_run=True)
+    assert v["status"] == "valid" and v["valid"] is True and v["executed"] is False, v
+    assert v["steps"] == [{"id": "a", "op": "test.make_cube", "label": "steps[0]"}]
+    assert "V0" not in bpy.data.objects
+    prov = Provider()
+    for tool, args in (("meshforge_validate_recipe", {"recipe": recipe}),
+                       ("meshforge_execute_recipe", {"recipe": recipe, "dry_run": True})):
+        out = {}
+        t = threading.Thread(target=lambda: out.setdefault("r", prov.call(tool, dict(args, wait_seconds=20), "s")))
+        t.start()
+        while t.is_alive():
+            DISPATCHER.pump(0.05)
+        r = out["r"]
+        assert not r.is_error and r.data["status"] == "valid" and r.data["valid"] is True, (tool, r.data)
+        assert r.data["executed"] is False and r.data["expanded_steps"] == 1 and "V0" not in bpy.data.objects
+    bad = meshdsl.run({"meshdsl": 1, "steps": [{"op": "test.make_cube", "params": {"name": 5}}]}, dry_run=True)
+    assert bad["status"] == "invalid" and bad["valid"] is False and bad["executed"] is False
+    done = meshdsl.run(recipe)
+    assert done["status"] == "ok" and done["valid"] is True and done["executed"] is True
+    desc = {t["name"]: t["description"] for t in prov.list_tools()}
+    assert "'valid'" in desc["meshforge_validate_recipe"]
+
+
+def test_recipe_errors_name_step_id_and_op():
+    # BACKLOG #3: every recipe error identifies the step by label, index, id and op (not only steps[N])
+    recipe = {"meshdsl": 1, "steps": [
+        {"id": "base", "op": "test.make_cube", "params": {"name": "R0"}},
+        {"id": "broken", "op": "test.make_cube", "params": {"name": 7}},
+        {"id": "rep", "op": "scene.transform", "repeat": {"var": "x", "values": [1, 2]},
+         "params": {"object": "$missing", "location": ["$x", 0, 0]}},
+        {"op": "scene.transform", "params": {"object": "@nowhere.objects.0.name"}},
+        {"id": "base", "op": "test.make_cube"},
+        {"id": "evil", "op": "Evil.<script>"}]}
+    r = meshdsl.run(recipe)
+    assert r["status"] == "invalid" and "R0" not in bpy.data.objects
+    by = {}
+    for e in r["errors"]:
+        by.setdefault(e["step"], []).append(e)
+    e = by["steps[1]"][0]
+    assert (e["index"], e["id"], e["op"], e["code"]) == (1, "broken", "test.make_cube", "invalid_params"), e
+    assert e["message"].startswith("steps[1] (op test.make_cube, id 'broken'): "), e
+    e = by["steps[2]#1"][0]
+    assert (e["index"], e["id"], e["op"]) == (2, "rep_1", "scene.transform"), e
+    assert e["message"].startswith("steps[2]#1 (op scene.transform, id 'rep_1'): params.object: unknown variable")
+    e = by["steps[3]"][0]
+    assert e["id"] is None and e["message"].startswith("steps[3] (op scene.transform): params.object: reference")
+    dup = [x for x in by["steps[4]"] if "duplicate id" in x["message"]][0]
+    assert dup["id"] == "base" and dup["op"] == "test.make_cube" and "id 'base'" in dup["message"]
+    e = by["steps[5]"][0]                                   # unregistered op names are never echoed in messages
+    assert e["code"] == "unknown_operation" and "script" not in e["message"] and "id 'evil'" in e["message"]
+    # run-time failure: the error itself names the failing step, its op and the object it worked on
+    run("test.make_cube", name="RT")
+    rt = meshdsl.run({"meshdsl": 1, "steps": [
+        {"id": "ok1", "op": "test.make_cube", "params": {"name": "RT2"}},
+        {"id": "boom", "op": "test.edit_cube", "params": {"object": "RT", "crash": True}}]})
+    assert rt["status"] == "failed" and rt["rolled_back"] and "RT2" not in bpy.data.objects
+    assert (rt["failed_step"], rt["failed_step_id"], rt["failed_op"]) == ("steps[1]", "boom", "test.edit_cube"), rt
+    assert rt["error"]["step"] == {"step": "steps[1]", "index": 1, "id": "boom", "op": "test.edit_cube",
+                                   "object": "RT"}, rt["error"]
+    assert rt["error"]["message"].startswith("steps[1] (op test.edit_cube, id 'boom') on object 'RT': "), rt["error"]
+    # a reference that cannot be resolved at run time is attributed to its step as well
+    rr = meshdsl.run({"meshdsl": 1, "steps": [
+        {"id": "a", "op": "test.make_cube", "params": {"name": "RT3"}},
+        {"id": "mv", "op": "scene.transform", "params": {"object": "@a.objects.5.name"}}]})
+    assert rr["status"] == "failed" and rr["failed_step_id"] == "mv" and rr["failed_op"] == "scene.transform"
+    assert rr["error"]["step"]["id"] == "mv" and "RT3" not in bpy.data.objects

@@ -43,8 +43,8 @@ Every operation is called through `meshforge_execute_operation` (`operation`, `p
 | `meshforge_describe_operation` | — | `operation` | Full schema, units, side effects, limitations and examples of one operation. |
 | `meshforge_execute_operation` | — | `operation` | Execute one registered operation (schema-validated, transactional, rollback on failure). |
 | `meshforge_edit_geometry` | — | `operation` | Execute a geometry.*/surface.*/hard.* editing operation (same contract as execute_operation). |
-| `meshforge_execute_recipe` | — | `recipe` | Execute a MeshDSL recipe atomically (validated first; whole recipe rolls back on failure). |
-| `meshforge_validate_recipe` | — | `recipe` | Validate a MeshDSL recipe without executing anything. |
+| `meshforge_execute_recipe` | — | `recipe` | Execute a MeshDSL recipe atomically (validated first; whole recipe rolls back on failure). status: ok \| invalid \| failed \| cancelled ('valid' with dry_run=true); errors name the step (steps[N], id, op). |
+| `meshforge_validate_recipe` | — | `recipe` | Validate a MeshDSL recipe without executing anything. Returns status 'valid' (never 'ok': nothing was executed) with valid=true and the expanded steps, or status 'invalid' with valid=false and errors that name each step (steps[N], id, op). |
 | `meshforge_get_job_status` | — | `job_id` | Status/result of a job. |
 | `meshforge_cancel_job` | — | `job_id` | Request cancellation: queued jobs never run; running jobs stop at the next checkpoint and roll back. |
 | `meshforge_inspect_scene` | `scene.inspect` |  | List objects in the scene / MESHFORGE collection with UUIDs, revisions, dimensions, triangle counts. (operation scene.inspect) |
@@ -1115,7 +1115,7 @@ Create a mesh object from explicit vertices and faces (validated).
 * Mutates scene: **yes**
 * Side effects: creates object
 * Units: meters, radians
-* Limitations: Max 200k vertices. Rejects out-of-range indices, repeated indices in a face, zero-area faces and duplicate faces. Does not check self-intersection.
+* Limitations: Max 200k vertices. Rejects out-of-range indices, repeated indices in a face or edge, zero-area faces, duplicate faces and loose edges unless allow_defects=true (which never relaxes index checks: a face that repeats a vertex cannot exist in a Blender mesh). Does not check self-intersection. A mesh built with allow_defects fails quality gates until topology.repair is run.
 * Required params: `vertices`, `faces`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -1126,11 +1126,14 @@ Create a mesh object from explicit vertices and faces (validated).
 | `location` | array<number> |  | `[0, 0, 0]` | minItems=`3`; maxItems=`3` |  |
 | `recalc_normals` | boolean |  | `false` |  | Make winding consistent/outward (closed meshes). |
 | `allow_loose_vertices` | boolean |  | `false` |  |  |
+| `edges` | array<array<integer>> |  | `[]` | maxItems=`800000`; items: minItems=`2`; maxItems=`2`; items: minimum=`0` | Extra edges as vertex index pairs. An edge that no face uses is a loose (wire) edge and needs allow_defects=true. |
+| `allow_defects` | boolean |  | `false` |  | Test fixtures / damaged-mesh reproduction only: keep zero-area faces, duplicate faces (same vertex set), loose edges and loose vertices instead of rejecting them. Every kept defect is counted in metrics.defects and in a warning. |
 
 Examples:
 
 ```json
 {"vertices": [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], "faces": [[0, 1, 2, 3]]}
+{"vertices": [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [2, 0, 0], [2, 1, 0]], "faces": [[0, 1, 2, 3], [0, 1, 2, 3]], "edges": [[4, 5]], "allow_defects": true}
 ```
 
 ### `geometry.mirror`
@@ -3494,7 +3497,7 @@ Selective mesh repair with before/after metrics
 * Mutates scene: **yes**
 * Side effects: modifies mesh data of the object
 * Units: meters (object local space)
-* Limitations: Does not resolve self-intersections (reported in 'after' metrics; use topology.remesh voxel or booleans). Hole filling creates an n-gon per hole without matching surrounding curvature and gives the new face no UVs. Open shells get consistent winding but the outward direction is Blender's heuristic. Merging can change UV seams at welded vertices only if their UVs differed. Custom split normals are not preserved.
+* Limitations: Does not resolve self-intersections (reported in 'after' metrics; use topology.remesh voxel or booleans). fix_new_ngons only handles n-gons created by remove_degenerate in this call; a 5-gon at a T-junction becomes a quad + a triangle, not all quads. Hole filling creates an n-gon per hole without matching surrounding curvature and gives the new face no UVs. Open shells get consistent winding but the outward direction is Blender's heuristic. Merging can change UV seams at welded vertices only if their UVs differed. Custom split normals are not preserved.
 * Required params: `object`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -3508,6 +3511,7 @@ Selective mesh repair with before/after metrics
 | `fill_holes` | boolean |  | `false` |  | Fill open boundary loops of at most fill_holes_max_edges edges. |
 | `triangulate_nonplanar` | boolean |  | `false` |  | Triangulate faces with >= nonplanar_min_sides that are warped beyond planar_tolerance. |
 | `recalc_normals` | boolean |  | `true` |  | Make winding consistent; closed shells are oriented outward (signed volume). |
+| `fix_new_ngons` | string |  | `"quads"` | one of `"quads"`, `"triangulate"`, `"none"` | What to do with faces that remove_degenerate turned into n-gons (a dissolved sliver leaves its apex on a neighbour's edge): 'quads' = dissolve stray 2-edge vertices, triangulate the rest and re-join coplanar triangle pairs into quads; 'triangulate' = same without the re-join; 'none' = leave them. Faces that were n-gons before the repair are never touched. |
 | `merge_distance` | number |  |  | minimum=`0` | Local-space distance; default 1e-6 x bbox diagonal. |
 | `fill_holes_max_edges` | integer |  | `32` | minimum=`0` | Largest hole (in boundary edges) to fill; 0 = any size. |
 | `nonplanar_min_sides` | integer |  | `5` | minimum=`4` |  |

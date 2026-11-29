@@ -410,3 +410,71 @@ def test_surface_deviation_invalid():
     assert run_fail("topology.surface_deviation", a="C0", b="EmptyMesh")["error"]["code"] == "empty_mesh"
     assert run_fail("topology.surface_deviation", a="C0", b="Missing")["error"]["code"] == "not_found"
     assert executor.execute("topology.surface_deviation", {"a": "C0"})["status"] == "invalid"
+
+
+def _sliver_strip(t_junction):
+    """Left quad L on edge A-B, zero-area triangle (A, C, B) with C in the middle of A-B.
+    t_junction=True: two quads on the right use A-C and C-B, so C is a real T-junction once the sliver is gone.
+    t_junction=False: nothing else uses C, so after the sliver is dissolved C is a stray vertex on L's edge."""
+    def build(bm):
+        co = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (1, 0.5, 0), (2, 0, 0), (2, 0.5, 0), (2, 1, 0)]
+        v = [bm.verts.new(c) for c in co]
+        bm.faces.new((v[0], v[1], v[2], v[3]))                 # L
+        bm.faces.new((v[1], v[4], v[2]))                       # sliver A, C, B
+        if t_junction:
+            bm.faces.new((v[1], v[5], v[6], v[4]))
+            bm.faces.new((v[4], v[6], v[7], v[2]))
+        else:
+            for x in (v[5], v[6], v[7]):
+                bm.verts.remove(x)
+        bm.faces.new([bm.verts.new((x, y, 3)) for x, y in ((0, 0), (1, 0), (1.5, 0.5), (1, 1), (0, 1))])  # old 5-gon
+    return build
+
+
+def _sides(name):
+    return sorted(len(p.vertices) for p in bpy.data.objects[name].data.polygons)
+
+
+def test_repair_fixes_ngons_left_by_degenerate_removal():
+    # BACKLOG #6: dissolving a sliver leaves its apex on the neighbour's edge (quad -> 5-gon)
+    kw = dict(recalc_normals=False, delete_loose=False)
+    # the defect is real: with the fix off the neighbour becomes an n-gon
+    _obj("N0", _sliver_strip(True))
+    r = run("topology.repair", object="N0", fix_new_ngons="none", **kw)
+    assert r["before"]["zero_area_faces"] == 1 and r["before"]["ngon_faces"] == 1
+    assert r["after"]["zero_area_faces"] == 0 and r["after"]["ngon_faces"] == 2, r["after"]
+    ch = r["changes"]
+    assert ch["ngons_created_by_degenerate_removal"] == 1 and ch["new_ngons_remaining"] == 1, ch
+    assert _sides("N0") == [4, 4, 5, 5]
+    # default ('quads'): T-junction 5-gon -> quad + triangle; the pre-existing 5-gon is not touched
+    _obj("N1", _sliver_strip(True))
+    r = run("topology.repair", object="N1", **kw)
+    ch = r["changes"]
+    assert ch["ngons_created_by_degenerate_removal"] == 1 and ch["ngons_triangulated"] == 1, ch
+    assert ch["ngon_stray_verts_dissolved"] == 0 and ch["ngon_tris_joined_to_quads"] == 1, ch
+    assert ch["new_ngons_remaining"] == 0 and r["after"]["ngon_faces"] == 1
+    assert _sides("N1") == [3, 4, 4, 4, 5], _sides("N1")
+    assert r["after"]["zero_area_faces"] == 0 and r["after"]["verts"] == r["before"]["verts"]
+    me = bpy.data.objects["N1"].data
+    approx(sum(p.area for p in me.polygons if p.center.z < 1), 2.0, 1e-6)      # same surface, no gaps/overlaps
+    assert r["after"]["non_manifold_edges"] == r["after"]["boundary_edges"]    # only open borders remain
+    # 'triangulate': three triangles instead of the 5-gon
+    _obj("N2", _sliver_strip(True))
+    r = run("topology.repair", object="N2", fix_new_ngons="triangulate", **kw)
+    assert _sides("N2") == [3, 3, 3, 4, 4, 5] and r["changes"]["new_ngons_remaining"] == 0
+    assert "ngon_tris_joined_to_quads" not in r["changes"]
+    # stray apex (no other face uses it): the vertex is dissolved and the original quad comes back
+    _obj("N3", _sliver_strip(False))
+    r = run("topology.repair", object="N3", **kw)
+    ch = r["changes"]
+    assert ch["ngons_created_by_degenerate_removal"] == 1 and ch["ngon_stray_verts_dissolved"] == 1, ch
+    assert ch["ngons_triangulated"] == 0 and ch["new_ngons_remaining"] == 0
+    assert _sides("N3") == [4, 5] and r["after"]["verts"] == 9 and r["after"]["tri_faces"] == 0
+    co = sorted(tuple(round(c, 6) for c in v.co) for v in bpy.data.objects["N3"].data.vertices if v.co.z < 1)
+    assert co == [(0, 0, 0), (0, 1, 0), (1, 0, 0), (1, 1, 0)], co
+    # a clean mesh reports zero and is unchanged
+    _cube("NC")
+    r = run("topology.repair", object="NC")
+    assert r["changes"]["ngons_created_by_degenerate_removal"] == 0 and r["changes"]["new_ngons_remaining"] == 0
+    assert _sides("NC") == [4] * 6 and "_mf_sides" not in bpy.data.objects["NC"].data.attributes
+    assert executor.execute("topology.repair", {"object": "NC", "fix_new_ngons": "retopo"})["status"] == "invalid"

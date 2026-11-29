@@ -739,3 +739,56 @@ def test_bevel_weighted_normals_flatten_boolean_cut_faces():
     run("geometry.modifier", object="N", action="add", type="TRIANGULATE", name="MF_WeightedNormal")
     e = run_fail("geometry.bevel", object="N", width=0.05, mode="modifier", weighted_normals=True)
     assert e["error"]["code"] == "modifier_conflict" and [m.type for m in bpy.data.objects["N"].modifiers] == ["TRIANGULATE"]
+
+
+def test_mesh_from_data_allow_defects_builds_countable_defects():
+    # BACKLOG #4: fixtures need zero-area faces, duplicate faces, loose edges and loose vertices
+    v = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],        # quad
+         [2, 0, 0], [3, 0, 0], [4, 0, 0],                   # collinear -> zero-area triangle
+         [5, 0, 0], [5, 1, 0],                              # loose edge
+         [9, 9, 9]]                                         # loose vertex
+    f = [[0, 1, 2, 3], [3, 2, 1, 0], [0, 1, 2, 3], [4, 5, 6]]   # face 1: reversed twin, face 2: same-winding twin
+    e = [[7, 8], [0, 1], [8, 7]]                            # one wire edge (given twice) + an edge the quad owns
+    # every defect is still rejected by default
+    assert run_fail("geometry.mesh_from_data", vertices=v[:4], faces=f[:2])["error"]["code"] == "duplicate_face"
+    assert run_fail("geometry.mesh_from_data", vertices=v[4:7], faces=[[0, 1, 2]])["error"]["code"] == "degenerate_face"
+    r = run_fail("geometry.mesh_from_data", vertices=v[:4] + v[7:9], faces=f[:1], edges=[[4, 5]])
+    assert r["error"]["code"] == "loose_edges", r
+    assert run_fail("geometry.mesh_from_data", vertices=v[:4] + v[9:], faces=f[:1])["error"]["code"] == "loose_vertices"
+    assert "D" not in bpy.data.objects and not [o for o in bpy.data.objects if o.type == "MESH"]
+    # an edge that a face already owns is not a defect
+    ok = run("geometry.mesh_from_data", vertices=v[:4], faces=f[:1], edges=[[0, 1], [2, 3]], name="Plain")
+    assert ok["metrics"]["edges"] == 4 and "defects" not in ok["metrics"]
+    from meshforge.core import executor
+    env = executor.execute("geometry.mesh_from_data", {"vertices": v, "faces": f, "edges": e, "name": "D",
+                                                       "allow_defects": True})
+    assert env["status"] == "ok", env
+    r = env["result"]
+    assert r["metrics"]["defects"] == {"zero_area_faces": 1, "duplicate_faces": 2, "loose_edges": 1,
+                                       "loose_vertices": 1}, r["metrics"]
+    assert any("allow_defects kept" in w and "1 loose_edges" in w for w in env["warnings"]), env["warnings"]
+    me = bpy.data.objects["D"].data
+    assert (len(me.vertices), len(me.edges), len(me.polygons)) == (10, 4 + 3 + 1, 4)
+    polys = [tuple(p.vertices) for p in me.polygons]
+    assert sorted(len(p) for p in polys) == [3, 4, 4, 4]
+    assert sum(1 for p in polys if set(p) == {0, 1, 2, 3}) == 3
+    nz = sorted(round(p.normal.z) for p in me.polygons if len(p.vertices) == 4)
+    assert nz == [-1, 1, 1], nz                                # the reversed twin really faces the other way
+    assert sum(1 for p in me.polygons if p.area < 1e-12) == 1
+    assert any(set(ed.vertices) == {7, 8} for ed in me.edges)
+    # the independent inspector sees exactly these defects ...
+    m = run("topology.inspect", object="D")["metrics"]
+    assert (m["zero_area_faces"], m["duplicate_faces"], m["loose_edges"], m["loose_verts"]) == (1, 2, 1, 1), m
+    # ... and repair removes all of them, leaving the single quad
+    rep = run("topology.repair", object="D")
+    a = rep["after"]
+    assert (a["zero_area_faces"], a["duplicate_faces"], a["loose_edges"], a["loose_verts"]) == (0, 0, 0, 0), a
+    assert (a["verts"], a["faces"]) == (4, 1) and rep["changes"]["loose_edges_deleted"] >= 1
+    # index errors are never relaxed
+    bad = run_fail("geometry.mesh_from_data", vertices=v, faces=[[0, 1, 1]], allow_defects=True)
+    assert bad["error"]["code"] == "degenerate_face"
+    bad = run_fail("geometry.mesh_from_data", vertices=v[:4], faces=f[:1], edges=[[0, 9]], allow_defects=True)
+    assert bad["error"]["code"] == "index_out_of_range"
+    bad = run_fail("geometry.mesh_from_data", vertices=v[:4], faces=f[:1], edges=[[2, 2]], allow_defects=True)
+    assert bad["error"]["code"] == "degenerate_edge"
+    assert run_fail("geometry.mesh_from_data", vertices=v[:4], faces=f[:1], edges=[[0, 1, 2]])["status"] == "invalid"
