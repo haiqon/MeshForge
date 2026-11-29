@@ -252,7 +252,10 @@ def panel_lines(ctx, p):
                                     "description": "horizontal run of the sloped wall (0 = vertical wall)"}},
            required=["object", "region"],
            limitations="Depth follows vertex normals (even offset); on curved regions the floor is an offset "
-                       "surface. No collision test against the opposite side of thin walls.",
+                       "surface. No collision test against the opposite side of thin walls. Region islands too "
+                       "small for margin + wall_chamfer (e.g. vent slot / groove walls on another face that a "
+                       "normal filter also catches) are skipped with a warning (metrics.islands_skipped); it "
+                       "fails only when no island survives.",
            examples=[{"object": "Body", "region": {"normal": [0, 0, 1]}, "margin": 0.02, "depth": 0.01, "wall_chamfer": 0.004}])
 def recess(ctx, p):
     with _edit(ctx, p["object"]) as (obj, bm):
@@ -260,6 +263,21 @@ def recess(ctx, p):
         faces = _region_faces(bm, p["region"])
         if not P.boundary_loops_of_faces(faces):
             raise OperationError("region has no boundary (covers a whole closed surface)", "bad_region")
+        # a normal/box filter also catches unrelated small faces that happen to match (slot walls of a vent cut
+        # into another face, groove walls): they cannot hold the margin and must not fail the whole recess
+        islands = _face_islands(faces)
+        need = p["margin"] + p["wall_chamfer"]
+        kept = [isl for isl in islands if _margin_survives(isl, need)] if len(islands) > 1 else islands
+        skipped = len(islands) - len(kept)
+        if not kept:
+            raise OperationError(f"margin of {p['margin']:g} (+ wall_chamfer {p['wall_chamfer']:g}) is too large "
+                                 f"for the region: nothing left of {len(islands)} island(s)", "invalid_geometry")
+        if skipped:
+            ctx.warn(f"recess: {skipped} of {len(islands)} region island(s) are smaller than margin + wall_chamfer "
+                     f"and were skipped (typically walls of an earlier vent/recess/groove caught by the region "
+                     f"filter); recessed {len(kept)} island(s). Narrow the region (box_min/box_max or faces) to "
+                     "silence this")
+        faces = [f for isl in kept for f in isl]
         normals = [f.normal.copy() for f in faces]
         if p["margin"] > 0:
             _inset(bm, faces, p["margin"], what="margin")
@@ -271,7 +289,8 @@ def recess(ctx, p):
                                  "invalid_geometry")
         area = sum(f.calc_area() for f in faces)
         m = _edit_metrics(bm, vol0)
-    m.update({"floor_faces": len(faces), "wall_faces": len(walls), "floor_area": round(area, 9)})
+    m.update({"floor_faces": len(faces), "wall_faces": len(walls), "floor_area": round(area, 9),
+              "region_islands": len(islands), "islands_skipped": skipped})
     return {"objects": [ctx.describe(obj)], "metrics": m}
 
 
@@ -316,13 +335,22 @@ def vent_bm(bm, faces, p) -> dict:
         u = u - n * u.dot(n)
         if u.length < 1e-9:
             raise OperationError("direction is parallel to the region normal", "invalid_params")
+        dir_src = "given 'direction' projected onto the region plane"
     else:
         u = max(((loop[(i + 1) % len(loop)].co - loop[i].co) for i in range(len(loop))), key=lambda e: e.length)
+        dir_src = "default = longest boundary edge of the region"
     u.normalize()
     v = n.cross(u).normalized()
     poly = [((q.co - o).dot(u), (q.co - o).dot(v)) for q in loop]
     us, vs = [q[0] for q in poly], [q[1] for q in poly]
     eu, ev = max(us) - min(us), max(vs) - min(vs)
+    u_txt = "[" + ", ".join(f"{x:.4g}" for x in u) + "]"
+    # appended to every size error: which way the slots run decides what width/height/count mean
+    layout = (f" Slot direction used: {u_txt} ({dir_src}); the region measures {eu:.6g} m along it ('width', slot "
+              f"length) and {ev:.6g} m across it ('height', where the {p['count']} slots are stacked)."
+              + ("" if "direction" in p else " Pass 'direction' (object space) to run the slots the other way."))
+    layout_details = {"slot_direction": [round(x, 9) for x in u], "direction_source": dir_src,
+                      "region_extent_along": eu, "region_extent_across": ev}
     if "center" in p:
         c = Vector(p["center"]) - o
         cu, cv = c.dot(u), c.dot(v)
@@ -340,12 +368,13 @@ def vent_bm(bm, faces, p) -> dict:
         bar = 0.6 * slot
     slot_len = W - 2 * fr
     if slot <= 1e-9 or slot_len <= 1e-9:
-        raise OperationError("vent frame/bars leave no room for the slots; reduce frame, bar or count",
-                             "invalid_params", {"slot_height": slot, "slot_length": slot_len})
+        raise OperationError("vent frame/bars leave no room for the slots; reduce frame, bar or count." + layout,
+                             "invalid_params", {"slot_height": slot, "slot_length": slot_len, **layout_details})
     depth = p.get("depth", slot)
     taper = p.get("taper", 0.0)
     if 2 * taper >= min(slot, slot_len):
-        raise OperationError("taper too large for the slot size", "invalid_params")
+        raise OperationError(f"taper too large for the slot size ({slot_len:.6g} x {slot:.6g} m)." + layout,
+                             "invalid_params", {"slot_height": slot, "slot_length": slot_len, **layout_details})
     xs = [-W / 2, -W / 2 + fr, W / 2 - fr, W / 2]
     ys = [-H / 2, -H / 2 + fr]
     for k in range(count):
@@ -360,7 +389,8 @@ def vent_bm(bm, faces, p) -> dict:
             if not _point_in_poly(q, poly) or min(_seg_dist(q, poly[i], poly[(i + 1) % len(poly)])
                                                   for i in range(len(poly))) < 1e-6:
                 raise OperationError("vent rectangle does not fit strictly inside the region; reduce width/height "
-                                     "or move center", "bad_region", {"region_extent": [eu, ev], "vent": [W, H]})
+                                     "or move center." + layout, "bad_region",
+                                     {"region_extent": [eu, ev], "vent": [W, H], **layout_details})
     ref = faces[0]
     mat, smooth = ref.material_index, ref.smooth
     bedges = []
@@ -428,7 +458,8 @@ def vent_bm(bm, faces, p) -> dict:
     return {"slots": count, "slot_length": round(slot_len, 9), "slot_height": round(slot, 9),
             "bar": round(bar, 9), "frame": round(fr, 9), "depth": round(depth, 9), "floors": floors,
             "vent_width": round(W, 9), "vent_height": round(H, 9),
-            "open_area": round(count * slot_len * slot, 9), "through": bool(p.get("through", False))}
+            "open_area": round(count * slot_len * slot, 9), "through": bool(p.get("through", False)),
+            "slot_direction": [round(x, 9) for x in u], "direction_source": dir_src}
 
 
 @operation(name="hard.vent", category="hard_surface", side_effects="modifies mesh",
@@ -445,10 +476,14 @@ def vent_bm(bm, faces, p) -> dict:
                    "frame_height": {"type": "number", "minimum": 0, "default": 0.0, "description": "raise the frame ring by this amount"},
                    "through": {"type": "boolean", "default": False,
                                "description": "leave slots open at the bottom (declared open boundary; for shells)"},
-                   "direction": dict(VEC3, description="slot long axis (default: longest region boundary edge)"),
+                   "direction": dict(VEC3, description="slot long axis, object space (default: the longest boundary edge of "
+                                                        "the region; the direction actually used is returned in "
+                                                        "metrics.slot_direction and named in every size error)"),
                    "center": dict(VEC3, description="vent center in object space (default: region center)")},
            required=["object", "region"],
-           limitations="Region must be planar with a single boundary loop and no holes; slots are rectangular and "
+           limitations="When the region filter selects several separate islands, only one is used (nearest to "
+                       "'center' if given, else the largest; warning + metrics.islands_skipped). "
+                       "Region must be planar with a single boundary loop and no holes; slots are rectangular and "
                        "parallel. The surrounding surface is re-triangulated and re-joined into quads/tris "
                        "(planar, so shading is unaffected). Depth is not checked against the opposite wall.",
            examples=[{"object": "Housing", "region": {"normal": [0, 1, 0]}, "count": 8, "depth": 0.004}])
@@ -456,10 +491,25 @@ def vent(ctx, p):
     with _edit(ctx, p["object"]) as (obj, bm):
         vol0 = _closed_volume(bm)
         faces = _region_faces(bm, p["region"])
+        # a normal/box filter can also catch unrelated faces that look the same way (walls of a recess or of
+        # another vent on a different face): the vent goes into ONE island - the one nearest to 'center' when
+        # given, else the largest
+        islands = _face_islands(faces)
+        if len(islands) > 1:
+            if "center" in p:
+                c = Vector(p["center"])
+                islands.sort(key=lambda isl: min((f.calc_center_median() - c).length for f in isl))
+            faces = islands[0]
+            ctx.warn(f"vent: region has {len(islands)} separate islands; using the "
+                     f"{'one nearest to center' if 'center' in p else 'largest'} ({len(faces)} faces, "
+                     f"{sum(f.calc_area() for f in faces):.6g} m^2) and ignoring {len(islands) - 1} other(s) "
+                     "(typically walls of an earlier recess/vent caught by the region filter). Narrow the region "
+                     "(box_min/box_max or faces) to silence this")
         extra = vent_bm(bm, faces, p)
         _check_edit(bm, "vent")
         m = _edit_metrics(bm, vol0)
     m.update(extra)
+    m.update({"region_islands": len(islands), "islands_skipped": len(islands) - 1})
     return {"objects": [ctx.describe(obj)], "metrics": m}
 
 

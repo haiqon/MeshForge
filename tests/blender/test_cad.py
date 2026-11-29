@@ -509,3 +509,66 @@ def test_measure_bounds_volume_area_distance():
     assert run_fail("cad.measure", object="Missing")["error"]["code"] == "not_found"
     assert run_fail("cad.measure", distance={"from": [0, 0, 0]})["status"] == "failed"
     assert run_fail("cad.measure", distance={"from": [0, 0], "to": [1, 1, 1]})["status"] == "failed"
+
+
+
+def _coincident_between(a, b, tol=1e-7):
+    from mathutils.kdtree import KDTree
+    oa, ob = bpy.data.objects[a], bpy.data.objects[b]
+    kd = KDTree(len(oa.data.vertices))
+    for v in oa.data.vertices:
+        kd.insert(oa.matrix_world @ v.co, v.index)
+    kd.balance()
+    return sum(1 for v in ob.data.vertices if kd.find_range(ob.matrix_world @ v.co, tol))
+
+
+def test_revolve_shared_ring_segment_mismatch_is_reported_and_fixable():
+    """Backlog #36: two revolves sharing the r = 0.2 circle got different tolerance-derived segment counts;
+    only a few vertices coincided and nothing said so."""
+    from meshforge.core import executor
+    outer = [[0.2, 0.0], [0.5, 0.0], [0.5, 0.3], [0.2, 0.3]]
+    inner = [[0.1, 0.0], [0.2, 0.0], [0.2, 0.3], [0.1, 0.3]]
+    ra = executor.execute("cad.revolve_profile", {"profile": outer, "tolerance": 1e-3, "name": "Outer"})
+    assert ra["status"] == "ok" and ra["result"]["metrics"]["ring_segment_mismatch"] == [] and not ra["warnings"], ra
+    na = ra["result"]["metrics"]["segments"]
+    rb = executor.execute("cad.revolve_profile", {"profile": inner, "tolerance": 1e-3, "name": "Inner"})
+    assert rb["status"] == "ok", rb
+    nb = rb["result"]["metrics"]["segments"]
+    assert nb != na, "fixture must produce different segment counts"
+    bad = rb["result"]["metrics"]["ring_segment_mismatch"]
+    assert len(bad) == 1 and bad[0]["object"] == "Outer" and bad[0]["other_segments"] == na and bad[0]["segments"] == nb
+    approx(bad[0]["radius"], 0.2, 1e-9)
+    assert any("coincides with a ring of 'Outer'" in w and f"match_segments='Outer'" in w for w in rb["warnings"]), rb["warnings"]
+    shared = _coincident_between("Outer", "Inner")
+    assert 0 < shared < 2 * nb, "only some ring vertices coincide (the silent defect)"
+    # fix: take the neighbour's segment count -> both rings of the shared wall have identical vertices
+    rc = executor.execute("cad.revolve_profile", {"profile": inner, "tolerance": 1e-3, "name": "Inner2",
+                                                  "match_segments": "Outer"})
+    assert rc["status"] == "ok", rc
+    mc = rc["result"]["metrics"]
+    assert mc["segments"] == na and mc["closed_manifold"]
+    assert [b["object"] for b in mc["ring_segment_mismatch"]] == ["Inner"]          # vs the old mismatched part only
+    assert not any("'Outer'" in w for w in rc["warnings"]), rc["warnings"]
+    assert _coincident_between("Outer", "Inner2") == 2 * na
+    # explicit equal segments behave the same; a ring that is elsewhere in space is not a shared ring
+    rd = executor.execute("cad.revolve_profile", {"profile": inner, "segments": na, "name": "Far", "location": [3, 0, 0]})
+    assert rd["status"] == "ok" and rd["result"]["metrics"]["ring_segment_mismatch"] == [], rd
+    re_ = executor.execute("cad.revolve_profile", {"profile": inner, "tolerance": 1e-3, "name": "Far2",
+                                                   "location": [0, 0, 5]})
+    assert re_["status"] == "ok" and re_["result"]["metrics"]["ring_segment_mismatch"] == [], re_
+    # a moved neighbour is compared where it is now
+    bpy.data.objects["Outer"].location = (0, 0, 5)
+    bpy.context.view_layer.update()
+    rf = executor.execute("cad.revolve_profile", {"profile": inner, "tolerance": 1e-3, "name": "Far3",
+                                                  "location": [0, 0, 5]})
+    assert [b["object"] for b in rf["result"]["metrics"]["ring_segment_mismatch"]] == ["Outer"], rf
+    # invalid uses
+    n_obj = len(bpy.data.objects)
+    e = run_fail("cad.revolve_profile", profile=inner, segments=12, match_segments="Outer")
+    assert e["error"]["code"] == "invalid_params", e
+    e = run_fail("cad.revolve_profile", profile=inner, match_segments="Outer", angle=3.0)
+    assert e["error"]["code"] == "invalid_params" and "angles must be equal" in e["error"]["message"], e
+    run("cad.sketch_extrude", profile={"rect": {"center": [0, 0], "size": [0.1, 0.06]}}, depth=0.02, name="Plate")
+    e = run_fail("cad.revolve_profile", profile=inner, match_segments="Plate")
+    assert e["error"]["code"] == "not_a_revolve", e
+    assert len(bpy.data.objects) == n_obj + 1

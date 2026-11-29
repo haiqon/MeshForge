@@ -230,3 +230,87 @@ def test_invalid_inputs_fail_without_change():
     assert snap() == before
     dev = run("baking.bake_maps", object="Ok", maps=["ao"], resolution=32, samples=1, device="auto")["device"]
     assert dev["device"] == "CPU" and "reason" in dev, "factory settings have no GPU enabled -> honest CPU fallback"
+
+
+
+def _bake(**kw):
+    from meshforge.core import executor
+    r = executor.execute("baking.bake_maps", kw)
+    assert r["status"] == "ok", r
+    return r["result"], r["warnings"]
+
+
+def test_flat_normal_map_is_flagged_with_reason_and_ao_masks_are_warned():
+    """Backlog #25 (silent flat normal map) and #26 (AO-based masks bake stronger than the EEVEE preview)."""
+    _part(pillar=False)
+    # 1) no bump at all: a self-bake cannot contain relief
+    run("material.create", name="Plain", preset="painted_metal", detail=False)
+    run("material.assign", object="Part", material="Plain")
+    r, w = _bake(object="Part", maps=["normal", "base_color"], resolution=64, samples=2, prefix="n1")
+    n = r["maps"]["normal"]
+    assert n["flat"] is True and n["std"] < 0.01, n
+    assert "near-flat" in n["flat_reason"] and "no material on the object drives" in n["flat_reason"], n["flat_reason"]
+    assert n["flat_reason"] in w
+    assert r["ao_mask_materials"] == [] and not any("AO-based" in x for x in w), w
+    assert "flat" not in r["maps"]["base_color"]
+    # 2) bump present but far too weak for an 8-bit map: named as the reason
+    run("material.create", name="Weak", preset="concrete", bump_strength=0.01)
+    run("material.assign", object="Part", material="Weak")
+    r, w = _bake(object="Part", maps=["normal"], resolution=64, samples=2, prefix="n2")
+    n = r["maps"]["normal"]
+    assert n["flat"] is True and "too weak" in n["flat_reason"] and "strength x distance" in n["flat_reason"], n
+    assert any("near-flat" in x for x in w)
+    # 3) real relief: not flagged; the dirt layer (AO node) triggers the preview-vs-bake warning
+    run("material.create", name="Rough", preset="concrete", bump_strength=2.0, layers=[{"type": "dirt", "amount": 0.6}])
+    run("material.assign", object="Part", material="Rough")
+    r, w = _bake(object="Part", maps=["normal", "base_color"], resolution=64, samples=2, prefix="n3")
+    n = r["maps"]["normal"]
+    assert n["flat"] is False and "flat_reason" not in n and n["std"] >= 0.01, n
+    assert not any("near-flat" in x for x in w), w
+    assert r["ao_mask_materials"] == ["Rough"]
+    assert any("AO-based masks" in x and "EEVEE" in x and "Rough" in x for x in w), w
+    # normal / ao only: the masks are not evaluated, so no preview warning
+    r, w = _bake(object="Part", maps=["ao"], resolution=64, samples=2, prefix="n4")
+    assert r["ao_mask_materials"] == [] and not any("AO-based" in x for x in w)
+
+
+def test_emission_strength_is_applied_exactly_once():
+    """Backlog #34: the emission bake contained colour x strength and make_baked_material applied strength again."""
+    _part(pillar=False)
+    run("material.create", name="Body", preset="bare_metal", detail=False)
+    run("material.create", name="Glow", preset="emissive", emission_color=[0.0, 1.0, 0.0], emission_strength=8.0)
+    run("material.create", name="Dim", preset="emissive", emission_color=[1.0, 0.0, 0.0], emission_strength=2.0)
+    run("material.assign", object="Part", material="Body")
+    run("material.assign", object="Part", material="Glow", selector={"mode": "normal", "normal": [0, 0, 1], "angle": 0.1})
+    run("material.assign", object="Part", material="Dim", selector={"mode": "normal", "normal": [0, 0, -1], "angle": 0.1})
+    sigs = {n: _tree_signature(bpy.data.materials[n]) for n in ("Body", "Glow", "Dim")}
+    r, _w = _bake(object="Part", maps=["emission", "base_color"], resolution=64, margin=1, samples=2, prefix="em")
+    e = r["maps"]["emission"]
+    assert e["emission_strength"] == 8.0 and e["strength_normalized"] is True, e
+    px = R.read_image(e["path"])[..., :3].reshape(-1, 3)
+    green = px[(px[:, 1] > 0.5) & (px[:, 0] < 0.1)]
+    red = px[(px[:, 0] > 0.2) & (px[:, 1] < 0.1)]
+    assert len(green) > 20 and len(red) > 20
+    approx(float(np.median(green[:, 1])), 1.0, 0.01)                       # strongest emitter = exactly 1 (no clipping)
+    srgb = lambda v: 1.055 * v ** (1 / 2.4) - 0.055  # noqa: E731
+    approx(float(np.median(red[:, 0])), srgb(2.0 / 8.0), 0.02)             # weaker emitter keeps its ratio
+    # the source materials are untouched
+    assert {n: _tree_signature(bpy.data.materials[n]) for n in ("Body", "Glow", "Dim")} == sigs
+    approx(M.principled(bpy.data.materials["Glow"]).inputs["Emission Strength"].default_value, 8.0, 1e-6)
+    approx(M.principled(bpy.data.materials["Dim"]).inputs["Emission Strength"].default_value, 2.0, 1e-6)
+    assert json.loads(bpy.data.objects["Part"]["mf_baked_maps"])["emission_strength"] == 8.0
+    # default: recorded strength restored once -> map (colour at 1) x 8 == original radiance
+    m = run("baking.make_baked_material", object="Part", assign=False, name="B1")
+    assert m["material"]["emission_strength"] == 8.0 and "recorded" in m["material"]["emission_strength_source"]
+    approx(M.principled(bpy.data.materials["B1"]).inputs["Emission Strength"].default_value, 8.0, 1e-6)
+    # explicit value wins and is not multiplied by anything
+    m = run("baking.make_baked_material", object="Part", assign=False, name="B2", emission_strength=3.0)
+    assert m["material"]["emission_strength"] == 3.0 and m["material"]["emission_strength_source"] == "parameter"
+    approx(M.principled(bpy.data.materials["B2"]).inputs["Emission Strength"].default_value, 3.0, 1e-6)
+    # explicit foreign maps carry no record -> neutral 1.0, stated as such
+    m = run("baking.make_baked_material", object="Part", assign=False, name="B3", maps={"emission": e["path"]})
+    assert m["material"]["emission_strength"] == 1.0 and "no bake record" in m["material"]["emission_strength_source"]
+    # nothing emissive: reported as not normalised
+    run("material.assign", object="Part", material="Body")
+    r, _w = _bake(object="Part", maps=["emission"], resolution=32, samples=1, prefix="em0")
+    assert r["maps"]["emission"]["strength_normalized"] is False and r["maps"]["emission"]["emission_strength"] == 1.0

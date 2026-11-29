@@ -14,6 +14,7 @@ counter-clockwise), or a shape object ``{"circle": {"center": [x, y], "radius": 
 """
 from __future__ import annotations
 
+import json
 import math
 
 import bmesh
@@ -243,7 +244,58 @@ def _shade_by_angle(me, angle_deg: float) -> dict:
             "sharp_edges": sum(1 for e in me.edges if e.use_edge_sharp)}
 
 
-def _new_object(ctx, bm, name, p, extra):
+REVOLVE_KEY = "mf_revolve"
+_AXIS_VEC = {"X": (1.0, 0.0, 0.0), "Y": (0.0, 1.0, 0.0), "Z": (0.0, 0.0, 1.0)}
+
+
+def _world_rings(obj, rec: dict):
+    """World-space circles (center, unit axis, radius) of a revolve record, using the object's current matrix."""
+    mw = obj.matrix_world
+    ax = Vector(_AXIS_VEC[rec["axis"]])
+    wax = mw.to_3x3() @ ax
+    if wax.length < 1e-12:
+        return []
+    perp = Vector(_AXIS_VEC["X" if rec["axis"] != "X" else "Y"])
+    rscale = (mw.to_3x3() @ perp).length
+    d = wax.normalized()
+    return [(mw @ (ax * h), d, r * rscale) for r, h in rec["rings"]]
+
+
+def _ring_segment_mismatches(obj, rec: dict) -> list:
+    """Rings of *obj* that coincide (same circle in world space) with a ring of another revolved object built
+    with a different angular step: the two inscribed polygons then share only some vertices."""
+    col = bpy.data.collections.get(ids.COLLECTION)
+    if col is None:
+        return []
+    mine = _world_rings(obj, rec)
+    out = []
+    for other in col.all_objects:
+        if other == obj or other.type != "MESH" or REVOLVE_KEY not in other:
+            continue
+        try:
+            orec = json.loads(other[REVOLVE_KEY])
+            theirs = _world_rings(other, orec)
+        except (ValueError, KeyError, TypeError):
+            continue
+        if abs(orec["step"] - rec["step"]) <= 1e-9:
+            continue
+        hit = None
+        for c, d, r in mine:
+            eps = max(1e-6, 1e-4 * r)
+            for c2, d2, r2 in theirs:
+                if abs(r - r2) <= eps and abs(d.dot(d2)) > 1.0 - 1e-9 and (c - c2).length <= eps:
+                    hit = {"object": other.name, "radius": round(r, 9), "center": [round(x, 9) for x in c],
+                           "segments": rec["segments"], "other_segments": orec["segments"],
+                           "other_angle": orec["angle"]}
+                    break
+            if hit:
+                break
+        if hit:
+            out.append(hit)
+    return out
+
+
+def _new_object(ctx, bm, name, p, extra, props=None):
     bm.normal_update()
     metrics = G.mesh_metrics(bm)
     st = _closed_stats(bm)
@@ -256,6 +308,8 @@ def _new_object(ctx, bm, name, p, extra):
     obj.rotation_mode = "XYZ"
     obj.rotation_euler = p.get("rotation", [0, 0, 0])
     bpy.context.view_layer.update()
+    for k, v in (props or {}).items():
+        obj[k] = v
     metrics.update({"closed_manifold": st["closed_manifold"],
                     "volume": None if st["volume"] is None else round(st["volume"], 12),
                     "surface_area": round(st["surface_area"], 12)})
@@ -355,13 +409,20 @@ def sketch_extrude(ctx, p):
                    "tolerance": TOL,
                    "segments": {"type": "integer", "minimum": 1, "maximum": MAX_SEGMENTS,
                                 "description": "override the tolerance-derived segment count (deviation is then reported, not bounded)"},
+                   "match_segments": dict(OBJ_REF, description="use the segment count of this earlier cad.revolve_profile "
+                                                               "object (same angle) so that rings shared with it get "
+                                                               "identical vertices; exclusive with 'segments'"),
                    "cap_ends": {"type": "boolean", "default": True, "description": "partial angle + closed profile: close both ends"},
                    "smooth_angle_deg": SMOOTH_ANGLE,
                    "name": NAME, "location": dict(VEC3, default=[0, 0, 0]), "rotation": dict(VEC3, default=[0, 0, 0])},
            required=["profile"], units="meters, radians",
            limitations="Mesh-based: the circle of radius r is an inscribed polygon; reported max_deviation = "
                        "r_max*(1-cos(step/2)) <= tolerance unless 'segments' overrides it. Profile points with r=0 become "
-                       "poles. Profile must not self-intersect or cross the axis. Mesh volume = ideal volume * sin(step)/step.",
+                       "poles. Profile must not self-intersect or cross the axis. Mesh volume = ideal volume * sin(step)/step. "
+                       "The segment count follows r_max, so two revolves of different size get different counts: where "
+                       "they share a ring (same circle) the polygons do not match - only some vertices coincide. This is "
+                       "detected against other revolved objects in the MESHFORGE collection and reported "
+                       "(warning + metrics.ring_segment_mismatch); fix with match_segments or equal 'segments'.",
            examples=[{"profile": [[0, 0], [0.05, 0], [0.05, 0.1], [0, 0.1]], "tolerance": 0.0002},
                      {"profile": [[0.04, 0], [0.05, 0], [0.05, 0.02], [0.04, 0.02]], "angle": 3.14159, "axis": "Y"}])
 def revolve_profile(ctx, p):
@@ -384,7 +445,22 @@ def revolve_profile(ctx, p):
         _err("profile lies entirely on the axis")
     angle = min(p["angle"], 2 * math.pi)
     full = angle >= 2 * math.pi - 1e-9
-    if "segments" in p:
+    forced = "segments" in p or "match_segments" in p
+    if "segments" in p and "match_segments" in p:
+        _err("give either 'segments' or 'match_segments', not both", "invalid_params")
+    if "match_segments" in p:
+        other = ctx.resolve(p["match_segments"], expect_type="MESH")
+        try:
+            orec = json.loads(other[REVOLVE_KEY])
+            oseg, oang = int(orec["segments"]), float(orec["angle"])
+        except (KeyError, ValueError, TypeError):
+            _err(f"match_segments: '{other.name}' was not created by cad.revolve_profile (no revolve record)",
+                 "not_a_revolve")
+        if abs(oang - angle) > 1e-9:
+            _err(f"match_segments: '{other.name}' was revolved by {oang:g} rad, this call by {angle:g} rad; "
+                 "angles must be equal (or pass 'segments')", "invalid_params")
+        nseg = oseg
+    elif "segments" in p:
         nseg = p["segments"]
     else:
         nseg = arc_steps(angle, r_max, tol)
@@ -456,12 +532,24 @@ def revolve_profile(ctx, p):
             if (full or p["cap_ends"]) and not st["closed_manifold"]:
                 _err("internal check failed: revolved solid is not a closed manifold "
                      "(profile may touch itself or the axis ambiguously)", "solid_check_failed")
-        if "segments" in p and deviation > tol:
+        if forced and deviation > tol:
             ctx.warn(f"segments={nseg} gives max deviation {deviation:.6g} m > tolerance {tol}")
     except BaseException:
         bm.free()
         raise
-    return _new_object(ctx, bm, p.get("name") or "Revolve", p, extra)
+    rings = sorted({(round(r, 9), round(h, 9)) for r, h in pts if r > 0.0})[:256]
+    rec = {"axis": p["axis"], "segments": nseg, "angle": angle, "step": step, "rings": [list(q) for q in rings]}
+    out = _new_object(ctx, bm, p.get("name") or "Revolve", p, extra, props={REVOLVE_KEY: json.dumps(rec)})
+    obj = bpy.data.objects[out["objects"][0]["name"]]
+    bad = _ring_segment_mismatches(obj, rec)
+    out["metrics"]["ring_segment_mismatch"] = bad
+    for b in bad[:5]:
+        hint = (f"match_segments='{b['object']}'" if abs(b["other_angle"] - angle) <= 1e-9
+                else "equal 'segments' on both")
+        ctx.warn(f"ring r={b['radius']:g} coincides with a ring of '{b['object']}' that has {b['other_segments']} "
+                 f"segments (this object: {nseg}): the two polygons share only some vertices, which leaves "
+                 f"coincident vertices and slivers/gaps along the shared circle; rebuild with {hint}")
+    return out
 
 
 def _volume(obj):

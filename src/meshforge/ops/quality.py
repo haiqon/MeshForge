@@ -289,7 +289,10 @@ def _material_issues(obj) -> tuple[list[str], int]:
                "allow_open_boundaries": {"type": "boolean", "default": False,
                                          "description": "Declare the asset an open sheet (boundaries permitted)."},
                "allow_self_intersections": {"type": "boolean", "default": False,
-                                            "description": "Declare intersections as intended assembled overlaps."},
+                                            "description": "Declare intersections as intended assembled overlaps. "
+                                                           "Also permits coincident vertices between separate "
+                                                           "closed shells (duplicate_vertices counts only the "
+                                                           "others)."},
                "mirrored_uv_declared": {"type": "boolean", "default": False},
                "require_uv": {"type": "boolean", "default": True,
                               "description": "False: UV checks become NOT_APPLICABLE (e.g. vertex-colour assets)."},
@@ -394,7 +397,16 @@ def validate(ctx, p):
     zero_gate("nan_inf", "nan_verts")
     zero_gate("zero_area_faces", "zero_area_faces")
     zero_gate("zero_length_edges", "zero_length_edges")
-    zero_gate("duplicate_vertices", "duplicate_verts")
+    dup, between = total("duplicate_verts"), total("duplicate_verts_between_shells")
+    if between and p["allow_self_intersections"]:
+        # consistent with the self_intersection gate: touching/overlapping closed shells are a declared assembly
+        add("duplicate_vertices", "PASS" if dup == between else "FAIL", dup - between, 0,
+            f"{between} coincident vertices between separate closed shells permitted (overlaps declared intended "
+            f"by the caller); " + where("duplicate_verts"))
+    else:
+        add("duplicate_vertices", "PASS" if dup == 0 else "FAIL", dup, 0,
+            (f"{between} of {dup} only coincide between separate closed shells (touching solids): declare "
+             f"allow_self_intersections=true instead of welding them; " if between else "") + where("duplicate_verts"))
     zero_gate("duplicate_faces", "duplicate_faces")
     zero_gate("loose_geometry", "loose_verts", "loose_edges")
     if p["allow_open_boundaries"]:

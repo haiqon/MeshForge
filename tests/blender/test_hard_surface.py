@@ -560,3 +560,63 @@ def test_armor_plate_skips_region_islands_smaller_than_margin():
     # every island too small -> still a clear failure, nothing created
     f = run_fail("hard.armor_plate", object="Hull", region={"normal": [1, 0, 0]}, margin=1.5, name="None")
     assert f["error"]["code"] == "invalid_geometry" and "None" not in bpy.data.objects
+
+
+
+def test_recess_after_vent_on_another_face_is_order_independent():
+    """Backlog #29: a vent cut into a side face adds slot walls that face +Z; the TOP normal region caught them
+    and the recess failed with 'margin too large'."""
+    side = {"normal": [0, 1, 0], "angle": 0.01}
+    box("VR")
+    run("hard.vent", object="VR", region=side, count=4, depth=0.05, direction=[1, 0, 0])
+    r = executor.execute("hard.recess", {"object": "VR", "region": TOP, "margin": 0.3, "depth": 0.1})
+    assert r["status"] == "ok", r
+    m = r["result"]["metrics"]
+    assert m["region_islands"] == 5 and m["islands_skipped"] == 4 and m["floor_faces"] == 1, m
+    approx(m["floor_area"], 1.4 * 1.4, 1e-5)
+    approx(m["volume_delta"], -1.4 * 1.4 * 0.1, 1e-5)
+    assert any("4 of 5 region island(s)" in w for w in r["warnings"]), r["warnings"]
+    a = assert_solid("VR")
+    # same two edits in the other order give the same solid
+    box("RV")
+    r2 = executor.execute("hard.recess", {"object": "RV", "region": TOP, "margin": 0.3, "depth": 0.1})
+    assert r2["status"] == "ok" and r2["result"]["metrics"]["islands_skipped"] == 0 and not r2["warnings"], r2
+    # ... and here the recess wall facing +Y is caught by the side region: the vent goes into the largest island
+    r3 = executor.execute("hard.vent", {"object": "RV", "region": side, "count": 4, "depth": 0.05,
+                                        "direction": [1, 0, 0]})
+    assert r3["status"] == "ok", r3
+    assert r3["result"]["metrics"]["region_islands"] == 2 and r3["result"]["metrics"]["islands_skipped"] == 1
+    assert any("2 separate islands" in w and "largest" in w for w in r3["warnings"]), r3["warnings"]
+    b = assert_solid("RV")
+    approx(a["volume"], b["volume"], 1e-5)
+    # a region that really is too small still fails (single island and all-islands cases)
+    f = run_fail("hard.recess", object="VR", region=side, margin=1.2, depth=0.01)
+    assert f["status"] == "failed" and f["error"]["code"] == "invalid_geometry", f
+
+
+def test_vent_reports_slot_direction_in_result_and_errors():
+    """Backlog #30: the default slot direction (longest boundary edge) was never stated; size errors gave no
+    hint that 'direction' was the fix."""
+    box("VD", 0.2, 0.1, 0.02, 0.0)
+    f = run_fail("hard.vent", object="VD", region=TOP, count=50, bar=0.01)
+    msg, det = f["error"]["message"], f["error"]["details"]
+    assert "Slot direction used: [" in msg and "default = longest boundary edge" in msg, msg
+    assert "Pass 'direction'" in msg and "0.2 m along it" in msg and "0.1 m across it" in msg, msg
+    assert abs(abs(det["slot_direction"][0]) - 1.0) < 1e-6 and det["direction_source"].startswith("default")
+    approx(det["region_extent_along"], 0.2, 1e-6)
+    approx(det["region_extent_across"], 0.1, 1e-6)
+    # 12 slots with 8 mm bars do not fit across the 0.1 m side (default direction) but do fit across the 0.2 m one
+    f = run_fail("hard.vent", object="VD", region=TOP, count=12, bar=0.008, height=0.07)
+    assert "default = longest boundary edge" in f["error"]["message"]
+    r = run("hard.vent", object="VD", region=TOP, count=12, bar=0.008, height=0.14, width=0.07, direction=[0, 1, 0])
+    m = r["metrics"]
+    assert m["slots"] == 12 and abs(abs(m["slot_direction"][1]) - 1.0) < 1e-6, m
+    assert m["direction_source"].startswith("given")
+    assert_solid("VD")
+    # the vent rectangle error names the direction too, and says when it was the caller's
+    box("VE", 0.2, 0.1, 0.02, 0.0)
+    f = run_fail("hard.vent", object="VE", region=TOP, width=0.15, direction=[0, 1, 0])
+    assert "given 'direction'" in f["error"]["message"] and "Pass 'direction'" not in f["error"]["message"]
+    assert f["error"]["code"] == "bad_region" and len(bpy.data.objects["VE"].data.polygons) == 6
+    r = run("hard.vent", object="VE", region=TOP, count=3)
+    assert abs(abs(r["metrics"]["slot_direction"][0]) - 1.0) < 1e-6 and r["metrics"]["direction_source"].startswith("default")

@@ -36,7 +36,7 @@ OP_TOOLS = {
     "meshforge_repair_asset": ("topology.repair", "Selective repair: merge duplicates, remove degenerate/loose, recalc normals, fill holes; returns before/after metrics."),
     "meshforge_manage_assets": ("assets.manage", "Asset library: list/save/load components with provenance and previews."),
     "meshforge_create_checkpoint": ("system.checkpoint_create", "Persistently snapshot the MESHFORGE collection."),
-    "meshforge_restore_checkpoint": ("system.checkpoint_restore", "Restore the MESHFORGE collection from a checkpoint (list with action=list)."),
+    "meshforge_restore_checkpoint": ("system.checkpoint_restore", "Restore the MESHFORGE collection from a checkpoint: {checkpoint: id-or-label}. Without 'checkpoint' it only lists the checkpoints."),
     "meshforge_export_asset": ("export.asset", "Export to GLB/glTF/FBX/OBJ/STL/PLY with engine profile, optional re-import verification."),
     "meshforge_create_asset": ("asset.create", "Create an asset workspace (brief.json, output dir) for the production workflow."),
 }

@@ -295,3 +295,42 @@ def test_invalid_inputs_write_nothing():
     assert r["error"]["code"] == "path_not_allowed"
     assert not pathlib.Path("C:/Windows/Temp/mf_should_not_exist").exists()
     assert sorted(str(p) for p in paths.outputs().rglob("qa.json")) == before
+
+
+
+def test_duplicate_vertices_between_declared_overlapping_shells_do_not_block():
+    """Backlog #28: coincident vertices of intentionally touching closed shells were a critical FAIL even with
+    the overlap declared (inconsistent with the self_intersection gate)."""
+    me = bpy.data.meshes.new("Pair")
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    r = bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.translate(bm, verts=r["verts"], vec=(1.0, 0.0, 0.0))
+    bm.to_mesh(me)
+    bm.free()
+    ids.new_object("Pair", me)
+    r = run("quality.validate", object="Pair", require_uv=False, asset="pair_plain")
+    c = _by_name(_load_and_check_schema(r["qa_path"]))
+    assert c["duplicate_vertices"]["status"] == "FAIL" and c["duplicate_vertices"]["observed"] == 4
+    assert "allow_self_intersections" in c["duplicate_vertices"]["evidence"]
+    assert r["blocked_export"] is True
+    r = run("quality.validate", object="Pair", require_uv=False, allow_self_intersections=True, asset="pair_decl")
+    data = _load_and_check_schema(r["qa_path"])
+    c = _by_name(data)
+    assert c["duplicate_vertices"]["status"] == "PASS" and c["duplicate_vertices"]["observed"] == 0
+    assert "4 coincident vertices between separate closed shells" in c["duplicate_vertices"]["evidence"]
+    assert "duplicate_vertices" not in data["summary"]["critical_fails"]
+    assert data["details"]["Pair"]["topology"]["duplicate_verts_between_shells"] == 4
+    # a real unwelded seam (duplicates inside one would-be surface) stays critical even with the declaration
+    me2 = bpy.data.meshes.new("Seam")
+    bm = bmesh.new()
+    bm.faces.new([bm.verts.new(v) for v in ((0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0))])
+    bm.faces.new([bm.verts.new(v) for v in ((1, 0, 0), (2, 0, 0), (2, 1, 0), (1, 1, 0))])
+    bm.to_mesh(me2)
+    bm.free()
+    ids.new_object("Seam", me2)
+    r = run("quality.validate", objects=["Pair", "Seam"], require_uv=False, allow_self_intersections=True,
+            allow_open_boundaries=True, asset="pair_seam")
+    c = _by_name(_load_and_check_schema(r["qa_path"]))
+    assert c["duplicate_vertices"]["status"] == "FAIL" and c["duplicate_vertices"]["observed"] == 2
+    assert r["blocked_export"] is True

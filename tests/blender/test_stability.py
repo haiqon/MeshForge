@@ -385,3 +385,44 @@ def test_zz_server_alive_no_leaks_and_stops():
     except OSError:
         pass
     print(f"INFO threads at stop: {n_threads}")
+
+
+
+def test_mcp_restore_checkpoint_tool_restores_by_id():
+    """Backlog #33: meshforge_restore_checkpoint {"checkpoint": id} returned the list and restored nothing."""
+    from meshforge.mcp.tools import Provider
+    prov = Provider()
+    _drain()
+    executor.execute("stab.make_cube", {"name": "RC_A"})
+    out = {}
+
+    def c():
+        out["cp"] = prov.call("meshforge_create_checkpoint", {"label": "mcp33"}, "s33")
+        out["cube"] = prov.call("meshforge_execute_operation",
+                                {"operation": "stab.make_cube", "params": {"name": "RC_B"}}, "s33")
+        out["mid"] = prov.call("meshforge_status", {}, "s33")
+        cid = out["cp"].data["result"]["checkpoint"]["id"]
+        out["restore"] = prov.call("meshforge_restore_checkpoint", {"checkpoint": cid}, "s33")
+        out["after"] = prov.call("meshforge_status", {}, "s33")
+        out["list"] = prov.call("meshforge_restore_checkpoint", {}, "s33")
+        out["by_label"] = prov.call("meshforge_restore_checkpoint", {"checkpoint": "mcp33", "action": "restore"}, "s33")
+        out["ambiguous"] = prov.call("meshforge_restore_checkpoint", {"checkpoint": cid, "action": "list"}, "s33")
+        out["missing"] = prov.call("meshforge_restore_checkpoint", {"checkpoint": "no_such_checkpoint"}, "s33")
+    _client(c, 90)
+    cid = out["cp"].data["result"]["checkpoint"]["id"]
+    assert out["cube"].data["status"] == "ok" and out["mid"].data["managed_objects"] == ["RC_A", "RC_B"], out["mid"].data
+    r = out["restore"]
+    assert not r.is_error and r.data["status"] == "ok", r.data
+    assert r.data["result"]["action"] == "restore" and r.data["result"]["checkpoint"] == cid, r.data
+    assert "checkpoints" not in r.data["result"]
+    assert out["after"].data["managed_objects"] == ["RC_A"], out["after"].data
+    assert _managed() == ["RC_A"] and "RC_B" not in bpy.data.objects
+    lst = out["list"].data
+    assert lst["status"] == "ok" and lst["result"]["action"] == "list"
+    assert any(x["id"] == cid for x in lst["result"]["checkpoints"]), lst
+    assert out["by_label"].data["status"] == "ok" and out["by_label"].data["result"]["action"] == "restore"
+    assert out["ambiguous"].is_error and out["ambiguous"].data["error"]["code"] == "invalid_params", out["ambiguous"].data
+    assert out["missing"].is_error and out["missing"].data["error"]["code"] == "not_found", out["missing"].data
+    assert _managed() == ["RC_A"]
+    tool = next(t for t in prov.list_tools() if t["name"] == "meshforge_restore_checkpoint")
+    assert "default" not in tool["inputSchema"]["properties"]["action"]

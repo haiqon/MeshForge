@@ -57,7 +57,7 @@ Every operation is called through `meshforge_execute_operation` (`operation`, `p
 | `meshforge_repair_asset` | `topology.repair` | `object` | Selective repair: merge duplicates, remove degenerate/loose, recalc normals, fill holes; returns before/after metrics. (operation topology.repair) |
 | `meshforge_manage_assets` | `assets.manage` | `action` | Asset library: list/save/load components with provenance and previews. (operation assets.manage) |
 | `meshforge_create_checkpoint` | `system.checkpoint_create` |  | Persistently snapshot the MESHFORGE collection. (operation system.checkpoint_create) |
-| `meshforge_restore_checkpoint` | `system.checkpoint_restore` |  | Restore the MESHFORGE collection from a checkpoint (list with action=list). (operation system.checkpoint_restore) |
+| `meshforge_restore_checkpoint` | `system.checkpoint_restore` |  | Restore the MESHFORGE collection from a checkpoint: {checkpoint: id-or-label}. Without 'checkpoint' it only lists the checkpoints. (operation system.checkpoint_restore) |
 | `meshforge_export_asset` | `export.asset` | `path` | Export to GLB/glTF/FBX/OBJ/STL/PLY with engine profile, optional re-import verification. (operation export.asset) |
 | `meshforge_create_asset` | `asset.create` | `asset`, `brief` | Create an asset workspace (brief.json, output dir) for the production workflow. (operation asset.create) |
 
@@ -242,7 +242,7 @@ Bake PBR maps (base_color, roughness, metallic, normal, ao, emission) with Cycle
 * Mutates scene: **yes**
 * Side effects: writes PNG files and creates image datablocks; material nodes are changed only temporarily
 * Units: pixels, meters
-* Limitations: Needs a non-overlapping UV layer on the target. 8-bit PNG. Tangent-space OpenGL normals. base_color/roughness/metallic are baked through an emission pass (lighting-free); AO ignores other objects unless they are passed as 'source'. GPU (HIP) is used only when already enabled in the user's Cycles preferences. Blocks Blender while baking; cancellation is checked between maps.
+* Limitations: Needs a non-overlapping UV layer on the target. 8-bit PNG. Tangent-space OpenGL normals. base_color/roughness/metallic are baked through an emission pass (lighting-free); AO ignores other objects unless they are passed as 'source'. GPU (HIP) is used only when already enabled in the user's Cycles preferences. Blocks Blender while baking; cancellation is checked between maps. NORMAL: without 'source' only shader relief (Bump / Normal Map nodes) is recorded, never the mesh's own geometry; a near-flat result (channel std < 0.01) is reported with the reason (maps.normal.flat / flat_reason + warning). EMISSION: the map stores emission COLOUR only - Principled 'Emission Strength' is normalised to 1.0 for the bake (strongest material = 1, weaker ones proportionally darker) and returned as maps.emission.emission_strength; baking.make_baked_material re-applies it, so the look is preserved and never applied twice. AO-BASED MASKS: material edge_wear / dirt layers use the AO shader node, which Cycles ray-traces (the bake) while EEVEE approximates it in screen space, so the baked base_color/roughness/metallic are usually visibly dirtier / more worn than an EEVEE preview; this is warned about (ao_mask_materials) - approve the look from an engine='cycles' render or the baked material.
 * Requires capabilities: `cycles`
 * Required params: `object`
 
@@ -275,7 +275,7 @@ Create an image-texture Principled material from baked maps and assign it (glTF/
 * Mutates scene: **yes**
 * Side effects: creates a material and images; replaces the object's material slots
 * Units: meters, radians
-* Limitations: AO is wired to the glTF exporter's 'glTF Material Output' group (not visible in Blender shading). Original procedural materials stay in the file but are unassigned when assign=true.
+* Limitations: Emission: the baked map is colour at strength 1; emission_strength (default = recorded original strength) is the only place the strength is applied. Maps given explicitly from another bake carry no record: pass emission_strength then. AO is wired to the glTF exporter's 'glTF Material Output' group (not visible in Blender shading). Original procedural materials stay in the file but are unassigned when assign=true.
 * Required params: `object`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -285,7 +285,7 @@ Create an image-texture Principled material from baked maps and assign it (glTF/
 | `maps` | object |  |  | keys: `base_color`, `roughness`, `metallic`, `normal`, `ao`, `emission` | map -> PNG path (default: maps recorded by the last baking.bake_maps on this object). |
 | `uv_layer` | string |  |  | maxLength=`63` |  |
 | `normal_strength` | number |  | `1.0` | minimum=`0`; maximum=`10` |  |
-| `emission_strength` | number |  | `1.0` | minimum=`0`; maximum=`1000` |  |
+| `emission_strength` | number |  |  | minimum=`0`; maximum=`1000` | Principled Emission Strength of the new material. Default: the strength baking.bake_maps recorded for this object (the emission map holds colour only, normalised to strength 1), else 1.0. Do NOT multiply by the original strength yourself - the default already restores it. |
 | `assign` | boolean |  | `true` |  | Replace all material slots of the object with the baked material. |
 
 Examples:
@@ -439,7 +439,7 @@ Revolve a 2D (radius, height) profile about an axis; segment count derived from 
 * Mutates scene: **yes**
 * Side effects: creates object
 * Units: meters, radians
-* Limitations: Mesh-based: the circle of radius r is an inscribed polygon; reported max_deviation = r_max*(1-cos(step/2)) <= tolerance unless 'segments' overrides it. Profile points with r=0 become poles. Profile must not self-intersect or cross the axis. Mesh volume = ideal volume * sin(step)/step.
+* Limitations: Mesh-based: the circle of radius r is an inscribed polygon; reported max_deviation = r_max*(1-cos(step/2)) <= tolerance unless 'segments' overrides it. Profile points with r=0 become poles. Profile must not self-intersect or cross the axis. Mesh volume = ideal volume * sin(step)/step. The segment count follows r_max, so two revolves of different size get different counts: where they share a ring (same circle) the polygons do not match - only some vertices coincide. This is detected against other revolved objects in the MESHFORGE collection and reported (warning + metrics.ring_segment_mismatch); fix with match_segments or equal 'segments'.
 * Required params: `profile`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -450,6 +450,7 @@ Revolve a 2D (radius, height) profile about an axis; segment count derived from 
 | `angle` | number |  | `6.283185307179586` | maximum=`6.283185307179587`; exclusiveMinimum=`0` |  |
 | `tolerance` | number |  | `0.0001` | maximum=`1.0`; exclusiveMinimum=`0` | max chordal deviation of curved edges from the ideal curve, meters |
 | `segments` | integer |  |  | minimum=`1`; maximum=`2048` | override the tolerance-derived segment count (deviation is then reported, not bounded) |
+| `match_segments` | string |  |  | minLength=`1`; maxLength=`128` | use the segment count of this earlier cad.revolve_profile object (same angle) so that rings shared with it get identical vertices; exclusive with 'segments' |
 | `cap_ends` | boolean |  | `true` |  | partial angle + closed profile: close both ends |
 | `smooth_angle_deg` | number |  | `30.0` | minimum=`0`; maximum=`180` | shading only (geometry is unchanged): faces are smooth shaded and edges whose face angle exceeds this many degrees are marked sharp, so curved walls look round while caps and real corners stay crisp. 0 = flat shading |
 | `name` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` |  |
@@ -1728,7 +1729,7 @@ Recess a face region: inset by a margin, then push the inner faces inward with a
 * Mutates scene: **yes**
 * Side effects: modifies mesh
 * Units: meters, radians
-* Limitations: Depth follows vertex normals (even offset); on curved regions the floor is an offset surface. No collision test against the opposite side of thin walls.
+* Limitations: Depth follows vertex normals (even offset); on curved regions the floor is an offset surface. No collision test against the opposite side of thin walls. Region islands too small for margin + wall_chamfer (e.g. vent slot / groove walls on another face that a normal filter also catches) are skipped with a warning (metrics.islands_skipped); it fails only when no island survives.
 * Required params: `object`, `region`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -1808,7 +1809,7 @@ Cut a framed array of rectangular vent slots into a planar face region (recessed
 * Mutates scene: **yes**
 * Side effects: modifies mesh
 * Units: meters, radians
-* Limitations: Region must be planar with a single boundary loop and no holes; slots are rectangular and parallel. The surrounding surface is re-triangulated and re-joined into quads/tris (planar, so shading is unaffected). Depth is not checked against the opposite wall.
+* Limitations: When the region filter selects several separate islands, only one is used (nearest to 'center' if given, else the largest; warning + metrics.islands_skipped). Region must be planar with a single boundary loop and no holes; slots are rectangular and parallel. The surrounding surface is re-triangulated and re-joined into quads/tris (planar, so shading is unaffected). Depth is not checked against the opposite wall.
 * Required params: `object`, `region`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -1824,7 +1825,7 @@ Cut a framed array of rectangular vent slots into a planar face region (recessed
 | `taper` | number |  | `0.0` | minimum=`0` | inward slope of slot walls |
 | `frame_height` | number |  | `0.0` | minimum=`0` | raise the frame ring by this amount |
 | `through` | boolean |  | `false` |  | leave slots open at the bottom (declared open boundary; for shells) |
-| `direction` | array<number> |  |  | minItems=`3`; maxItems=`3` | slot long axis (default: longest region boundary edge) |
+| `direction` | array<number> |  |  | minItems=`3`; maxItems=`3` | slot long axis, object space (default: the longest boundary edge of the region; the direction actually used is returned in metrics.slot_direction and named in every size error) |
 | `center` | array<number> |  |  | minItems=`3`; maxItems=`3` | vent center in object space (default: region center) |
 
 Examples:
@@ -1974,7 +1975,7 @@ Create a Principled BSDF material from a preset with overrides and optional proc
 * Mutates scene: **yes**
 * Side effects: creates (or rebuilds) a material datablock. Returns {material: <name>, created: bool (false = an existing material was rebuilt because replace=true), replaced: bool, preset, values: {base_color, metallic, roughness, users, layers...}, layers}
 * Units: linear RGB 0..1, meters
-* Limitations: Procedural detail/layers are shader nodes: they render in EEVEE Next and Cycles but are NOT exported by glTF/FBX until baked (baking.bake_maps + baking.make_baked_material). Anisotropy shows in Cycles only. Edge wear/dirt masks use the AO node (screen-space in EEVEE).
+* Limitations: Procedural detail/layers are shader nodes: they render in EEVEE Next and Cycles but are NOT exported by glTF/FBX until baked (baking.bake_maps + baking.make_baked_material). Anisotropy shows in Cycles only. Edge wear/dirt masks use the AO node: screen-space in EEVEE, ray-traced in Cycles - so a Cycles render and every baking.bake_maps result show clearly MORE dirt/wear than the EEVEE preview (bake_maps warns; judge the look from engine='cycles' or the baked material).
 * Required params: `name`, `preset`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -2713,7 +2714,7 @@ Run QUALITY_STANDARD technical gates on meshes and write qa.json
 | `export_report` | object |  |  |  | Result of export.asset (needs 'path' and 'verify'): fills the 'export' check. Default: the last export recorded for this asset dir by export.asset (export_last.json); without either the check is NOT_RUN. A record whose triangle count / object set no longer matches is treated as stale (NOT_RUN). |
 | `texel_density_scope` | enum |  | `"combined"` | one of `"combined"`, `"per_object"` | combined (default): with several objects the texel_density gate is computed over ALL faces of all objects together (one shared texture size assumed): >= 95% of the total world area must lie within +/-20% of the combined area-weighted mean density AND each object's own mean density must be within +/-20% of that mean (so a tiny part with a wildly different density still fails). per_object: each object only against its own mean (separate texture sets). |
 | `allow_open_boundaries` | boolean |  | `false` |  | Declare the asset an open sheet (boundaries permitted). |
-| `allow_self_intersections` | boolean |  | `false` |  | Declare intersections as intended assembled overlaps. |
+| `allow_self_intersections` | boolean |  | `false` |  | Declare intersections as intended assembled overlaps. Also permits coincident vertices between separate closed shells (duplicate_vertices counts only the others). |
 | `mirrored_uv_declared` | boolean |  | `false` |  |  |
 | `require_uv` | boolean |  | `true` |  | False: UV checks become NOT_APPLICABLE (e.g. vertex-colour assets). |
 | `visual_review` | array<object> |  |  | maxItems=`64`; items: keys: `criterion`, `status`, `finding` | The caller's own critique of real renders, keyed by the ART_DIRECTION rubric: silhouette, proportion, shape_hierarchy, functional_plausibility, surface_shading, detail_distribution, material_contrast, reference_fit. Names are case/space-insensitive; listed aliases are mapped; any other name is rejected (invalid_params, allowed names listed). Several entries for one criterion are merged (worst status, findings joined). Criteria not supplied stay UNCERTAIN / 'requires render review'. |
@@ -3405,7 +3406,7 @@ Persistent checkpoint of the MESHFORGE collection.
 
 ### `system.checkpoint_restore`
 
-List checkpoints (action=list) or restore one by id/label (action=restore).
+Restore a checkpoint by id/label ({checkpoint: id}); without 'checkpoint' (or action=list) list the checkpoints.
 
 * Mutates scene: **yes**
 * Side effects: replaces MESHFORGE collection content
@@ -3414,8 +3415,15 @@ List checkpoints (action=list) or restore one by id/label (action=restore).
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
-| `action` | string |  | `"list"` | one of `"list"`, `"restore"` |  |
-| `checkpoint` | string |  |  | maxLength=`80` |  |
+| `action` | string |  |  | one of `"list"`, `"restore"` | Default: 'restore' when 'checkpoint' is given, else 'list'. action=list with a checkpoint is rejected (ambiguous). |
+| `checkpoint` | string |  |  | maxLength=`80` | Checkpoint id or label (from system.checkpoint_create / the list). |
+
+Examples:
+
+```json
+{"checkpoint": "cp_id_or_label"}
+{"action": "list"}
+```
 
 ### `system.wait`
 
@@ -3453,7 +3461,7 @@ Measure mesh topology defects and statistics with PASS/FAIL verdicts
 | `max_intersection_tris` | integer |  | `100000` | minimum=`100` | Above this triangle count a seeded random subset is tested against the whole mesh and the result is flagged as sampled. |
 | `aspect_threshold` | number |  | `20.0` | exclusiveMinimum=`1` | Faces with a normalized aspect ratio above this are listed. |
 | `allow_open_boundaries` | boolean |  | `false` |  | Declare the mesh an open sheet: boundary edges do not fail the gate. |
-| `allow_self_intersections` | boolean |  | `false` |  | Declare intersections as intended assembled overlaps. |
+| `allow_self_intersections` | boolean |  | `false` |  | Declare intersections as intended assembled overlaps; coincident vertices BETWEEN separate closed shells (duplicate_verts_between_shells) then do not fail duplicate_verts. |
 
 Examples:
 
@@ -3509,7 +3517,8 @@ Selective mesh repair with before/after metrics
 |---|---|---|---|---|---|
 | `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
 | `fix_nan` | boolean |  | `true` |  | Delete vertices with NaN/Inf coordinates together with their faces. |
-| `merge_duplicates` | boolean |  | `true` |  | Weld vertices closer than merge_distance. |
+| `merge_duplicates` | boolean |  | `true` |  | Weld vertices closer than merge_distance. Two different closed shells are never welded to each other (see merge_across_shells). |
+| `merge_across_shells` | boolean |  | `false` |  | merge_duplicates also welds coincident vertices of separate CLOSED shells (touching solids). This usually creates non-manifold edges; they are counted in changes.non_manifold_edges_created_by_weld and warned about. |
 | `remove_duplicate_faces` | boolean |  | `true` |  | Delete faces that use exactly the same vertices as an earlier face. |
 | `remove_degenerate` | boolean |  | `true` |  | Dissolve zero-length edges and zero-area faces. |
 | `delete_loose` | boolean |  | `true` |  | Delete edges without faces and vertices without edges. |

@@ -478,3 +478,72 @@ def test_repair_fixes_ngons_left_by_degenerate_removal():
     assert r["changes"]["ngons_created_by_degenerate_removal"] == 0 and r["changes"]["new_ngons_remaining"] == 0
     assert _sides("NC") == [4] * 6 and "_mf_sides" not in bpy.data.objects["NC"].data.attributes
     assert executor.execute("topology.repair", {"object": "NC", "fix_new_ngons": "retopo"})["status"] == "invalid"
+
+
+
+def _two_touching_cubes(name="Pair"):
+    """One mesh, two closed unit cubes sharing the x = 0.5 face: 4 coincident vertex pairs, 2 shells."""
+    def build(bm):
+        bmesh.ops.create_cube(bm, size=1.0)
+        r = bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.translate(bm, verts=r["verts"], vec=(1.0, 0.0, 0.0))
+    return _obj(name, build)
+
+
+def test_repair_does_not_weld_separate_closed_shells():
+    """Backlog #27: merge_duplicates welded the coincident corners of two touching solids -> 3-face edges, ok."""
+    _two_touching_cubes("Pair")
+    m0 = run("topology.inspect", object="Pair")["metrics"]
+    assert m0["shells"] == 2 and m0["closed_shells"] == 2 and m0["non_manifold_edges"] == 0
+    assert m0["duplicate_verts"] == 4 and m0["duplicate_verts_between_shells"] == 4
+    r = executor.execute("topology.repair", {"object": "Pair"})
+    assert r["status"] == "ok", r
+    res = r["result"]
+    assert res["changes"]["verts_merged"] == 0 and res["changes"]["coincident_verts_kept_between_shells"] == 4
+    assert res["changes"]["non_manifold_edges_created_by_weld"] == 0 and res["introduced_non_manifold"] is False
+    a = res["after"]
+    assert a["verts"] == 16 and a["faces"] == 12 and a["shells"] == 2 and a["closed_shells"] == 2
+    assert a["non_manifold_edges"] == 0 and a["multi_face_edges"] == 0 and a["is_manifold"]
+    assert any("NOT welded" in w for w in r["warnings"]), r["warnings"]
+    # forcing the weld is possible, but the damage is counted and reported instead of a silent ok
+    r2 = executor.execute("topology.repair", {"object": "Pair", "merge_across_shells": True})
+    assert r2["status"] == "ok", r2
+    res2 = r2["result"]
+    assert res2["changes"]["verts_merged"] == 4
+    assert res2["changes"]["non_manifold_edges_created_by_weld"] == 4 == res2["after"]["multi_face_edges"]
+    assert res2["introduced_non_manifold"] is True
+    assert any("CREATED 4 non-manifold" in w for w in r2["warnings"]), r2["warnings"]
+
+
+def test_repair_still_welds_open_patches_and_face_soup():
+    """The shell guard must not stop the actual repair: unstitched open patches and face soup are welded."""
+    def soup(bm):                                   # cube as 6 unconnected quads (24 verts, 6 open components)
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.split_edges(bm, edges=list(bm.edges))
+    _obj("Soup", soup)
+    m0 = run("topology.inspect", object="Soup")["metrics"]
+    assert m0["verts"] == 24 and m0["duplicate_verts"] == 16 and m0["duplicate_verts_between_shells"] == 0
+    res = run("topology.repair", object="Soup")
+    assert res["changes"]["verts_merged"] == 16 and res["changes"]["coincident_verts_kept_between_shells"] == 0
+    assert res["after"]["verts"] == 8 and res["after"]["is_watertight"] and res["after"]["closed_shells"] == 1
+
+    def mixed(bm):                                  # closed cube + an unwelded open two-quad strip far away
+        bmesh.ops.create_cube(bm, size=1.0)
+        a = [bm.verts.new(c) for c in ((3, 0, 0), (4, 0, 0), (4, 1, 0), (3, 1, 0))]
+        b = [bm.verts.new(c) for c in ((4, 0, 0), (5, 0, 0), (5, 1, 0), (4, 1, 0))]
+        bm.faces.new(a)
+        bm.faces.new(b)
+    _obj("Mixed", mixed)
+    res = run("topology.repair", object="Mixed")
+    assert res["changes"]["verts_merged"] == 2 and res["after"]["verts"] == 8 + 6
+    assert res["after"]["duplicate_verts"] == 0 and res["after"]["multi_face_edges"] == 0
+
+
+def test_inspect_duplicate_verdict_respects_declared_overlaps():
+    """Backlog #28 (inspect side): coincident verts between closed shells pass once overlaps are declared."""
+    _two_touching_cubes("Pair2")
+    v = {x["gate"]: x for x in run("topology.inspect", object="Pair2")["verdicts"]}
+    assert v["duplicate_verts"]["status"] == "FAIL" and v["duplicate_verts"]["observed"] == 4
+    assert "between separate closed shells" in v["duplicate_verts"]["note"]
+    v = {x["gate"]: x for x in run("topology.inspect", object="Pair2", allow_self_intersections=True)["verdicts"]}
+    assert v["duplicate_verts"]["status"] == "PASS" and v["duplicate_verts"]["observed"] == 0

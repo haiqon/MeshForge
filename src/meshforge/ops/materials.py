@@ -432,7 +432,8 @@ def add_layer(mat, spec: dict) -> dict:
         _mix_into(nt, bsdf, "Base Color", fac, spec.get("color", (0.62, 0.62, 0.64)), -400, y)
         _mix_into(nt, bsdf, "Metallic", fac, spec.get("metallic", 1.0), -400, y - 200)
         _mix_into(nt, bsdf, "Roughness", fac, spec.get("roughness", 0.3), -400, y - 400)
-        info["mask"] = "inside-AO (convex edges) x object-space noise; EEVEE Next and Cycles"
+        info["mask"] = ("inside-AO (convex edges) x object-space noise; EEVEE Next (screen-space, weaker) and "
+                        "Cycles / bakes (ray-traced, stronger)")
     elif t == "dirt":
         g = _group_node(nt, "DirtMask", -800, y, **{"Distance": spec.get("width", 0.15),
                                                      "Amount": spec.get("amount", 0.5),
@@ -441,7 +442,8 @@ def add_layer(mat, spec: dict) -> dict:
         _mix_into(nt, bsdf, "Base Color", fac, spec.get("color", (0.07, 0.05, 0.035)), -400, y)
         _mix_into(nt, bsdf, "Metallic", fac, spec.get("metallic", 0.0), -400, y - 200)
         _mix_into(nt, bsdf, "Roughness", fac, spec.get("roughness", 0.92), -400, y - 400)
-        info["mask"] = "AO (cavities) x object-space noise; EEVEE Next and Cycles"
+        info["mask"] = ("AO (cavities) x object-space noise; EEVEE Next (screen-space, weaker) and Cycles / bakes "
+                        "(ray-traced, stronger)")
     elif t == "scratches":
         g = _group_node(nt, "ScratchMask", -800, y, **{"Scale": spec.get("scale", 1.0),
                                                         "Density": spec.get("amount", 0.5)})
@@ -557,7 +559,10 @@ def _viewport_props(mat, bsdf):
            units="linear RGB 0..1, meters",
            limitations="Procedural detail/layers are shader nodes: they render in EEVEE Next and Cycles but are NOT "
                        "exported by glTF/FBX until baked (baking.bake_maps + baking.make_baked_material). "
-                       "Anisotropy shows in Cycles only. Edge wear/dirt masks use the AO node (screen-space in EEVEE).",
+                       "Anisotropy shows in Cycles only. Edge wear/dirt masks use the AO node: screen-space in EEVEE, "
+                       "ray-traced in Cycles - so a Cycles render and every baking.bake_maps result show clearly MORE "
+                       "dirt/wear than the EEVEE preview (bake_maps warns; judge the look from engine='cycles' or the "
+                       "baked material).",
            examples=[{"name": "HullPaint", "preset": "painted_metal", "base_color": [0.1, 0.25, 0.12],
                       "layers": [{"type": "edge_wear", "amount": 0.6}, {"type": "dirt", "amount": 0.4}]}])
 def material_create(ctx, p):

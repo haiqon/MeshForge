@@ -24,6 +24,54 @@ BAKE_TYPE = {"normal": "NORMAL", "ao": "AO", "emission": "EMIT", "base_color": "
              "metallic": "EMIT"}
 BAKED_KEY = "mf_baked_maps"
 TMP = "MF_tmp_bake_"
+NORMAL_FLAT_STD = 0.01          # 8-bit tangent normal map: channel std below ~2.5/255 carries no visible relief
+
+
+def _walk_nodes(nt, seen=None):
+    """All nodes of a tree including nested groups."""
+    seen = set() if seen is None else seen
+    if nt is None or nt.name_full in seen:
+        return
+    seen.add(nt.name_full)
+    for n in nt.nodes:
+        yield n
+        if n.type == "GROUP" and n.node_tree is not None:
+            yield from _walk_nodes(n.node_tree, seen)
+
+
+def _uses_ao_node(mat) -> bool:
+    return any(n.type == "AMBIENT_OCCLUSION" for n in _walk_nodes(mat.node_tree))
+
+
+def _normal_sources(mat) -> dict:
+    """What can put relief into a tangent-space normal bake of this material."""
+    bsdf = _materials.principled(mat)
+    linked = bool(bsdf is not None and bsdf.inputs["Normal"].is_linked)
+    bumps = [n for n in mat.node_tree.nodes if n.type == "BUMP"]
+    nmaps = [n for n in mat.node_tree.nodes if n.type == "NORMAL_MAP"]
+    energy = [abs(float(n.inputs["Strength"].default_value)) * abs(float(n.inputs["Distance"].default_value))
+              for n in bumps if not n.inputs["Strength"].is_linked and not n.inputs["Distance"].is_linked]
+    return {"normal_linked": linked, "bump_nodes": len(bumps), "normal_map_nodes": len(nmaps),
+            "max_bump_strength_x_distance": max(energy) if energy else None}
+
+
+def _flat_normal_reason(std: float, mats, s2a: bool) -> str:
+    info = {m.name: _normal_sources(m) for m in mats}
+    if s2a:
+        why = ("the high-poly 'source' adds no relief within reach of the rays: check cage_extrusion / "
+               "max_ray_distance and that source and target actually differ")
+    elif not any(i["normal_linked"] for i in info.values()):
+        why = ("no material on the object drives the Principled 'Normal' input (no Bump / Normal Map node), and a "
+               "bake of an object onto itself records shader relief only, never the mesh's own geometry; bake "
+               "from a detailed 'source' object or add bump/detail to the material")
+    else:
+        e = [i["max_bump_strength_x_distance"] for i in info.values() if i["max_bump_strength_x_distance"] is not None]
+        why = ("the materials' Bump nodes are too weak to survive an 8-bit map"
+               + (f" (largest strength x distance = {max(e):.3g} m)" if e else "")
+               + ": procedural material.create detail uses sub-millimetre bump distances; raise bump_strength / "
+                 "the Bump 'Distance', or bake from a detailed 'source' object")
+    return (f"baked normal map is near-flat (max channel std {std:.4f} < {NORMAL_FLAT_STD}): it will add no visible "
+            f"relief in the engine. Reason: {why}. Drop the map or fix the cause before shipping it")
 
 
 def _safe(name: str) -> str:
@@ -58,6 +106,7 @@ class _MaterialPatch:
         self.temp_nodes = []        # (node_tree, node)
         self.relink = []            # (node_tree, from_socket, to_socket)
         self.active = []            # (node_tree, previous active node)
+        self.values = []            # (socket, previous default_value)
         self.slots = []             # (mesh, slot index, previous material)
         self.appended = []          # meshes that received a temporary slot
         self.temp_mats = []
@@ -104,6 +153,27 @@ class _MaterialPatch:
         nt.links.new(em.outputs[0], surf)
         return found
 
+    def unit_emission(self, mats) -> float | None:
+        """Bake emission COLOUR only: temporarily scale every unlinked Principled 'Emission Strength' so the
+        strongest becomes 1.0 (8-bit PNG clips above 1). Returns that strongest strength (None: nothing emits)."""
+        socks = []
+        for m in mats:
+            bsdf = _materials.principled(m)
+            if bsdf is None:
+                continue
+            st = bsdf.inputs["Emission Strength"]
+            col = bsdf.inputs["Emission Color"]
+            lit = col.is_linked or any(float(x) > 0.0 for x in col.default_value[:3])
+            if not st.is_linked and float(st.default_value) > 0.0 and lit:
+                socks.append(st)
+        if not socks:
+            return None
+        top = max(float(s.default_value) for s in socks)
+        for s in socks:
+            self.values.append((s, float(s.default_value)))
+            s.default_value = float(s.default_value) / top
+        return top
+
     def fill_slots(self, obj):
         """Give every face a node material (bake needs one per slot); returns the materials to bake into."""
         me = obj.data
@@ -138,7 +208,12 @@ class _MaterialPatch:
                 nt.nodes.active = node
             except (ReferenceError, RuntimeError):
                 pass
-        self.temp_nodes, self.relink, self.active = [], [], []
+        for sock, prev in self.values:
+            try:
+                sock.default_value = prev
+            except (ReferenceError, RuntimeError):
+                pass
+        self.temp_nodes, self.relink, self.active, self.values = [], [], [], []
 
     def restore_slots(self):
         for me, i, prev in self.slots:
@@ -191,7 +266,17 @@ def _image(name: str, w: int, h: int, colorspace: str):
            limitations="Needs a non-overlapping UV layer on the target. 8-bit PNG. Tangent-space OpenGL normals. "
                        "base_color/roughness/metallic are baked through an emission pass (lighting-free); AO ignores "
                        "other objects unless they are passed as 'source'. GPU (HIP) is used only when already enabled "
-                       "in the user's Cycles preferences. Blocks Blender while baking; cancellation is checked between maps.",
+                       "in the user's Cycles preferences. Blocks Blender while baking; cancellation is checked between maps. "
+                       "NORMAL: without 'source' only shader relief (Bump / Normal Map nodes) is recorded, never the "
+                       "mesh's own geometry; a near-flat result (channel std < 0.01) is reported with the reason "
+                       "(maps.normal.flat / flat_reason + warning). EMISSION: the map stores emission COLOUR only - "
+                       "Principled 'Emission Strength' is normalised to 1.0 for the bake (strongest material = 1, "
+                       "weaker ones proportionally darker) and returned as maps.emission.emission_strength; "
+                       "baking.make_baked_material re-applies it, so the look is preserved and never applied twice. "
+                       "AO-BASED MASKS: material edge_wear / dirt layers use the AO shader node, which Cycles ray-traces "
+                       "(the bake) while EEVEE approximates it in screen space, so the baked base_color/roughness/"
+                       "metallic are usually visibly dirtier / more worn than an EEVEE preview; this is warned about "
+                       "(ao_mask_materials) - approve the look from an engine='cycles' render or the baked material.",
            examples=[{"object": "Body", "maps": ["base_color", "roughness", "normal", "ao"], "resolution": 1024},
                      {"object": "Body_low", "source": ["Body_high"], "maps": ["normal", "ao"], "cage_extrusion": 0.03}])
 def bake_maps(ctx, p):
@@ -225,6 +310,7 @@ def bake_maps(ctx, p):
     patch = _MaterialPatch()
     prev_uv = (me.uv_layers.active_index, next((i for i, u in enumerate(me.uv_layers) if u.active_render), 0))
     results, warnings_const = {}, []
+    emission_strength, ao_mask_mats = None, []
     try:
         scene.render.engine = "CYCLES"
         scene.cycles.samples = p["samples"]
@@ -242,6 +328,8 @@ def bake_maps(ctx, p):
         src_mats = []
         for s in sources:
             src_mats += [m for m in patch.fill_slots(s) if m not in src_mats]
+        if any(k in EMIT_TRICK for k in maps):
+            ao_mask_mats = sorted(m.name for m in (src_mats if s2a else target_mats) if _uses_ao_node(m))
         override = {"scene": scene, "view_layer": scene.view_layers[0], "active_object": obj, "object": obj,
                     "selected_objects": sources + [obj], "selected_editable_objects": sources + [obj]}
         for i, kind in enumerate(maps):
@@ -255,6 +343,8 @@ def bake_maps(ctx, p):
                     for m in (src_mats if s2a else target_mats):
                         if not patch.emit(m, EMIT_TRICK[kind]):
                             ctx.warn(f"material '{m.name}' has no Principled BSDF; default {kind} used")
+                if kind == "emission":
+                    emission_strength = patch.unit_emission(src_mats if s2a else target_mats)
                 with bpy.context.temp_override(**override):
                     r = bpy.ops.object.bake(type=BAKE_TYPE[kind], margin=p["margin"], use_clear=True,
                                             use_selected_to_active=s2a, cage_extrusion=p["cage_extrusion"],
@@ -275,11 +365,20 @@ def bake_maps(ctx, p):
             img.file_format = "PNG"
             img.save()
             ctx.artifact(path)
-            if std < 1e-4:
-                warnings_const.append(kind)
             results[kind] = {"path": path, "image": img.name, "colorspace": img.colorspace_settings.name,
                              "size": [res, res], "mean": [round(float(v), 4) for v in rgb.mean(axis=0)],
                              "std": round(std, 5)}
+            if kind == "normal":
+                flat = std < NORMAL_FLAT_STD
+                results[kind]["flat"] = flat
+                if flat:
+                    results[kind]["flat_reason"] = _flat_normal_reason(std, src_mats if s2a else target_mats, s2a)
+                    ctx.warn(results[kind]["flat_reason"])
+            elif std < 1e-4:
+                warnings_const.append(kind)
+            if kind == "emission":
+                results[kind]["emission_strength"] = emission_strength if emission_strength is not None else 1.0
+                results[kind]["strength_normalized"] = emission_strength is not None
     finally:
         patch.restore_nodes()
         patch.restore_slots()
@@ -287,10 +386,20 @@ def bake_maps(ctx, p):
         me.uv_layers[prev_uv[1]].active_render = True
         bpy.data.scenes.remove(scene)
     if warnings_const:
-        ctx.warn(f"baked maps are constant (expected for uniform inputs / flat-shaded normals): {warnings_const}")
-    obj[BAKED_KEY] = json.dumps({"uv_layer": uv_name, "maps": {k: v["path"] for k, v in results.items()}})
+        ctx.warn(f"baked maps are constant (expected for uniform inputs): {warnings_const}")
+    if ao_mask_mats:
+        ctx.warn(f"materials {ao_mask_mats} use AO-based masks (edge_wear / dirt layers): Cycles ray-traces the AO "
+                 "node during the bake while EEVEE only approximates it in screen space, so the baked "
+                 "base_color/roughness/metallic are usually visibly dirtier / more worn than an EEVEE preview. "
+                 "The EEVEE look is NOT what was baked: review a render of the baked material (or engine='cycles') "
+                 "and lower the layer 'amount' / 'width' and re-bake if it is too strong")
+    record = {"uv_layer": uv_name, "maps": {k: v["path"] for k, v in results.items()}}
+    if "emission" in results:
+        record["emission_strength"] = results["emission"]["emission_strength"]
+    obj[BAKED_KEY] = json.dumps(record)
     ids.bump(obj)
     return {"maps": results, "device": device, "samples": p["samples"], "uv_layer": uv_name,
+            "ao_mask_materials": ao_mask_mats,
             "selected_to_active": s2a, "margin": p["margin"], "objects": [ctx.describe(obj)]}
 
 
@@ -302,11 +411,19 @@ def bake_maps(ctx, p):
                             "description": "map -> PNG path (default: maps recorded by the last baking.bake_maps on this object)."},
                    "uv_layer": {"type": "string", "maxLength": 63},
                    "normal_strength": {"type": "number", "minimum": 0, "maximum": 10, "default": 1.0},
-                   "emission_strength": {"type": "number", "minimum": 0, "maximum": 1000, "default": 1.0},
+                   "emission_strength": {"type": "number", "minimum": 0, "maximum": 1000,
+                                         "description": "Principled Emission Strength of the new material. Default: "
+                                                        "the strength baking.bake_maps recorded for this object "
+                                                        "(the emission map holds colour only, normalised to "
+                                                        "strength 1), else 1.0. Do NOT multiply by the original "
+                                                        "strength yourself - the default already restores it."},
                    "assign": {"type": "boolean", "default": True,
                               "description": "Replace all material slots of the object with the baked material."}},
            required=["object"], side_effects="creates a material and images; replaces the object's material slots",
-           limitations="AO is wired to the glTF exporter's 'glTF Material Output' group (not visible in Blender shading). "
+           limitations="Emission: the baked map is colour at strength 1; emission_strength (default = recorded "
+                       "original strength) is the only place the strength is applied. Maps given explicitly from "
+                       "another bake carry no record: pass emission_strength then. "
+                       "AO is wired to the glTF exporter's 'glTF Material Output' group (not visible in Blender shading). "
                        "Original procedural materials stay in the file but are unassigned when assign=true.",
            examples=[{"object": "Body"}])
 def make_baked_material(ctx, p):
@@ -332,8 +449,14 @@ def make_baked_material(ctx, p):
         img.colorspace_settings.name = _materials.MAP_COLORSPACE[kind]
         images[kind] = img
     name = p.get("name") or f"{obj.name}_baked"
+    if "emission_strength" in p:
+        em_strength, em_source = p["emission_strength"], "parameter"
+    elif not p.get("maps") and "emission_strength" in rec:
+        em_strength, em_source = float(rec["emission_strength"]), "recorded by baking.bake_maps"
+    else:
+        em_strength, em_source = 1.0, "default 1.0 (no bake record for these maps)"
     mat = _materials.build_image_material(name, images, uv_layer=uv_layer, normal_strength=p["normal_strength"],
-                                          emission_strength=p["emission_strength"])
+                                          emission_strength=em_strength)
     if p["assign"]:
         me = obj.data
         me.materials.clear()
@@ -342,5 +465,7 @@ def make_baked_material(ctx, p):
         me.update()
     ok, issues = _materials.gltf_friendly(mat)
     ids.bump(obj)
-    return {"material": {"name": mat.name, "images": {k: i.name for k, i in images.items()}},
+    return {"material": {"name": mat.name, "images": {k: i.name for k, i in images.items()},
+                         **({"emission_strength": em_strength, "emission_strength_source": em_source}
+                            if "emission" in images else {})},
             "gltf_friendly": ok, "gltf_issues": issues, "assigned": p["assign"], "objects": [ctx.describe(obj)]}

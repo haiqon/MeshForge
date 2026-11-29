@@ -169,16 +169,26 @@ def checkpoint_create(ctx, p):
 
 
 @operation(name="system.checkpoint_restore", category="system", side_effects="replaces MESHFORGE collection content",
-           summary="List checkpoints (action=list) or restore one by id/label (action=restore).",
-           params={"action": {"type": "string", "enum": ["list", "restore"], "default": "list"},
-                   "checkpoint": {"type": "string", "maxLength": 80}})
+           summary="Restore a checkpoint by id/label ({checkpoint: id}); without 'checkpoint' (or action=list) "
+                   "list the checkpoints.",
+           params={"action": {"type": "string", "enum": ["list", "restore"],
+                              "description": "Default: 'restore' when 'checkpoint' is given, else 'list'. "
+                                             "action=list with a checkpoint is rejected (ambiguous)."},
+                   "checkpoint": {"type": "string", "maxLength": 80,
+                                  "description": "Checkpoint id or label (from system.checkpoint_create / the list)."}},
+           examples=[{"checkpoint": "cp_id_or_label"}, {"action": "list"}])
 def checkpoint_restore(ctx, p):
-    if p["action"] == "list":
-        return {"checkpoints": transactions.list_checkpoints()}
-    if not p.get("checkpoint"):
+    cp = p.get("checkpoint")
+    action = p.get("action") or ("restore" if cp is not None else "list")
+    if action == "list":
+        if cp is not None:
+            raise OperationError("action=list does not take 'checkpoint'; omit action (or use action=restore) to "
+                                 "restore it", "invalid_params")
+        return {"action": "list", "checkpoints": transactions.list_checkpoints()}
+    if not cp:
         raise OperationError("checkpoint id or label required for restore", "invalid_params")
-    snap = transactions.load_checkpoint(p["checkpoint"])
-    return {"restored": transactions.restore(snap)}
+    snap = transactions.load_checkpoint(cp)
+    return {"action": "restore", "checkpoint": cp, "restored": transactions.restore(snap)}
 
 
 @operation(name="system.wait", category="system", mutates=False,

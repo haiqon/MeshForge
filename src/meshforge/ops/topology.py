@@ -291,6 +291,21 @@ def inspect_bmesh(bm, *, merge_tolerance: float | None = None, rel_tolerance: fl
         else:
             open_ += 1
     keep("inverted_shells_first_face", inverted)
+    # duplicate vertices that only coincide BETWEEN different closed shells (touching / overlapping solids):
+    # every member of the cluster sits in its own closed shell. Not a weld defect - an assembly overlap.
+    closed_roots = {root for root, faces in shells.items()
+                    if all(finite[v.index] for f in faces for v in f.verts) and _shell_is_closed(faces)}
+    by_cluster: dict[int, list] = {}
+    for i in fin_idx:
+        by_cluster.setdefault(cluster[i], []).append(int(i))
+    dup_between = []
+    for members in by_cluster.values():
+        if len(members) < 2:
+            continue
+        roots = [uf_v.find(i) for i in members]
+        if len(set(roots)) == len(roots) and all(r in closed_roots for r in roots):
+            dup_between += [i for i in members if cluster[i] != i]
+    keep("duplicate_verts_between_shells", dup_between)
     all_roots = {uf_v.find(i) for i in range(nv)}
     loose_components = len(all_roots) - len(shells)
 
@@ -346,6 +361,7 @@ def inspect_bmesh(bm, *, merge_tolerance: float | None = None, rel_tolerance: fl
         "nan_verts": int(len(nan_idx)), "nan_faces": len(nan_faces),
         "zero_area_faces": len(zero_area), "zero_length_edges": len(zero_len),
         "duplicate_verts": len(dup_members), "duplicate_vert_groups": dup_groups,
+        "duplicate_verts_between_shells": len(dup_between),
         "duplicate_faces": len(dup_faces),
         "loose_verts": len(loose_verts), "loose_edges": len(loose_edges),
         "boundary_edges": len(boundary), "multi_face_edges": len(multi),
@@ -388,7 +404,14 @@ def make_verdicts(m: dict, *, allow_open_boundaries: bool = False,
     gate("nan_inf", m["nan_verts"])
     gate("zero_area_faces", m["zero_area_faces"])
     gate("zero_length_edges", m["zero_length_edges"])
-    gate("duplicate_verts", m["duplicate_verts"])
+    between = m.get("duplicate_verts_between_shells", 0)
+    if allow_self_intersections and between:
+        gate("duplicate_verts", m["duplicate_verts"] - between,
+             note=f"{between} coincident vertices between separate closed shells permitted (declared overlaps)")
+    else:
+        gate("duplicate_verts", m["duplicate_verts"],
+             note=(f"{between} of them only coincide between separate closed shells: declare the overlap "
+                   "(allow_self_intersections) instead of welding") if between else None)
     gate("duplicate_faces", m["duplicate_faces"])
     gate("loose_geometry", m["loose_verts"] + m["loose_edges"])
     if allow_open_boundaries:
@@ -458,7 +481,9 @@ _INSPECT_PARAMS = {
     "allow_open_boundaries": {"type": "boolean", "default": False,
                               "description": "Declare the mesh an open sheet: boundary edges do not fail the gate."},
     "allow_self_intersections": {"type": "boolean", "default": False,
-                                 "description": "Declare intersections as intended assembled overlaps."},
+                                 "description": "Declare intersections as intended assembled overlaps; coincident "
+                                                "vertices BETWEEN separate closed shells "
+                                                "(duplicate_verts_between_shells) then do not fail duplicate_verts."},
 }
 
 
@@ -523,6 +548,52 @@ def orient_shells_outward(bm) -> int:
     return sum(1 for f, n0 in zip(bm.faces, before) if f.normal.dot(n0) < 0.0)
 
 
+def _weld_targets(bm, dist: float, across_shells: bool = False):
+    """find_doubles target map that never welds two different CLOSED shells together (unless across_shells).
+
+    Closed shells (connected components whose every edge has exactly two faces) that merely touch are an
+    intended assembly: welding their coincident vertices turns the shared edges into 3+-face (non-manifold)
+    edges. Everything else is still welded - open patches / face soup to each other and onto a closed shell,
+    and duplicates inside one shell. Returns (targetmap, coincident vertices left apart)."""
+    everything = bmesh.ops.find_doubles(bm, verts=list(bm.verts), dist=dist)["targetmap"]
+    if across_shells or not everything or not bm.faces:
+        return everything, 0
+    bm.verts.index_update()
+    uf = _UF(len(bm.verts))
+    for e in bm.edges:
+        uf.union(e.verts[0].index, e.verts[1].index)
+    has_face, is_open = set(), set()
+    for e in bm.edges:
+        r = uf.find(e.verts[0].index)
+        if e.link_faces:
+            has_face.add(r)
+        if len(e.link_faces) != 2:
+            is_open.add(r)
+    closed_roots = has_face - is_open
+    if len(closed_roots) < 2:
+        return everything, 0
+    clusters: dict = {}
+    for v, t in everything.items():
+        clusters.setdefault(t, [t]).append(v)
+    targetmap, kept_apart = {}, 0
+    for members in clusters.values():
+        closed: dict[int, list] = {}
+        loose = []
+        for v in sorted(members, key=lambda q: q.index):
+            r = uf.find(v.index)
+            if r in closed_roots:
+                closed.setdefault(r, []).append(v)
+            else:
+                loose.append(v)
+        groups = list(closed.values()) or [[]]
+        groups[0] = groups[0] + loose           # open geometry joins the first shell it coincides with
+        kept_apart += len(groups) - 1
+        for g in groups:
+            for v in g[1:]:
+                targetmap[v] = g[0]
+    return targetmap, kept_apart
+
+
 def repair_bmesh(bm, p: dict) -> dict:
     """Apply the selected fixes in a fixed order. Returns counts of what changed."""
     ch: dict = {}
@@ -538,7 +609,10 @@ def repair_bmesh(bm, p: dict) -> dict:
         n0, f0 = len(bm.verts), len(bm.faces)
         # remove_doubles == find_doubles + weld_verts; done in two steps so that faces the weld itself deletes
         # (faces that become identical to another face once their vertices are merged) can be attributed
-        targetmap = bmesh.ops.find_doubles(bm, verts=list(bm.verts), dist=max(tol, 1e-12))["targetmap"]
+        dist = max(tol, 1e-12)
+        mf_before = sum(1 for e in bm.edges if len(e.link_faces) > 2)
+        targetmap, kept_apart = _weld_targets(bm, dist, p.get("merge_across_shells", False))
+        ch["coincident_verts_kept_between_shells"] = kept_apart
         seen, collapsed, dups = set(), 0, 0
         for f in bm.faces:
             key = frozenset(targetmap.get(v, v) for v in f.verts)
@@ -551,6 +625,8 @@ def repair_bmesh(bm, p: dict) -> dict:
         del seen
         bmesh.ops.weld_verts(bm, targetmap=targetmap)
         ch["verts_merged"] = n0 - len(bm.verts)
+        ch["non_manifold_edges_created_by_weld"] = max(
+            0, sum(1 for e in bm.edges if len(e.link_faces) > 2) - mf_before)
         lost = f0 - len(bm.faces)
         weld_dups = max(0, min(dups, lost - min(collapsed, lost)))
         ch["duplicate_faces_removed_by_weld"] = weld_dups
@@ -650,7 +726,11 @@ def repair_bmesh(bm, p: dict) -> dict:
 
 _REPAIR_FLAGS = {
     "fix_nan": (True, "Delete vertices with NaN/Inf coordinates together with their faces."),
-    "merge_duplicates": (True, "Weld vertices closer than merge_distance."),
+    "merge_duplicates": (True, "Weld vertices closer than merge_distance. Two different closed shells are never "
+                               "welded to each other (see merge_across_shells)."),
+    "merge_across_shells": (False, "merge_duplicates also welds coincident vertices of separate CLOSED shells "
+                                   "(touching solids). This usually creates non-manifold edges; they are "
+                                   "counted in changes.non_manifold_edges_created_by_weld and warned about."),
     "remove_duplicate_faces": (True, "Delete faces that use exactly the same vertices as an earlier face."),
     "remove_degenerate": (True, "Dissolve zero-length edges and zero-area faces."),
     "delete_loose": (True, "Delete edges without faces and vertices without edges."),
@@ -714,9 +794,19 @@ def repair(ctx, p):
         ctx.warn(f"{after['self_intersecting_face_pairs']} self-intersecting face pairs remain (not repaired)")
     if after["non_manifold_edges"]:
         ctx.warn(f"{after['non_manifold_edges']} non-manifold/boundary edges remain")
+    made = changes.get("non_manifold_edges_created_by_weld", 0)
+    if made:
+        ctx.warn(f"merge_duplicates CREATED {made} non-manifold (3+ face) edges by welding coincident vertices "
+                 "of separate shells; re-run without merge_across_shells or separate the shells")
+    apart = changes.get("coincident_verts_kept_between_shells", 0)
+    if apart:
+        ctx.warn(f"{apart} coincident vertices of separate closed shells were NOT welded (welding touching "
+                 "solids makes non-manifold edges); they still count as duplicate_verts unless the overlap is "
+                 "declared (allow_self_intersections), or pass merge_across_shells=true to force the weld")
     return {"objects": [ctx.describe(obj)], "changes": changes, "delta": delta,
             "before": before, "after": after, "samples_after": samples,
-            "verdicts_after": make_verdicts(after)}
+            "verdicts_after": make_verdicts(after),
+            "introduced_non_manifold": bool(made) or after["multi_face_edges"] > before["multi_face_edges"]}
 
 
 # --------------------------------------------------------------------------- remesh
