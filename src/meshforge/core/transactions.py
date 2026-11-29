@@ -109,6 +109,10 @@ def restore(snap: Snapshot) -> dict:
     if new_col.name not in scene.collection.children:
         scene.collection.children.link(new_col)
     ids.scene_bump()
+    try:
+        bpy.context.view_layer.update()  # restored objects get valid matrix_world immediately
+    except Exception:
+        pass
     return {"restored_objects": len(new_col.all_objects), "removed_new_datablocks": removed,
             "remapped": remapped, "checkpoint": str(snap.path)}
 
