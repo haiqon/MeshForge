@@ -207,6 +207,8 @@ class _Handler(BaseHTTPRequestHandler):
                 log(f"tool {name} raised {type(e).__name__}")
                 res = ToolResult({"status": "failed", "error": {"code": "internal_error",
                                                                  "message": f"{type(e).__name__}: {e}"}}, is_error=True)
+            st = res.data.get("status") if isinstance(res.data, dict) else None
+            log(f"tools/call {name} session={sid[:6]} status={st} isError={bool(res.is_error)} images={len(res.images)}")
             content = [{"type": "text", "text": json.dumps(res.data, ensure_ascii=False, indent=1, default=str)}]
             for data, mime in res.images:
                 content.append({"type": "image", "data": base64.b64encode(data).decode("ascii"), "mimeType": mime})

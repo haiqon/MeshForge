@@ -10,3 +10,4 @@ build/
 work/
 output/tmp/
 *.blend1
+.mcp.json
