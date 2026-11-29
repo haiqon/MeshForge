@@ -10,7 +10,6 @@ Last update: 2026-11-29. Next task ID: see "Next".
 | P03 Registry | **PASS** | test_core: rollback (new object + datablocks, edited geometry after crash, UUID preserved), cancellation of running job with rollback, queued job never runs, idempotency, revision conflict, checkpoints, user-object protection, MeshDSL dry-run/refs/repeat/rollback — 10/10 PASS on Blender 4.5.17 | |
 | P04–P18 | IN PROGRESS | wave-1 parallel agents: geometry+cad, surfaces+hard_surface+kitbash, topology+uv+quality+optimization, render+materials+baking, export+rigging+animation+assets | |
 | P09 MeshDSL | core done (in P03 tests) | | schema/expansion/executor in core/meshdsl.py |
-| P19–P23 | NOT STARTED | | |
 
 ## How to run
 * Tests: `scripts/run_tests.ps1` (or `blender -b --factory-startup --python tools/run_blender_tests.py -- [file]`)
