@@ -116,9 +116,63 @@ def _align_ring(prev, ring):
     return ring[shift:] + ring[:shift], shift
 
 
+def _pchip_slopes(y: list, h: list, closed: bool) -> list:
+    """Fritsch-Carlson / Fritsch-Butland monotone slopes for values y over span lengths h (len(h) spans)."""
+    n = len(y)
+    delta = [(y[(i + 1) % n] - y[i]) / h[i] for i in range(len(h))]
+    d = [0.0] * n
+    for k in range(n):
+        if not closed and k == 0:
+            d[k] = delta[0]
+        elif not closed and k == n - 1:
+            d[k] = delta[-1]
+        else:
+            a, b = delta[k - 1], delta[k % len(delta)]
+            ha, hb = h[k - 1], h[k % len(h)]
+            if a * b > 0.0:
+                w1, w2 = 2.0 * hb + ha, hb + 2.0 * ha
+                d[k] = (w1 + w2) / (w1 / a + w2 / b)       # weighted harmonic mean: never overshoots
+    return d
+
+
+def monotone_interp(pts: list, subdiv: int, closed: bool = False, h: list | None = None) -> list:
+    """Shape-preserving C1 interpolation through *pts* (list of Vector): chord-length parameter, monotone
+    cubic Hermite (PCHIP) per coordinate. Every inserted point lies inside the axis-aligned box of the two
+    points of its span (no overshoot); collinear input stays on its line; a span between two equal
+    coordinates keeps that coordinate constant. *h* = span parameter lengths shared by several columns
+    (default: this column's chord lengths). Returns the points with *subdiv* extra points per span."""
+    n = len(pts)
+    if subdiv <= 0 or n < 3:
+        return list(pts)
+    spans = n if closed else n - 1
+    h = list(h) if h is not None else [(pts[(i + 1) % n] - pts[i]).length for i in range(spans)]
+    tot = sum(h)
+    if tot <= 1e-12:
+        h = [1.0] * spans
+    else:
+        h = [max(x, tot * 1e-9) for x in h]                 # coincident neighbours: tiny positive span
+    slopes = [_pchip_slopes([q[c] for q in pts], h, closed) for c in range(3)]
+    out = []
+    for i in range(spans):
+        a, b = pts[i], pts[(i + 1) % n]
+        out.append(a.copy())
+        lo = [min(a[c], b[c]) for c in range(3)]
+        hi = [max(a[c], b[c]) for c in range(3)]
+        for j in range(1, subdiv + 1):
+            t = j / (subdiv + 1)
+            t2, t3 = t * t, t * t * t
+            h00, h10, h01, h11 = 2 * t3 - 3 * t2 + 1, t3 - 2 * t2 + t, -2 * t3 + 3 * t2, t3 - t2
+            q = [h00 * a[c] + h10 * h[i] * slopes[c][i] + h01 * b[c] + h11 * h[i] * slopes[c][(i + 1) % n]
+                 for c in range(3)]
+            out.append(Vector([min(max(q[c], lo[c]), hi[c]) for c in range(3)]))   # guard float round-off only
+    if not closed:
+        out.append(pts[-1].copy())
+    return out
+
+
 @operation(name="surface.loft", category="surfaces", side_effects="creates object",
            summary="Loft through sections (profile spec or explicit points + transform) with matched rings, "
-                   "twist-minimizing start alignment, optional Catmull-Rom smoothing, caps or closed loop.",
+                   "twist-minimizing start alignment, optional shape-preserving smoothing, caps or closed loop.",
            params={"sections": {"type": "array", "items": SECTION, "minItems": 2, "maxItems": 512},
                    "count": {"type": "integer", "minimum": 3, "maximum": MAX_RING,
                              "description": "points per ring (default: largest section point count)"},
@@ -128,11 +182,21 @@ def _align_ring(prev, ring):
                    "caps": CAPS, "closed": {"type": "boolean", "default": False,
                                             "description": "connect last section back to the first (no caps)"},
                    "subdivisions": {"type": "integer", "minimum": 0, "maximum": 64, "default": 0,
-                                    "description": "Catmull-Rom interpolated rings inserted between sections"},
+                                    "description": "interpolated rings inserted between sections (see interpolation)"},
+                   "interpolation": {"type": "string", "enum": ["monotone", "catmull_rom"], "default": "monotone",
+                                     "description": "How subdivision rings are interpolated. monotone (default): "
+                                                    "shape-preserving monotone cubic (Fritsch-Carlson PCHIP per "
+                                                    "coordinate, mean chord-length parameter per span) - never leaves the bounds of "
+                                                    "the two neighbouring sections, collinear sections give flat "
+                                                    "sides, equal consecutive sections give an exactly straight "
+                                                    "wall. catmull_rom: rounder uniform Catmull-Rom that OVERSHOOTS "
+                                                    "(bulges past the sections, bows flat sides)."},
                    "name": dict(NAME, default="Loft"), "sharp_angle": SHARP},
            required=["sections"],
            limitations="Rings are matched by index after arc-length resampling; very different section shapes may "
-                       "shear. Smoothing interpolates matched points (not a NURBS skin). No self-intersection test. "
+                       "shear. Smoothing interpolates matched points (not a NURBS skin). The monotone interpolation "
+                       "is per world axis (not rotation invariant) and only C1; tangents flatten at sections that "
+                       "are local extremes. No self-intersection test. "
                        "Capped/closed results must be manifold or the operation fails.",
            examples=[{"sections": [{"profile": {"type": "rect", "width": 1, "height": 1}},
                                    {"profile": {"type": "circle", "radius": 0.4}, "position": [0, 0, 1]}],
@@ -172,7 +236,14 @@ def loft(ctx, p):
         ctx.warn(f"sections {reversed_sections} faced the opposite way and were reversed to avoid an hourglass twist")
     sub = p["subdivisions"]
     if sub > 0 and len(rings) >= 3:
-        cols = [P.catmull_rom([r[i] for r in rings], sub, p["closed"]) for i in range(n)]
+        if p["interpolation"] == "monotone":
+            # one parameterization for all columns (mean chord length per span) so inserted rings stay coherent
+            nr = len(rings)
+            hs = [sum((rings[(k + 1) % nr][i] - rings[k][i]).length for i in range(n)) / n
+                  for k in range(nr if p["closed"] else nr - 1)]
+            cols = [monotone_interp([r[i] for r in rings], sub, p["closed"], hs) for i in range(n)]
+        else:
+            cols = [P.catmull_rom([r[i] for r in rings], sub, p["closed"]) for i in range(n)]
         rings = [[cols[i][j] for i in range(n)] for j in range(len(cols[0]))]
     elif sub > 0:
         ctx.warn("subdivisions ignored: smoothing needs at least 3 sections")

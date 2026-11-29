@@ -52,7 +52,8 @@ def test_every_preset_builds_valid_principled_tree_and_renders():
         out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
         assert bsdf is not None and out.inputs["Surface"].links[0].from_node == bsdf, preset
         assert all(l.is_valid for l in nt.links), preset
-        assert r["material"]["preset"] == preset and mat[M.PRESET_KEY] == preset
+        assert r["material"] == f"P_{preset}" and r["created"] is True and r["replaced"] is False
+        assert r["preset"] == preset and r["values"]["preset"] == preset and mat[M.PRESET_KEY] == preset
         for sock, val in M.PRESETS[preset].items():
             if sock == "detail" or bsdf.inputs[sock].is_linked:
                 continue
@@ -83,7 +84,8 @@ def test_overrides_replace_and_invalid_inputs():
     approx(bsdf.inputs["Roughness"].default_value, 0.7, 1e-6)
     approx(bsdf.inputs["Metallic"].default_value, 0.25, 1e-6)
     approx(bsdf.inputs["Emission Strength"].default_value, 2.5, 1e-6)
-    assert r["material"]["base_color"] == [0.1, 0.3, 0.2, 1.0] and r["material"]["roughness"] == 0.7
+    assert r["material"] == "Hull" and r["created"] is True and r["preset"] == "painted_metal"
+    assert r["values"]["base_color"] == [0.1, 0.3, 0.2, 1.0] and r["values"]["roughness"] == 0.7
     assert len(bpy.data.materials["Hull"].node_tree.nodes) == 2, "detail=False -> only BSDF + output"
     n_mats = len(bpy.data.materials)
     assert run_fail("material.create", name="X", preset="unobtainium")["status"] == "invalid"
@@ -95,7 +97,11 @@ def test_overrides_replace_and_invalid_inputs():
     assert run_fail("material.add_layer", material="Nope", layer={"type": "dirt"})["error"]["code"] == "not_found"
     assert len(bpy.data.materials) == n_mats and "X" not in bpy.data.materials
     approx(bsdf.inputs["Roughness"].default_value, 0.7, 1e-6)
-    run("material.create", name="Hull", preset="glass", replace=True)
+    r2 = run("material.create", name="Hull", preset="glass", replace=True)
+    assert r2 == {**r2, "material": "Hull", "created": False, "replaced": True, "preset": "glass"}
+    r3 = run("material.create", name="Fresh", preset="glass", replace=True)     # replace=true but nothing to replace
+    assert r3["created"] is True and r3["replaced"] is False
+    bpy.data.materials.remove(bpy.data.materials["Fresh"])
     assert len(bpy.data.materials) == n_mats
     approx(M.principled(bpy.data.materials["Hull"]).inputs["Transmission Weight"].default_value, 1.0, 1e-6)
 
@@ -106,7 +112,7 @@ def test_edge_wear_and_dirt_masks_work_in_eevee_and_cycles():
     r = run("material.create", name="Worn", preset="plastic_matte", base_color=[0.6, 0.02, 0.02], detail=False,
             layers=[{"type": "edge_wear", "color": [0.9, 0.9, 0.9], "metallic": 0.0, "roughness": 0.6, "amount": 0.8,
                      "width": 0.05}])
-    assert r["layers"][0]["type"] == "edge_wear" and r["material"]["base_color"] == "linked"
+    assert r["layers"][0]["type"] == "edge_wear" and r["values"]["base_color"] == "linked"
     assert "MF_EdgeWearMask.v1" in bpy.data.node_groups
     for engine in ("eevee", "cycles"):
         run("material.assign", object="Part", material="Plain")

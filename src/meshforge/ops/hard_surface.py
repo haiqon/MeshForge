@@ -704,11 +704,16 @@ def _surface_snap(target):
                              "description": "uniform scale of the real ISO size (1 = true millimetres in meters)"},
                    "segments": {"type": "integer", "enum": [6, 12, 24, 48], "default": 24},
                    "parent": {"type": "boolean", "default": True, "description": "parent to target (when given)"},
+                   "origin": {"type": "string", "enum": ["center", "first"], "default": "center",
+                              "description": "Object origin: center = centroid of all (snapped) seat points; "
+                                             "first = the first seat point."},
                    "name": dict(NAME, default="Fasteners")},
            required=["points"],
            limitations="No thread geometry (smooth shank, plain nut bore = nominal diameter). Hex chamfer is a "
                        "corner clip, not a true 30-degree cone. All fasteners are joined in one object whose origin "
-                       "is the first point; no holes are cut into the target.",
+                       "is the centroid of the seat points (origin='first': the first seat). metrics.bounds_min/max "
+                       "are WORLD space (like the seat list); metrics.local_bounds_min/max are relative to the "
+                       "origin (metrics.origin). No holes are cut into the target.",
            examples=[{"type": "hex_bolt", "size": "M8", "points": [[0.05, 0.05, 0.02]], "normal": [0, 0, 1]},
                      {"type": "rivet", "size": "M4", "points": [[0, 0, 1], [0.1, 0, 1]], "target": "Hull"}])
 def fastener(ctx, p):
@@ -725,7 +730,10 @@ def fastener(ctx, p):
             if "normal" not in p:
                 nrm = sn
         seats.append((pt, nrm))
-    origin = seats[0][0].copy()
+    if p["origin"] == "first":
+        origin = seats[0][0].copy()
+    else:
+        origin = sum((pt for pt, _ in seats), Vector((0.0, 0.0, 0.0))) / len(seats)
     geo = P.Geo()
     spin = Matrix.Rotation(p["spin"], 4, "Z")
     for i, (pt, nrm) in enumerate(seats):
@@ -738,6 +746,15 @@ def fastener(ctx, p):
     if target is not None and p["parent"]:
         obj.parent = target
         obj.matrix_parent_inverse = target.matrix_world.inverted()
+    bpy.context.view_layer.update()
+    if "bounds_min" in m:             # mesh_metrics bounds are local to the origin: report world ones too
+        m["local_bounds_min"], m["local_bounds_max"] = m["bounds_min"], m["bounds_max"]
+        ws = [obj.matrix_world @ v.co for v in obj.data.vertices]
+        m["bounds_min"] = [round(min(v[i] for v in ws), 6) for i in range(3)]
+        m["bounds_max"] = [round(max(v[i] for v in ws), 6) for i in range(3)]
+        m["bounds_space"] = "world"
+    m["origin"] = [round(c, 6) for c in obj.matrix_world.translation]
+    m["origin_mode"] = p["origin"]
     m.update({k: round(v, 9) for k, v in dims.items()})
     m.update({"count": len(seats), "type": p["type"], "size": p["size"],
               "seats": [{"point": [round(c, 6) for c in pt], "normal": [round(c, 6) for c in n]}

@@ -503,3 +503,40 @@ def test_invalid_inputs_leave_scene_unchanged():
         assert r["status"] in ("invalid", "failed"), (op, r)
         assert managed() == names and len(bpy.data.meshes) == nmesh and len(bpy.data.objects) == nobj, op
         assert len(bpy.data.objects["Keep"].data.vertices) == 8
+
+
+def test_fastener_origin_is_group_center_and_bounds_are_world():
+    pts = [[0.10, 0.20, 0.05], [0.30, 0.20, 0.05], [0.30, 0.40, 0.05], [0.10, 0.40, 0.05]]
+    r = run("hard.fastener", type="socket_cap", size="M3", points=pts, name="Screws")
+    o = bpy.data.objects["Screws"]
+    bpy.context.view_layer.update()
+    approx(list(o.matrix_world.translation), [0.20, 0.30, 0.05], 1e-6)          # centroid of the seats, not seat 0
+    m = r["metrics"]
+    approx(m["origin"], [0.20, 0.30, 0.05], 1e-6)
+    assert m["origin_mode"] == "center" and m["bounds_space"] == "world"
+    ws = [o.matrix_world @ v.co for v in o.data.vertices]
+    wmin = [min(v[i] for v in ws) for i in range(3)]
+    wmax = [max(v[i] for v in ws) for i in range(3)]
+    approx(m["bounds_min"], wmin, 1e-6); approx(m["bounds_max"], wmax, 1e-6)
+    head_r = m["head_diameter"] / 2 if "head_diameter" in m else (wmax[0] - 0.30)
+    approx(wmin, [0.10 - head_r, 0.20 - head_r, 0.05], 1e-5)
+    approx(wmax[:2], [0.30 + head_r, 0.40 + head_r], 1e-5)
+    approx(m["local_bounds_min"], [wmin[i] - m["origin"][i] for i in range(3)], 2e-6)
+    approx(m["local_bounds_min"][:2], [-m["local_bounds_max"][0], -m["local_bounds_max"][1]], 2e-6)   # symmetric about origin
+    approx(r["objects"][0]["location"], [0.20, 0.30, 0.05], 1e-6)
+    for got, want in zip(m["seats"], pts):
+        approx(got["point"], want, 1e-6)
+    assert shells("Screws") == 4
+    assert_solid("Screws")
+    # origin="first": old behaviour, same world geometry
+    r2 = run("hard.fastener", type="socket_cap", size="M3", points=pts, name="ScrewsF", origin="first")
+    o2 = bpy.data.objects["ScrewsF"]
+    bpy.context.view_layer.update()
+    approx(list(o2.matrix_world.translation), pts[0], 1e-6)
+    approx(r2["metrics"]["bounds_min"], m["bounds_min"], 2e-6); approx(r2["metrics"]["bounds_max"], m["bounds_max"], 2e-6)
+    # with a parented target the reported origin / bounds are still world space
+    box("T", 2, 2, 1, 0.0)
+    r3 = run("hard.fastener", type="rivet", size="M10", points=[[0.5, 0.5, 9.0], [-0.5, -0.5, 9.0]], target="T", name="Riv2")
+    approx(r3["metrics"]["origin"], [0.0, 0.0, 1.0], 1e-6)
+    approx(r3["metrics"]["bounds_max"][2], 1.006, 1e-6); approx(r3["metrics"]["bounds_min"][2], 1.0, 1e-6)
+    assert run_fail("hard.fastener", points=pts, origin="middle")["status"] == "invalid"

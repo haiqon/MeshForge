@@ -318,3 +318,92 @@ def test_uv_checker_auto_uv_when_object_has_none():
     _box("HasUV", (0.2, 0.2, 0.2), uv=True)
     r = run("render.contact_sheet", objects=["HasUV"], cell_resolution=128)
     assert r["auto_uv"] == [] and "UV CHECKER" in r["legend"]
+
+
+def test_render_calls_never_overwrite_earlier_passes():
+    _mesh_obj(uv=True)
+    r1 = run("render.contact_sheet", cell_resolution=128, asset_dir="ovr_asset")
+    first = {k: open(v, "rb").read() for k, v in r1["views"].items()}
+    bpy.data.objects["Cube"].scale = (1, 1, 0.4)
+    bpy.context.view_layer.update()
+    r2 = run("render.contact_sheet", cell_resolution=128, asset_dir="ovr_asset", before_views=r1["views"])
+    assert r1["output_dir"] != r2["output_dir"] and r1["images"][0] != r2["images"][0]
+    assert os.path.dirname(os.path.dirname(r1["output_dir"])) == os.path.dirname(os.path.dirname(r2["output_dir"]))
+    for k, v in r1["views"].items():
+        assert r2["views"][k] != v and open(v, "rb").read() == first[k], f"pass-1 view {k} was overwritten"
+    assert open(r2["views"]["front"], "rb").read() != first["front"]
+    a = run("render.view", view="front", resolution=96, asset_dir="ovr_asset")
+    b = run("render.view", view="front", resolution=96, asset_dir="ovr_asset")
+    assert a["images"][0] != b["images"][0] and os.path.isfile(a["images"][0]) and os.path.isfile(b["images"][0])
+    run("render.view", view="front", resolution=96, path="ovr_asset/explicit.png")
+    assert run_fail("render.view", view="front", resolution=96, path="ovr_asset/explicit.png")["error"]["code"] == "file_exists"
+    run("render.view", view="front", resolution=96, path="ovr_asset/explicit.png", overwrite=True)
+    c1 = run("render.compare_reference", reference=a["images"][0], view="front", resolution=96, asset_dir="ovr_asset")
+    c2 = run("render.compare_reference", reference=a["images"][0], view="front", resolution=96, asset_dir="ovr_asset")
+    assert c1["images"][0] != c2["images"][0] and c1["render"] != c2["render"]
+
+
+def test_detail_crop_aims_at_object_face_and_point():
+    import math
+    from mathutils import Vector
+    o = _box("Body", (0.4, 0.2, 0.1))
+    o.location = (1.0, 2.0, 0.5)
+    o.rotation_euler = (0, 0, math.pi / 2)          # local -X end face now faces world -Y
+    bpy.context.view_layer.update()
+    _box("Other", (0.1, 0.1, 0.1))
+    r = run("render.contact_sheet", cell_resolution=128, detail_crops=[
+        {"name": "end", "object": "Body", "normal": [-1, 0, 0], "oblique": 0},
+        {"name": "end_tilt", "object": "Body", "normal": [-1, 0, 0]},
+        {"name": "pt", "object": "Body", "point": [0.2, 0.0, 0.0], "size": 0.05, "oblique": 0},
+        {"name": "whole", "object": "Body", "view": "top"}])
+    c = r["crops"]["detail_end"]
+    assert c["faces"] == 1 and max(abs(a - b) for a, b in zip(c["normal_world"], (0, -1, 0))) < 1e-5, c
+    pad = 0.2 * 0.02                                 # end face is 0.2 x 0.1 at world y = 2 - 0.2
+    for got, want in zip(c["frame_min"] + c["frame_max"], (0.9 - pad, 1.8 - pad, 0.45 - pad, 1.1 + pad, 1.8 + pad, 0.55 + pad)):
+        assert abs(got - want) < 1e-5, c
+    cam = r["cameras"]["detail_end"]
+    m = cam["matrix_world"]
+    back = Vector((m[0][2], m[1][2], m[2][2]))       # camera +Z = towards the viewer = face normal
+    assert (back - Vector((0, -1, 0))).length < 1e-4, back
+    assert m[1][3] < 1.8 and abs(m[0][3] - 1.0) < 1e-4 and abs(m[2][3] - 0.5) < 1e-4
+    assert r["metrics"]["coverage"]["detail_end"] > 0.4, "aimed face must fill the crop"
+    mt = r["cameras"]["detail_end_tilt"]["matrix_world"]
+    bt = Vector((mt[0][2], mt[1][2], mt[2][2]))
+    assert abs(math.degrees(bt.angle(Vector((0, -1, 0)))) - math.degrees(0.3)) < 0.5
+    cp = r["crops"]["detail_pt"]                     # local +X end -> world (1.0, 2.2, 0.5), normal +Y
+    assert max(abs(a - b) for a, b in zip(cp["normal_world"], (0, 1, 0))) < 1e-5, cp
+    assert abs(cp["frame_min"][0] - (1.0 - 0.025 - 0.001)) < 1e-5 and abs(cp["frame_max"][1] - (2.2 + 0.025 + 0.001)) < 1e-5
+    cw = r["crops"]["detail_whole"]
+    assert "normal_world" not in cw and r["cameras"]["detail_whole"]["view"] == "top"
+    assert abs(cw["frame_min"][0] - (0.9 - 0.008)) < 1e-5 and abs(cw["frame_max"][1] - (2.2 + 0.008)) < 1e-5
+    v = run("render.view", resolution=96, target={"object": "Body", "normal": [0, 0, 1], "oblique": 0})
+    assert v["target"]["faces"] == 1 and abs(v["camera"]["matrix_world"][2][2] - 1.0) < 1e-5
+    assert v["metrics"]["coverage"] > 0.3
+    # failures
+    e = run_fail("render.contact_sheet", cell_resolution=128, detail_crops=[
+        {"name": "x", "object": "Body", "normal": [1, 1, 1], "normal_tolerance": 0.05}])
+    assert e["error"]["code"] == "no_matching_face", e
+    e = run_fail("render.contact_sheet", cell_resolution=128, objects=["Other"],
+                 detail_crops=[{"name": "x", "object": "Body"}])
+    assert e["error"]["code"] == "invalid_params", e
+    assert run_fail("render.contact_sheet", cell_resolution=128, detail_crops=[{"name": "x"}])["error"]["code"] == "invalid_params"
+    assert run_fail("render.contact_sheet", cell_resolution=128, detail_crops=[
+        {"name": "x", "min": [0, 0, 0], "max": [1, 1, 1], "object": "Body"}])["error"]["code"] == "invalid_params"
+
+
+def test_default_objects_are_the_active_asset():
+    _box("Stale", (3.0, 3.0, 3.0))
+    bpy.context.scene[ids.ASSET_KEY] = "t_asset"
+    _box("Part", (0.2, 0.2, 0.2))
+    assert bpy.data.objects["Part"].name in ids.active_asset_collection().all_objects
+    r = run("render.view", view="front", resolution=96)
+    assert r["objects"] == ["Part"] and abs(r["bounds"]["max"][0] - 0.1) < 1e-5, r["bounds"]
+    s = run("render.contact_sheet", cell_resolution=128)
+    assert s["objects"] == ["Part"] and abs(s["bounds"]["max"][2] - 0.1) < 1e-5
+    both = run("render.view", view="front", resolution=96, objects=["Stale", "Part"])
+    assert abs(both["bounds"]["max"][0] - 1.5) < 1e-5
+    bpy.data.objects.remove(bpy.data.objects["Part"])
+    assert run_fail("render.view", resolution=96)["error"]["code"] == "nothing_to_render"   # empty active asset
+    del bpy.context.scene[ids.ASSET_KEY]
+    r = run("render.view", view="front", resolution=96)
+    assert r["objects"] == ["Stale"]

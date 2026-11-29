@@ -86,10 +86,18 @@ def bm_close(ctx, obj, bm, extra: dict | None = None) -> dict:
     metrics = mesh_metrics(bm)
     bm.to_mesh(obj.data)
     bm.free()
-    obj.data.update()
+    refresh(obj)
     ids.bump(obj)
     metrics.update(extra or {})
     return {"objects": [ctx.describe(obj)], "metrics": metrics}
+
+
+def refresh(obj):
+    """Mesh data changed: recalc mesh caches and re-evaluate the view layer so that obj.dimensions /
+    bound_box (used by describe() and every later read-only op) are current, not those of the old mesh."""
+    obj.data.update()
+    obj.update_tag(refresh={"DATA"})
+    bpy.context.view_layer.update()
 
 
 def _vec(v, what="vector", nonzero=False) -> Vector:
@@ -740,11 +748,23 @@ def bevel_edges(bm, edges, width, segments, profile, clamp, harden=False, offset
                                   "default": "OFFSET"},
                    "mode": {"type": "string", "enum": ["mesh", "modifier"], "default": "mesh"},
                    "harden_normals": {"type": "boolean", "default": False},
+                   "weighted_normals": {"type": "boolean", "default": False,
+                                        "description": "Also add/configure a WEIGHTED_NORMAL modifier "
+                                                       "'MF_WeightedNormal' (face-area weighting, keep_sharp, face "
+                                                       "influence; placed last) so large flat faces - e.g. boolean-cut "
+                                                       "ngon fans - shade flat next to the bevel. Use this instead of "
+                                                       "harden_normals when smooth shading shows diagonal streaks; "
+                                                       "in modifier mode the Bevel then marks face strength "
+                                                       "(FSTR_AFFECTED) and its own harden_normals is turned off."},
                    "modifier_name": dict(NAME, default="MF_Bevel"),
                    "expected_revision": REV},
            required=["object", "width"],
            limitations="With clamp=true the effective width may be smaller than requested where edges are short. "
-                       "harden_normals in mesh mode needs smooth shading to be visible. Modifier mode is non-destructive; "
+                       "harden_normals in mesh mode needs smooth shading to be visible. harden_normals only fixes the "
+                       "faces next to the bevel; it does NOT fix streaks on large boolean-cut faces - use "
+                       "weighted_normals=true for that (works in both modes, always as a modifier; needs smooth or "
+                       "auto shading - on a flat-shaded mesh it has no visible effect and a warning is returned). "
+                       "Modifier mode is non-destructive; "
                        "the base mesh counts do not change until geometry.modifier action=apply.",
            examples=[{"object": "Body", "width": 0.01, "segments": 2},
                      {"object": "Body", "width": 0.005, "segments": 3, "mode": "modifier", "sharp_angle_deg": 35,
@@ -778,13 +798,17 @@ def bevel(ctx, p):
         mod.offset_type = p["width_type"]
         mod.use_clamp_overlap = p["clamp"]
         mod.affect = "EDGES"
-        mod.harden_normals = p["harden_normals"]
+        mod.harden_normals = p["harden_normals"] and not p["weighted_normals"]
+        mod.face_strength_mode = "FSTR_AFFECTED" if p["weighted_normals"] else "FSTR_NONE"
         if "select" in p:
             mod.limit_method = "WEIGHT"
         else:
             mod.limit_method = "ANGLE"
             mod.angle_limit = math.radians(p["sharp_angle_deg"])
-        return _done(ctx, obj, {"modifier": mod.name, "limit_method": mod.limit_method, "weighted_edges": weighted})
+        extra = {"modifier": mod.name, "limit_method": mod.limit_method, "weighted_edges": weighted}
+        if p["weighted_normals"]:
+            extra["weighted_normal_modifier"] = add_weighted_normals(ctx, obj, face_influence=True)
+        return _done(ctx, obj, extra)
     obj, bm = bm_open(ctx, p)
 
     def work():
@@ -797,7 +821,36 @@ def bevel(ctx, p):
                                  "no_result")
         return len(edges), len(r["faces"])
     ne, nf = _guard(bm, work)
-    return bm_close(ctx, obj, bm, {"beveled_edges": ne, "bevel_faces": nf})
+    res = bm_close(ctx, obj, bm, {"beveled_edges": ne, "bevel_faces": nf})
+    if p["weighted_normals"]:
+        res["metrics"]["weighted_normal_modifier"] = add_weighted_normals(ctx, obj, face_influence=False)
+        res["objects"] = [ctx.describe(obj)]
+    return res
+
+
+WN_NAME = "MF_WeightedNormal"
+
+
+def add_weighted_normals(ctx, obj, face_influence: bool) -> str:
+    """Add or reconfigure the WEIGHTED_NORMAL modifier (face area, keep sharp) and move it to the end of the stack."""
+    mod = obj.modifiers.get(WN_NAME)
+    if mod is not None and mod.type != "WEIGHTED_NORMAL":
+        raise OperationError(f"modifier '{mod.name}' exists and is {mod.type}", "modifier_conflict")
+    if mod is None:
+        mod = obj.modifiers.new(WN_NAME, "WEIGHTED_NORMAL")
+    mod.mode = "FACE_AREA"
+    mod.weight = 100
+    mod.thresh = 0.01
+    mod.keep_sharp = True
+    mod.use_face_influence = face_influence
+    last = len(obj.modifiers) - 1
+    idx = obj.modifiers.find(mod.name)
+    if idx != last:
+        obj.modifiers.move(idx, last)
+    if len(obj.data.polygons) and not any(f.use_smooth for f in obj.data.polygons):
+        ctx.warn(f"'{obj.name}' is flat shaded: weighted normals have no visible effect until "
+                 "geometry.set_shading mode=smooth/auto is applied")
+    return mod.name
 
 
 @operation(name="geometry.bridge", category="geometry", side_effects="modifies mesh",
@@ -1478,6 +1531,7 @@ def join(ctx, p):
     res = bm_close(ctx, tgt, bm, {"joined": names, "merged_vertices": merged})
     for o in objs[1:]:
         _delete_object(o)
+    refresh(tgt)                      # dimensions must be the union bounds, not the pre-join target
     res["objects"] = [ctx.describe(tgt)]
     return res
 
@@ -1525,6 +1579,7 @@ def separate(ctx, p):
             if rank == 0:
                 part.to_mesh(obj.data)
                 obj.data.update()
+                obj.update_tag(refresh={"DATA"})
             else:
                 me = bpy.data.meshes.new(f"{obj.name}.part{rank:03d}")
                 part.to_mesh(me)

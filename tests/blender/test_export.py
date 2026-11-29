@@ -277,6 +277,40 @@ def test_nothing_to_export_on_empty_scene():
     assert [s.name for s in bpy.data.scenes] == ["Scene"]
 
 
+def test_default_objects_are_the_active_asset_and_qa_is_updated():
+    import json
+    _scene()                                                    # stale managed Cube + Cyl outside any asset
+    run("asset.create", asset="exp_asset", brief={"what": "part"})
+    _mesh_obj("Part", _cube, (0, 0, 0.5))                       # lands in MESHFORGE/MF_exp_asset
+    adir = paths.outputs() / "exp_asset"
+    r = run("export.asset", path="exp_asset/exports/part.glb")
+    assert r["exported_objects"] == ["Part"] and r["source"]["triangles"] == CUBE_TRIS
+    assert r["verify"]["status"] == "PASS"
+    rec = json.loads((adir / "export_last.json").read_text(encoding="utf-8"))
+    assert rec["path"] == r["path"] and rec["verify"]["status"] == "PASS"
+    assert r["qa"]["qa_path"] is None and not (adir / "qa.json").exists()     # no qa.json yet: nothing invented
+    q = run("quality.validate", require_uv=False)
+    assert {c["name"]: c["status"] for c in q["report"]["checks"]}["export"] == "PASS"
+    # qa.json exists now: a later export rewrites its export check (verify off -> NOT_RUN, never PASS)
+    r = run("export.asset", path="exp_asset/exports/part2.glb", verify=False)
+    assert r["qa"]["qa_export_status"] == "NOT_RUN"
+    data = json.loads((adir / "qa.json").read_text(encoding="utf-8"))
+    row = next(c for c in data["checks"] if c["name"] == "export")
+    assert row["status"] == "NOT_RUN" and "export" in data["summary"]["not_run"]
+    r = run("export.asset", path="exp_asset/exports/part3.glb")
+    data = json.loads((adir / "qa.json").read_text(encoding="utf-8"))
+    row = next(c for c in data["checks"] if c["name"] == "export")
+    assert row["status"] == "PASS" and "part3.glb" in row["evidence"] and data["summary"]["not_run"] == []
+    # explicit objects still win; an empty active asset is an error, not a silent "everything"
+    r = run("export.asset", path="exp_asset/exports/cube.glb", objects=["Cube"])
+    assert r["exported_objects"] == ["Cube"]
+    bpy.data.objects.remove(bpy.data.objects["Part"])
+    assert run_fail("export.asset", path="exp_asset/exports/none.glb")["error"]["code"] == "nothing_to_export"
+    run("asset.activate", asset=None)
+    r = run("export.asset", path="all.glb")
+    assert sorted(r["exported_objects"]) == ["Cube", "Cyl"] and "qa" not in r
+
+
 def test_godot_smoke_real_or_not_run():
     _scene()
     r = run("export.asset", path="godot/asset.glb", profile="godot")

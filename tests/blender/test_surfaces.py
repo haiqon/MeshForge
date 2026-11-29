@@ -379,3 +379,60 @@ def test_provenance_recorded():
     prov = json.loads(o["mf_provenance"])
     assert prov["operation"] == "surface.revolve" and prov["params"]["segments"] == 8
     assert "GPL-3.0-or-later" in o["mf_license"]
+
+
+def _world_verts(name):
+    o = bpy.data.objects[name]
+    return [o.matrix_world @ v.co for v in o.data.vertices]
+
+
+def _enclosure_sections():
+    rect = lambda w, h, z: {"profile": {"type": "rect", "width": w, "height": h}, "position": [0, 0, z]}  # noqa: E731
+    return [rect(0.170, 0.090, 0.0), rect(0.180, 0.100, 0.005), rect(0.180, 0.100, 0.042), rect(0.164, 0.084, 0.050)]
+
+
+def test_loft_smoothing_never_overshoots_sections():
+    r = run("surface.loft", name="Mono", count=16, subdivisions=3, sections=_enclosure_sections())
+    assert r["metrics"]["rings"] == 3 * 4 + 1
+    s = assert_solid("Mono")
+    for i, (lo, hi) in enumerate(((-0.09, 0.09), (-0.05, 0.05), (0.0, 0.05))):
+        assert s["min"][i] >= lo - 1e-6 and s["max"][i] <= hi + 1e-6, (i, s["min"], s["max"])
+    approx([s["max"][i] - s["min"][i] for i in range(3)], [0.18, 0.10, 0.05], 1e-6)
+    approx(r["objects"][0]["dimensions"], [0.18, 0.10, 0.05], 1e-6)
+    # the wall between the two equal 0.18 x 0.10 sections is exactly straight (no bow): every ring there is 0.18 x 0.10
+    vs = _world_verts("Mono")
+    mid = [v for v in vs if 0.005 + 1e-7 < v.z < 0.042 - 1e-7]
+    assert len(mid) == 3 * 16
+    for z in sorted({round(v.z, 7) for v in mid}):
+        ring = [v for v in mid if abs(v.z - z) < 1e-6]
+        assert abs(max(v.x for v in ring) - 0.09) < 1e-6 and abs(min(v.y for v in ring) + 0.05) < 1e-6, z
+        assert all(abs(max(abs(v.x) / 0.09, abs(v.y) / 0.05) - 1.0) < 1e-5 for v in ring), z
+    # inserted rings stay inside the boxes of their neighbouring sections (first span: 0.17 -> 0.18 wide)
+    low = [v for v in vs if 1e-7 < v.z < 0.005 - 1e-7]
+    assert low and all(0.085 - 1e-6 <= max(abs(v.x) for v in low if abs(v.z - z) < 1e-7) <= 0.09 + 1e-6
+                       for z in {v.z for v in low})
+    # the old interpolation is still available and really does overshoot (this is what the default now avoids)
+    run("surface.loft", name="CR", count=16, subdivisions=3, interpolation="catmull_rom", sections=_enclosure_sections())
+    c = stats("CR")
+    assert c["max"][0] > 0.09 + 2e-4, c["max"]
+    assert run_fail("surface.loft", sections=_enclosure_sections(), subdivisions=2, interpolation="bezier")["status"] == "invalid"
+    assert "CR" in bpy.data.objects and len(bpy.data.objects) == 2
+
+
+def test_loft_collinear_sections_give_flat_sides():
+    # square sections on a straight taper (half-size = 0.5 - 0.25 z), unevenly spaced along z
+    zs = [0.0, 0.2, 0.7, 1.0]
+    secs = [{"profile": {"type": "rect", "width": 1, "height": 1}, "position": [0, 0, z], "scale": 1 - 0.5 * z} for z in zs]
+    r = run("surface.loft", name="Taper", count=12, subdivisions=4, sections=secs)
+    assert r["metrics"]["rings"] == 3 * 5 + 1
+    s = assert_solid("Taper")
+    worst = max(abs(max(abs(v.x), abs(v.y)) - (0.5 - 0.25 * v.z)) for v in _world_verts("Taper"))
+    assert worst < 1e-6, f"side walls of a linear taper must stay planar, deviation {worst}"
+    approx(s["volume"], (1.0 + 0.25 + 0.5) / 3.0, 1e-6)        # exact frustum volume h/3 (A1 + A2 + sqrt(A1 A2))
+    # a tilted straight path: sections translated along a 3D line stay collinear too
+    d = Vector((0.3, -0.2, 1.0))
+    secs = [{"profile": {"type": "circle", "radius": 0.2}, "position": list(d * t)} for t in (0.0, 0.1, 0.55, 1.0)]
+    run("surface.loft", name="Shear", count=16, subdivisions=3, sections=secs)
+    for v in _world_verts("Shear"):
+        base = Vector((v.x - 0.3 * v.z, v.y + 0.2 * v.z))
+        assert abs(base.length - 0.2) < 1e-6, (v, base.length)

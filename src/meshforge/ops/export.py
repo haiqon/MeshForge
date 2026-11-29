@@ -264,8 +264,12 @@ def _collect_objects(ctx, p) -> list:
             if o not in objs:
                 objs.append(o)
     else:
-        col = bpy.data.collections.get(ids.COLLECTION)
+        asset = bpy.context.scene.get(ids.ASSET_KEY)
+        col = ids.active_asset_collection() if asset else bpy.data.collections.get(ids.COLLECTION)
         objs = list(col.all_objects) if col else []
+        if asset and not objs:
+            raise OperationError(f"nothing to export: active asset '{asset}' has no objects (pass objects/collection "
+                                 "or deactivate the asset)", "nothing_to_export")
     if p["include_armatures"]:
         extra = []
         for o in objs:
@@ -455,7 +459,9 @@ def _verify(fmt, profile, p, filepath, src, src_actions, obj_anim, src_missing_i
         "profile": {"type": "string", "enum": list(PROFILES), "default": "generic",
                     "description": "Engine axis/scale/collision-name conventions."},
         "objects": {"type": "array", "items": OBJ_REF,
-                    "description": "Objects to export. Default: every object of the MESHFORGE collection."},
+                    "description": "Objects to export. Default: every object of the ACTIVE ASSET (asset.create / "
+                                   "asset.activate) when one is active, otherwise every object of the MESHFORGE "
+                                   "collection."},
         "collection": {"type": "string", "description": "Export all objects of this collection instead."},
         "apply_modifiers": {"type": "boolean", "default": True},
         "materials": {"type": "boolean", "default": True,
@@ -480,7 +486,10 @@ def _verify(fmt, profile, p, filepath, src, src_actions, obj_anim, src_missing_i
         "strict": {"type": "boolean", "default": False,
                    "description": "Fail the operation (file is kept) when a round-trip check fails."},
     },
-    required=["path"], side_effects="writes files; scene, selection and active object are left unchanged",
+    required=["path"], side_effects="writes files; scene, selection and active object are left unchanged. With an "
+                                    "active asset that has a workspace (outputs/<asset>/brief.json) the result is "
+                                    "also stored as outputs/<asset>/export_last.json and, if outputs/<asset>/qa.json "
+                                    "exists, its 'export' check is set to the verify status (result key 'qa')",
     units="meters",
     limitations="Engine profiles set Blender exporter options only; behaviour inside Unreal/Unity is not "
                 "tested here (Godot only via export.godot_smoke when Godot is installed). Bounds are compared "
@@ -556,9 +565,20 @@ def export_asset(ctx, p):
             raise OperationError(f"saving source .blend failed: {e}", "save_failed")
         ctx.artifact(str(blend))
         result["source_blend"] = str(blend)
+    def record():
+        """Active asset with a workspace: store the result and update its qa.json 'export' check."""
+        asset = bpy.context.scene.get(ids.ASSET_KEY)
+        adir = paths.outputs() / asset if asset else None
+        if adir is None or not (adir / "brief.json").is_file():
+            return
+        from . import quality
+        result["qa"] = quality.record_export(adir, result)
+        ctx.artifact(result["qa"]["record"])
+
     if p["verify"]:
         report = _verify(fmt, profile, p, str(out), src, src_actions, obj_anim, src_missing)
         result["verify"] = report
+        record()
         if report["status"] == "FAIL":
             msg = f"round-trip verification FAILED: {', '.join(report['failed'])}"
             if p["strict"]:
@@ -566,6 +586,7 @@ def export_asset(ctx, p):
             ctx.warn(msg)
     else:
         result["verify"] = {"status": "NOT_RUN", "reason": "verify=false", "checks": []}
+        record()
     return result
 
 

@@ -663,3 +663,79 @@ def test_apply_transform():
     run("geometry.apply_transform", object="N")
     approx(stats("N")["volume"], 1.0, 1e-5)
     assert run_fail("geometry.apply_transform", object="N", location=False, rotation=False, scale=False)["status"] == "failed"
+
+
+def test_join_and_separate_report_fresh_dimensions():
+    box("A", (1, 1, 1))
+    run("geometry.primitive", type="box", size=[1, 1, 1], name="Bx", location=[3, 0, 0.5])
+    r = run("geometry.join", objects=["A", "Bx"])
+    s = stats("A")
+    union = [s["max"][i] - s["min"][i] for i in range(3)]
+    approx(union, [4.0, 1.0, 1.5], 1e-6)
+    approx(r["objects"][0]["dimensions"], union, 1e-6)             # describe() right after the join: union bounds
+    approx(list(bpy.data.objects["A"].dimensions), union, 1e-6)    # ... and what any later read-only op sees
+    r = run("geometry.separate", object="A")
+    assert len(r["objects"]) == 2
+    for d in r["objects"]:
+        approx(d["dimensions"], [1.0, 1.0, 1.0], 1e-6)
+        approx(list(bpy.data.objects[d["name"]].dimensions), [1.0, 1.0, 1.0], 1e-6)
+    # a plain bmesh edit also reports fresh dimensions
+    r = run("geometry.transform_elements", object="A", select={"all": True}, scale=[2, 1, 1])
+    approx(r["objects"][0]["dimensions"], [2.0, 1.0, 1.0], 1e-6)
+
+
+def _flat_face_normal_deviation_deg(name, direction=(0, 0, 1)):
+    """Max angle between the evaluated corner (custom/split) normals and the face normal on the largest
+    face pointing along *direction* (evaluated mesh, modifiers applied)."""
+    from mathutils import Vector
+    o = bpy.data.objects[name]
+    bpy.context.view_layer.update()
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    try:
+        d = Vector(direction)
+        faces = [f for f in me.polygons if f.normal.dot(d) > 0.999]
+        big = max(faces, key=lambda f: f.area)
+        cn = me.corner_normals
+        dev = max(math.degrees(Vector(cn[li].vector).angle(big.normal)) for li in big.loop_indices)
+        return dev, big.area, len(big.loop_indices)
+    finally:
+        ev.to_mesh_clear()
+
+
+def test_bevel_weighted_normals_flatten_boolean_cut_faces():
+    box("Body", (2, 2, 1))
+    run("geometry.primitive", type="cylinder", radius=0.3, depth=3, segments=24, name="Cut", location=[0.4, 0.3, 0])
+    run("geometry.boolean", object="Body", cutter="Cut", operation="difference", cutter_action="delete")
+    run("geometry.set_shading", object="Body", mode="smooth")
+    r = run("geometry.bevel", object="Body", width=0.02, segments=1, mode="modifier", sharp_angle_deg=40,
+            harden_normals=False)
+    assert "weighted_normal_modifier" not in r["metrics"] and "MF_WeightedNormal" not in bpy.data.objects["Body"].modifiers
+    dev0, area0, _ = _flat_face_normal_deviation_deg("Body")
+    assert dev0 > 5.0, f"baseline must show the shading problem (smooth normals bent on the cut top face): {dev0}"
+    r = run("geometry.bevel", object="Body", width=0.02, segments=1, mode="modifier", sharp_angle_deg=40,
+            harden_normals=True, weighted_normals=True)
+    mods = bpy.data.objects["Body"].modifiers
+    assert r["metrics"]["weighted_normal_modifier"] == "MF_WeightedNormal"
+    assert [m.type for m in mods] == ["BEVEL", "WEIGHTED_NORMAL"], [m.type for m in mods]   # bevel reused, WN last
+    wn = mods["MF_WeightedNormal"]
+    assert wn.keep_sharp and wn.use_face_influence and wn.mode == "FACE_AREA"
+    assert mods["MF_Bevel"].face_strength_mode == "FSTR_AFFECTED" and not mods["MF_Bevel"].harden_normals
+    assert [m["type"] for m in r["objects"][0]["modifiers"]] == ["BEVEL", "WEIGHTED_NORMAL"]
+    for direction in ((0, 0, 1), (0, 0, -1), (1, 0, 0)):
+        dev, area, corners = _flat_face_normal_deviation_deg("Body", direction)
+        assert dev < 1.0 and area > 1.5, (direction, dev, area)
+    assert _flat_face_normal_deviation_deg("Body")[2] > 20       # the top face really is the boolean-cut ngon
+    run("geometry.bevel", object="Body", width=0.02, mode="modifier", weighted_normals=True)   # idempotent
+    assert [m.type for m in bpy.data.objects["Body"].modifiers] == ["BEVEL", "WEIGHTED_NORMAL"]
+    # mesh mode: destructive bevel + the same modifier
+    box("M", (2, 2, 1))
+    run("geometry.set_shading", object="M", mode="smooth")
+    r = run("geometry.bevel", object="M", width=0.05, segments=2, weighted_normals=True)
+    assert [m.type for m in bpy.data.objects["M"].modifiers] == ["WEIGHTED_NORMAL"]
+    assert _flat_face_normal_deviation_deg("M")[0] < 1.0
+    # name clash with a different modifier type fails and rolls back
+    box("N")
+    run("geometry.modifier", object="N", action="add", type="TRIANGULATE", name="MF_WeightedNormal")
+    e = run_fail("geometry.bevel", object="N", width=0.05, mode="modifier", weighted_normals=True)
+    assert e["error"]["code"] == "modifier_conflict" and [m.type for m in bpy.data.objects["N"].modifiers] == ["TRIANGULATE"]

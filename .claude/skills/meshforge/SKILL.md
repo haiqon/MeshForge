@@ -22,7 +22,7 @@ plan → blockout → render → silhouette correction → modeling → topology
 * Rig (rig.*) with limits and pose tests when the asset moves; LOD + collision (optimization.*) for game targets.
 
 ## 3. Visual review (mandatory, on real images)
-After each significant pass call `meshforge_render` (contact sheet: front, back, side, top, 3/4, clay, wireframe, material, UV checker) and LOOK at the returned images. Critique per rubric: silhouette, proportion, shape hierarchy, functional plausibility, surface/shading, detail distribution, material contrast, reference fit → PASS / REVISE / UNCERTAIN with the visible evidence and a concrete fix. Up to 3 refinement passes by default (more only with justification). Use the same camera for before/after. Never output numeric "quality scores".
+After each significant pass call `meshforge_render` (contact sheet: front, back, side, top, 3/4, clay, wireframe, material, UV checker) and LOOK at the returned images. Critique per rubric: silhouette, proportion, shape_hierarchy, functional_plausibility, surface_shading, detail_distribution, material_contrast, reference_fit (use exactly these criterion names in meshforge_validate_asset visual_review) → PASS / REVISE / UNCERTAIN with the visible evidence and a concrete fix. Up to 3 refinement passes by default (more only with justification). Use the same camera for before/after. Never output numeric "quality scores".
 
 ## 4. QA and export
 `meshforge_validate_asset` with your visual_review entries → qa.json. Critical FAIL blocks export (exceptions need user approval). `meshforge_export_asset` (verify round-trip). Report every check PASS/FAIL/NOT_RUN with evidence paths. Stop on critical failure: save draft, explain the blocker.

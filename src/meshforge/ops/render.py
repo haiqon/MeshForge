@@ -257,8 +257,12 @@ def _targets(ctx, refs):
     if refs:
         objs = [ctx.resolve(r) for r in refs]
     else:
-        col = bpy.data.collections.get(ids.COLLECTION)
+        asset = bpy.context.scene.get(ids.ASSET_KEY)
+        col = ids.active_asset_collection() if asset else bpy.data.collections.get(ids.COLLECTION)
         objs = [o for o in (col.all_objects if col else []) if o.type in _CONVERTIBLE and not o.hide_render]
+        if asset and not objs:
+            raise OperationError(f"nothing to render: active asset '{asset}' has no geometry (pass objects explicitly "
+                                 "or deactivate the asset to render all managed objects)", "nothing_to_render")
     objs = [o for i, o in enumerate(objs) if o not in objs[:i]]
     bad = [o.name for o in objs if o.type not in _CONVERTIBLE]
     if bad:
@@ -376,7 +380,7 @@ class _Stage:
             idx = np.zeros(len(me.polygons), np.int32)
             me.polygons.foreach_get("material_index", idx)
             self.copies.append({"obj": ob, "mesh": me, "orig_mats": list(me.materials), "orig_idx": idx,
-                                "has_uv": len(me.uv_layers) > 0, "source": src.name})
+                                "has_uv": len(me.uv_layers) > 0, "source": src.name, "matrix": mw})
         if not np.isfinite(lo).all():
             raise OperationError("targets contain no faces to render", "nothing_to_render")
         self.bmin, self.bmax = lo.astype(float), hi.astype(float)
@@ -603,13 +607,118 @@ def _camera_for(stage: _Stage, spec: dict, aspect: float) -> dict:
     return cam
 
 
-def _out_dir(p) -> str:
-    if p.get("asset_dir"):
-        d = paths.check_output_path(p["asset_dir"], must_exist_parent=False) / "renders"
-    else:
-        d = paths.outputs() / "renders" / (time.strftime("%Y%m%d-%H%M%S") + f"-{time.perf_counter_ns() % 1000000:06d}")
-    d.mkdir(parents=True, exist_ok=True)
-    return str(d)
+_RUN_SEQ = [0]
+
+
+def _run_id() -> str:
+    _RUN_SEQ[0] += 1
+    return time.strftime("%Y%m%d-%H%M%S") + f"-{_RUN_SEQ[0]:03d}"
+
+
+def _out_dir(p, label: str = "") -> str:
+    """Fresh, never reused folder for one render call: <asset_dir>/renders/<label>_<run id>/ (or
+    outputs/renders/<label>_<run id>/). Earlier passes are therefore never overwritten."""
+    base = (paths.check_output_path(p["asset_dir"], must_exist_parent=False) if p.get("asset_dir")
+            else paths.outputs()) / "renders"
+    while True:
+        d = base / ((label + "_" if label else "") + _run_id())
+        try:
+            d.mkdir(parents=True, exist_ok=False)
+            return str(d)
+        except FileExistsError:
+            continue
+
+
+TARGET_PROPS = {
+    "object": {**OBJ_REF, "description": "Object to aim at (must be among the rendered objects)."},
+    "normal": {**VEC3, "description": "Object-LOCAL face normal to aim at, e.g. [-1,0,0] = the -X end face. The camera "
+                                      "looks at the faces whose normal is within normal_tolerance of it and frames them."},
+    "point": {**VEC3, "description": "Object-LOCAL point of interest; frames a cube of edge 'size' around it. Without "
+                                     "'normal' the normal of the nearest face is used."},
+    "size": {"type": "number", "exclusiveMinimum": 0,
+             "description": "Edge of the framed cube around 'point' in meters (default 0.3 x largest object dimension)."},
+    "normal_tolerance": {"type": "number", "minimum": 0.01, "maximum": 1.5, "default": 0.5,
+                         "description": "Max angle (radians) between a face normal and 'normal'."},
+    "oblique": {"type": "number", "minimum": 0, "maximum": 1.2, "default": 0.3,
+                "description": "Camera tilt away from the face normal (radians) so depth reads; 0 = head-on."},
+}
+
+
+def aim_target(stage: _Stage, t: dict) -> dict:
+    """Resolve an 'aim at this object / face / point' target into a world frame box and a view direction.
+    Returns {frame_min, frame_max, azimuth, elevation (absent when no face is aimed at), normal_world, faces}."""
+    obj = stage.ctx.resolve(t["object"])
+    c = next((c for c in stage.copies if c["source"] == obj.name), None)
+    if c is None:
+        raise OperationError(f"aim target '{obj.name}' is not among the rendered objects", "invalid_params")
+    me, mw = c["mesh"], c["matrix"]
+    npoly = len(me.polygons)
+    if not npoly:
+        raise OperationError(f"aim target '{obj.name}' has no faces", "invalid_geometry")
+    co = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3).astype(np.float64)                       # world space (matrix baked into the copy)
+    lo, hi = co.min(0), co.max(0)
+    out = {"object": obj.name, "faces": npoly}
+    n_w = None
+    tol = t.get("normal_tolerance", 0.5)
+    if t.get("normal") is not None or t.get("point") is not None:
+        nrm = np.empty(npoly * 3, np.float32)
+        me.polygons.foreach_get("normal", nrm)
+        nrm = nrm.reshape(-1, 3).astype(np.float64)
+        cen = np.empty(npoly * 3, np.float32)
+        me.polygons.foreach_get("center", cen)
+        cen = cen.reshape(-1, 3).astype(np.float64)
+        sel = np.ones(npoly, bool)
+        if t.get("normal") is not None:
+            nl = Vector(t["normal"])
+            if nl.length < 1e-9:
+                raise OperationError("target normal must be non-zero", "invalid_params")
+            n_w = (mw.to_3x3().inverted_safe().transposed() @ nl).normalized()
+            sel = nrm @ np.array(n_w) >= math.cos(tol)
+            if not sel.any():
+                raise OperationError(f"'{obj.name}' has no face with local normal ~{[round(v, 3) for v in nl]} "
+                                     f"(tolerance {tol} rad)", "no_matching_face")
+        if t.get("point") is not None:
+            pw = np.array(mw @ Vector(t["point"]))
+            idx = np.where(sel)[0]
+            near = idx[np.argmin(np.linalg.norm(cen[idx] - pw, axis=1))]
+            if n_w is None:
+                n_w = Vector(nrm[near]).normalized()
+            half = 0.5 * float(t.get("size") or 0.3 * max(hi - lo))
+            lo, hi = pw - half, pw + half
+            out["faces"] = 1
+        else:
+            tot = np.empty(npoly, np.int32)
+            me.polygons.foreach_get("loop_total", tot)
+            vi = np.empty(len(me.loops), np.int32)
+            me.loops.foreach_get("vertex_index", vi)
+            pts = co[vi[np.repeat(sel, tot)]]
+            lo, hi = pts.min(0), pts.max(0)
+            out["faces"] = int(sel.sum())
+    pad = max(float(max(hi - lo)) * 0.02, 1e-6)                     # a flat face has zero thickness: pad the box
+    out["frame_min"] = [float(v) for v in lo - pad]
+    out["frame_max"] = [float(v) for v in hi + pad]
+    if n_w is not None:
+        def az_el(d, az0=0.0):
+            return (math.atan2(d.x, -d.y) if abs(d.z) < 0.9999 else az0), math.asin(max(-1.0, min(1.0, d.z)))
+        az, el = az_el(n_w)
+        ob = t.get("oblique", 0.3)
+        if ob > 0:
+            right, up, _ = _view_basis(az, el)
+            az, el = az_el((n_w + math.tan(ob) * (right + up).normalized()).normalized(), az)
+        out.update(azimuth=az, elevation=el, normal_world=[float(v) for v in n_w])
+    return out
+
+
+def _apply_target(stage: _Stage, spec: dict, t: dict) -> dict:
+    """Mutates a view spec so that _camera_for frames the aimed feature. Returns the aim report."""
+    a = aim_target(stage, t)
+    spec["frame_min"], spec["frame_max"] = a["frame_min"], a["frame_max"]
+    if "azimuth" in a:
+        spec["view"], spec["azimuth"], spec["elevation"] = "custom", a["azimuth"], a["elevation"]
+    return {k: ([round(float(x), 6) for x in v] if isinstance(v, list) else (round(v, 6) if isinstance(v, float) else v))
+            for k, v in a.items()}
 
 
 def _mask_stats(alpha: np.ndarray) -> dict:
@@ -623,7 +732,8 @@ def _mask_stats(alpha: np.ndarray) -> dict:
 
 _COMMON = {
     "objects": {"type": "array", "items": OBJ_REF, "maxItems": 500,
-                "description": "Objects to render (default: all geometry in the MESHFORGE collection)."},
+                "description": "Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / "
+                               "asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection."},
     "engine": {"type": "string", "enum": ["auto", "eevee", "workbench", "cycles"], "default": "auto",
                "description": "auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported)."},
     "samples": {"type": "integer", "minimum": 1, "maximum": 256, "default": 16},
@@ -642,6 +752,10 @@ _VIEW_PROPS = {
     "margin": {"type": "number", "minimum": 1.0, "maximum": 3.0, "default": 1.12, "description": "Framing margin factor."},
     "camera": CAMERA_SCHEMA,
     "frame_min": VEC3, "frame_max": VEC3,
+    "target": {"type": "object", "additionalProperties": False, "required": ["object"], "properties": TARGET_PROPS,
+               "description": "Aim the camera: frame this object, or with 'normal' (local space) look at that face, or "
+                              "with 'point' (local space) frame a cube around it. Overrides frame_min/frame_max and, "
+                              "when a face is aimed at, view/azimuth/elevation. Ignored when 'camera' is given."},
 }
 
 
@@ -655,12 +769,21 @@ _VIEW_PROPS = {
                                   "description": "Image width in pixels."},
                    "aspect": {"type": "number", "minimum": 0.25, "maximum": 4.0, "default": 1.0,
                               "description": "width / height."},
-                   "path": {"type": "string", "maxLength": 400, "description": "Output PNG (inside allowed roots)."},
-                   "asset_dir": {"type": "string", "maxLength": 400}},
-           side_effects="writes one PNG; scene is not modified (temporary scene is created and deleted)",
+                   "path": {"type": "string", "maxLength": 400,
+                            "description": "Explicit output PNG (inside allowed roots). An existing file is NOT "
+                                           "overwritten unless overwrite=true."},
+                   "overwrite": {"type": "boolean", "default": False,
+                                 "description": "Allow replacing an existing file at 'path'."},
+                   "asset_dir": {"type": "string", "maxLength": 400,
+                                 "description": "Without 'path' the image goes to a fresh folder "
+                                                "<asset_dir>/renders/view_<run id>/ (never reused)."}},
+           side_effects="writes one PNG into a new unique folder (or to 'path'); scene is not modified (temporary "
+                        "scene is created and deleted)",
            limitations="Renders copies of evaluated meshes (modifiers applied, instances/particles/volumes not included). "
                        "Wireframe on very dense meshes (>~500k edges) is slow. Workbench fallback shows viewport colours "
-                       "instead of node materials. frame_min/frame_max frame a world-space box (detail crop).",
+                       "instead of node materials. frame_min/frame_max frame a world-space box (detail crop); "
+                       "target aims at an object / local-space face normal / point. target face selection is by "
+                       "normal direction only (all faces within normal_tolerance), not by connectivity.",
            examples=[{"view": "front", "shading": "wireframe", "resolution": 512},
                      {"view": "custom", "azimuth": 0.6, "elevation": 0.4, "projection": "perspective", "shading": "material"}])
 def render_view(ctx, p):
@@ -673,10 +796,16 @@ def render_view(ctx, p):
         if not p["path"].lower().endswith(".png"):
             raise OperationError("path must end with .png", "invalid_params")
         path = str(paths.check_output_path(p["path"]))
+        if os.path.exists(path) and not p["overwrite"]:
+            raise OperationError(f"'{path}' already exists; choose another path or pass overwrite=true", "file_exists")
     else:
-        path = os.path.join(_out_dir(p), f"{p['view']}_{p['shading']}.png")
+        path = os.path.join(_out_dir(p, "view"), f"{p['view']}_{p['shading']}.png")
+    aim = None
     with _Stage(ctx, objs, p["background"], p["samples"]) as st:
-        cam = _camera_for(st, p, w / h)
+        spec = dict(p)
+        if p.get("target") and not p.get("camera"):
+            aim = _apply_target(st, spec, p["target"])
+        cam = _camera_for(st, spec, w / h)
         rgb, alpha = st.render(p["shading"], cam, w, h, p["engine"], p["wire_px"])
         auto_uv = st.uv_missing() if p["shading"] == "uv_checker" else []
         if auto_uv:
@@ -689,7 +818,8 @@ def render_view(ctx, p):
         ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
     ctx.artifact(path)
     return {"images": [path], "camera": cam, "engine": engine, "engine_fallbacks": fallbacks,
-            "shading": p["shading"], "bounds": bounds, "auto_uv": auto_uv,
+            "shading": p["shading"], "bounds": bounds, "auto_uv": auto_uv, "target": aim,
+            "output_dir": os.path.dirname(path), "objects": [o.name for o in objs],
             "metrics": {**_mask_stats(alpha), "resolution": [w, h], "png_bytes": size, "triangles": tris}}
 
 
@@ -735,17 +865,25 @@ def compose_sheet(cells: list[tuple[str, np.ndarray]], cols: int, cell: int, tit
                    "+ optional detail crops / before images) and compose one labelled grid PNG.",
            params={**_COMMON,
                    "asset_dir": {"type": "string", "maxLength": 400,
-                                 "description": "Asset folder; images go to <asset_dir>/renders. Default outputs/renders/<timestamp>/."},
+                                 "description": "Asset folder; every call writes into its own new folder "
+                                                "<asset_dir>/renders/<name>_<run id>/ (default outputs/renders/<name>_<run id>/), "
+                                                "so earlier passes are never overwritten and stay valid as before_views."},
                    "cell_resolution": {"type": "integer", "minimum": 128, "maximum": 1024, "default": 512,
                                        "description": "Per-view size; reduced automatically so the sheet is <= 2048 px wide."},
                    "title": {"type": "string", "maxLength": 80},
                    "detail_crops": {"type": "array", "maxItems": 6, "items": {
-                       "type": "object", "additionalProperties": False, "required": ["name", "min", "max"],
+                       "type": "object", "additionalProperties": False, "required": ["name"],
                        "properties": {"name": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,24}"},
-                                      "min": VEC3, "max": VEC3,
-                                      "view": {"type": "string", "enum": sorted(VIEWS), "default": "three_quarter"},
+                                      "min": VEC3, "max": VEC3, **TARGET_PROPS,
+                                      "view": {"type": "string", "enum": sorted(VIEWS),
+                                               "description": "Default three_quarter; when a face is aimed at "
+                                                              "(normal/point) the default is the aimed camera and an "
+                                                              "explicit view overrides it."},
                                       "shading": {"type": "string", "enum": SHADINGS, "default": "clay"}}},
-                                    "description": "World-space boxes to frame as extra detail cells."},
+                                    "description": "Extra detail cells. Either a world-space box (min + max), or a "
+                                                   "target: object (+ local-space normal = 'aim at this face', and/or "
+                                                   "local-space point) which is auto-framed; the resolved frame is "
+                                                   "returned under 'crops'."},
                    "cameras": {"type": "object", "additionalProperties": CAMERA_SCHEMA,
                                "description": "Reuse cameras from a previous sheet result ('cameras') for same-camera before/after."},
                    "before_views": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 400},
@@ -771,17 +909,38 @@ def render_contact_sheet(ctx, p):
         before[name] = f
     specs = [{"name": n, "view": v, "shading": s, "projection": pr} for n, v, s, pr in SHEET_VIEWS]
     for c in p.get("detail_crops") or []:
-        specs.append({"name": "detail_" + c["name"], "view": c["view"], "shading": c["shading"],
-                      "projection": "perspective", "frame_min": c["min"], "frame_max": c["max"], "margin": 1.05})
+        s = {"name": "detail_" + c["name"], "view": c.get("view", "three_quarter"), "shading": c.get("shading", "clay"),
+             "projection": "perspective", "margin": 1.05}
+        if c.get("object"):
+            if c.get("min") or c.get("max"):
+                raise OperationError(f"detail crop '{c['name']}': give either min/max or object, not both", "invalid_params")
+            s["target"] = {k: c[k] for k in TARGET_PROPS if k in c}
+            s["explicit_view"] = c.get("view")
+        elif c.get("min") and c.get("max"):
+            if any(k in c for k in ("normal", "point", "size")):
+                raise OperationError(f"detail crop '{c['name']}': normal/point/size need 'object'", "invalid_params")
+            s["frame_min"], s["frame_max"] = c["min"], c["max"]
+        else:
+            raise OperationError(f"detail crop '{c['name']}' needs min + max (world box) or object (aim target)",
+                                 "invalid_params")
+        if any(x["name"] == s["name"] for x in specs):
+            raise OperationError(f"duplicate detail crop name '{c['name']}'", "invalid_params")
+        specs.append(s)
     ncell = len(specs) + len(before)
     cols = 3 if ncell <= 9 else 4
     cell = min(p["cell_resolution"], (2048 - (cols + 1) * 6) // cols)
-    out = _out_dir(p)
-    views, cameras, cells, metrics = {}, {}, [], {}
+    views, cameras, cells, metrics, crops = {}, {}, [], {}, {}
     with _Stage(ctx, objs, p["background"], p["samples"]) as st:
+        for s in specs:                      # resolve aim targets before anything is written
+            if s.get("target") and s["name"] not in (p.get("cameras") or {}):
+                ev = s.pop("explicit_view", None)
+                crops[s["name"]] = _apply_target(st, s, s["target"])
+                if ev:
+                    s["view"] = ev
+        out = _out_dir(p, p["name"])
         bgc = tuple(int(v) for v in _to_u8(st.background))
         given = p.get("cameras") or {}
-        std_ortho = [s for s in specs if s["projection"] == "orthographic" and "frame_min" not in s]
+        std_ortho = [s for s in specs if s["projection"] == "orthographic" and not s["name"].startswith("detail_")]
         shared = None
         if p["consistent_scale"]:
             fixed = [given[s["name"]]["ortho_scale"] for s in std_ortho
@@ -841,6 +1000,7 @@ def render_contact_sheet(ctx, p):
     ctx.artifact(sheet_path)
     return {"images": [sheet_path], "views": views, "cameras": cameras, "camera": cameras["three_quarter"],
             "legend": legend, "engine": engine, "engine_fallbacks": fallbacks, "bounds": bounds, "auto_uv": auto_uv,
+            "output_dir": out, "crops": crops, "objects": [o.name for o in objs],
             "ortho_scale": round(shared, 6) if shared is not None else None,
             "grid": {"cols": cols, "rows": (len(cells) + cols - 1) // cols, "cell": cell, "cells": len(cells),
                      "size": [int(sheet.shape[1]), int(sheet.shape[0])]},
@@ -905,7 +1065,10 @@ def _edges(m: np.ndarray) -> np.ndarray:
                                                 "background colour (auto picks alpha when it varies)."},
                    "threshold": {"type": "number", "minimum": 0.005, "maximum": 0.9, "default": 0.08,
                                  "description": "Background-difference threshold (0..1)."},
-                   "path": {"type": "string", "maxLength": 400, "description": "Overlay PNG output path."},
+                   "path": {"type": "string", "maxLength": 400,
+                            "description": "Overlay PNG output path (default: a fresh folder renders/compare_<run id>/). "
+                                           "Existing files are not overwritten unless overwrite=true."},
+                   "overwrite": {"type": "boolean", "default": False},
                    "asset_dir": {"type": "string", "maxLength": 400}},
            required=["reference"], side_effects="writes overlay and render PNGs; scene is not modified",
            limitations="Silhouette comparison only (no pose/camera estimation): iou_raw depends on the reference framing; "
@@ -929,10 +1092,17 @@ def render_compare_reference(ctx, p):
         raise OperationError("could not extract a silhouette from the reference (mask empty or full); "
                              "try mask_mode/threshold", "reference_mask_failed", {"mask_mode": mode_used})
     overlay_path = str(paths.check_output_path(p["path"])) if p.get("path") else None
-    out = os.path.dirname(overlay_path) if overlay_path else _out_dir(p)
+    if overlay_path:
+        for f in (overlay_path, os.path.splitext(overlay_path)[0] + "_render.png"):
+            if os.path.exists(f) and not p["overwrite"]:
+                raise OperationError(f"'{f}' already exists; choose another path or pass overwrite=true", "file_exists")
+    out = os.path.dirname(overlay_path) if overlay_path else _out_dir(p, "compare")
     overlay_path = overlay_path or os.path.join(out, "compare_overlay.png")
     with _Stage(ctx, objs, p["background"], p["samples"]) as st:
-        cam = _camera_for(st, p, w / h)
+        spec = dict(p)
+        if p.get("target") and not p.get("camera"):
+            _apply_target(st, spec, p["target"])
+        cam = _camera_for(st, spec, w / h)
         rgb, alpha = st.render(p["shading"], cam, w, h, p["engine"], p["wire_px"])
         engine, fallbacks = st.engine, st.fallbacks
     mask = alpha > 0.5

@@ -527,7 +527,10 @@ def _viewport_props(mat, bsdf):
                    "layers": {"type": "array", "maxItems": 8, "items": LAYER_SCHEMA},
                    "replace": {"type": "boolean", "default": False,
                                "description": "Rebuild an existing material of the same name in place."}},
-           required=["name", "preset"], side_effects="creates (or rebuilds) a material datablock",
+           required=["name", "preset"],
+           side_effects="creates (or rebuilds) a material datablock. Returns {material: <name>, created: bool "
+                        "(false = an existing material was rebuilt because replace=true), replaced: bool, preset, "
+                        "values: {base_color, metallic, roughness, users, layers...}, layers}",
            units="linear RGB 0..1, meters",
            limitations="Procedural detail/layers are shader nodes: they render in EEVEE Next and Cycles but are NOT "
                        "exported by glTF/FBX until baked (baking.bake_maps + baking.make_baked_material). "
@@ -538,6 +541,7 @@ def material_create(ctx, p):
     mat = bpy.data.materials.get(p["name"])
     if mat is not None and not p["replace"]:
         raise OperationError(f"material '{p['name']}' already exists (pass replace=true to rebuild)", "already_exists")
+    created = mat is None
     if mat is None:
         mat = bpy.data.materials.new(p["name"])
     mat.use_nodes = True
@@ -567,7 +571,9 @@ def material_create(ctx, p):
     mat[PRESET_KEY] = p["preset"]
     layers = [add_layer(mat, spec) for spec in p.get("layers") or []]
     ids.scene_bump()
-    return {"material": _summary(mat), "layers": layers}
+    # flat, always-present confirmation: name, created (false = existing material rebuilt in place), preset
+    return {"material": mat.name, "created": created, "replaced": not created, "preset": p["preset"],
+            "values": _summary(mat), "layers": layers}
 
 
 @operation(name="material.add_layer", category="materials",

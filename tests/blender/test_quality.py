@@ -148,18 +148,96 @@ def test_triangle_budget_uses_evaluated_mesh_and_override():
 def test_visual_review_comes_only_from_the_caller():
     _cube()
     review = [{"criterion": "silhouette", "status": "REVISE", "finding": "reads as a plain box in the 3/4 view"},
-              {"criterion": "bevel_highlights", "status": "PASS", "finding": "edges catch light in clay render"}]
+              {"criterion": "Proportions", "status": "PASS", "finding": "1:1:1 as briefed"},
+              {"criterion": "shading", "status": "PASS", "finding": "flat faces shade flat"},
+              {"criterion": "wireframe_topology", "status": "REVISE", "finding": "long thin fans on top"},
+              {"criterion": "Shape hierarchy", "status": "PASS", "finding": "primary form only, as intended"}]
     r = run("quality.validate", object="Crate", texture_size=1024, visual_review=review)
     data = _load_and_check_schema(r["qa_path"])
+    assert [v["criterion"] for v in data["visual_review"]] == Q.VISUAL_CRITERIA == [
+        "silhouette", "proportion", "shape_hierarchy", "functional_plausibility", "surface_shading",
+        "detail_distribution", "material_contrast", "reference_fit"]
     vr = {v["criterion"]: v for v in data["visual_review"]}
-    assert vr["silhouette"] == review[0] and vr["bevel_highlights"] == review[1]
-    for c in Q.VISUAL_CRITERIA[1:]:
+    assert vr["silhouette"] == review[0]
+    assert vr["proportion"]["status"] == "PASS" and "1:1:1" in vr["proportion"]["finding"]
+    assert vr["shape_hierarchy"]["status"] == "PASS"
+    ss = vr["surface_shading"]                                  # two aliases merged: worst status, both findings
+    assert ss["status"] == "REVISE" and "flat faces shade flat" in ss["finding"] and "long thin fans" in ss["finding"]
+    for c in ("functional_plausibility", "detail_distribution", "material_contrast", "reference_fit"):
         assert vr[c]["status"] == "UNCERTAIN" and vr[c]["finding"] == "requires render review"
-    assert data["summary"]["visual_review_revise"] == ["silhouette"]
+    assert data["summary"]["visual_review_revise"] == ["silhouette", "surface_shading"]
     assert data["blocked_export"] is False                      # only critical technical fails block
     bad = executor.execute("quality.validate", {"object": "Crate", "visual_review": [
         {"criterion": "silhouette", "status": "GREAT", "finding": "x"}]})
     assert bad["status"] == "invalid"
+    # unknown criterion: explicit error listing the allowed names, never a silent extra row
+    stamp = pathlib.Path(r["qa_path"]).read_text(encoding="utf-8")
+    e = run_fail("quality.validate", object="Crate", texture_size=1024, visual_review=[
+        {"criterion": "bevel_highlights", "status": "PASS", "finding": "edges catch light"}])
+    assert e["error"]["code"] == "invalid_params", e
+    for c in Q.VISUAL_CRITERIA:
+        assert c in e["error"]["message"], (c, e)
+    assert pathlib.Path(r["qa_path"]).read_text(encoding="utf-8") == stamp
+
+
+def test_export_check_from_record_and_report():
+    run("asset.create", asset="qa_exp", brief={"what": "cube"})
+    _cube()
+    r = run("quality.validate", profile="small_prop", texture_size=1024)       # defaults: active asset objects + dir
+    qa = pathlib.Path(r["qa_path"])
+    assert qa == paths.outputs() / "qa_exp" / "qa.json" and r["report"]["objects"] == ["Crate"]
+    assert _by_name(r["report"])["export"]["status"] == "NOT_RUN"
+    ex = run("export.asset", path="qa_exp/exports/crate.glb")
+    assert ex["verify"]["status"] == "PASS" and ex["qa"]["qa_export_status"] == "PASS"
+    data = _load_and_check_schema(qa)                           # export.asset updated the existing qa.json
+    c = _by_name(data)["export"]
+    assert c["status"] == "PASS" and "crate.glb" in c["evidence"] and c["observed"]["failed"] == []
+    assert data["summary"]["not_run"] == [] and data["summary"]["technical_pass"] is True
+    r = run("quality.validate", texture_size=1024)              # re-validation picks the recorded export up
+    assert _by_name(r["report"])["export"]["status"] == "PASS" and r["report"]["summary"]["not_run"] == []
+    # explicit report in another asset dir (no record there)
+    r = run("quality.validate", object="Crate", texture_size=1024, asset_dir="qa_exp_other")
+    assert _by_name(r["report"])["export"]["status"] == "NOT_RUN"
+    r = run("quality.validate", object="Crate", texture_size=1024, asset_dir="qa_exp_other", export_report=ex)
+    assert _by_name(r["report"])["export"]["status"] == "PASS"
+    failed = {**ex, "verify": {"status": "FAIL", "failed": ["bounds"], "checks": [{"check": "bounds", "status": "FAIL"}]}}
+    r = run("quality.validate", object="Crate", texture_size=1024, asset_dir="qa_exp_other", export_report=failed)
+    c = _by_name(r["report"])["export"]
+    assert c["status"] == "FAIL" and c["observed"]["failed"] == ["bounds"]
+    assert r["report"]["summary"]["non_critical_fails"] == ["export"] and r["report"]["summary"]["technical_pass"] is False
+    assert run_fail("quality.validate", object="Crate", export_report={"path": "x"})["error"]["code"] == "invalid_params"
+    # geometry changed after the export -> the record is stale, never PASS
+    me = bpy.data.objects["Crate"].data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
+    bm.to_mesh(me)
+    bm.free()
+    r = run("quality.validate", texture_size=1024, require_uv=False)
+    c = _by_name(r["report"])["export"]
+    assert c["status"] == "NOT_RUN" and "stale" in c["evidence"], c
+
+
+def test_texel_density_is_combined_across_objects():
+    _cube("Big", 1.0)
+    _cube("Small", 0.1)                                         # both fill their own 0-1: 10x density mismatch
+    one = run("quality.validate", object="Small", texture_size=1024)
+    assert _by_name(one["report"])["texel_density"]["status"] == "PASS"
+    r = run("quality.validate", objects=["Big", "Small"], texture_size=1024, asset="pair_td")
+    c = _by_name(r["report"])["texel_density"]
+    td = r["report"]["texel_density_combined"]
+    assert c["status"] == "FAIL" and c["threshold"] == 0.95, c
+    assert abs(td["object_mean_ratio"] - 10.0) < 0.05, td
+    assert abs(c["observed"] - 6.0 / 6.06) < 2e-3               # area fraction alone would pass (0.99) ...
+    assert td["objects_outside"] == ["Small"] and "Small" in c["evidence"]   # ... the per-object mean gate fails it
+    assert td["per_object_mean"]["Small"] > td["per_object_mean"]["Big"] * 9.9
+    r = run("quality.validate", objects=["Big", "Small"], texture_size=1024, asset="pair_td",
+            texel_density_scope="per_object")
+    assert _by_name(r["report"])["texel_density"]["status"] == "PASS"
+    _cube("Big2", 1.0)
+    r = run("quality.validate", objects=["Big", "Big2"], texture_size=1024, asset="pair_td")
+    assert _by_name(r["report"])["texel_density"]["status"] == "PASS"
+    assert abs(r["report"]["texel_density_combined"]["object_mean_ratio"] - 1.0) < 1e-3
 
 
 def test_transform_and_missing_texture_checks():

@@ -7,9 +7,12 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
+import re
 import time
 
 import bpy
+import numpy as np
 
 from ..core import ids, paths
 from ..core import schema as S
@@ -52,8 +55,156 @@ PROFILES = {
     "custom": {"triangle_budget": None, "texture_size": 2048, "source": "caller"},
 }
 
-VISUAL_CRITERIA = ["silhouette", "proportions", "shading", "wireframe_topology", "materials", "uv_checker"]
+# Canonical visual criteria = the quality/ART_DIRECTION.md rubric, in rubric order.
+VISUAL_CRITERIA = ["silhouette", "proportion", "shape_hierarchy", "functional_plausibility", "surface_shading",
+                   "detail_distribution", "material_contrast", "reference_fit"]
+# Accepted aliases (older names / common spellings) -> canonical rubric name.
+VISUAL_ALIASES = {
+    "proportions": "proportion", "shape": "shape_hierarchy", "hierarchy": "shape_hierarchy",
+    "function": "functional_plausibility", "plausibility": "functional_plausibility",
+    "shading": "surface_shading", "surface": "surface_shading", "surface_and_shading": "surface_shading",
+    "wireframe_topology": "surface_shading", "bevel_consistency": "surface_shading",
+    "uv_checker": "surface_shading",
+    "detail": "detail_distribution", "details": "detail_distribution",
+    "materials": "material_contrast", "material": "material_contrast",
+    "reference": "reference_fit", "references": "reference_fit",
+}
 PENDING_FINDING = "requires render review"
+_SEVERITY = {"PASS": 0, "UNCERTAIN": 1, "REVISE": 2}
+EXPORT_RECORD = "export_last.json"
+
+
+def canonical_criterion(name: str) -> str:
+    """Map a caller criterion name (case / space / slash insensitive, aliases allowed) to the rubric name."""
+    key = re.sub(r"[^a-z0-9]+", "_", name.strip().lower()).strip("_")
+    key = VISUAL_ALIASES.get(key, key)
+    if key not in VISUAL_CRITERIA:
+        raise OperationError(
+            f"unknown visual_review criterion '{name}'. Allowed: {', '.join(VISUAL_CRITERIA)} "
+            f"(aliases: {', '.join(f'{a}->{c}' for a, c in sorted(VISUAL_ALIASES.items()))})",
+            "invalid_params", {"allowed": VISUAL_CRITERIA, "aliases": VISUAL_ALIASES})
+    return key
+
+
+def _export_check(report: dict | None, tris_now: int | None = None, names_now: list | None = None) -> dict:
+    """qa 'export' check row from an export.asset result (or a stored export record)."""
+    row = {"name": "export", "threshold": "round-trip without transform/scale change", "critical": False}
+    ver = (report or {}).get("verify") or {}
+    path = (report or {}).get("path")
+    if not report or not path:
+        return {**row, "status": "NOT_RUN", "observed": None,
+                "evidence": "no export recorded: run export.asset (verify=true) or pass export_report"}
+    if not os.path.isfile(path):
+        return {**row, "status": "NOT_RUN", "observed": None, "evidence": f"recorded export file is missing: {path}"}
+    src = report.get("source") or {}
+    exported = sorted(n for n in (src.get("triangles_per_object") or {}))
+    if names_now is not None and exported and not set(names_now) <= set(exported):
+        return {**row, "status": "NOT_RUN", "observed": None,
+                "evidence": f"recorded export {path} does not contain all validated objects "
+                            f"(exported meshes {exported}); re-export"}
+    if tris_now is not None and names_now is not None and src.get("triangles_per_object"):
+        was = sum(src["triangles_per_object"].get(n, 0) for n in names_now)
+        if was != tris_now:
+            return {**row, "status": "NOT_RUN", "observed": None,
+                    "evidence": f"recorded export {path} is stale: {was} triangles exported for the validated objects, "
+                                f"{tris_now} now; re-export"}
+    st = ver.get("status")
+    if st not in ("PASS", "FAIL"):
+        return {**row, "status": "NOT_RUN", "observed": None,
+                "evidence": f"exported to {path} but round-trip verify was not run ({ver.get('reason', 'verify=false')})"}
+    obs = {c["check"]: c["status"] for c in ver.get("checks", [])}
+    return {**row, "status": st, "observed": {"failed": ver.get("failed", []), "checks": obs},
+            "evidence": f"export.asset re-import verification of {path} ({report.get('format')}, profile "
+                        f"{report.get('profile')}); record {EXPORT_RECORD}"}
+
+
+def _resummarize(report: dict):
+    checks = report["checks"]
+    crit = [c["name"] for c in checks if c["status"] == "FAIL" and c.get("critical")]
+    other = [c["name"] for c in checks if c["status"] == "FAIL" and not c.get("critical")]
+    report["blocked_export"] = bool(crit)
+    report.setdefault("summary", {}).update({
+        "critical_fails": crit, "non_critical_fails": other,
+        "not_run": [c["name"] for c in checks if c["status"] == "NOT_RUN"],
+        "technical_pass": not crit and not other})
+
+
+def record_export(asset_dir, report: dict) -> dict:
+    """Called by export.asset: store the export result as <asset_dir>/export_last.json and, when
+    <asset_dir>/qa.json exists, set its 'export' check to PASS / FAIL (NOT_RUN when verify was off).
+    Returns {"record": path, "qa_path": path|None, "qa_export_status": status|None}."""
+    d = pathlib.Path(asset_dir)
+    slim = {k: report.get(k) for k in ("path", "format", "profile", "file_size", "exported_objects", "source", "verify")}
+    slim["recorded"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    rec = d / EXPORT_RECORD
+    rec.write_text(json.dumps(slim, indent=1, default=str), encoding="utf-8")
+    out = {"record": str(rec), "qa_path": None, "qa_export_status": None}
+    qa = d / "qa.json"
+    if qa.is_file():
+        data = json.loads(qa.read_text(encoding="utf-8"))
+        names = data.get("objects")
+        tri = next((c.get("observed") for c in data.get("checks", []) if c["name"] == "triangle_count"), None)
+        row = _export_check(slim, tri if isinstance(tri, int) else None, names)
+        data["checks"] = [c for c in data.get("checks", []) if c["name"] != "export"] + [row]
+        _resummarize(data)
+        qa.write_text(json.dumps(data, indent=1, default=str), encoding="utf-8")
+        out.update(qa_path=str(qa), qa_export_status=row["status"])
+    return out
+
+
+def face_texel_density(obj, texture_size: int):
+    """Per-polygon (world area m^2, texel density px/m) of the active UV layer; faces with ~zero area dropped."""
+    me = obj.data
+    layer = me.uv_layers.active
+    me.calc_loop_triangles()
+    nt = len(me.loop_triangles)
+    if layer is None or not nt:
+        return np.zeros(0), np.zeros(0)
+    loops = np.empty(nt * 3, np.int32)
+    me.loop_triangles.foreach_get("loops", loops)
+    verts = np.empty(nt * 3, np.int32)
+    me.loop_triangles.foreach_get("vertices", verts)
+    poly = np.empty(nt, np.int32)
+    me.loop_triangles.foreach_get("polygon_index", poly)
+    co = np.empty(len(me.vertices) * 3, np.float64)
+    me.vertices.foreach_get("co", co)
+    m = np.array(obj.matrix_world, np.float64)
+    co = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+    uv = np.empty(len(me.loops) * 2, np.float64)
+    layer.data.foreach_get("uv", uv)
+    t3 = co[verts].reshape(nt, 3, 3)
+    tu = uv.reshape(-1, 2)[loops].reshape(nt, 3, 2)
+    a3 = 0.5 * np.linalg.norm(np.cross(t3[:, 1] - t3[:, 0], t3[:, 2] - t3[:, 0]), axis=1)
+    e1, e2 = tu[:, 1] - tu[:, 0], tu[:, 2] - tu[:, 0]
+    au = 0.5 * np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0])
+    p3, pu = np.zeros(len(me.polygons)), np.zeros(len(me.polygons))
+    np.add.at(p3, poly, a3)
+    np.add.at(pu, poly, au)
+    ok = p3 > 1e-14
+    return p3[ok], np.sqrt(pu[ok] / p3[ok]) * texture_size
+
+
+def combined_texel_density(objs, texture_size: int, tolerance: float = 0.2) -> dict:
+    """Texel density over ALL faces of *objs* together (they are assumed to share one texture size)."""
+    per, areas, dens = {}, [], []
+    for o in objs:
+        a, d = face_texel_density(o, texture_size)
+        if len(a):
+            per[o.name] = round(float((d * a).sum() / a.sum()), 3)
+            areas.append(a)
+            dens.append(d)
+    if not areas:
+        return {"fraction_area_within": None, "mean": None, "per_object_mean": per, "tolerance": tolerance,
+                "objects_outside": []}
+    a, d = np.concatenate(areas), np.concatenate(dens)
+    mean = float((d * a).sum() / a.sum())
+    within = np.abs(d - mean) <= tolerance * mean
+    vals = list(per.values())
+    return {"fraction_area_within": float(a[within].sum() / a.sum()), "mean": round(mean, 3),
+            "objects_outside": sorted(n for n, v in per.items() if abs(v - mean) > tolerance * mean),
+            "per_object_mean": per, "min": float(d.min()), "max": float(d.max()), "tolerance": tolerance,
+            "object_mean_ratio": round(max(vals) / min(vals), 4) if min(vals) > 0 else None,
+            "texture_size": texture_size, "unit": "px/m"}
 
 CRITICAL = {"nan_inf", "zero_area_faces", "zero_length_edges", "duplicate_vertices", "duplicate_faces",
             "closed_manifold", "normals", "self_intersection", "triangle_count", "uv_overlap",
@@ -100,17 +251,36 @@ def _material_issues(obj) -> tuple[list[str], int]:
            summary="Run QUALITY_STANDARD technical gates on meshes and write qa.json",
            params={
                "object": OBJ_REF,
-               "objects": {"type": "array", "items": OBJ_REF, "maxItems": 256},
+               "objects": {"type": "array", "items": OBJ_REF, "maxItems": 256,
+                           "description": "Meshes to validate together as one asset. Default (no object/objects): "
+                                          "all meshes of the ACTIVE ASSET, if one is active."},
                "profile": {"enum": sorted(PROFILES), "default": "small_prop"},
                "asset": {"type": "string", "minLength": 1, "maxLength": 63, "pattern": r"[A-Za-z0-9_.\-]+",
-                         "description": "Asset name for the report; default: first object's name."},
+                         "description": "Asset name for the report; default: the active asset, else the first "
+                                        "object's name."},
                "triangle_budget": {"type": "integer", "minimum": 1,
                                    "description": "Overrides the profile budget (required for profile custom)."},
                "texture_size": {"type": "integer", "minimum": 16, "maximum": 16384,
                                 "description": "Texture size for texel density / padding; default by profile."},
                "asset_dir": {"type": "string", "minLength": 1,
                              "description": "Directory for qa.json (relative = under the MESH FORGE outputs "
-                                            "dir). Default: qa/<asset>."},
+                                            "dir). Default: the asset workspace outputs/<asset>/ when it exists "
+                                            "(asset.create), else qa/<asset>."},
+               "export_report": {"type": "object",
+                                 "description": "Result of export.asset (needs 'path' and 'verify'): fills the "
+                                                "'export' check. Default: the last export recorded for this asset "
+                                                "dir by export.asset (export_last.json); without either the check "
+                                                "is NOT_RUN. A record whose triangle count / object set no longer "
+                                                "matches is treated as stale (NOT_RUN)."},
+               "texel_density_scope": {"enum": ["combined", "per_object"], "default": "combined",
+                                       "description": "combined (default): with several objects the texel_density "
+                                                      "gate is computed over ALL faces of all objects together "
+                                                      "(one shared texture size assumed): >= 95% of the total world "
+                                                      "area must lie within +/-20% of the combined area-weighted "
+                                                      "mean density AND each object's own mean density must be "
+                                                      "within +/-20% of that mean (so a tiny part with a wildly "
+                                                      "different density still fails). per_object: each object only against its own "
+                                                      "mean (separate texture sets)."},
                "allow_open_boundaries": {"type": "boolean", "default": False,
                                          "description": "Declare the asset an open sheet (boundaries permitted)."},
                "allow_self_intersections": {"type": "boolean", "default": False,
@@ -120,17 +290,24 @@ def _material_issues(obj) -> tuple[list[str], int]:
                               "description": "False: UV checks become NOT_APPLICABLE (e.g. vertex-colour assets)."},
                "visual_review": {"type": "array", "maxItems": 64, "items": {
                    "type": "object", "required": ["criterion", "status", "finding"], "additionalProperties": False,
-                   "properties": {"criterion": {"type": "string", "minLength": 1},
+                   "properties": {"criterion": {"type": "string", "minLength": 1,
+                                                "description": "One of: " + ", ".join(VISUAL_CRITERIA) +
+                                                               ". Aliases: " + ", ".join(
+                                                                   f"{a}->{c}" for a, c in sorted(VISUAL_ALIASES.items()))},
                                   "status": {"enum": ["PASS", "REVISE", "UNCERTAIN"]},
                                   "finding": {"type": "string", "minLength": 1}}},
-                   "description": "The caller's own critique of real renders. Criteria not supplied stay "
-                                  "UNCERTAIN / 'requires render review'."},
+                   "description": "The caller's own critique of real renders, keyed by the ART_DIRECTION rubric: "
+                                  + ", ".join(VISUAL_CRITERIA) + ". Names are case/space-insensitive; listed "
+                                  "aliases are mapped; any other name is rejected (invalid_params, allowed names "
+                                  "listed). Several entries for one criterion are merged (worst status, findings "
+                                  "joined). Criteria not supplied stay UNCERTAIN / 'requires render review'."},
            },
            side_effects="writes qa.json; does not modify the scene", units="meters, pixels",
            limitations="Technical gates only. Shading artifacts, silhouette and material quality are NOT "
                        "measured: visual_review entries are UNCERTAIN unless the caller supplies them. "
-                       "Deformation and export gates are reported NOT_RUN/NOT_APPLICABLE here (run the "
-                       "rigging / export checks). Triangle budgets for environment_module and ps1 are "
+                       "Deformation is reported NOT_RUN/NOT_APPLICABLE here (run the rigging checks); the "
+                       "export check is PASS/FAIL only from an export.asset verify result (export_report or "
+                       "the asset's recorded last export), otherwise NOT_RUN. Triangle budgets for environment_module and ps1 are "
                        "project assumptions. Inherits the limits of topology.inspect and uv.analyze.",
            examples=[{"object": "Crate", "profile": "small_prop"},
                      {"objects": ["Mech_Body", "Mech_Arm"], "profile": "hero_mech", "asset": "mech",
@@ -138,18 +315,37 @@ def _material_issues(obj) -> tuple[list[str], int]:
                                          "finding": "arm reads as a plain cylinder in the 3/4 view"}]}],
            mutates=False)
 def validate(ctx, p):
-    objs = T._object_list(ctx, p)
+    active = bpy.context.scene.get(ids.ASSET_KEY)
+    if not p.get("object") and not p.get("objects") and active:
+        objs = [o for o in ids.active_asset_collection().all_objects if o.type == "MESH"]
+        if not objs:
+            raise OperationError(f"active asset '{active}' has no mesh objects; give 'object' or 'objects'",
+                                 "invalid_params")
+    else:
+        objs = T._object_list(ctx, p)
+    given = {}
+    for v in p.get("visual_review") or []:
+        c = canonical_criterion(v["criterion"])
+        finding = v["finding"] if c == re.sub(r"[^a-z0-9]+", "_", v["criterion"].strip().lower()).strip("_") \
+            else f"[{v['criterion']}] {v['finding']}"
+        if c in given:
+            prev = given[c]
+            given[c] = {"criterion": c, "finding": prev["finding"] + "; " + finding,
+                        "status": max(prev["status"], v["status"], key=_SEVERITY.get)}
+        else:
+            given[c] = {"criterion": c, "status": v["status"], "finding": finding}
     prof = PROFILES[p["profile"]]
     budget = p.get("triangle_budget") or prof["triangle_budget"]
     if budget is None:
         raise OperationError("profile 'custom' needs triangle_budget", "invalid_params")
     tex = p.get("texture_size") or prof["texture_size"]
-    asset = p.get("asset") or "".join(c if (c.isalnum() or c in "_.-") else "_" for c in objs[0].name)
-    qa_path = paths.check_output_path(os.path.join(p.get("asset_dir") or os.path.join("qa", asset), "qa.json"))
+    asset = p.get("asset") or active or "".join(c if (c.isalnum() or c in "_.-") else "_" for c in objs[0].name)
+    default_dir = asset if (paths.outputs() / asset / "brief.json").is_file() else os.path.join("qa", asset)
+    qa_path = paths.check_output_path(os.path.join(p.get("asset_dir") or default_dir, "qa.json"))
     ev_file = str(qa_path)
 
     names = [o.name for o in objs]
-    topo, uvm, details = {}, {}, {}
+    topo, uvm, details, extra = {}, {}, {}, {}
     tri_counts, scale_issues, transform_info = {}, [], {}
     for i, o in enumerate(objs):
         ctx.check_cancel()
@@ -258,7 +454,20 @@ def validate(ctx, p):
             uv_gate("uv_overlap", "uv_overlap", worst_max, 0.001)
             uv_gate("uv_bounds", "uv_bounds_0_1", worst_max, 0)
             uv_gate("uv_padding", "uv_padding_px", worst_min, first["padding_threshold_px"])
-            uv_gate("texel_density", "texel_density", worst_min, 0.95)
+            if len(uvm) > 1 and p["texel_density_scope"] == "combined":
+                td = combined_texel_density([o for o in objs if o.name in uvm], tex)
+                fa = td["fraction_area_within"]
+                extra["texel_density_combined"] = td
+                bad = td["objects_outside"]
+                add("texel_density", "NOT_RUN" if fa is None else ("PASS" if fa >= 0.95 and not bad else "FAIL"),
+                    None if fa is None else round(fa, 6), 0.95,
+                    f"combined over {len(uvm)} objects sharing one {tex}px texture: fraction of total world area "
+                    f"within +/-20% of the combined area-weighted mean {td['mean']} px/m must be >= 0.95 AND every "
+                    f"object's own mean must be within +/-20% of it (objects outside: {bad or 'none'}); per-object "
+                    f"mean px/m {td['per_object_mean']} (max/min ratio {td.get('object_mean_ratio')}); "
+                    "texel_density_scope=per_object checks each object only against itself")
+            else:
+                uv_gate("texel_density", "texel_density", worst_min, 0.95)
 
     add("transforms_applied", "PASS" if not scale_issues else "FAIL", scale_issues or "scale = 1 on all objects",
         "scale (1,1,1) +/-1e-4", f"object transforms {transform_info}")
@@ -276,16 +485,22 @@ def validate(ctx, p):
             f"armature-deformed objects {rigged}: run the rigging deformation tests")
     else:
         add("deformation", "NOT_APPLICABLE", None, None, "no armature modifiers on the validated objects")
-    add("export", "NOT_RUN", None, "round-trip without transform/scale change",
-        "export validation is a separate step (export module)")
+    exp = p.get("export_report")
+    if exp is None:
+        rec = qa_path.parent / EXPORT_RECORD
+        if rec.is_file():
+            try:
+                exp = json.loads(rec.read_text(encoding="utf-8"))
+            except ValueError as e:
+                raise OperationError(f"cannot read export record {rec}: {e}", "bad_export_record")
+    elif not isinstance(exp.get("path"), str) or not isinstance(exp.get("verify"), dict):
+        raise OperationError("export_report must be the result of export.asset (needs 'path' and 'verify')",
+                             "invalid_params")
+    checks.append(_export_check(exp, tris, names))
 
     # ---- visual review: caller findings override the pending defaults
-    given = {v["criterion"]: v for v in p.get("visual_review") or []}
-    visual = []
-    for c in VISUAL_CRITERIA:
-        visual.append(dict(given.pop(c)) if c in given else
-                      {"criterion": c, "status": "UNCERTAIN", "finding": PENDING_FINDING})
-    visual += [dict(v) for v in given.values()]
+    visual = [given[c] if c in given else {"criterion": c, "status": "UNCERTAIN", "finding": PENDING_FINDING}
+              for c in VISUAL_CRITERIA]
 
     critical_fails = [c["name"] for c in checks if c["status"] == "FAIL" and c["critical"]]
     other_fails = [c["name"] for c in checks if c["status"] == "FAIL" and not c["critical"]]
@@ -304,7 +519,7 @@ def validate(ctx, p):
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S"), "blender": bpy.app.version_string,
         "declarations": {k: p[k] for k in ("allow_open_boundaries", "allow_self_intersections",
                                            "mirrored_uv_declared", "require_uv")},
-        "details": details,
+        **extra, "details": details,
     }
     errs = S.validate(report, QA_SCHEMA)
     if errs:
