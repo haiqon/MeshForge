@@ -1,0 +1,41 @@
+{
+ "asset": "B01_enclosure",
+ "created": "2026-11-29T11:58:08",
+ "profile": "small_prop",
+ "triangle_budget": 5000,
+ "target_engine": "godot",
+ "brief": {
+  "purpose": "Benchmark B01: handheld industrial sensor/controller enclosure (game prop, handheld scale)",
+  "style": "industrial product design, clean hard surface, injection-molded plastic look",
+  "dimensions_m": [
+   0.18,
+   0.1,
+   0.05
+  ],
+  "triangle_budget": 5000,
+  "texture_size": 1024,
+  "target_engine": "Godot GLB",
+  "rig": "none (static)",
+  "lod": "not required for small prop",
+  "collision": "not required",
+  "required_features": [
+   "body lofted from rounded-rect cross-sections with drafted top/bottom chamfer",
+   "screen recess cut by boolean + dark glass insert",
+   "connector port cutout on end face",
+   "side vent slots with functional placement (over electronics, away from grip)",
+   "split-line panel seam between top and bottom shells",
+   "4x M3 socket-cap screws in counterbores at top corners"
+  ],
+  "materials": [
+   "body ABS plastic (dark grey/yellow industrial)",
+   "screen glass dark",
+   "metal screws"
+  ],
+  "assumptions": [
+   "X = length 0.18, Y = width 0.10, Z = height 0.05; base at z=0",
+   "screen offset toward +X end, grip/thumb area at -X end",
+   "connector on -X end face (cable exits away from screen)",
+   "bevel scale: ~4-6 mm loft chamfer on outer silhouette, ~1 mm on cut edges"
+  ]
+ }
+}
