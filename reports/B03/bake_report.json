@@ -1,0 +1,166 @@
+{
+ "status": "ok",
+ "warnings": [],
+ "artifacts": [
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_base_color.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_roughness.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_metallic.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_normal.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_ao.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_emission.png"
+ ],
+ "scene_revision": 917,
+ "elapsed": 320.6753,
+ "result": {
+  "operation": "baking.bake_maps",
+  "maps": {
+   "base_color": {
+    "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_base_color.png",
+    "image": "B03_base_color",
+    "colorspace": "sRGB",
+    "size": [
+     2048,
+     2048
+    ],
+    "mean": [
+     0.3908,
+     0.3833,
+     0.3807
+    ],
+    "std": 0.25001
+   },
+   "roughness": {
+    "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_roughness.png",
+    "image": "B03_roughness",
+    "colorspace": "Non-Color",
+    "size": [
+     2048,
+     2048
+    ],
+    "mean": [
+     0.5701,
+     0.5701,
+     0.5701
+    ],
+    "std": 0.25725
+   },
+   "metallic": {
+    "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_metallic.png",
+    "image": "B03_metallic",
+    "colorspace": "Non-Color",
+    "size": [
+     2048,
+     2048
+    ],
+    "mean": [
+     0.498,
+     0.498,
+     0.498
+    ],
+    "std": 0.49039
+   },
+   "normal": {
+    "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_normal.png",
+    "image": "B03_normal",
+    "colorspace": "Non-Color",
+    "size": [
+     2048,
+     2048
+    ],
+    "mean": [
+     0.5001,
+     0.5001,
+     1.0
+    ],
+    "std": 0.00192
+   },
+   "ao": {
+    "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_ao.png",
+    "image": "B03_ao",
+    "colorspace": "Non-Color",
+    "size": [
+     2048,
+     2048
+    ],
+    "mean": [
+     0.2828,
+     0.2828,
+     0.2828
+    ],
+    "std": 0.36603
+   },
+   "emission": {
+    "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\textures\\B03_emission.png",
+    "image": "B03_emission",
+    "colorspace": "sRGB",
+    "size": [
+     2048,
+     2048
+    ],
+    "mean": [
+     0.0033,
+     0.0077,
+     0.0077
+    ],
+    "std": 0.08695
+   }
+  },
+  "device": {
+   "requested": "cpu",
+   "device": "CPU"
+  },
+  "samples": 16,
+  "uv_layer": "UVMap",
+  "selected_to_active": false,
+  "margin": 8,
+  "objects": [
+   {
+    "name": "B03_Body",
+    "uuid": "9f03555ab9d14b709b172048b3c78e06",
+    "type": "MESH",
+    "revision": 5,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     1.805,
+     1.815,
+     2.5
+    ],
+    "parent": null,
+    "managed": true,
+    "mesh": {
+     "vertices": 10836,
+     "edges": 20848,
+     "faces": 10298,
+     "triangles": 21100
+    },
+    "modifiers": [],
+    "materials": [
+     "B03_Vessel",
+     "B03_Base",
+     "B03_Dark",
+     "B03_Steel",
+     "B03_Copper",
+     "B03_Yellow",
+     "B03_Hazard",
+     "B03_Rubber",
+     "B03_Glow"
+    ]
+   }
+  ]
+ },
+ "job_id": "job_f0ba3722e85345bf"
+}

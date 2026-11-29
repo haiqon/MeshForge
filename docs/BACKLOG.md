@@ -27,3 +27,17 @@ Source: reports/B01/iteration_log.md, reports/B02/README.md, reports/B10/README.
 22. Pistons/cables cannot track two bones (no two-bone constraint helper, e.g. damped-track pair).
 23. [DONE: render.contact_sheet result has sheet = path = images[0]; render.view / compare_reference have path] meshforge_render returns no sheet path field.
 24. [DONE: child SOCKET_* empties (mf_socket) are deleted with the object and reported as deleted_sockets; other children keep their world transform] scene.delete on a socket mesh leaves its SOCKET_* empty.
+
+## From B03 reactor (2026-11-29)
+25. baking.bake_maps: flat normal map (std 0.002) for procedural material.create materials, no warning.
+26. Dirt/edge-wear masks use AO → Cycles bake much dirtier than EEVEE preview (approved look ≠ baked look).
+27. topology.repair merge_duplicates welds coincident verts of separate closed shells → non-manifold edges, still returns ok.
+28. QA duplicate_vertices critical even for coincident verts of intentionally overlapping shells (inconsistent with declared intersections).
+29. hard.recess after hard.vent on another face of same loft fails "margin too large" (order-dependent).
+30. hard.vent error doesn't state default slot direction; fails until direction given.
+31. uv.auto unwraps buried/hidden faces at full density — no occlusion weighting / hidden-face culling.
+32. API: contact sheet lacks single-view/>1024px; scene.delete only `objects`.
+33. meshforge_restore_checkpoint {"checkpoint": id} returns list and restores nothing (only system.checkpoint_restore action=restore works).
+34. baking.make_baked_material emission_strength double-applies; undocumented.
+35. uv.auto: no per-island texel priority (thin tubes blur).
+36. cad.revolve_profile rings with different segment counts on shared radius produce coincident verts silently.

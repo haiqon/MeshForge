@@ -1,0 +1,1263 @@
+{
+ "asset": "B03_reactor",
+ "profile": "large_prop",
+ "checks": [
+  {
+   "name": "nan_inf",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'nan_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "zero_area_faces",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'zero_area_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "zero_length_edges",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'zero_length_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "duplicate_vertices",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'duplicate_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "duplicate_faces",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'duplicate_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "loose_geometry",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'loose_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "closed_manifold",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'non_manifold_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "self_intersection",
+   "status": "PASS",
+   "observed": 7006,
+   "threshold": "declared intended overlaps",
+   "evidence": "intersections declared as intended by the caller; B03_Body=7006 | topology.inspect 'self_intersecting_face_pairs' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "normals",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "winding consistency + inverted closed shells only; shading artifacts need render review; topology.inspect 'inconsistent_normal_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "triangle_count",
+   "status": "PASS",
+   "observed": 21100,
+   "threshold": 30000,
+   "evidence": "evaluated + triangulated; budget source: override; per object {'B03_Body': 21100}",
+   "critical": true
+  },
+  {
+   "name": "uv_present",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "all objects have an active UV layer",
+   "critical": false
+  },
+  {
+   "name": "uv_overlap",
+   "status": "PASS",
+   "observed": 3.538940249458906e-05,
+   "threshold": 0.001,
+   "evidence": "uv.analyze 'uv_overlap' at 2048px per object {'B03_Body': 3.538940249458906e-05}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "uv_bounds",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "uv.analyze 'uv_bounds_0_1' at 2048px per object {'B03_Body': 0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "uv_padding",
+   "status": "PASS",
+   "observed": 7.0,
+   "threshold": 4.0,
+   "evidence": "uv.analyze 'uv_padding_px' at 2048px per object {'B03_Body': 7.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "texel_density",
+   "status": "PASS",
+   "observed": 0.9959947005090866,
+   "threshold": 0.95,
+   "evidence": "uv.analyze 'texel_density' at 2048px per object {'B03_Body': 0.9959947005090866}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "transforms_applied",
+   "status": "PASS",
+   "observed": "scale = 1 on all objects",
+   "threshold": "scale (1,1,1) +/-1e-4",
+   "evidence": "object transforms {'B03_Body': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}}",
+   "critical": false
+  },
+  {
+   "name": "texture_references",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "6 image texture nodes checked on 1 objects",
+   "critical": true
+  },
+  {
+   "name": "deformation",
+   "status": "NOT_APPLICABLE",
+   "observed": null,
+   "threshold": null,
+   "evidence": "no armature modifiers on the validated objects",
+   "critical": false
+  },
+  {
+   "name": "export",
+   "threshold": "round-trip without transform/scale change",
+   "critical": false,
+   "status": "PASS",
+   "observed": {
+    "failed": [],
+    "checks": {
+     "object_count": "PASS",
+     "triangle_count": "PASS",
+     "bounds": "PASS",
+     "material_count": "PASS",
+     "image_references": "PASS",
+     "armature_count": "NOT_APPLICABLE",
+     "bone_count": "NOT_APPLICABLE",
+     "action_count": "NOT_APPLICABLE"
+    }
+   },
+   "evidence": "export.asset re-import verification of C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\exports\\B03_reactor.glb (glb, profile godot); record export_last.json"
+  }
+ ],
+ "visual_review": [
+  {
+   "criterion": "silhouette",
+   "status": "PASS",
+   "finding": "final.png front/side/back: tiered pressure vessel (plinth, skirt, two wide bolted flange pairs, narrower neck, dome, cap) reads at thumbnail size; pipe riser on +X, ladder hoop on -X and the pump block break the symmetry. Still a compact barrel-like outline; top/plan view is nearly a plain octagon."
+  },
+  {
+   "criterion": "proportion",
+   "status": "PASS",
+   "finding": "2.50 m tall on a 1.8 m plinth as briefed; flanges 0.68 m radius over 0.47-0.56 m shell give clear banding; ladder (0.32 m wide) and 0.4 m hatch are plausible against human scale. Pump block and junction box look slightly small next to the vessel."
+  },
+  {
+   "criterion": "shape_hierarchy",
+   "status": "PASS",
+   "finding": "Primary: plinth + vessel tiers. Secondary: flange pairs, neck ribs, pipe riser, loop pipe, ring header, hatch, window, ladder. Tertiary: 90 bolts/nuts, straps, saddles, stiffeners, vent slots, glands. Three levels visible in final_hero_mat.png. Dome top between header and collar and the plinth faces remain plain."
+  },
+  {
+   "criterion": "functional_plausibility",
+   "status": "REVISE",
+   "finding": "Flanges are bolted from both sides, pipes end in flanges, loop pipe sits on supports, cables are clamped at both flanges. But: hatch has a hinge block and hand wheel but no real hinge/latch; the 3 dome instrument ports are tilted discs that read as stuck-on plugs (final_rear_mat.png); ladder leads to the dome with no platform; guard rail stands on a 0.15 m ledge; pipes enter the shell with a flange but no weld neck/nozzle."
+  },
+  {
+   "criterion": "surface_shading",
+   "status": "PASS",
+   "finding": "Clay cells: revolved shells are smooth with crisp sharp edges at flange/band steps, chamfered lofts are flat faceted, no shading artifacts or flipped faces (backface_fraction 0.0). The copper ring header (40 segments) shows faceting in the 1100 px render."
+  },
+  {
+   "criterion": "detail_distribution",
+   "status": "REVISE",
+   "finding": "Detail concentrates on the front/left (window, hatch, cables, junction box) and the pipe side; the back lower shell, plinth sides (only one hazard panel) and dome crown are sparse. Normal map is flat (std 0.002), so there is no baked micro detail - all detail is geometry or colour."
+  },
+  {
+   "criterion": "material_contrast",
+   "status": "PASS",
+   "finding": "Baked atlas in final_hero_mat.png: grey-green painted shell, black flanges/ribs, brushed steel bands/bolts, copper pipes, yellow ladder/rail, hazard stripes on plinth/pump/cap, cyan emissive window and LEDs separate clearly. Baked dirt (Cycles AO) is much heavier than in the EEVEE preview: dark brown grime bands under flanges and on the skirt; the small yellow sign plate baked out grey; thin rungs/mid rail look blurred at 256 px/m."
+  },
+  {
+   "criterion": "reference_fit",
+   "status": "UNCERTAIN",
+   "finding": "No reference image; judged against the written brief only. All listed brief features are present as geometry (vessel with layered rings, coolant pipes to base, hatch, ladder + rail, bolted flanges, cable bundle, warning panels, glowing window)."
+  }
+ ],
+ "blocked_export": false,
+ "summary": {
+  "critical_fails": [],
+  "non_critical_fails": [],
+  "not_run": [],
+  "technical_pass": true,
+  "visual_review_pending": [
+   "reference_fit"
+  ],
+  "visual_review_revise": [
+   "functional_plausibility",
+   "detail_distribution"
+  ],
+  "note": "Technical pass is necessary but is not artistic approval."
+ },
+ "objects": [
+  "B03_Body"
+ ],
+ "triangle_budget": 30000,
+ "texture_size": 2048,
+ "generated": "2026-11-29T18:18:09",
+ "blender": "4.5.17 LTS",
+ "declarations": {
+  "allow_open_boundaries": false,
+  "allow_self_intersections": true,
+  "mirrored_uv_declared": false,
+  "require_uv": true
+ },
+ "details": {
+  "B03_Body": {
+   "topology": {
+    "verts": 10836,
+    "edges": 20848,
+    "faces": 10298,
+    "triangles": 21100,
+    "tri_faces": 340,
+    "quad_faces": 9694,
+    "ngon_faces": 264,
+    "nan_verts": 0,
+    "nan_faces": 0,
+    "zero_area_faces": 0,
+    "zero_length_edges": 0,
+    "duplicate_verts": 0,
+    "duplicate_vert_groups": 0,
+    "duplicate_faces": 0,
+    "loose_verts": 0,
+    "loose_edges": 0,
+    "boundary_edges": 0,
+    "multi_face_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_verts": 0,
+    "boundary_loops": 0,
+    "boundary_loop_sizes": [],
+    "inconsistent_normal_edges": 0,
+    "shells": 196,
+    "closed_shells": 196,
+    "open_shells": 0,
+    "inverted_shells": 0,
+    "loose_components": 0,
+    "self_intersection_checked": true,
+    "self_intersecting_face_pairs": 7006,
+    "self_intersecting_faces": 5043,
+    "self_intersection_sampled": false,
+    "self_intersection_sample_fraction": 1.0,
+    "poles_3": 36,
+    "poles_5plus": 28,
+    "face_aspect": {
+     "count": 10298,
+     "min": 0.9999988761603362,
+     "mean": 6.181565952386147,
+     "max": 277.3890972356763,
+     "std": 11.083843433605146,
+     "p95": 27.868928350775754,
+     "threshold": 20.0,
+     "over_threshold": 574
+    },
+    "edge_length": {
+     "count": 20848,
+     "min": 0.001484909039668335,
+     "mean": 0.06094256381807044,
+     "max": 1.9019692242145538,
+     "std": 0.10434536969400925,
+     "p95": 0.22199998463102147
+    },
+    "surface_area": 46.12912394577597,
+    "closed_volume": 3.065531405033268,
+    "density": {
+     "faces_per_m2": 223.24291291777251,
+     "verts_per_m2": 234.90582679908553
+    },
+    "bbox_min": [
+     -0.8999999761581421,
+     -0.9149999618530273,
+     0.0
+    ],
+    "bbox_max": [
+     0.9049999713897705,
+     0.8999999761581421,
+     2.5
+    ],
+    "bbox_diagonal": 3.578023139336653,
+    "tolerance": 3.5780231393366525e-06,
+    "is_manifold": true,
+    "is_watertight": true,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "uv_active": "UVMap"
+   },
+   "topology_samples": {
+    "nan_verts": [],
+    "duplicate_verts": [],
+    "loose_edges": [],
+    "boundary_edges": [],
+    "multi_face_edges": [],
+    "inconsistent_normal_edges": [],
+    "zero_length_edges": [],
+    "loose_verts": [],
+    "non_manifold_verts": [],
+    "poles_3": [
+     6660,
+     6661,
+     6668,
+     6669,
+     6694,
+     6697,
+     6702,
+     6705,
+     6722,
+     6725,
+     6730,
+     6733,
+     6738,
+     6739,
+     6740,
+     6741,
+     6742,
+     6743,
+     6744,
+     6745
+    ],
+    "poles_5plus": [
+     6682,
+     6683,
+     6684,
+     6685,
+     6695,
+     6696,
+     6699,
+     6700,
+     6703,
+     6704,
+     6707,
+     6708,
+     6711,
+     6712,
+     6715,
+     6716,
+     6719,
+     6720,
+     6723,
+     6724
+    ],
+    "zero_area_faces": [],
+    "nan_faces": [],
+    "duplicate_faces": [],
+    "high_aspect_faces": [
+     994,
+     995,
+     996,
+     997,
+     998,
+     999,
+     1000,
+     1001,
+     2157,
+     2159,
+     2163,
+     2165,
+     2169,
+     2171,
+     2175,
+     2177,
+     2181,
+     2183,
+     2187,
+     2189
+    ],
+    "inverted_shells_first_face": [],
+    "self_intersecting_face_pairs": [
+     [
+      0,
+      6490
+     ],
+     [
+      1,
+      1003
+     ],
+     [
+      1,
+      1004
+     ],
+     [
+      1,
+      1010
+     ],
+     [
+      1,
+      1014
+     ],
+     [
+      2,
+      1014
+     ],
+     [
+      2,
+      6490
+     ],
+     [
+      4,
+      1292
+     ],
+     [
+      4,
+      1296
+     ],
+     [
+      4,
+      1298
+     ],
+     [
+      4,
+      1868
+     ],
+     [
+      4,
+      1874
+     ],
+     [
+      5,
+      1872
+     ],
+     [
+      5,
+      2156
+     ],
+     [
+      5,
+      2160
+     ],
+     [
+      5,
+      2444
+     ],
+     [
+      5,
+      2448
+     ],
+     [
+      5,
+      5760
+     ],
+     [
+      5,
+      5768
+     ],
+     [
+      5,
+      5780
+     ]
+    ]
+   },
+   "uv": {
+    "uv_layer": "UVMap",
+    "faces": 10298,
+    "islands": 812,
+    "islands_listed": [
+     {
+      "id": 2,
+      "faces": 528,
+      "uv_area": 0.09551688506731941,
+      "mirrored": false,
+      "uv_min": [
+       0.002419037977233529,
+       0.001953125
+      ],
+      "uv_max": [
+       0.4375,
+       0.24499836564064026
+      ]
+     },
+     {
+      "id": 6,
+      "faces": 22,
+      "uv_area": 0.06028218646499314,
+      "mirrored": false,
+      "uv_min": [
+       0.42925557494163513,
+       0.001953125
+      ],
+      "uv_max": [
+       0.70703125,
+       0.27500680088996887
+      ]
+     },
+     {
+      "id": 7,
+      "faces": 4,
+      "uv_area": 0.04258251206578523,
+      "mirrored": false,
+      "uv_min": [
+       0.711482048034668,
+       0.001953125
+      ],
+      "uv_max": [
+       0.96484375,
+       0.22301936149597168
+      ]
+     },
+     {
+      "id": 8,
+      "faces": 17,
+      "uv_area": 0.038106469177292546,
+      "mirrored": false,
+      "uv_min": [
+       0.6386001110076904,
+       0.23039263486862183
+      ],
+      "uv_max": [
+       0.8515625,
+       0.443359375
+      ]
+     },
+     {
+      "id": 9,
+      "faces": 1,
+      "uv_area": 0.02964184758486932,
+      "mirrored": false,
+      "uv_min": [
+       0.00390625,
+       0.248046875
+      ],
+      "uv_max": [
+       0.19140033423900604,
+       0.43554097414016724
+      ]
+     },
+     {
+      "id": 0,
+      "faces": 48,
+      "uv_area": 0.018814141939074602,
+      "mirrored": false,
+      "uv_min": [
+       0.1953125,
+       0.248046875
+      ],
+      "uv_max": [
+       0.34997570514678955,
+       0.40271005034446716
+      ]
+     },
+     {
+      "id": 10,
+      "faces": 240,
+      "uv_area": 0.01368870493496388,
+      "mirrored": false,
+      "uv_min": [
+       0.16081896424293518,
+       0.423828125
+      ],
+      "uv_max": [
+       0.669921875,
+       0.4507160186767578
+      ]
+     },
+     {
+      "id": 219,
+      "faces": 187,
+      "uv_area": 0.012295487057984666,
+      "mirrored": false,
+      "uv_min": [
+       0.9455952644348145,
+       0.003269461216405034
+      ],
+      "uv_max": [
+       0.99609375,
+       0.458984375
+      ]
+     },
+     {
+      "id": 25,
+      "faces": 187,
+      "uv_area": 0.012295485297681097,
+      "mirrored": false,
+      "uv_min": [
+       0.3671875,
+       0.43192341923713684
+      ],
+      "uv_max": [
+       0.8229023814201355,
+       0.482421875
+      ]
+     },
+     {
+      "id": 212,
+      "faces": 50,
+      "uv_area": 0.012018485418213487,
+      "mirrored": false,
+      "uv_min": [
+       0.40841442346572876,
+       0.48046875
+      ],
+      "uv_max": [
+       0.83984375,
+       0.51545649766922
+      ]
+     },
+     {
+      "id": 18,
+      "faces": 50,
+      "uv_area": 0.012018485418213487,
+      "mirrored": false,
+      "uv_min": [
+       0.42403942346572876,
+       0.513671875
+      ],
+      "uv_max": [
+       0.85546875,
+       0.54865962266922
+      ]
+     },
+     {
+      "id": 32,
+      "faces": 50,
+      "uv_area": 0.012018485418213487,
+      "mirrored": false,
+      "uv_min": [
+       0.439453125,
+       0.54704350233078
+      ],
+      "uv_max": [
+       0.8708824515342712,
+       0.58203125
+      ]
+     },
+     {
+      "id": 226,
+      "faces": 50,
+      "uv_area": 0.012018485304935655,
+      "mirrored": false,
+      "uv_min": [
+       0.002164420671761036,
+       0.552734375
+      ],
+      "uv_max": [
+       0.43359375,
+       0.58772212266922
+      ]
+     },
+     {
+      "id": 1,
+      "faces": 144,
+      "uv_area": 0.011872699463254643,
+      "mirrored": false,
+      "uv_min": [
+       0.01933426596224308,
+       0.5859375
+      ],
+      "uv_max": [
+       0.4921875,
+       0.6110461354255676
+      ]
+     },
+     {
+      "id": 224,
+      "faces": 44,
+      "uv_area": 0.011175274566852522,
+      "mirrored": false,
+      "uv_min": [
+       0.90234375,
+       0.1953125
+      ],
+      "uv_max": [
+       0.9300631284713745,
+       0.5984699726104736
+      ]
+     },
+     {
+      "id": 30,
+      "faces": 44,
+      "uv_area": 0.011175274566852522,
+      "mirrored": false,
+      "uv_min": [
+       0.935546875,
+       0.162109375
+      ],
+      "uv_max": [
+       0.9632662534713745,
+       0.5652668476104736
+      ]
+     },
+     {
+      "id": 210,
+      "faces": 44,
+      "uv_area": 0.011175274082808467,
+      "mirrored": false,
+      "uv_min": [
+       0.0030925448518246412,
+       0.51953125
+      ],
+      "uv_max": [
+       0.40625,
+       0.5472506284713745
+      ]
+     },
+     {
+      "id": 16,
+      "faces": 44,
+      "uv_area": 0.011175273740750669,
+      "mirrored": false,
+      "uv_min": [
+       0.49723318219184875,
+       0.603515625
+      ],
+      "uv_max": [
+       0.900390625,
+       0.6312350034713745
+      ]
+     },
+     {
+      "id": 218,
+      "faces": 45,
+      "uv_area": 0.010274096907023134,
+      "mirrored": false,
+      "uv_min": [
+       0.0028652476612478495,
+       0.615234375
+      ],
+      "uv_max": [
+       0.408203125,
+       0.6405813694000244
+      ]
+     },
+     {
+      "id": 24,
+      "faces": 45,
+      "uv_area": 0.010274096724074866,
+      "mirrored": false,
+      "uv_min": [
+       0.4130215048789978,
+       0.63671875
+      ],
+      "uv_max": [
+       0.818359375,
+       0.6620657444000244
+      ]
+     },
+     {
+      "id": 585,
+      "faces": 216,
+      "uv_area": 0.010083074316622476,
+      "mirrored": false,
+      "uv_min": [
+       0.37890625,
+       0.27509117126464844
+      ],
+      "uv_max": [
+       0.5980782508850098,
+       0.326171875
+      ]
+     },
+     {
+      "id": 731,
+      "faces": 320,
+      "uv_area": 0.009862379270342558,
+      "mirrored": false,
+      "uv_min": [
+       0.0031023218762129545,
+       0.64453125
+      ],
+      "uv_max": [
+       0.4375,
+       0.6712976098060608
+      ]
+     },
+     {
+      "id": 12,
+      "faces": 240,
+      "uv_area": 0.007501314948729743,
+      "mirrored": false,
+      "uv_min": [
+       0.4430018365383148,
+       0.666015625
+      ],
+      "uv_max": [
+       0.89453125,
+       0.6826287508010864
+      ]
+     },
+     {
+      "id": 509,
+      "faces": 60,
+      "uv_area": 0.007380062247367647,
+      "mirrored": false,
+      "uv_min": [
+       0.82421875,
+       0.6255032420158386
+      ],
+      "uv_max": [
+       0.9968205094337463,
+       0.724609375
+      ]
+     },
+     {
+      "id": 14,
+      "faces": 240,
+      "uv_area": 0.007371003030675977,
+      "mirrored": false,
+      "uv_min": [
+       0.0035801248159259558,
+       0.6875
+      ],
+      "uv_max": [
+       0.447265625,
+       0.7041131258010864
+      ]
+     },
+     {
+      "id": 544,
+      "faces": 72,
+      "uv_area": 0.006677459952957321,
+      "mirrored": false,
+      "uv_min": [
+       0.353515625,
+       0.33040764927864075
+      ],
+      "uv_max": [
+       0.5275046229362488,
+       0.376953125
+      ]
+     },
+     {
+      "id": 557,
+      "faces": 72,
+      "uv_area": 0.006095154937353797,
+      "mirrored": false,
+      "uv_min": [
+       0.8515625,
+       0.333984375
+      ],
+      "uv_max": [
+       0.8980241417884827,
+       0.49311086535453796
+      ]
+     },
+     {
+      "id": 570,
+      "faces": 72,
+      "uv_area": 0.00551284858798512,
+      "mirrored": false,
+      "uv_min": [
+       0.01171875,
+       0.4385598301887512
+      ],
+      "uv_max": [
+       0.15590868890285492,
+       0.484375
+      ]
+     },
+     {
+      "id": 512,
+      "faces": 9,
+      "uv_area": 0.00550538375488685,
+      "mirrored": false,
+      "uv_min": [
+       0.45256638526916504,
+       0.6875
+      ],
+      "uv_max": [
+       0.591796875,
+       0.784701406955719
+      ]
+     },
+     {
+      "id": 4,
+      "faces": 144,
+      "uv_area": 0.00536488654948819,
+      "mirrored": false,
+      "uv_min": [
+       0.33765143156051636,
+       0.380859375
+      ],
+      "uv_max": [
+       0.51171875,
+       0.41168013215065
+      ]
+     },
+     {
+      "id": 11,
+      "faces": 48,
+      "uv_area": 0.005297323881134547,
+      "mirrored": false,
+      "uv_min": [
+       0.0037219703663140535,
+       0.74609375
+      ],
+      "uv_max": [
+       0.474609375,
+       0.7573434114456177
+      ]
+     },
+     {
+      "id": 405,
+      "faces": 96,
+      "uv_area": 0.004621657941383361,
+      "mirrored": false,
+      "uv_min": [
+       0.5347509384155273,
+       0.32966896891593933
+      ],
+      "uv_max": [
+       0.611328125,
+       0.40625
+      ]
+     },
+     {
+      "id": 452,
+      "faces": 72,
+      "uv_area": 0.004536610426598031,
+      "mirrored": false,
+      "uv_min": [
+       0.1604873239994049,
+       0.455078125
+      ],
+      "uv_max": [
+       0.337890625,
+       0.4806504249572754
+      ]
+     },
+     {
+      "id": 407,
+      "faces": 184,
+      "uv_area": 0.004417878518767626,
+      "mirrored": false,
+      "uv_min": [
+       0.1306631863117218,
+       0.474609375
+      ],
+      "uv_max": [
+       0.34765625,
+       0.5075348615646362
+      ]
+     },
+     {
+      "id": 722,
+      "faces": 60,
+      "uv_area": 0.004325665787945354,
+      "mirrored": false,
+      "uv_min": [
+       0.5943169593811035,
+       0.6875
+      ],
+      "uv_max": [
+       0.669921875,
+       0.744714081287384
+      ]
+     },
+     {
+      "id": 599,
+      "faces": 40,
+      "uv_area": 0.003797611733160622,
+      "mirrored": false,
+      "uv_min": [
+       0.6893947720527649,
+       0.712890625
+      ],
+      "uv_max": [
+       0.9296875,
+       0.7624729871749878
+      ]
+     },
+     {
+      "id": 13,
+      "faces": 48,
+      "uv_area": 0.0037767900308657842,
+      "mirrored": false,
+      "uv_min": [
+       0.0039000853430479765,
+       0.708984375
+      ],
+      "uv_max": [
+       0.435546875,
+       0.7177340984344482
+      ]
+     },
+     {
+      "id": 15,
+      "faces": 48,
+      "uv_area": 0.0037081211345481035,
+      "mirrored": false,
+      "uv_min": [
+       0.0019825822673738003,
+       0.72265625
+      ],
+      "uv_max": [
+       0.42578125,
+       0.7314059734344482
+      ]
+     },
+     {
+      "id": 17,
+      "faces": 133,
+      "uv_area": 0.003590964670130134,
+      "mirrored": false,
+      "uv_min": [
+       0.0033113344106823206,
+       0.7734375
+      ],
+      "uv_max": [
+       0.501953125,
+       0.7807702422142029
+      ]
+     },
+     {
+      "id": 211,
+      "faces": 133,
+      "uv_area": 0.0035909646698006614,
+      "mirrored": false,
+      "uv_min": [
+       0.0033113346435129642,
+       0.76171875
+      ],
+      "uv_max": [
+       0.501953125,
+       0.7690514922142029
+      ]
+     },
+     {
+      "id": 31,
+      "faces": 133,
+      "uv_area": 0.0035909646633009856,
+      "mirrored": false,
+      "uv_min": [
+       0.003311335342004895,
+       0.78515625
+      ],
+      "uv_max": [
+       0.501953125,
+       0.7924889922142029
+      ]
+     },
+     {
+      "id": 225,
+      "faces": 133,
+      "uv_area": 0.003590935034637255,
+      "mirrored": false,
+      "uv_min": [
+       0.49609375,
+       0.7914954423904419
+      ],
+      "uv_max": [
+       0.9947355389595032,
+       0.798828125
+      ]
+     },
+     {
+      "id": 726,
+      "faces": 60,
+      "uv_area": 0.003224454866110449,
+      "mirrored": false,
+      "uv_min": [
+       0.9345398545265198,
+       0.728515625
+      ],
+      "uv_max": [
+       0.998046875,
+       0.7792888283729553
+      ]
+     },
+     {
+      "id": 511,
+      "faces": 1,
+      "uv_area": 0.0029976503431399237,
+      "mirrored": false,
+      "uv_min": [
+       0.9367674589157104,
+       0.5703125
+      ],
+      "uv_max": [
+       0.994140625,
+       0.6225607991218567
+      ]
+     },
+     {
+      "id": 510,
+      "faces": 7,
+      "uv_area": 0.0029734380330707216,
+      "mirrored": false,
+      "uv_min": [
+       0.003121398389339447,
+       0.796875
+      ],
+      "uv_max": [
+       0.142578125,
+       0.854796826839447
+      ]
+     },
+     {
+      "id": 723,
+      "faces": 12,
+      "uv_area": 0.0028989330943627323,
+      "mirrored": false,
+      "uv_min": [
+       0.85546875,
+       0.228515625
+      ],
+      "uv_max": [
+       0.8979673981666565,
+       0.2967279851436615
+      ]
+     },
+     {
+      "id": 652,
+      "faces": 14,
+      "uv_area": 0.0027392649354638365,
+      "mirrored": false,
+      "uv_min": [
+       0.7435271739959717,
+       0.6875
+      ],
+      "uv_max": [
+       0.810546875,
+       0.7308240532875061
+      ]
+     },
+     {
+      "id": 450,
+      "faces": 26,
+      "uv_area": 0.002734229600792837,
+      "mirrored": false,
+      "uv_min": [
+       0.14648936688899994,
+       0.796875
+      ],
+      "uv_max": [
+       0.2265625,
+       0.8342162370681763
+      ]
+     },
+     {
+      "id": 449,
+      "faces": 26,
+      "uv_area": 0.002734228446842124,
+      "mirrored": false,
+      "uv_min": [
+       0.6230131387710571,
+       0.748046875
+      ],
+      "uv_max": [
+       0.705078125,
+       0.7867664098739624
+      ]
+     },
+     {
+      "id": 447,
+      "faces": 26,
+      "uv_area": 0.002734228295897534,
+      "mirrored": false,
+      "uv_min": [
+       0.23118145763874054,
+       0.796875
+      ],
+      "uv_max": [
+       0.310546875,
+       0.8342328071594238
+      ]
+     }
+    ],
+    "mirrored_islands": 0,
+    "uv_min": [
+     0.001953125,
+     0.001953125
+    ],
+    "uv_max": [
+     0.998046875,
+     0.9783717393875122
+    ],
+    "in_bounds": true,
+    "loops_out_of_bounds": 0,
+    "uv_finite": true,
+    "uv_area_used": 0.7207212148580704,
+    "raster_resolution": 2048,
+    "raster_done": true,
+    "overlap_pixels": 107,
+    "used_pixels": 3023504,
+    "overlap_fraction": 3.538940249458906e-05,
+    "undeclared_overlap_fraction": 3.538940249458906e-05,
+    "mirrored_overlap_declared": false,
+    "overlap_pairs": [
+     {
+      "islands": [
+       676,
+       676
+      ],
+      "pixels": 184,
+      "self_overlap": true,
+      "mirrored_pair": false,
+      "declared": false
+     },
+     {
+      "islands": [
+       681,
+       681
+      ],
+      "pixels": 30,
+      "self_overlap": true,
+      "mirrored_pair": false,
+      "declared": false
+     }
+    ],
+    "padding_px_min": 7.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "padding_threshold_px": 4.0,
+    "border_padding_px": 4.0,
+    "texel_density": {
+     "faces_measured": 10298,
+     "mean": 255.8580872111234,
+     "std": 8.271956760803453,
+     "min": 154.13359796576412,
+     "max": 672.2915658047636,
+     "cv": 0.03233025327035209,
+     "fraction_faces_within": 0.9690231112837444,
+     "fraction_area_within": 0.9959947005090866,
+     "tolerance": 0.2,
+     "texture_size": 2048,
+     "unit": "px/m"
+    },
+    "area_stretch": {
+     "mean_abs_log2": 0.09300145590323777,
+     "max_abs_log2": 2.7859792481478016,
+     "collapsed_faces": 0
+    },
+    "angle_distortion": {
+     "mean_deg": 4.275998130510839,
+     "p95_deg": 22.472115455474366,
+     "max_deg": 128.10323034906722
+    }
+   }
+  }
+ }
+}

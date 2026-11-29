@@ -1,0 +1,38 @@
+{
+ "asset": "B03_reactor",
+ "created": "2026-11-29T18:04:17",
+ "profile": "large_prop",
+ "triangle_budget": 30000,
+ "target_engine": "godot",
+ "brief": {
+  "purpose": "B03 benchmark: sci-fi industrial fusion reactor core unit, static game prop for Godot (GLB) with baked PBR textures",
+  "style": "industrial sci-fi: heavy pressure vessel, layered banded rings, bolted flanges, exposed coolant plumbing, restrained hazard/emissive accents",
+  "dimensions_m": {
+   "height": 2.5,
+   "footprint": 1.8
+  },
+  "triangle_budget": 30000,
+  "texture_size": 2048,
+  "target_engine": "Godot 4 GLB",
+  "rig": "none (static)",
+  "lod": "not requested",
+  "collision": "not requested",
+  "features": [
+   "central cylindrical containment vessel with layered banded rings",
+   "coolant pipes looping from vessel to base manifold",
+   "maintenance hatch",
+   "access ladder + railing",
+   "bolted flanges",
+   "cable bundles",
+   "warning panels",
+   "glowing core window"
+  ],
+  "assumptions": [
+   "front = -Y, up = +Z, metres",
+   "no reference images; original design",
+   "single joined mesh, one 2K atlas, baked base_color/roughness/metallic/normal/ao/emission",
+   "asymmetric service side (pipes + pump on +X, ladder on -X)",
+   "no LOD/collision/rig (not in brief)"
+  ]
+ }
+}

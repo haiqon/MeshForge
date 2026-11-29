@@ -1,0 +1,241 @@
+{
+ "status": "ok",
+ "warnings": [
+  "214 raster pixels are covered twice inside single islands (folded unwrap) - packing cannot fix that"
+ ],
+ "artifacts": [
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\uv\\uv\\uv_layout.png",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\uv\\uv\\uv_checker.png"
+ ],
+ "scene_revision": 916,
+ "elapsed": 25.6357,
+ "result": {
+  "operation": "uv.auto",
+  "objects": [
+   {
+    "name": "B03_Body",
+    "uuid": "9f03555ab9d14b709b172048b3c78e06",
+    "type": "MESH",
+    "revision": 4,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     1.805,
+     1.815,
+     2.5
+    ],
+    "parent": null,
+    "managed": true,
+    "mesh": {
+     "vertices": 10836,
+     "edges": 20848,
+     "faces": 10298,
+     "triangles": 21100
+    },
+    "modifiers": [],
+    "materials": [
+     "B03_Vessel",
+     "B03_Base",
+     "B03_Dark",
+     "B03_Steel",
+     "B03_Copper",
+     "B03_Yellow",
+     "B03_Hazard",
+     "B03_Rubber",
+     "B03_Glow"
+    ]
+   }
+  ],
+  "images": [
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\uv\\uv\\uv_checker.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B03_reactor\\uv\\uv\\uv_layout.png"
+  ],
+  "uv_layers": {
+   "B03_Body": "UVMap"
+  },
+  "metrics": {
+   "before": {
+    "B03_Body": null
+   },
+   "after": {
+    "uv_layer": "UVMap",
+    "islands": 812,
+    "in_bounds": true,
+    "overlap_fraction": 3.538940249458906e-05,
+    "fill_ratio": 0.7207212148580704,
+    "padding_px_min": 7.0,
+    "padding_at_least_px": null,
+    "padding_resolution_px": 1.0,
+    "border_padding_px": 4.0,
+    "texel_density_mean_px_per_m": 255.8580872111234,
+    "texel_density_cv": 0.03233025327035209,
+    "area_stretch_mean_abs_log2": 0.09300145590323777,
+    "angle_distortion_mean_deg": 4.275998130510839,
+    "scale": 1.0567103516847676,
+    "grid": 512,
+    "search_grid": 256,
+    "cell_px": 4.0,
+    "margin_cells": 2,
+    "effective_margin_px_guaranteed": 8.0,
+    "groups": 812,
+    "locked_groups": 0,
+    "trials": 13,
+    "budget_exhausted": false,
+    "order_used": 0,
+    "rotations_deg": {
+     "0.0": 283,
+     "90.0": 446,
+     "180.0": 31,
+     "270.0": 52
+    },
+    "pack_time_s": 10.813,
+    "objects_packed": 1,
+    "inter_island_overlap_pairs": 0,
+    "locked_overlap_declared": false,
+    "margin_px_requested": 8,
+    "texture_size": 2048,
+    "texel_density_overall": {
+     "mean_px_per_m": 255.8580933702625,
+     "std_px_per_m": 8.271936669644052,
+     "cv": 0.03233017396746329,
+     "faces_measured": 10298
+    },
+    "texel_density_per_object": [
+     {
+      "object": "B03_Body",
+      "islands": 812,
+      "uv_area": 0.7207212458653413,
+      "mean_px_per_m": 255.8580933702625,
+      "std_px_per_m": 8.271936669644052,
+      "cv": 0.03233017396746329,
+      "faces_measured": 10298
+     }
+    ]
+   },
+   "steps": {
+    "per_object": {
+     "B03_Body": {
+      "auto_seams": {
+       "seams_before": 0,
+       "seams_sharp_or_boundary": 3164,
+       "dangling_sharp_seams_dropped": 704,
+       "seams_topology": 870,
+       "seams_distortion": 2181,
+       "seams": 6215,
+       "edges": 20848,
+       "islands": 812,
+       "topology_cuts": {
+        "loop_connections": 116,
+        "handle_cuts": 1,
+        "closed_slits": 52,
+        "unresolved_charts": 0
+       },
+       "distortion_splits": 250,
+       "stretch_splits": 250,
+       "span_splits": 0,
+       "max_span": 1.25,
+       "final_worst_span": 0.5997420439396832,
+       "iterations": [
+        {
+         "iteration": 0,
+         "islands": 534,
+         "seams": 4034,
+         "worst_stretch": 1.5718923404912888,
+         "islands_over_threshold": 155,
+         "worst_span": 0.5997420216961723,
+         "islands_over_span": 0
+        },
+        {
+         "iteration": 1,
+         "islands": 689,
+         "seams": 5431,
+         "worst_stretch": 0.6952033171258457,
+         "islands_over_threshold": 95,
+         "worst_span": 0.5997420151253327,
+         "islands_over_span": 0
+        },
+        {
+         "iteration": 2,
+         "islands": 812,
+         "seams": 6215,
+         "worst_stretch": 0.6489206405968672,
+         "islands_over_threshold": 32,
+         "worst_span": 0.5997420439396832,
+         "islands_over_span": 0
+        }
+       ],
+       "converged": false,
+       "max_stretch": 0.25,
+       "final_worst_stretch": 0.6489206405968672,
+       "mean_seam_visibility_cost": 0.4435296195746301
+      },
+      "unwrap": {
+       "method": "MINIMUM_STRETCH",
+       "islands": 812,
+       "uv_layer": "UVMap"
+      },
+      "straighten": {
+       "islands": 812,
+       "straightened": 462,
+       "not_quads": 272,
+       "not_grid": 0,
+       "too_much_stretch": 38,
+       "too_sheared": 40,
+       "degenerate": 0,
+       "max_axis_deviation_deg_before": 44.99291186749241,
+       "max_axis_deviation_deg_after": 0.0
+      },
+      "orient": {
+       "islands": 812,
+       "rotated": 6,
+       "aligned_to_up": 0,
+       "max_rotation_deg": 1.5772168528399497,
+       "bbox_area_before": 0.7942196116268397,
+       "bbox_area_after": 0.7930151903164676
+      }
+     }
+    },
+    "texel_normalize": {
+     "islands": 812,
+     "scaled": 812,
+     "skipped_exceptions": 0,
+     "factor_exceptions": 0,
+     "degenerate_islands": 0,
+     "target_px_per_m": 242.25349417148814,
+     "texture_size": 2048,
+     "scale_min": 0.5972884102288455,
+     "scale_max": 1.0102163390985253
+    },
+    "pack_pro": {
+     "scale": 1.0567103516847676,
+     "grid": 512,
+     "trials": 13,
+     "budget_exhausted": false,
+     "pack_time_s": 10.813,
+     "rotations_deg": {
+      "0.0": 283,
+      "90.0": 446,
+      "180.0": 31,
+      "270.0": 52
+     },
+     "effective_margin_px_guaranteed": 8.0
+    }
+   },
+   "time_s": 25.626
+  }
+ },
+ "job_id": "job_246110c1535f4c96"
+}

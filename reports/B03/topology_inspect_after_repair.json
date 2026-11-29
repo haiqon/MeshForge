@@ -1,0 +1,663 @@
+{
+ "status": "ok",
+ "warnings": [],
+ "artifacts": [],
+ "scene_revision": 920,
+ "elapsed": 2.4191,
+ "result": {
+  "operation": "topology.inspect",
+  "reports": [
+   {
+    "object": "B03_Body",
+    "uuid": "9f03555ab9d14b709b172048b3c78e06",
+    "metrics": {
+     "verts": 10820,
+     "edges": 20848,
+     "faces": 10298,
+     "triangles": 21100,
+     "tri_faces": 340,
+     "quad_faces": 9694,
+     "ngon_faces": 264,
+     "nan_verts": 0,
+     "nan_faces": 0,
+     "zero_area_faces": 0,
+     "zero_length_edges": 0,
+     "duplicate_verts": 0,
+     "duplicate_vert_groups": 0,
+     "duplicate_faces": 0,
+     "loose_verts": 0,
+     "loose_edges": 0,
+     "boundary_edges": 0,
+     "multi_face_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_verts": 16,
+     "boundary_loops": 0,
+     "boundary_loop_sizes": [],
+     "inconsistent_normal_edges": 0,
+     "shells": 195,
+     "closed_shells": 195,
+     "open_shells": 0,
+     "inverted_shells": 0,
+     "loose_components": 0,
+     "self_intersection_checked": true,
+     "self_intersecting_face_pairs": 7022,
+     "self_intersecting_faces": 5043,
+     "self_intersection_sampled": false,
+     "self_intersection_sample_fraction": 1.0,
+     "poles_3": 36,
+     "poles_5plus": 28,
+     "face_aspect": {
+      "count": 10298,
+      "min": 0.9999988761603362,
+      "mean": 6.181565548915488,
+      "max": 277.3890972356763,
+      "std": 11.083843253357136,
+      "p95": 27.868928350775754,
+      "threshold": 20.0,
+      "over_threshold": 574
+     },
+     "edge_length": {
+      "count": 20848,
+      "min": 0.001484909039668335,
+      "mean": 0.06094256381807044,
+      "max": 1.9019692242145538,
+      "std": 0.10434536969400923,
+      "p95": 0.22199998463102147
+     },
+     "surface_area": 46.129123934571,
+     "closed_volume": 3.0655314072451603,
+     "density": {
+      "faces_per_m2": 223.24291297199923,
+      "verts_per_m2": 234.55897439862417
+     },
+     "bbox_min": [
+      -0.8999999761581421,
+      -0.9149999618530273,
+      0.0
+     ],
+     "bbox_max": [
+      0.9049999713897705,
+      0.8999999761581421,
+      2.5
+     ],
+     "bbox_diagonal": 3.578023139336653,
+     "tolerance": 3.5780231393366525e-06,
+     "is_manifold": false,
+     "is_watertight": false,
+     "uv_layers": [
+      "UVMap"
+     ],
+     "uv_active": "UVMap"
+    },
+    "samples": {
+     "nan_verts": [],
+     "duplicate_verts": [],
+     "loose_edges": [],
+     "boundary_edges": [],
+     "multi_face_edges": [],
+     "inconsistent_normal_edges": [],
+     "zero_length_edges": [],
+     "loose_verts": [],
+     "non_manifold_verts": [
+      132,
+      357,
+      470,
+      527,
+      584,
+      641,
+      754,
+      867,
+      10636,
+      10648,
+      10671,
+      10683,
+      10695,
+      10718,
+      10774,
+      10797
+     ],
+     "poles_3": [
+      6652,
+      6653,
+      6660,
+      6661,
+      6686,
+      6689,
+      6694,
+      6697,
+      6714,
+      6717,
+      6722,
+      6725,
+      6730,
+      6731,
+      6732,
+      6733,
+      6734,
+      6735,
+      6736,
+      6737
+     ],
+     "poles_5plus": [
+      6674,
+      6675,
+      6676,
+      6677,
+      6687,
+      6688,
+      6691,
+      6692,
+      6695,
+      6696,
+      6699,
+      6700,
+      6703,
+      6704,
+      6707,
+      6708,
+      6711,
+      6712,
+      6715,
+      6716
+     ],
+     "zero_area_faces": [],
+     "nan_faces": [],
+     "duplicate_faces": [],
+     "high_aspect_faces": [
+      994,
+      995,
+      996,
+      997,
+      998,
+      999,
+      1000,
+      1001,
+      2157,
+      2159,
+      2163,
+      2165,
+      2169,
+      2171,
+      2175,
+      2177,
+      2181,
+      2183,
+      2187,
+      2189
+     ],
+     "inverted_shells_first_face": [],
+     "self_intersecting_face_pairs": [
+      [
+       0,
+       6490
+      ],
+      [
+       1,
+       1003
+      ],
+      [
+       1,
+       1004
+      ],
+      [
+       1,
+       1010
+      ],
+      [
+       1,
+       1014
+      ],
+      [
+       2,
+       1014
+      ],
+      [
+       2,
+       6490
+      ],
+      [
+       4,
+       1292
+      ],
+      [
+       4,
+       1296
+      ],
+      [
+       4,
+       1298
+      ],
+      [
+       4,
+       1868
+      ],
+      [
+       4,
+       1874
+      ],
+      [
+       5,
+       1872
+      ],
+      [
+       5,
+       2156
+      ],
+      [
+       5,
+       2160
+      ],
+      [
+       5,
+       2444
+      ],
+      [
+       5,
+       2448
+      ],
+      [
+       5,
+       5760
+      ],
+      [
+       5,
+       5768
+      ],
+      [
+       5,
+       5780
+      ]
+     ]
+    },
+    "verdicts": [
+     {
+      "gate": "nan_inf",
+      "threshold": 0,
+      "observed": 0,
+      "status": "PASS"
+     },
+     {
+      "gate": "zero_area_faces",
+      "threshold": 0,
+      "observed": 0,
+      "status": "PASS"
+     },
+     {
+      "gate": "zero_length_edges",
+      "threshold": 0,
+      "observed": 0,
+      "status": "PASS"
+     },
+     {
+      "gate": "duplicate_verts",
+      "threshold": 0,
+      "observed": 0,
+      "status": "PASS"
+     },
+     {
+      "gate": "duplicate_faces",
+      "threshold": 0,
+      "observed": 0,
+      "status": "PASS"
+     },
+     {
+      "gate": "loose_geometry",
+      "threshold": 0,
+      "observed": 0,
+      "status": "PASS"
+     },
+     {
+      "gate": "non_manifold_edges",
+      "threshold": 0,
+      "observed": 16,
+      "status": "FAIL"
+     },
+     {
+      "gate": "inconsistent_normals",
+      "threshold": 0,
+      "observed": 0,
+      "status": "PASS"
+     },
+     {
+      "gate": "inverted_shells",
+      "threshold": 0,
+      "observed": 0,
+      "status": "PASS"
+     },
+     {
+      "gate": "self_intersections",
+      "threshold": 0,
+      "observed": 7022,
+      "status": "PASS",
+      "note": "intersections declared as intended assembled overlaps"
+     }
+    ],
+    "passed": false
+   }
+  ],
+  "passed": false,
+  "metrics": {
+   "verts": 10820,
+   "edges": 20848,
+   "faces": 10298,
+   "triangles": 21100,
+   "tri_faces": 340,
+   "quad_faces": 9694,
+   "ngon_faces": 264,
+   "nan_verts": 0,
+   "nan_faces": 0,
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "duplicate_vert_groups": 0,
+   "duplicate_faces": 0,
+   "loose_verts": 0,
+   "loose_edges": 0,
+   "boundary_edges": 0,
+   "multi_face_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_verts": 16,
+   "boundary_loops": 0,
+   "boundary_loop_sizes": [],
+   "inconsistent_normal_edges": 0,
+   "shells": 195,
+   "closed_shells": 195,
+   "open_shells": 0,
+   "inverted_shells": 0,
+   "loose_components": 0,
+   "self_intersection_checked": true,
+   "self_intersecting_face_pairs": 7022,
+   "self_intersecting_faces": 5043,
+   "self_intersection_sampled": false,
+   "self_intersection_sample_fraction": 1.0,
+   "poles_3": 36,
+   "poles_5plus": 28,
+   "face_aspect": {
+    "count": 10298,
+    "min": 0.9999988761603362,
+    "mean": 6.181565548915488,
+    "max": 277.3890972356763,
+    "std": 11.083843253357136,
+    "p95": 27.868928350775754,
+    "threshold": 20.0,
+    "over_threshold": 574
+   },
+   "edge_length": {
+    "count": 20848,
+    "min": 0.001484909039668335,
+    "mean": 0.06094256381807044,
+    "max": 1.9019692242145538,
+    "std": 0.10434536969400923,
+    "p95": 0.22199998463102147
+   },
+   "surface_area": 46.129123934571,
+   "closed_volume": 3.0655314072451603,
+   "density": {
+    "faces_per_m2": 223.24291297199923,
+    "verts_per_m2": 234.55897439862417
+   },
+   "bbox_min": [
+    -0.8999999761581421,
+    -0.9149999618530273,
+    0.0
+   ],
+   "bbox_max": [
+    0.9049999713897705,
+    0.8999999761581421,
+    2.5
+   ],
+   "bbox_diagonal": 3.578023139336653,
+   "tolerance": 3.5780231393366525e-06,
+   "is_manifold": false,
+   "is_watertight": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "uv_active": "UVMap"
+  },
+  "samples": {
+   "nan_verts": [],
+   "duplicate_verts": [],
+   "loose_edges": [],
+   "boundary_edges": [],
+   "multi_face_edges": [],
+   "inconsistent_normal_edges": [],
+   "zero_length_edges": [],
+   "loose_verts": [],
+   "non_manifold_verts": [
+    132,
+    357,
+    470,
+    527,
+    584,
+    641,
+    754,
+    867,
+    10636,
+    10648,
+    10671,
+    10683,
+    10695,
+    10718,
+    10774,
+    10797
+   ],
+   "poles_3": [
+    6652,
+    6653,
+    6660,
+    6661,
+    6686,
+    6689,
+    6694,
+    6697,
+    6714,
+    6717,
+    6722,
+    6725,
+    6730,
+    6731,
+    6732,
+    6733,
+    6734,
+    6735,
+    6736,
+    6737
+   ],
+   "poles_5plus": [
+    6674,
+    6675,
+    6676,
+    6677,
+    6687,
+    6688,
+    6691,
+    6692,
+    6695,
+    6696,
+    6699,
+    6700,
+    6703,
+    6704,
+    6707,
+    6708,
+    6711,
+    6712,
+    6715,
+    6716
+   ],
+   "zero_area_faces": [],
+   "nan_faces": [],
+   "duplicate_faces": [],
+   "high_aspect_faces": [
+    994,
+    995,
+    996,
+    997,
+    998,
+    999,
+    1000,
+    1001,
+    2157,
+    2159,
+    2163,
+    2165,
+    2169,
+    2171,
+    2175,
+    2177,
+    2181,
+    2183,
+    2187,
+    2189
+   ],
+   "inverted_shells_first_face": [],
+   "self_intersecting_face_pairs": [
+    [
+     0,
+     6490
+    ],
+    [
+     1,
+     1003
+    ],
+    [
+     1,
+     1004
+    ],
+    [
+     1,
+     1010
+    ],
+    [
+     1,
+     1014
+    ],
+    [
+     2,
+     1014
+    ],
+    [
+     2,
+     6490
+    ],
+    [
+     4,
+     1292
+    ],
+    [
+     4,
+     1296
+    ],
+    [
+     4,
+     1298
+    ],
+    [
+     4,
+     1868
+    ],
+    [
+     4,
+     1874
+    ],
+    [
+     5,
+     1872
+    ],
+    [
+     5,
+     2156
+    ],
+    [
+     5,
+     2160
+    ],
+    [
+     5,
+     2444
+    ],
+    [
+     5,
+     2448
+    ],
+    [
+     5,
+     5760
+    ],
+    [
+     5,
+     5768
+    ],
+    [
+     5,
+     5780
+    ]
+   ]
+  },
+  "verdicts": [
+   {
+    "gate": "nan_inf",
+    "threshold": 0,
+    "observed": 0,
+    "status": "PASS"
+   },
+   {
+    "gate": "zero_area_faces",
+    "threshold": 0,
+    "observed": 0,
+    "status": "PASS"
+   },
+   {
+    "gate": "zero_length_edges",
+    "threshold": 0,
+    "observed": 0,
+    "status": "PASS"
+   },
+   {
+    "gate": "duplicate_verts",
+    "threshold": 0,
+    "observed": 0,
+    "status": "PASS"
+   },
+   {
+    "gate": "duplicate_faces",
+    "threshold": 0,
+    "observed": 0,
+    "status": "PASS"
+   },
+   {
+    "gate": "loose_geometry",
+    "threshold": 0,
+    "observed": 0,
+    "status": "PASS"
+   },
+   {
+    "gate": "non_manifold_edges",
+    "threshold": 0,
+    "observed": 16,
+    "status": "FAIL"
+   },
+   {
+    "gate": "inconsistent_normals",
+    "threshold": 0,
+    "observed": 0,
+    "status": "PASS"
+   },
+   {
+    "gate": "inverted_shells",
+    "threshold": 0,
+    "observed": 0,
+    "status": "PASS"
+   },
+   {
+    "gate": "self_intersections",
+    "threshold": 0,
+    "observed": 7022,
+    "status": "PASS",
+    "note": "intersections declared as intended assembled overlaps"
+   }
+  ]
+ },
+ "job_id": "job_8d66008844cd428f"
+}
