@@ -99,6 +99,10 @@ def new_object(name: str, data=None, collection=None):
     (collection or managed_collection()).objects.link(obj)
     ensure_uuid(obj)
     bump(obj)
+    try:
+        bpy.context.view_layer.update()  # make the object visible to view_layer / edit-mode ops at once
+    except Exception:
+        pass
     return obj
 
 

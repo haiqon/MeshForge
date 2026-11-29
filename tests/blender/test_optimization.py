@@ -1,0 +1,248 @@
+"""optimization.* : LOD chain, collision meshes, triangle budget."""
+import bmesh
+import bpy
+from mathutils import Vector
+
+from helpers import run, run_fail, approx
+from meshforge.core import executor, ids
+
+
+def _obj(name, build, managed=True):
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    build(bm)
+    bm.to_mesh(me)
+    bm.free()
+    if managed:
+        return ids.new_object(name, me)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def _sphere(name="S", subdivisions=5, radius=1.0, managed=True):
+    return _obj(name, lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=subdivisions, radius=radius), managed)
+
+
+def _managed_names():
+    return sorted(o.name for o in ids.managed_collection().all_objects)
+
+
+def _assert_convex_closed(o):
+    """Independent check on the created mesh data (not the operation's own report)."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.normal_update()
+    assert all(len(e.link_faces) == 2 and e.is_contiguous for e in bm.edges), "hull is not a closed manifold"
+    pts = [v.co.copy() for v in bm.verts]
+    size = max((p - pts[0]).length for p in pts)
+    worst = max((q - f.verts[0].co).dot(f.normal) for f in bm.faces for q in pts)
+    assert worst <= 1e-5 * size, f"vertex {worst} outside a face plane: not convex"
+    vol = bm.calc_volume(signed=True)
+    bm.free()
+    assert vol > 0, "hull normals point inward"
+    return vol
+
+
+# ------------------------------------------------------------------ LOD
+def test_lod_chain_counts_decrease_by_ratio_and_deviation_is_measured():
+    src = _sphere("Rock", subdivisions=5)                        # 5120 triangles
+    src.location = (3.0, 0.0, 1.0)
+    bpy.context.view_layer.update()
+    r = run("optimization.lod", object="Rock")
+    lv = r["levels"]
+    assert [l["object"] for l in lv] == ["Rock_LOD0", "Rock_LOD1", "Rock_LOD2", "Rock_LOD3"]
+    assert r["source_triangles"] == 5120 and lv[0]["triangles"] == 5120
+    tris = [l["triangles"] for l in lv]
+    assert tris == sorted(tris, reverse=True) and len(set(tris)) == 4
+    for l, ratio in zip(lv, (1.0, 0.5, 0.25, 0.1)):
+        assert abs(l["triangles"] - 5120 * ratio) <= 0.05 * 5120 * ratio + 2, l
+        approx(l["actual_ratio"], l["triangles"] / 5120, 1e-9)
+        # the report matches the real mesh in the scene, triangulated
+        o = bpy.data.objects[l["object"]]
+        o.data.calc_loop_triangles()
+        assert len(o.data.loop_triangles) == l["triangles"]
+        assert ids.is_managed(o) and o["mf_lod_level"] == l["level"]
+        approx(list(o.matrix_world.translation), [3.0, 0.0, 1.0], 1e-6)
+        assert l["within_limit"]
+    assert lv[0]["hausdorff"] == 0.0 and lv[0]["bbox_change"] == 0.0
+    assert 0.0 < lv[1]["hausdorff"] < lv[3]["hausdorff"] < r["deviation_limit"]
+    approx(r["deviation_limit"], 0.03 * lv[0]["deviation_limit"] / 0.03, 1e-9)
+    assert lv[3]["bbox_change"] < 0.05
+    # independent cross-check of the reported deviation
+    m = run("topology.surface_deviation", a="Rock_LOD0", b="Rock_LOD3")["metrics"]
+    approx(m["hausdorff"], lv[3]["hausdorff"], 0.3 * lv[3]["hausdorff"] + 1e-4)
+    assert len(bpy.data.objects["Rock"].data.polygons) == 5120  # source untouched
+
+
+def test_lod_rejects_excessive_deviation_and_rolls_back():
+    _sphere("Low", subdivisions=2)                               # 80 triangles: 10 % cannot hold the shape
+    before = _managed_names()
+    n_mesh = len(bpy.data.meshes)
+    r = run_fail("optimization.lod", object="Low")
+    assert r["error"]["code"] == "lod_deviation" and r["rolled_back"], r
+    bad = [l for l in r["error"]["details"]["levels"] if not l["within_limit"]]
+    assert bad and all(l["hausdorff"] > l["deviation_limit"] for l in bad)
+    assert _managed_names() == before and len(bpy.data.meshes) == n_mesh
+    env = executor.execute("optimization.lod", {"object": "Low", "allow_exceed": True})
+    assert env["status"] == "ok" and any("exceeds the deviation limit" in w for w in env["warnings"])
+    lv = env["result"]["levels"]
+    assert any(not l["within_limit"] for l in lv) and len(lv) == 4
+    assert all(bpy.data.objects.get(l["object"]) is not None for l in lv)
+    # explicit absolute limit is honoured
+    r = run_fail("optimization.lod", object="Low", ratios=[1, 0.5], max_deviation=1e-6, base_name="Tight")
+    assert r["error"]["code"] == "lod_deviation" and bpy.data.objects.get("Tight_LOD0") is None
+
+
+def test_lod_bakes_modifiers_and_handles_existing_names():
+    o = _obj("Box", lambda bm: bmesh.ops.create_cube(bm, size=2.0))
+    o.modifiers.new("s", "SUBSURF").levels = 3                   # 6 * 64 quads = 768 triangles evaluated
+    r = run("optimization.lod", object="Box", ratios=[1, 0.5])
+    assert r["source_triangles"] == 768 and r["levels"][1]["triangles"] <= 400
+    assert len(bpy.data.objects["Box_LOD0"].modifiers) == 0 and len(bpy.data.objects["Box"].modifiers) == 1
+    assert len(bpy.data.objects["Box"].data.polygons) == 6
+    r = run_fail("optimization.lod", object="Box", ratios=[1, 0.5])
+    assert r["error"]["code"] == "already_exists"
+    r = run("optimization.lod", object="Box", ratios=[1, 0.5, 0.25], replace=True)
+    assert len(r["levels"]) == 3 and _managed_names() == ["Box", "Box_LOD0", "Box_LOD1", "Box_LOD2"]
+    assert run_fail("optimization.lod", object="Box", ratios=[0.5, 1.0], replace=True)["error"]["code"] == "invalid_params"
+    assert executor.execute("optimization.lod", {"object": "Box", "ratios": [1, 0]})["status"] == "invalid"
+    assert executor.execute("optimization.lod", {"object": "Box", "ratios": []})["status"] == "invalid"
+    assert _managed_names() == ["Box", "Box_LOD0", "Box_LOD1", "Box_LOD2"]
+
+
+# ------------------------------------------------------------------ collision
+def test_convex_hull_of_concave_mesh_is_convex_manifold_and_named_for_engine():
+    src = _obj("Suzanne", lambda bm: bmesh.ops.create_monkey(bm))
+    src.location = (1.0, 2.0, 3.0)
+    src.scale = (2.0, 2.0, 2.0)
+    bpy.context.view_layer.update()
+    r = run("optimization.collision", object="Suzanne", engine="godot")
+    assert [p["object"] for p in r["parts"]] == ["Suzanne-convcolonly"]
+    hull = bpy.data.objects["Suzanne-convcolonly"]
+    vol = _assert_convex_closed(hull)
+    approx(vol, r["parts"][0]["volume_local"], 1e-5)
+    m = run("topology.inspect", object=hull.name)["metrics"]
+    assert m["is_watertight"] and m["shells"] == 1 and m["inverted_shells"] == 0
+    assert r["parts"][0]["convex"] and r["parts"][0]["manifold"]
+    # hull encloses the source: every source vertex is inside or on the hull
+    bm = bmesh.new()
+    bm.from_mesh(hull.data)
+    bm.normal_update()
+    planes = [(f.verts[0].co.copy(), f.normal.copy()) for f in bm.faces]
+    bm.free()
+    worst = max((v.co - o).dot(n) for v in src.data.vertices for o, n in planes)
+    assert worst <= 1e-5
+    # same world placement as the source (parented, identity local transform)
+    assert hull.parent == bpy.data.objects["Suzanne"]
+    for a, b in zip(hull.matrix_world, bpy.data.objects["Suzanne"].matrix_world):
+        approx(list(a), list(b), 1e-6)
+    assert hull.display_type == "WIRE" and hull.hide_render
+    assert len(bpy.data.objects["Suzanne"].data.vertices) == 507         # source untouched
+    r = run("optimization.collision", object="Suzanne", engine="unreal")
+    assert r["parts"][0]["object"] == "UCX_Suzanne_01"
+    r = run("optimization.collision", object="Suzanne", engine="unity", parent=False)
+    assert r["parts"][0]["object"] == "Suzanne_collider" and bpy.data.objects["Suzanne_collider"].parent is None
+    approx(list(bpy.data.objects["Suzanne_collider"].matrix_world.translation), [1.0, 2.0, 3.0], 1e-6)
+
+
+def test_box_collision_matches_bounds():
+    def build(bm):
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+        for v in bm.verts:
+            v.co.x *= 2.0
+            v.co.z *= 0.5
+    _obj("Pill", build)
+    r = run("optimization.collision", object="Pill", method="box", engine="unreal")
+    assert r["parts"][0]["object"] == "UBX_Pill_01" and r["parts"][0]["verts"] == 8 and r["parts"][0]["faces"] == 6
+    box = bpy.data.objects["UBX_Pill_01"]
+    src = bpy.data.objects["Pill"]
+    for axis in range(3):
+        approx(min(v.co[axis] for v in box.data.vertices), min(v.co[axis] for v in src.data.vertices), 1e-6)
+        approx(max(v.co[axis] for v in box.data.vertices), max(v.co[axis] for v in src.data.vertices), 1e-6)
+    approx(_assert_convex_closed(box), r["parts"][0]["volume_local"], 1e-5)
+    assert run("topology.inspect", object="UBX_Pill_01")["metrics"]["is_watertight"]
+
+
+def test_convex_parts_one_hull_per_loose_part():
+    def build(bm):
+        bmesh.ops.create_cube(bm, size=1.0)
+        r = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.5)
+        bmesh.ops.translate(bm, verts=r["verts"], vec=Vector((3.0, 0.0, 0.0)))
+    _obj("Two", build)
+    r = run("optimization.collision", object="Two", method="convex_parts", engine="godot")
+    names = [p["object"] for p in r["parts"]]
+    assert names == ["Two_01-convcolonly", "Two_02-convcolonly"]
+    vols = sorted(_assert_convex_closed(bpy.data.objects[n]) for n in names)
+    approx(vols[1], 1.0, 1e-5)                                  # the cube part
+    assert 0.35 < vols[0] < 4.0 / 3.0 * 3.14159 * 0.125         # icosphere hull < true sphere volume
+    cube_part = next(p for p in r["parts"] if abs(p["volume_local"] - 1.0) < 1e-4)
+    assert cube_part["verts"] == 8 and cube_part["faces"] == 6  # coplanar triangles merged
+    assert run_fail("optimization.collision", object="Two", method="convex_parts", max_parts=1,
+                    replace=True)["error"]["code"] == "too_many_parts"
+    assert bpy.data.objects.get("Two_01-convcolonly") is not None   # rollback restored the replaced ones
+    assert run_fail("optimization.collision", object="Two", method="convex_parts")["error"]["code"] == "already_exists"
+
+
+def test_collision_invalid_inputs_create_nothing():
+    _obj("Flat", lambda bm: bmesh.ops.create_grid(bm, x_segments=2, y_segments=2, size=1.0))
+    _sphere("Out", subdivisions=1, managed=False)
+    before = sorted(o.name for o in bpy.data.objects)
+    n_mesh = len(bpy.data.meshes)
+    assert run_fail("optimization.collision", object="Flat")["error"]["code"] == "degenerate_hull"
+    assert run_fail("optimization.collision", object="Flat", method="box")["error"]["code"] == "degenerate_hull"
+    assert run_fail("optimization.collision", object="Out")["error"]["code"] == "not_managed"
+    assert run_fail("optimization.collision", object="Nope")["error"]["code"] == "not_found"
+    assert executor.execute("optimization.collision", {"object": "Flat", "engine": "cryengine"})["status"] == "invalid"
+    assert sorted(o.name for o in bpy.data.objects) == before and len(bpy.data.meshes) == n_mesh
+
+
+# ------------------------------------------------------------------ triangle budget
+def test_triangle_budget_report_only_does_not_modify():
+    _sphere("S", subdivisions=4)                                 # 1280 triangles
+    r = run("optimization.triangle_budget", object="S", budget=5000)
+    assert r["total_before"] == 1280 and r["within_budget"] and not r["applied"]
+    r = run("optimization.triangle_budget", object="S", budget=500)
+    assert r["within_budget"] is False and r["within_budget_before"] is False and not r["applied"]
+    assert len(bpy.data.objects["S"].data.polygons) == 1280
+    # report works on user objects outside the managed collection, apply does not
+    _sphere("Out", subdivisions=3, managed=False)
+    assert run("optimization.triangle_budget", object="Out", budget=100)["total_before"] == 320
+    assert run_fail("optimization.triangle_budget", object="Out", budget=100, apply=True)["error"]["code"] == "not_managed"
+    assert len(bpy.data.objects["Out"].data.polygons) == 320
+
+
+def test_triangle_budget_apply_reaches_budget_without_over_decimating():
+    _sphere("A", subdivisions=4)                                 # 1280
+    b = _sphere("B", subdivisions=3)                             # 320
+    b.location.x = 3.0
+    bpy.context.view_layer.update()
+    r = run("optimization.triangle_budget", objects=["A", "B"], budget=800, apply=True)
+    assert r["applied"] and r["total_before"] == 1600 and r["within_budget"]
+    assert 0.85 * 800 <= r["total_after"] <= 800, r["total_after"]
+    real = 0
+    for n in ("A", "B"):
+        me = bpy.data.objects[n].data
+        me.calc_loop_triangles()
+        assert len(me.loop_triangles) == r["after"][n]
+        real += len(me.loop_triangles)
+        assert run("topology.inspect", object=n)["metrics"]["is_watertight"]
+        assert r["deviation"][n]["hausdorff_relative"] < 0.05
+    assert real == r["total_after"]
+    assert bpy.data.objects["A"].data.name == "A"               # datablock name kept, no orphans left
+    assert not [m.name for m in bpy.data.meshes if m.users == 0]
+
+
+def test_triangle_budget_apply_failures_roll_back():
+    o = _sphere("M", subdivisions=3)
+    o.modifiers.new("s", "SUBSURF").levels = 1                   # 320 tris -> 960 quads -> 1920 tris evaluated
+    r = run("optimization.triangle_budget", object="M", budget=5000)
+    assert r["total_before"] == 1920
+    r = run_fail("optimization.triangle_budget", object="M", budget=200, apply=True)
+    assert r["error"]["code"] == "has_modifiers" and len(bpy.data.objects["M"].data.polygons) == 320
+    _sphere("Tiny", subdivisions=2)                              # 80 triangles -> 8 destroys the shape
+    r = run_fail("optimization.triangle_budget", object="Tiny", budget=8, apply=True)
+    assert r["error"]["code"] in ("budget_deviation", "remesh_empty", "budget_unreachable"), r["error"]
+    assert r["rolled_back"] and len(bpy.data.objects["Tiny"].data.polygons) == 80
+    assert executor.execute("optimization.triangle_budget", {"object": "Tiny"})["status"] == "invalid"
+    assert executor.execute("optimization.triangle_budget", {"object": "Tiny", "budget": 1})["status"] == "invalid"
