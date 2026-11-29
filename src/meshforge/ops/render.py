@@ -1,0 +1,915 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Non-destructive review renders: single views, labelled contact sheets, reference comparison.
+
+Every call builds a dedicated temporary scene that contains *copies* of the evaluated target
+meshes (world transform baked in), temporary camera, lights, world and override materials.
+The user's scene, objects, camera, world and render settings are never touched; everything
+temporary is removed in ``finally``. Works in ``blender -b``.
+"""
+from __future__ import annotations
+
+import math
+import os
+import struct
+import time
+import zlib
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+from ..core import ids, paths
+from ..core.registry import OperationError, operation
+from ..core.schema import OBJ_REF, VEC3
+
+TMP_PREFIX = "MF_tmp_"
+SHADINGS = ["clay", "material", "wireframe", "uv_checker", "normals"]
+VIEWS = {  # name -> (azimuth, elevation) radians; azimuth 0 = camera at -Y looking +Y (Blender "front")
+    "front": (0.0, 0.0), "back": (math.pi, 0.0), "right": (math.pi / 2, 0.0), "left": (-math.pi / 2, 0.0),
+    "side": (math.pi / 2, 0.0), "top": (0.0, math.pi / 2), "bottom": (0.0, -math.pi / 2),
+    "three_quarter": (math.radians(35.0), math.radians(25.0)),
+    "three_quarter_rear": (math.radians(215.0), math.radians(25.0)),
+}
+ENGINE_IDS = {"eevee": "BLENDER_EEVEE_NEXT", "workbench": "BLENDER_WORKBENCH", "cycles": "CYCLES"}
+_ENGINE_CACHE: dict[str, str] = {}      # "ok" -> engine id that rendered successfully in this session
+_CONVERTIBLE = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
+
+# ----------------------------------------------------------------------------- image io
+
+
+def write_png(path, rgb: np.ndarray) -> int:
+    """Write uint8 array [H, W, 3|4] (row 0 = top) as PNG using zlib only. Returns byte size."""
+    a = np.ascontiguousarray(rgb, dtype=np.uint8)
+    h, w, c = a.shape
+    if c not in (3, 4):
+        raise ValueError("write_png expects 3 or 4 channels")
+    flt = a.copy()
+    flt[:, 1:, :] = a[:, 1:, :] - a[:, :-1, :]          # PNG filter type 1 (Sub), uint8 wrap-around
+    raw = np.empty((h, w * c + 1), np.uint8)
+    raw[:, 0] = 1
+    raw[:, 1:] = flt.reshape(h, w * c)
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    blob = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2 if c == 3 else 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw.tobytes(), 6)) + chunk(b"IEND", b""))
+    with open(path, "wb") as f:
+        f.write(blob)
+    return len(blob)
+
+
+def read_image(path) -> np.ndarray:
+    """Load an image file as float32 [H, W, 4] (row 0 = top), values as stored (display-encoded for 8-bit)."""
+    try:
+        img = bpy.data.images.load(str(path), check_existing=False)
+    except RuntimeError as e:
+        raise OperationError(f"cannot load image '{path}': {e}", "image_load_failed")
+    try:
+        w, h = img.size
+        ch = img.channels
+        if w == 0 or h == 0:
+            raise OperationError(f"image '{path}' has no pixel data", "image_load_failed")
+        buf = np.empty(w * h * ch, np.float32)
+        img.pixels.foreach_get(buf)
+    finally:
+        bpy.data.images.remove(img)
+    a = buf.reshape(h, w, ch)[::-1]
+    out = np.ones((h, w, 4), np.float32)
+    if ch >= 3:
+        out[..., :3] = a[..., :3]
+        if ch >= 4:
+            out[..., 3] = a[..., 3]
+    else:
+        out[..., :3] = a[..., :1]
+        if ch == 2:
+            out[..., 3] = a[..., 1]
+    return out
+
+
+def _to_u8(rgb: np.ndarray) -> np.ndarray:
+    return (np.clip(rgb, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
+
+
+def _resize_nearest(a: np.ndarray, w: int, h: int) -> np.ndarray:
+    ys = np.minimum((np.arange(h) + 0.5) * a.shape[0] / h, a.shape[0] - 1).astype(np.int64)
+    xs = np.minimum((np.arange(w) + 0.5) * a.shape[1] / w, a.shape[1] - 1).astype(np.int64)
+    return a[ys][:, xs]
+
+
+def _fit_into(a: np.ndarray, w: int, h: int, fill) -> np.ndarray:
+    """Aspect-preserving nearest resize of uint8 [H, W, 3] into a w x h canvas."""
+    s = min(w / a.shape[1], h / a.shape[0])
+    nw, nh = max(1, int(round(a.shape[1] * s))), max(1, int(round(a.shape[0] * s)))
+    r = _resize_nearest(a, nw, nh)
+    out = np.empty((h, w, 3), np.uint8)
+    out[:] = fill
+    y0, x0 = (h - nh) // 2, (w - nw) // 2
+    out[y0:y0 + nh, x0:x0 + nw] = r[..., :3]
+    return out
+
+
+# ----------------------------------------------------------------------------- tiny 5x7 bitmap font (own work)
+
+_FONT_SRC = {
+    "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110",
+    "C": "01110 10001 10000 10000 10000 10001 01110", "D": "11110 10001 10001 10001 10001 10001 11110",
+    "E": "11111 10000 10000 11110 10000 10000 11111", "F": "11111 10000 10000 11110 10000 10000 10000",
+    "G": "01110 10001 10000 10111 10001 10001 01111", "H": "10001 10001 10001 11111 10001 10001 10001",
+    "I": "01110 00100 00100 00100 00100 00100 01110", "J": "00111 00010 00010 00010 00010 10010 01100",
+    "K": "10001 10010 10100 11000 10100 10010 10001", "L": "10000 10000 10000 10000 10000 10000 11111",
+    "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10011 10001 10001 10001",
+    "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
+    "Q": "01110 10001 10001 10001 10101 10010 01101", "R": "11110 10001 10001 11110 10100 10010 10001",
+    "S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100",
+    "U": "10001 10001 10001 10001 10001 10001 01110", "V": "10001 10001 10001 10001 10001 01010 00100",
+    "W": "10001 10001 10001 10101 10101 11011 10001", "X": "10001 10001 01010 00100 01010 10001 10001",
+    "Y": "10001 10001 01010 00100 00100 00100 00100", "Z": "11111 00001 00010 00100 01000 10000 11111",
+    "0": "01110 10001 10011 10101 11001 10001 01110", "1": "00100 01100 00100 00100 00100 00100 01110",
+    "2": "01110 10001 00001 00010 00100 01000 11111", "3": "11110 00001 00001 01110 00001 00001 11110",
+    "4": "00010 00110 01010 10010 11111 00010 00010", "5": "11111 10000 11110 00001 00001 10001 01110",
+    "6": "00110 01000 10000 11110 10001 10001 01110", "7": "11111 00001 00010 00100 01000 01000 01000",
+    "8": "01110 10001 10001 01110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00010 01100",
+    "-": "00000 00000 00000 11111 00000 00000 00000", "_": "00000 00000 00000 00000 00000 00000 11111",
+    ".": "00000 00000 00000 00000 00000 01100 01100", ":": "00000 01100 01100 00000 01100 01100 00000",
+    "/": "00001 00001 00010 00100 01000 10000 10000", "(": "00010 00100 01000 01000 01000 00100 00010",
+    ")": "01000 00100 00010 00010 00010 00100 01000", "+": "00000 00100 00100 11111 00100 00100 00000",
+    "%": "11001 11010 00010 00100 01000 01011 10011", "=": "00000 00000 11111 00000 11111 00000 00000",
+    ",": "00000 00000 00000 00000 01100 00100 01000", "?": "01110 10001 00001 00010 00100 00000 00100",
+    " ": "00000 00000 00000 00000 00000 00000 00000",
+}
+_FONT = {k: np.array([[c == "1" for c in row] for row in v.split()], bool) for k, v in _FONT_SRC.items()}
+
+
+def text_mask(text: str, scale: int = 2) -> np.ndarray:
+    """Boolean [7*scale, n*6*scale] mask for *text* (upper-cased; unknown glyphs become '?')."""
+    glyphs = []
+    for ch in text.upper():
+        g = _FONT.get(ch, _FONT["?"])
+        glyphs.append(np.pad(g, ((0, 0), (0, 1))))
+    if not glyphs:
+        return np.zeros((7 * scale, 1), bool)
+    m = np.concatenate(glyphs, axis=1)
+    return np.repeat(np.repeat(m, scale, axis=0), scale, axis=1)
+
+
+def draw_text(canvas: np.ndarray, x: int, y: int, text: str, color=(20, 20, 20), scale: int = 2):
+    m = text_mask(text, scale)
+    h = min(m.shape[0], canvas.shape[0] - y)
+    w = min(m.shape[1], canvas.shape[1] - x)
+    if h <= 0 or w <= 0:
+        return
+    region = canvas[y:y + h, x:x + w]
+    region[m[:h, :w]] = color
+
+
+# ----------------------------------------------------------------------------- camera maths (deterministic)
+
+
+def _view_basis(azimuth: float, elevation: float):
+    ce = math.cos(elevation)
+    pos_dir = Vector((math.sin(azimuth) * ce, -math.cos(azimuth) * ce, math.sin(elevation)))
+    fwd = (-pos_dir).normalized()
+    if abs(fwd.z) > 0.9999:      # looking straight down/up: screen-up = +Y rotated by azimuth
+        up_hint = Vector((-math.sin(azimuth), math.cos(azimuth), 0.0)) * (1.0 if fwd.z < 0 else -1.0)
+    else:
+        up_hint = Vector((0.0, 0.0, 1.0))
+    right = fwd.cross(up_hint).normalized()
+    up = right.cross(fwd).normalized()
+    return right, up, fwd
+
+
+def compute_camera(bmin, bmax, azimuth: float, elevation: float, projection: str, aspect: float,
+                   margin: float = 1.12, lens: float = 50.0) -> dict:
+    """Pure function: bounds + view parameters -> camera description (matrix rounded to 1e-6)."""
+    bmin, bmax = Vector(bmin), Vector(bmax)
+    center = (bmin + bmax) * 0.5
+    half = (bmax - bmin) * 0.5
+    radius = max(half.length, 1e-6)
+    right, up, fwd = _view_basis(azimuth, elevation)
+    corners = [Vector((sx * half.x, sy * half.y, sz * half.z)) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+    xs = [abs(c.dot(right)) for c in corners]
+    ys = [abs(c.dot(up)) for c in corners]
+    zs = [c.dot(fwd) for c in corners]
+    sensor = 36.0
+    cam = {"projection": projection, "azimuth": round(azimuth, 6), "elevation": round(elevation, 6),
+           "aspect": round(aspect, 6), "sensor_width": sensor}
+    if projection == "orthographic":
+        scale = max(2 * max(xs), 2 * max(ys) * aspect, 1e-6) * margin
+        dist = radius * 3.0 + 1.0
+        cam["ortho_scale"] = round(scale, 6)
+        cam["pixel_world"] = scale
+    else:
+        tx = sensor / (2.0 * lens)
+        ty = tx / aspect
+        dist = max(max(x * margin / tx, y * margin / ty) - z for x, y, z in zip(xs, ys, zs))
+        dist = max(dist, max(-z for z in zs) + radius * 0.05 + 1e-4)
+        cam["lens"] = round(lens, 6)
+        cam["pixel_world"] = dist * 2.0 * tx
+    loc = center - fwd * dist
+    m = Matrix(((right.x, up.x, -fwd.x, loc.x), (right.y, up.y, -fwd.y, loc.y),
+                (right.z, up.z, -fwd.z, loc.z), (0.0, 0.0, 0.0, 1.0)))
+    cam["matrix_world"] = [[round(v, 6) for v in row] for row in m]
+    cam["distance"] = round(dist, 6)
+    cam["clip_start"] = round(max(1e-3, (dist - radius) * 0.5), 6)
+    cam["clip_end"] = round(dist + radius * 3.0 + 1.0, 6)
+    cam["pixel_world"] = round(cam["pixel_world"], 9)   # world width of the frame (divide by x resolution)
+    return cam
+
+
+CAMERA_SCHEMA = {
+    "type": "object", "description": "Exact camera from a previous render result ('camera'); overrides view/azimuth/"
+                                     "elevation/projection so before/after renders share one camera.",
+    "properties": {
+        "matrix_world": {"type": "array", "minItems": 4, "maxItems": 4,
+                         "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}}},
+        "projection": {"type": "string", "enum": ["orthographic", "perspective"]},
+        "ortho_scale": {"type": "number", "exclusiveMinimum": 0}, "lens": {"type": "number", "exclusiveMinimum": 0},
+        "sensor_width": {"type": "number", "exclusiveMinimum": 0},
+        "clip_start": {"type": "number", "exclusiveMinimum": 0}, "clip_end": {"type": "number", "exclusiveMinimum": 0},
+        "pixel_world": {"type": "number"}, "distance": {"type": "number"}, "azimuth": {"type": "number"},
+        "elevation": {"type": "number"}, "aspect": {"type": "number"}, "view": {"type": "string"}},
+    "required": ["matrix_world", "projection", "clip_start", "clip_end"], "additionalProperties": False}
+
+
+def _apply_camera(cam_obj, cam: dict):
+    d = cam_obj.data
+    d.sensor_fit = "HORIZONTAL"
+    d.sensor_width = cam.get("sensor_width", 36.0)
+    if cam["projection"] == "orthographic":
+        if "ortho_scale" not in cam:
+            raise OperationError("orthographic camera needs ortho_scale", "invalid_params")
+        d.type = "ORTHO"
+        d.ortho_scale = cam["ortho_scale"]
+    else:
+        if "lens" not in cam:
+            raise OperationError("perspective camera needs lens", "invalid_params")
+        d.type = "PERSP"
+        d.lens = cam["lens"]
+    d.clip_start, d.clip_end = cam["clip_start"], cam["clip_end"]
+    cam_obj.matrix_world = Matrix(cam["matrix_world"])
+
+
+# ----------------------------------------------------------------------------- temp scene
+
+
+def _targets(ctx, refs):
+    if refs:
+        objs = [ctx.resolve(r) for r in refs]
+    else:
+        col = bpy.data.collections.get(ids.COLLECTION)
+        objs = [o for o in (col.all_objects if col else []) if o.type in _CONVERTIBLE and not o.hide_render]
+    objs = [o for i, o in enumerate(objs) if o not in objs[:i]]
+    bad = [o.name for o in objs if o.type not in _CONVERTIBLE]
+    if bad:
+        raise OperationError(f"objects are not renderable geometry: {bad}", "wrong_type")
+    if not objs:
+        raise OperationError("nothing to render: no objects given and the MESHFORGE collection has no geometry",
+                             "nothing_to_render")
+    return objs
+
+
+class _Stage:
+    """Temporary scene with baked copies of the targets. Use as a context manager."""
+
+    def __init__(self, ctx, objs, background, samples):
+        self.ctx, self.src, self.samples = ctx, objs, samples
+        self.background = np.array(background, np.float32)
+        self.created: list[tuple[str, object]] = []   # (bpy.data collection name, datablock)
+        self.copies = []          # dicts: obj, mesh, orig_mats, orig_idx, has_uv, source
+        self.mats: dict[str, object] = {}
+        self.fallbacks: list[dict] = []
+        self.engine = None
+        self.mode = None
+        self.scene = None
+        self._had_render_result = "Render Result" in bpy.data.images
+        self._tmp_files: list[str] = []
+
+    # -- lifecycle
+    def _track(self, kind, idb):
+        self.created.append((kind, idb))
+        return idb
+
+    def __enter__(self):
+        try:
+            self._build()
+        except BaseException:
+            self._cleanup()
+            raise
+        return self
+
+    def __exit__(self, *exc):
+        self._cleanup()
+        return False
+
+    def _cleanup(self):
+        if self.scene is not None:
+            try:
+                bpy.data.scenes.remove(self.scene)
+            except (ReferenceError, RuntimeError):
+                pass
+            self.scene = None
+        order = {"objects": 0, "meshes": 1, "cameras": 1, "lights": 1, "materials": 2, "images": 3, "worlds": 3}
+        for kind, idb in sorted(self.created, key=lambda t: order.get(t[0], 9)):
+            try:
+                getattr(bpy.data, kind).remove(idb)
+            except (ReferenceError, RuntimeError):
+                pass
+        self.created.clear()
+        if not self._had_render_result:
+            rr = bpy.data.images.get("Render Result")
+            if rr is not None:
+                try:
+                    bpy.data.images.remove(rr)
+                except RuntimeError:
+                    pass
+        for f in self._tmp_files:
+            try:
+                os.remove(f)
+            except OSError:
+                pass
+
+    def _build(self):
+        sc = self.scene = bpy.data.scenes.new(TMP_PREFIX + "render_scene")
+        r = sc.render
+        r.resolution_percentage = 100
+        r.film_transparent = True
+        r.image_settings.file_format = "PNG"
+        r.image_settings.color_mode = "RGBA"
+        r.image_settings.color_depth = "8"
+        r.use_file_extension = True
+        r.filter_size = 1.0
+        sc.view_settings.view_transform = "Standard"
+        sc.view_settings.look = "None"
+        world = self._track("worlds", bpy.data.worlds.new(TMP_PREFIX + "world"))
+        world.use_nodes = True
+        bg = world.node_tree.nodes.get("Background")
+        bg.inputs["Color"].default_value = (0.55, 0.57, 0.6, 1.0)
+        bg.inputs["Strength"].default_value = 0.4
+        sc.world = world
+        dg = bpy.context.evaluated_depsgraph_get()
+        lo = np.full(3, np.inf)
+        hi = np.full(3, -np.inf)
+        for src in self.src:
+            self.ctx.check_cancel()
+            try:
+                me = bpy.data.meshes.new_from_object(src.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+            except RuntimeError as e:
+                raise OperationError(f"cannot evaluate '{src.name}' to a mesh: {e}", "evaluation_failed")
+            self._track("meshes", me)
+            me.name = TMP_PREFIX + src.name
+            mw = src.matrix_world.copy()
+            me.transform(mw)
+            if mw.determinant() < 0:
+                me.flip_normals()
+            me.update()
+            nv = len(me.vertices)
+            if nv and len(me.polygons):
+                co = np.empty(nv * 3, np.float32)
+                me.vertices.foreach_get("co", co)
+                co = co.reshape(-1, 3)
+                if not np.isfinite(co).all():
+                    raise OperationError(f"'{src.name}' has NaN/Inf vertex coordinates", "invalid_geometry")
+                lo, hi = np.minimum(lo, co.min(0)), np.maximum(hi, co.max(0))
+            ob = self._track("objects", bpy.data.objects.new(TMP_PREFIX + src.name, me))
+            sc.collection.objects.link(ob)
+            idx = np.zeros(len(me.polygons), np.int32)
+            me.polygons.foreach_get("material_index", idx)
+            self.copies.append({"obj": ob, "mesh": me, "orig_mats": list(me.materials), "orig_idx": idx,
+                                "has_uv": len(me.uv_layers) > 0, "source": src.name})
+        if not np.isfinite(lo).all():
+            raise OperationError("targets contain no faces to render", "nothing_to_render")
+        self.bmin, self.bmax = lo.astype(float), hi.astype(float)
+        self.tris = sum(sum(len(p.vertices) - 2 for p in c["mesh"].polygons) for c in self.copies)
+        cam = self._track("cameras", bpy.data.cameras.new(TMP_PREFIX + "camera"))
+        self.cam = self._track("objects", bpy.data.objects.new(TMP_PREFIX + "camera", cam))
+        sc.collection.objects.link(self.cam)
+        sc.camera = self.cam
+        self.lights = []
+        for name, energy, angle in (("key", 2.3, 0.25), ("fill", 0.7, 0.6), ("rim", 1.0, 0.3)):
+            ld = self._track("lights", bpy.data.lights.new(TMP_PREFIX + name, "SUN"))
+            ld.energy, ld.angle = energy, angle
+            lo_ = self._track("objects", bpy.data.objects.new(TMP_PREFIX + name, ld))
+            sc.collection.objects.link(lo_)
+            self.lights.append(lo_)
+
+    # -- materials
+    def _mat(self, key):
+        if key in self.mats:
+            return self.mats[key]
+        m = self._track("materials", bpy.data.materials.new(TMP_PREFIX + key))
+        m.use_nodes = True
+        nt = m.node_tree
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        if key in ("clay", "clay_light", "default"):
+            v = {"clay": 0.58, "clay_light": 0.74, "default": 0.7}[key]
+            bsdf.inputs["Base Color"].default_value = (v, v, v, 1)
+            bsdf.inputs["Roughness"].default_value = 0.85
+            bsdf.inputs["Metallic"].default_value = 0.0
+            m.diffuse_color = (v, v, v, 1)
+            m.roughness = 0.85
+        elif key == "wire":
+            em = nt.nodes.new("ShaderNodeEmission")
+            em.inputs["Color"].default_value = (0.01, 0.012, 0.02, 1)
+            nt.links.new(em.outputs[0], out.inputs["Surface"])
+            m.diffuse_color = (0.0, 0.0, 0.0, 1)
+        elif key == "uv_checker":
+            img = self._track("images", bpy.data.images.new(TMP_PREFIX + "uv_grid", 1024, 1024, alpha=False))
+            img.generated_type = "COLOR_GRID"
+            tex = nt.nodes.new("ShaderNodeTexImage")
+            tex.image = img
+            nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+            nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+            bsdf.inputs["Emission Strength"].default_value = 0.35
+            bsdf.inputs["Roughness"].default_value = 0.8
+            nt.nodes.active = tex           # Workbench TEXTURE colour mode uses the active image node
+        elif key == "normals":
+            geo = nt.nodes.new("ShaderNodeNewGeometry")
+            vt = nt.nodes.new("ShaderNodeVectorTransform")
+            vt.vector_type, vt.convert_from, vt.convert_to = "NORMAL", "WORLD", "CAMERA"
+            ma = nt.nodes.new("ShaderNodeVectorMath")
+            ma.operation = "MULTIPLY_ADD"
+            ma.inputs[1].default_value = (0.5, 0.5, -0.5)   # shader camera space looks along +Z
+            ma.inputs[2].default_value = (0.5, 0.5, 0.5)
+            em = nt.nodes.new("ShaderNodeEmission")
+            nt.links.new(geo.outputs["Normal"], vt.inputs[0])
+            nt.links.new(vt.outputs[0], ma.inputs[0])
+            nt.links.new(ma.outputs[0], em.inputs["Color"])
+            nt.links.new(em.outputs[0], out.inputs["Surface"])
+        self.mats[key] = m
+        return m
+
+    def set_mode(self, mode: str, cam: dict, width: int, wire_px: float):
+        for c in self.copies:
+            ob, me = c["obj"], c["mesh"]
+            for mod in list(ob.modifiers):
+                ob.modifiers.remove(mod)
+            me.materials.clear()
+            if mode == "material":
+                mats = c["orig_mats"] or [None]
+                for m in mats:
+                    me.materials.append(m if m is not None else self._mat("default"))
+                me.polygons.foreach_set("material_index", c["orig_idx"])
+            else:
+                me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32))
+                if mode == "wireframe":
+                    me.materials.append(self._mat("clay_light"))
+                    me.materials.append(self._mat("wire"))
+                    mod = ob.modifiers.new("MF_wire", "WIREFRAME")
+                    mod.thickness = max(cam["pixel_world"] / width * wire_px, 1e-7)
+                    mod.use_replace = False
+                    mod.use_boundary = True
+                    mod.use_even_offset = False
+                    mod.use_relative_offset = False
+                    mod.offset = 0.0
+                    mod.material_offset = 1
+                else:
+                    me.materials.append(self._mat({"clay": "clay", "uv_checker": "uv_checker",
+                                                   "normals": "normals"}[mode]))
+            me.update()
+        self.mode = mode
+
+    def _configure_engine(self, eng: str, mode: str):
+        sc = self.scene
+        sc.render.engine = eng
+        if eng == "BLENDER_EEVEE_NEXT":
+            sc.eevee.taa_render_samples = self.samples
+        elif eng == "CYCLES":
+            sc.cycles.device = "CPU"
+            sc.cycles.samples = self.samples
+            sc.cycles.use_denoising = False
+            sc.cycles.use_adaptive_sampling = False
+        else:
+            sh = sc.display.shading
+            sc.display.render_aa = "8"
+            sh.show_object_outline = False
+            sh.show_shadows = False
+            sh.show_specular_highlight = mode == "material"
+            sh.show_cavity = False
+            if mode == "normals":
+                sh.light = "MATCAP"
+                sh.studio_light = "check_normal+y.exr"
+                sh.color_type = "SINGLE"
+                sh.single_color = (1, 1, 1)
+            else:
+                sh.light = "STUDIO"
+                sh.color_type = "TEXTURE" if mode == "uv_checker" else "MATERIAL"
+
+    def render(self, mode: str, cam: dict, width: int, height: int, engine_pref: str, wire_px: float = 2.0):
+        """Render one image; returns (rgb float [H,W,3] composited over background, alpha [H,W])."""
+        sc = self.scene
+        sc.render.resolution_x, sc.render.resolution_y = width, height
+        _apply_camera(self.cam, cam)
+        m = Matrix(cam["matrix_world"])
+        right, up, fwd = m.col[0].xyz, m.col[1].xyz, -m.col[2].xyz
+        for lo_, d in zip(self.lights, ((fwd * 0.75 - up * 0.65 + right * 0.55), (fwd * 0.6 - right * 0.8 + up * 0.15),
+                                        (-fwd * 0.8 - up * 0.45 - right * 0.4))):
+            lo_.rotation_euler = d.normalized().to_track_quat("-Z", "Y").to_euler()
+        self.set_mode(mode, cam, width, wire_px)
+        if engine_pref != "auto":
+            order = [ENGINE_IDS[engine_pref]]
+        else:
+            first = _ENGINE_CACHE.get("ok", "BLENDER_EEVEE_NEXT")
+            order = [first] + [e for e in ("BLENDER_EEVEE_NEXT", "BLENDER_WORKBENCH", "CYCLES") if e != first]
+        if self.engine in order:
+            order = [self.engine] + [e for e in order if e != self.engine]
+        tmp = str(paths.sub("tmp") / f"mf_render_{os.getpid()}_{time.perf_counter_ns()}.png")
+        self._tmp_files.append(tmp)
+        last = None
+        for eng in order:
+            try:
+                self._configure_engine(eng, mode)
+                sc.render.filepath = tmp
+                bpy.ops.render.render(scene=sc.name, write_still=True)
+                if not os.path.isfile(tmp):
+                    raise RuntimeError("engine produced no image file")
+                px = read_image(tmp)
+                if px.shape[0] != height or px.shape[1] != width:
+                    raise RuntimeError(f"unexpected render size {px.shape[1]}x{px.shape[0]}")
+                self.engine = eng
+                if engine_pref == "auto":
+                    _ENGINE_CACHE["ok"] = eng
+                a = px[..., 3]
+                rgb = px[..., :3] * a[..., None] + self.background[None, None, :] * (1.0 - a[..., None])
+                return rgb, a
+            except (RuntimeError, TypeError, AttributeError) as e:
+                last = f"{eng}: {type(e).__name__}: {e}"
+                self.fallbacks.append({"engine": eng, "reason": str(e)[:300]})
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+        raise OperationError(f"no render engine could render ({last})", "render_failed", self.fallbacks)
+
+    def uv_missing(self):
+        return [c["source"] for c in self.copies if not c["has_uv"]]
+
+
+def _resolve_view(p: dict) -> tuple[float, float]:
+    view = p.get("view", "three_quarter")
+    if view == "custom":
+        return float(p.get("azimuth", VIEWS["three_quarter"][0])), float(p.get("elevation", VIEWS["three_quarter"][1]))
+    return VIEWS[view]
+
+
+def _camera_for(stage: _Stage, spec: dict, aspect: float) -> dict:
+    if spec.get("camera"):
+        cam = dict(spec["camera"])
+        if "pixel_world" not in cam:
+            if cam["projection"] == "orthographic":
+                cam["pixel_world"] = cam.get("ortho_scale", 1.0)
+            else:
+                d = (Vector(Matrix(cam["matrix_world"]).col[3].xyz) - Vector((stage.bmin + stage.bmax) / 2)).length
+                cam["pixel_world"] = d * cam.get("sensor_width", 36.0) / cam.get("lens", 50.0)
+        return cam
+    az, el = _resolve_view(spec)
+    bmin = spec.get("frame_min") or stage.bmin
+    bmax = spec.get("frame_max") or stage.bmax
+    if any(b <= a for a, b in zip(bmin, bmax)) and spec.get("frame_min"):
+        raise OperationError("frame_max must be greater than frame_min on every axis", "invalid_params")
+    cam = compute_camera(bmin, bmax, az, el, spec.get("projection", "orthographic"), aspect,
+                         spec.get("margin", 1.12), spec.get("lens", 50.0))
+    cam["view"] = spec.get("view", "three_quarter")
+    return cam
+
+
+def _out_dir(p) -> str:
+    if p.get("asset_dir"):
+        d = paths.check_output_path(p["asset_dir"], must_exist_parent=False) / "renders"
+    else:
+        d = paths.outputs() / "renders" / (time.strftime("%Y%m%d-%H%M%S") + f"-{time.perf_counter_ns() % 1000000:06d}")
+    d.mkdir(parents=True, exist_ok=True)
+    return str(d)
+
+
+def _mask_stats(alpha: np.ndarray) -> dict:
+    m = alpha > 0.5
+    out = {"coverage": round(float(m.mean()), 5)}
+    if m.any():
+        ys, xs = np.where(m)
+        out["bbox_px"] = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
+    return out
+
+
+_COMMON = {
+    "objects": {"type": "array", "items": OBJ_REF, "maxItems": 500,
+                "description": "Objects to render (default: all geometry in the MESHFORGE collection)."},
+    "engine": {"type": "string", "enum": ["auto", "eevee", "workbench", "cycles"], "default": "auto",
+               "description": "auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported)."},
+    "samples": {"type": "integer", "minimum": 1, "maximum": 256, "default": 16},
+    "background": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3,
+                   "maxItems": 3, "default": [0.86, 0.87, 0.89], "description": "Display-space RGB behind the object."},
+    "wire_px": {"type": "number", "minimum": 0.5, "maximum": 8, "default": 2.0,
+                "description": "Approximate wireframe line width in pixels."},
+}
+_VIEW_PROPS = {
+    "view": {"type": "string", "enum": sorted(VIEWS) + ["custom"], "default": "three_quarter"},
+    "azimuth": {"type": "number", "description": "custom view: radians around +Z; 0 = front (camera at -Y), pi/2 = right."},
+    "elevation": {"type": "number", "minimum": -math.pi / 2, "maximum": math.pi / 2,
+                  "description": "custom view: radians above the horizon."},
+    "projection": {"type": "string", "enum": ["orthographic", "perspective"], "default": "orthographic"},
+    "lens": {"type": "number", "minimum": 10, "maximum": 300, "default": 50, "description": "Perspective focal length, mm."},
+    "margin": {"type": "number", "minimum": 1.0, "maximum": 3.0, "default": 1.12, "description": "Framing margin factor."},
+    "camera": CAMERA_SCHEMA,
+    "frame_min": VEC3, "frame_max": VEC3,
+}
+
+
+@operation(name="render.view", category="render", mutates=False,
+           summary="Render one auto-framed review image (clay/material/wireframe/uv_checker/normals) from a named or custom view.",
+           params={**_COMMON, **_VIEW_PROPS,
+                   "shading": {"type": "string", "enum": SHADINGS, "default": "clay",
+                               "description": "wireframe = real mesh edges (Wireframe modifier on a temp copy of the "
+                                              "evaluated mesh) over clay; normals = camera-space shading normals."},
+                   "resolution": {"type": "integer", "minimum": 64, "maximum": 2048, "default": 768,
+                                  "description": "Image width in pixels."},
+                   "aspect": {"type": "number", "minimum": 0.25, "maximum": 4.0, "default": 1.0,
+                              "description": "width / height."},
+                   "path": {"type": "string", "maxLength": 400, "description": "Output PNG (inside allowed roots)."},
+                   "asset_dir": {"type": "string", "maxLength": 400}},
+           side_effects="writes one PNG; scene is not modified (temporary scene is created and deleted)",
+           limitations="Renders copies of evaluated meshes (modifiers applied, instances/particles/volumes not included). "
+                       "Wireframe on very dense meshes (>~500k edges) is slow. Workbench fallback shows viewport colours "
+                       "instead of node materials. frame_min/frame_max frame a world-space box (detail crop).",
+           examples=[{"view": "front", "shading": "wireframe", "resolution": 512},
+                     {"view": "custom", "azimuth": 0.6, "elevation": 0.4, "projection": "perspective", "shading": "material"}])
+def render_view(ctx, p):
+    objs = _targets(ctx, p.get("objects"))
+    w = p["resolution"]
+    h = max(16, int(round(w / p["aspect"])))
+    if h > 2048:
+        raise OperationError("resulting height exceeds 2048 px", "invalid_params")
+    if p.get("path"):
+        if not p["path"].lower().endswith(".png"):
+            raise OperationError("path must end with .png", "invalid_params")
+        path = str(paths.check_output_path(p["path"]))
+    else:
+        path = os.path.join(_out_dir(p), f"{p['view']}_{p['shading']}.png")
+    with _Stage(ctx, objs, p["background"], p["samples"]) as st:
+        cam = _camera_for(st, p, w / h)
+        rgb, alpha = st.render(p["shading"], cam, w, h, p["engine"], p["wire_px"])
+        if p["shading"] == "uv_checker" and st.uv_missing():
+            ctx.warn(f"no UV layer on: {st.uv_missing()} (checker is meaningless there)")
+        size = write_png(path, _to_u8(rgb))
+        engine, fallbacks, tris = st.engine, st.fallbacks, st.tris
+        bounds = {"min": [round(float(v), 6) for v in st.bmin], "max": [round(float(v), 6) for v in st.bmax]}
+    for f in fallbacks:
+        ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
+    ctx.artifact(path)
+    return {"images": [path], "camera": cam, "engine": engine, "engine_fallbacks": fallbacks,
+            "shading": p["shading"], "bounds": bounds,
+            "metrics": {**_mask_stats(alpha), "resolution": [w, h], "png_bytes": size, "triangles": tris}}
+
+
+# ----------------------------------------------------------------------------- contact sheet
+
+SHEET_VIEWS = [  # name, view, shading, projection
+    ("front", "front", "clay", "orthographic"), ("back", "back", "clay", "orthographic"),
+    ("side", "right", "clay", "orthographic"), ("top", "top", "clay", "orthographic"),
+    ("three_quarter", "three_quarter", "clay", "perspective"),
+    ("clay", "three_quarter_rear", "clay", "perspective"),
+    ("wireframe", "three_quarter", "wireframe", "perspective"),
+    ("material", "three_quarter", "material", "perspective"),
+    ("uv_checker", "three_quarter", "uv_checker", "perspective"),
+]
+_LABELS = {"front": "FRONT (CLAY, ORTHO)", "back": "BACK (CLAY, ORTHO)", "side": "SIDE/RIGHT (CLAY, ORTHO)",
+           "top": "TOP (CLAY, ORTHO)", "three_quarter": "3/4 FRONT (CLAY)", "clay": "CLAY 3/4 REAR",
+           "wireframe": "WIREFRAME (REAL EDGES)", "material": "MATERIAL", "uv_checker": "UV CHECKER"}
+
+
+def compose_sheet(cells: list[tuple[str, np.ndarray]], cols: int, cell: int, title: str) -> tuple[np.ndarray, dict]:
+    """cells: (label, uint8 [cell, cell, 3]). Returns (uint8 sheet, legend name->[col,row,x,y,w,h])."""
+    pad, lab, head = 6, 20, 26
+    rows = (len(cells) + cols - 1) // cols
+    W = cols * cell + (cols + 1) * pad
+    H = head + rows * (cell + lab) + (rows + 1) * pad
+    sheet = np.empty((H, W, 3), np.uint8)
+    sheet[:] = (36, 38, 42)
+    draw_text(sheet, pad, 6, title[: max(1, (W - 2 * pad) // 12)], (235, 235, 235), 2)
+    legend = {}
+    for i, (label, img) in enumerate(cells):
+        cx, cy = i % cols, i // cols
+        x = pad + cx * (cell + pad)
+        y = head + pad + cy * (cell + lab + pad)
+        sheet[y:y + lab, x:x + cell] = (58, 61, 66)
+        draw_text(sheet, x + 4, y + 3, label[: max(1, (cell - 8) // 12)], (240, 240, 240), 2)
+        sheet[y + lab:y + lab + cell, x:x + cell] = img
+        legend[label] = {"col": cx, "row": cy, "rect": [x, y + lab, cell, cell]}
+    return sheet, legend
+
+
+@operation(name="render.contact_sheet", category="render", mutates=False,
+           summary="Render the required QA set (front, back, side, top, 3/4, clay, wireframe, material, UV checker "
+                   "+ optional detail crops / before images) and compose one labelled grid PNG.",
+           params={**_COMMON,
+                   "asset_dir": {"type": "string", "maxLength": 400,
+                                 "description": "Asset folder; images go to <asset_dir>/renders. Default outputs/renders/<timestamp>/."},
+                   "cell_resolution": {"type": "integer", "minimum": 128, "maximum": 1024, "default": 512,
+                                       "description": "Per-view size; reduced automatically so the sheet is <= 2048 px wide."},
+                   "title": {"type": "string", "maxLength": 80},
+                   "detail_crops": {"type": "array", "maxItems": 6, "items": {
+                       "type": "object", "additionalProperties": False, "required": ["name", "min", "max"],
+                       "properties": {"name": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,24}"},
+                                      "min": VEC3, "max": VEC3,
+                                      "view": {"type": "string", "enum": sorted(VIEWS), "default": "three_quarter"},
+                                      "shading": {"type": "string", "enum": SHADINGS, "default": "clay"}}},
+                                    "description": "World-space boxes to frame as extra detail cells."},
+                   "cameras": {"type": "object", "additionalProperties": CAMERA_SCHEMA,
+                               "description": "Reuse cameras from a previous sheet result ('cameras') for same-camera before/after."},
+                   "before_views": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 400},
+                                    "description": "name -> PNG path from a previous sheet ('views'); shown as BEFORE cells "
+                                                   "next to the new renders (max 6)."},
+                   "name": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,40}", "default": "contact_sheet"}},
+           side_effects="writes PNG files; scene is not modified",
+           limitations="Standard cells: front/back/side(right)/top are orthographic clay; three_quarter (front-right) and "
+                       "clay (rear-left) are perspective clay; wireframe/material/uv_checker are perspective front-right. "
+                       "Labels use a built-in 5x7 bitmap font (ASCII upper case). Deformation poses are not rendered here.",
+           examples=[{"objects": ["Body"], "cell_resolution": 512}])
+def render_contact_sheet(ctx, p):
+    objs = _targets(ctx, p.get("objects"))
+    before = {}
+    for name, bp in list((p.get("before_views") or {}).items())[:6]:
+        f = paths.check_output_path(bp, must_exist_parent=False)
+        if not f.is_file():
+            raise OperationError(f"before image not found: {f}", "not_found")
+        before[name] = f
+    specs = [{"name": n, "view": v, "shading": s, "projection": pr} for n, v, s, pr in SHEET_VIEWS]
+    for c in p.get("detail_crops") or []:
+        specs.append({"name": "detail_" + c["name"], "view": c["view"], "shading": c["shading"],
+                      "projection": "perspective", "frame_min": c["min"], "frame_max": c["max"], "margin": 1.05})
+    ncell = len(specs) + len(before)
+    cols = 3 if ncell <= 9 else 4
+    cell = min(p["cell_resolution"], (2048 - (cols + 1) * 6) // cols)
+    out = _out_dir(p)
+    views, cameras, cells, metrics = {}, {}, [], {}
+    with _Stage(ctx, objs, p["background"], p["samples"]) as st:
+        bgc = tuple(int(v) for v in _to_u8(st.background))
+        for i, s in enumerate(specs):
+            ctx.check_cancel()
+            ctx.progress(i / len(specs), s["name"])
+            if s["name"] in (p.get("cameras") or {}):
+                s["camera"] = p["cameras"][s["name"]]
+            cam = _camera_for(st, s, 1.0)
+            rgb, alpha = st.render(s["shading"], cam, cell, cell, p["engine"], p["wire_px"])
+            u8 = _to_u8(rgb)
+            path = os.path.join(out, f"{s['name']}.png")
+            write_png(path, u8)
+            ctx.artifact(path)
+            views[s["name"]], cameras[s["name"]] = path, cam
+            metrics[s["name"]] = _mask_stats(alpha)["coverage"]
+            cells.append((_LABELS.get(s["name"], s["name"].upper().replace("_", " ")), u8))
+            if s["name"] in before:
+                b = _to_u8(read_image(before[s["name"]])[..., :3])
+                cells.append(("BEFORE " + s["name"].upper().replace("_", " "), _fit_into(b, cell, cell, bgc)))
+        for name, f in before.items():
+            if name not in views:
+                b = _to_u8(read_image(f)[..., :3])
+                cells.append(("BEFORE " + name.upper().replace("_", " "), _fit_into(b, cell, cell, bgc)))
+        if st.uv_missing():
+            ctx.warn(f"no UV layer on: {st.uv_missing()} (uv_checker cell is not meaningful for them)")
+        engine, fallbacks, tris = st.engine, st.fallbacks, st.tris
+        bounds = {"min": [round(float(v), 6) for v in st.bmin], "max": [round(float(v), 6) for v in st.bmax]}
+    title = p.get("title") or (", ".join(o.name for o in objs[:3]) + (" ..." if len(objs) > 3 else ""))
+    dims = [bounds["max"][i] - bounds["min"][i] for i in range(3)]
+    title = f"{title}  {tris} TRIS  {dims[0]:.3f} X {dims[1]:.3f} X {dims[2]:.3f} M  {engine.replace('BLENDER_', '')}"
+    sheet, legend = compose_sheet(cells, cols, cell, title)
+    sheet_path = os.path.join(out, p["name"] + ".png")
+    size = write_png(sheet_path, sheet)
+    downscaled = False
+    while size > 4_000_000 and sheet.shape[1] > 512:   # keep the MCP image payload reasonable
+        hh, ww = sheet.shape[0] // 2 * 2, sheet.shape[1] // 2 * 2
+        sheet = sheet[:hh, :ww].reshape(hh // 2, 2, ww // 2, 2, 3).mean(axis=(1, 3)).astype(np.uint8)
+        size = write_png(sheet_path, sheet)
+        downscaled = True
+        legend = {k: {**v, "rect": [x // 2 for x in v["rect"]]} for k, v in legend.items()}
+    if downscaled:
+        ctx.warn("contact sheet was downscaled to stay under 4 MB")
+    for f in fallbacks:
+        ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
+    ctx.artifact(sheet_path)
+    return {"images": [sheet_path], "views": views, "cameras": cameras, "camera": cameras["three_quarter"],
+            "legend": legend, "engine": engine, "engine_fallbacks": fallbacks, "bounds": bounds,
+            "grid": {"cols": cols, "rows": (len(cells) + cols - 1) // cols, "cell": cell, "cells": len(cells),
+                     "size": [int(sheet.shape[1]), int(sheet.shape[0])]},
+            "metrics": {"coverage": metrics, "png_bytes": size, "triangles": tris}}
+
+
+# ----------------------------------------------------------------------------- reference comparison
+
+
+def _reference_mask(px: np.ndarray, mode: str, threshold: float) -> tuple[np.ndarray, str]:
+    a = px[..., 3]
+    if mode == "alpha" or (mode == "auto" and float(a.min()) < 0.5 < float(a.max())):
+        return a > 0.5, "alpha"
+    rgb = px[..., :3]
+    k = max(2, min(px.shape[0], px.shape[1]) // 32)
+    corners = np.concatenate([rgb[:k, :k].reshape(-1, 3), rgb[:k, -k:].reshape(-1, 3),
+                              rgb[-k:, :k].reshape(-1, 3), rgb[-k:, -k:].reshape(-1, 3)])
+    bg = np.median(corners, axis=0)
+    return np.abs(rgb - bg[None, None, :]).max(axis=2) > threshold, "background_difference"
+
+
+def _iou(a: np.ndarray, b: np.ndarray) -> float:
+    u = np.logical_or(a, b).sum()
+    return float(np.logical_and(a, b).sum() / u) if u else 0.0
+
+
+def _bbox(m: np.ndarray):
+    ys, xs = np.where(m)
+    return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+
+
+def _normalized(m: np.ndarray, n: int = 256) -> np.ndarray:
+    """Crop mask to its bbox and paste centred, uniformly scaled, into an n x n canvas."""
+    x0, y0, x1, y1 = _bbox(m)
+    crop = m[y0:y1, x0:x1]
+    s = n / max(crop.shape)
+    w, h = max(1, int(round(crop.shape[1] * s))), max(1, int(round(crop.shape[0] * s)))
+    r = _resize_nearest(crop, w, h)
+    out = np.zeros((n, n), bool)
+    oy, ox = (n - h) // 2, (n - w) // 2
+    out[oy:oy + h, ox:ox + w] = r
+    return out
+
+
+def _edges(m: np.ndarray) -> np.ndarray:
+    e = np.zeros_like(m)
+    e[1:, :] |= m[1:, :] != m[:-1, :]
+    e[:, 1:] |= m[:, 1:] != m[:, :-1]
+    return e
+
+
+@operation(name="render.compare_reference", category="render", mutates=False,
+           summary="Render the same view at a reference image's aspect, compute silhouette IoU and write an overlay PNG.",
+           params={**_COMMON, **_VIEW_PROPS,
+                   "reference": {"type": "string", "minLength": 1, "maxLength": 400,
+                                 "description": "Reference image path (PNG/JPG) inside allowed roots."},
+                   "shading": {"type": "string", "enum": SHADINGS, "default": "clay"},
+                   "resolution": {"type": "integer", "minimum": 64, "maximum": 2048, "default": 768,
+                                  "description": "Longest side of the comparison image."},
+                   "mask_mode": {"type": "string", "enum": ["auto", "alpha", "background"], "default": "auto",
+                                 "description": "Reference silhouette: alpha channel, or difference from the corner "
+                                                "background colour (auto picks alpha when it varies)."},
+                   "threshold": {"type": "number", "minimum": 0.005, "maximum": 0.9, "default": 0.08,
+                                 "description": "Background-difference threshold (0..1)."},
+                   "path": {"type": "string", "maxLength": 400, "description": "Overlay PNG output path."},
+                   "asset_dir": {"type": "string", "maxLength": 400}},
+           required=["reference"], side_effects="writes overlay and render PNGs; scene is not modified",
+           limitations="Silhouette comparison only (no pose/camera estimation): iou_raw depends on the reference framing; "
+                       "iou_aligned compares bbox-normalised silhouettes (ignores position and uniform scale). "
+                       "Background mode needs a fairly uniform reference background.",
+           examples=[{"reference": "refs/front.png", "view": "front"}])
+def render_compare_reference(ctx, p):
+    ref_path = paths.check_output_path(p["reference"], must_exist_parent=False)
+    if not ref_path.is_file():
+        raise OperationError(f"reference image not found: {ref_path}", "not_found")
+    if p.get("path") and not p["path"].lower().endswith(".png"):
+        raise OperationError("path must end with .png", "invalid_params")
+    objs = _targets(ctx, p.get("objects"))
+    ref = read_image(ref_path)
+    rh, rw = ref.shape[:2]
+    s = p["resolution"] / max(rw, rh)
+    w, h = max(16, int(round(rw * s))), max(16, int(round(rh * s)))
+    ref_s = _resize_nearest(ref, w, h)
+    ref_mask, mode_used = _reference_mask(ref_s, p["mask_mode"], p["threshold"])
+    if not ref_mask.any() or ref_mask.all():
+        raise OperationError("could not extract a silhouette from the reference (mask empty or full); "
+                             "try mask_mode/threshold", "reference_mask_failed", {"mask_mode": mode_used})
+    overlay_path = str(paths.check_output_path(p["path"])) if p.get("path") else None
+    out = os.path.dirname(overlay_path) if overlay_path else _out_dir(p)
+    overlay_path = overlay_path or os.path.join(out, "compare_overlay.png")
+    with _Stage(ctx, objs, p["background"], p["samples"]) as st:
+        cam = _camera_for(st, p, w / h)
+        rgb, alpha = st.render(p["shading"], cam, w, h, p["engine"], p["wire_px"])
+        engine, fallbacks = st.engine, st.fallbacks
+    mask = alpha > 0.5
+    if not mask.any():
+        raise OperationError("render silhouette is empty", "render_failed")
+    render_path = os.path.splitext(overlay_path)[0] + "_render.png"
+    write_png(render_path, _to_u8(rgb))
+    blend = 0.5 * rgb + 0.5 * (ref_s[..., :3] * ref_s[..., 3:4] + st.background[None, None, :] * (1 - ref_s[..., 3:4]))
+    only_r, only_ref = mask & ~ref_mask, ref_mask & ~mask
+    blend[only_r] = blend[only_r] * 0.45 + np.array([0.95, 0.15, 0.1], np.float32) * 0.55     # render only: red
+    blend[only_ref] = blend[only_ref] * 0.45 + np.array([0.1, 0.3, 0.95], np.float32) * 0.55  # reference only: blue
+    blend[_edges(mask)] = (1.0, 0.9, 0.0)
+    blend[_edges(ref_mask)] = (0.0, 0.9, 0.9)
+    write_png(overlay_path, _to_u8(blend))
+    bx, bref = _bbox(mask), _bbox(ref_mask)
+    ar = lambda b: (b[2] - b[0]) / max(1, b[3] - b[1])  # noqa: E731
+    cen = lambda m: [float(v) for v in np.argwhere(m).mean(0)[::-1]]  # noqa: E731
+    cr, cf = cen(mask), cen(ref_mask)
+    for f in fallbacks:
+        ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
+    ctx.artifact(overlay_path)
+    ctx.artifact(render_path)
+    return {"images": [overlay_path], "render": render_path, "camera": cam, "engine": engine,
+            "legend": {"red": "render only", "blue": "reference only", "yellow": "render outline",
+                       "cyan": "reference outline"},
+            "metrics": {"iou_raw": round(_iou(mask, ref_mask), 5),
+                        "iou_aligned": round(_iou(_normalized(mask), _normalized(ref_mask)), 5),
+                        "render_coverage": round(float(mask.mean()), 5),
+                        "reference_coverage": round(float(ref_mask.mean()), 5),
+                        "render_bbox_aspect": round(ar(bx), 4), "reference_bbox_aspect": round(ar(bref), 4),
+                        "centroid_offset_px": [round(cr[0] - cf[0], 2), round(cr[1] - cf[1], 2)],
+                        "reference_mask_mode": mode_used, "resolution": [w, h]}}
