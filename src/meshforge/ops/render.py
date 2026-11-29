@@ -23,7 +23,8 @@ from ..core.registry import OperationError, operation
 from ..core.schema import OBJ_REF, VEC3
 
 TMP_PREFIX = "MF_tmp_"
-SHADINGS = ["clay", "material", "wireframe", "uv_checker", "normals"]
+SHADINGS = ["clay", "material", "wireframe", "uv_checker", "normals", "backface"]
+BACKFACE_FRONT, BACKFACE_BACK = (0.30, 0.45, 0.80), (0.95, 0.03, 0.03)   # front faces blue, back faces red
 VIEWS = {  # name -> (azimuth, elevation) radians; azimuth 0 = camera at -Y looking +Y (Blender "front")
     "front": (0.0, 0.0), "back": (math.pi, 0.0), "right": (math.pi / 2, 0.0), "left": (-math.pi / 2, 0.0),
     "side": (math.pi / 2, 0.0), "top": (0.0, math.pi / 2), "bottom": (0.0, -math.pi / 2),
@@ -441,6 +442,21 @@ class _Stage:
             nt.links.new(vt.outputs[0], ma.inputs[0])
             nt.links.new(ma.outputs[0], em.inputs["Color"])
             nt.links.new(em.outputs[0], out.inputs["Surface"])
+        elif key == "backface":
+            # front faces blue, back-facing (flipped / inside-out) faces red; culling off so both sides render
+            geo = nt.nodes.new("ShaderNodeNewGeometry")
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.inputs["A"].default_value = (*BACKFACE_FRONT, 1)
+            mix.inputs["B"].default_value = (*BACKFACE_BACK, 1)
+            nt.links.new(geo.outputs["Backfacing"], mix.inputs["Factor"])
+            col = mix.outputs["Result"]
+            nt.links.new(col, bsdf.inputs["Base Color"])
+            nt.links.new(col, bsdf.inputs["Emission Color"])
+            bsdf.inputs["Emission Strength"].default_value = 0.6
+            bsdf.inputs["Roughness"].default_value = 0.9
+            bsdf.inputs["Metallic"].default_value = 0.0
+            m.use_backface_culling = False
         self.mats[key] = m
         return m
 
@@ -499,7 +515,7 @@ class _Stage:
                     mod.material_offset = 1
                 else:
                     me.materials.append(self._mat({"clay": "clay", "uv_checker": "uv_checker",
-                                                   "normals": "normals"}[mode]))
+                                                   "normals": "normals", "backface": "backface"}[mode]))
             me.update()
         self.mode = mode
 
@@ -547,6 +563,12 @@ class _Stage:
             order = [first] + [e for e in ("BLENDER_EEVEE_NEXT", "BLENDER_WORKBENCH", "CYCLES") if e != first]
         if self.engine in order:
             order = [self.engine] + [e for e in order if e != self.engine]
+        if mode == "backface":       # needs the Geometry.Backfacing shader node: Workbench cannot show it
+            order = [e for e in order if e != "BLENDER_WORKBENCH"]
+            if not order:
+                raise OperationError("shading 'backface' needs EEVEE or Cycles (Workbench cannot colour back faces)",
+                                     "unsupported_engine")
+        sticky = mode != "backface" or self.engine is None    # a backface cell must not switch the sheet's engine
         tmp = str(paths.sub("tmp") / f"mf_render_{os.getpid()}_{time.perf_counter_ns()}.png")
         self._tmp_files.append(tmp)
         last = None
@@ -560,9 +582,10 @@ class _Stage:
                 px = read_image(tmp)
                 if px.shape[0] != height or px.shape[1] != width:
                     raise RuntimeError(f"unexpected render size {px.shape[1]}x{px.shape[0]}")
-                self.engine = eng
-                if engine_pref == "auto":
-                    _ENGINE_CACHE["ok"] = eng
+                if sticky or eng == self.engine:
+                    self.engine = eng
+                    if engine_pref == "auto":
+                        _ENGINE_CACHE["ok"] = eng
                 a = px[..., 3]
                 rgb = px[..., :3] * a[..., None] + self.background[None, None, :] * (1.0 - a[..., None])
                 return rgb, a
@@ -760,11 +783,13 @@ _VIEW_PROPS = {
 
 
 @operation(name="render.view", category="render", mutates=False,
-           summary="Render one auto-framed review image (clay/material/wireframe/uv_checker/normals) from a named or custom view.",
+           summary="Render one auto-framed review image (clay/material/wireframe/uv_checker/normals/backface) from a named or custom view.",
            params={**_COMMON, **_VIEW_PROPS,
                    "shading": {"type": "string", "enum": SHADINGS, "default": "clay",
                                "description": "wireframe = real mesh edges (Wireframe modifier on a temp copy of the "
-                                              "evaluated mesh) over clay; normals = camera-space shading normals."},
+                                              "evaluated mesh) over clay; normals = camera-space shading normals; "
+                                              "backface = culling off, front faces blue / back-facing (flipped) faces "
+                                              "red (EEVEE or Cycles only)."},
                    "resolution": {"type": "integer", "minimum": 64, "maximum": 2048, "default": 768,
                                   "description": "Image width in pixels."},
                    "aspect": {"type": "number", "minimum": 0.25, "maximum": 4.0, "default": 1.0,
@@ -836,7 +861,19 @@ SHEET_VIEWS = [  # name, view, shading, projection
 ]
 _LABELS = {"front": "FRONT (CLAY, ORTHO)", "back": "BACK (CLAY, ORTHO)", "side": "SIDE/RIGHT (CLAY, ORTHO)",
            "top": "TOP (CLAY, ORTHO)", "three_quarter": "3/4 FRONT (CLAY)", "clay": "CLAY 3/4 REAR",
-           "wireframe": "WIREFRAME (REAL EDGES)", "material": "MATERIAL", "uv_checker": "UV CHECKER"}
+           "wireframe": "WIREFRAME (REAL EDGES)", "material": "MATERIAL", "uv_checker": "UV CHECKER",
+           "normals": "NORMALS/BACKFACE (RED=FLIPPED)"}
+
+
+def backface_fraction(rgb: np.ndarray, alpha: np.ndarray) -> float:
+    """Fraction of the covered pixels of a 'backface' render that show the red back-face colour."""
+    cov = alpha > 0.9
+    n = int(cov.sum())
+    if not n:
+        return 0.0
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    red = cov & (r > 0.3) & (r > 2.0 * g) & (r > 2.0 * b)
+    return round(float(red.sum()) / n, 5)
 
 
 def compose_sheet(cells: list[tuple[str, np.ndarray]], cols: int, cell: int, title: str) -> tuple[np.ndarray, dict]:
@@ -892,12 +929,19 @@ def compose_sheet(cells: list[tuple[str, np.ndarray]], cols: int, cell: int, tit
                    "consistent_scale": {"type": "boolean", "default": True,
                                         "description": "One ortho_scale for front/back/side/top (fits the largest extent) so "
                                                        "all orthographic cells share the same scale; false = frame each view."},
+                   "include_normals_cell": {"type": "boolean", "default": True,
+                                            "description": "Add the NORMALS/BACKFACE cell: backface culling off, front "
+                                                           "faces blue, back-facing (flipped) faces red; left half = 3/4 "
+                                                           "front-right, right half = 3/4 rear-left. Makes the grid 4 columns."},
                    "name": {"type": "string", "pattern": r"[A-Za-z0-9_\-]{1,40}", "default": "contact_sheet"}},
            side_effects="writes PNG files; scene is not modified",
            limitations="Standard cells: front/back/side(right)/top are orthographic clay; three_quarter (front-right) and "
                        "clay (rear-left) are perspective clay; wireframe/material/uv_checker are perspective front-right. "
                        "Objects without UVs get a temporary box-projection UV on the render copy for the checker "
-                       "cell (labelled AUTO UV; it says nothing about real UV quality). Labels use a built-in 5x7 bitmap font (ASCII upper case). Deformation poses are not rendered here.",
+                       "cell (labelled AUTO UV; it says nothing about real UV quality). The NORMALS/BACKFACE cell is two "
+                       "half-size perspective renders (front-right, rear-left), so faces seen only from below can be "
+                       "missed; red also appears legitimately on open/single-sided surfaces seen from behind; it is "
+                       "rendered with EEVEE or Cycles even when engine='workbench'. Labels use a built-in 5x7 bitmap font (ASCII upper case). Deformation poses are not rendered here.",
            examples=[{"objects": ["Body"], "cell_resolution": 512}])
 def render_contact_sheet(ctx, p):
     objs = _targets(ctx, p.get("objects"))
@@ -908,6 +952,9 @@ def render_contact_sheet(ctx, p):
             raise OperationError(f"before image not found: {f}", "not_found")
         before[name] = f
     specs = [{"name": n, "view": v, "shading": s, "projection": pr} for n, v, s, pr in SHEET_VIEWS]
+    if p["include_normals_cell"]:
+        specs.append({"name": "normals", "view": "three_quarter", "shading": "backface", "projection": "perspective",
+                      "dual": True})
     for c in p.get("detail_crops") or []:
         s = {"name": "detail_" + c["name"], "view": c.get("view", "three_quarter"), "shading": c.get("shading", "clay"),
              "projection": "perspective", "margin": 1.05}
@@ -929,7 +976,7 @@ def render_contact_sheet(ctx, p):
     ncell = len(specs) + len(before)
     cols = 3 if ncell <= 9 else 4
     cell = min(p["cell_resolution"], (2048 - (cols + 1) * 6) // cols)
-    views, cameras, cells, metrics, crops = {}, {}, [], {}, {}
+    views, cameras, cells, metrics, crops, backface = {}, {}, [], {}, {}, None
     with _Stage(ctx, objs, p["background"], p["samples"]) as st:
         for s in specs:                      # resolve aim targets before anything is written
             if s.get("target") and s["name"] not in (p.get("cameras") or {}):
@@ -956,7 +1003,22 @@ def render_contact_sheet(ctx, p):
             if shared is not None and s in std_ortho and "camera" not in s:
                 cam["ortho_scale"] = round(shared, 6)
                 cam["pixel_world"] = round(shared, 9)
-            rgb, alpha = st.render(s["shading"], cam, cell, cell, p["engine"], p["wire_px"])
+            if s.get("dual"):                # front-right + rear-left halves in one cell
+                half, eng = cell // 2, ("auto" if p["engine"] == "workbench" else p["engine"])
+                rear = _camera_for(st, {**s, "view": "three_quarter_rear", "camera": None}, 1.0)
+                rgb = np.empty((cell, cell, 3), np.float32)
+                rgb[:] = st.background
+                alpha = np.zeros((cell, cell), np.float32)
+                y0 = (cell - half) // 2
+                for x0, c2 in ((0, cam), (cell - half, rear)):
+                    a_rgb, a_al = st.render(s["shading"], c2, half, half, eng, p["wire_px"])
+                    rgb[y0:y0 + half, x0:x0 + half], alpha[y0:y0 + half, x0:x0 + half] = a_rgb, a_al
+                backface = backface_fraction(rgb, alpha)
+                if backface > 0.002:
+                    ctx.warn(f"{backface * 100:.1f}% of the visible surface in the NORMALS/BACKFACE cell is back-facing "
+                             "(red): flipped normals, or an open/single-sided surface seen from behind")
+            else:
+                rgb, alpha = st.render(s["shading"], cam, cell, cell, p["engine"], p["wire_px"])
             u8 = _to_u8(rgb)
             path = os.path.join(out, f"{s['name']}.png")
             write_png(path, u8)
@@ -1004,7 +1066,7 @@ def render_contact_sheet(ctx, p):
             "ortho_scale": round(shared, 6) if shared is not None else None,
             "grid": {"cols": cols, "rows": (len(cells) + cols - 1) // cols, "cell": cell, "cells": len(cells),
                      "size": [int(sheet.shape[1]), int(sheet.shape[0])]},
-            "metrics": {"coverage": metrics, "png_bytes": size, "triangles": tris}}
+            "metrics": {"coverage": metrics, "png_bytes": size, "triangles": tris, "backface_fraction": backface}}
 
 
 # ----------------------------------------------------------------------------- reference comparison

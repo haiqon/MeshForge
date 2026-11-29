@@ -3,7 +3,7 @@
 > GENERATED FILE — do not edit by hand. Regenerate with
 > `blender -b --factory-startup --python tools/gen_operations_doc.py -- docs/OPERATIONS.md`.
 
-Generated from the live registry on Blender 4.5.17 LTS; extension version 0.1.0. **146 operations** in **22 categories**; **23 MCP tools**.
+Generated from the live registry on Blender 4.5.17 LTS; extension version 0.1.0. **147 operations** in **22 categories**; **23 MCP tools**.
 
 Every operation is called through `meshforge_execute_operation` (`operation`, `params`), as a step of a MeshDSL recipe (`meshforge_execute_recipe`), or through its dedicated MCP tool where one exists. Parameters are validated against the schema below before anything is mutated; unknown parameters are rejected (`additionalProperties: false`).
 
@@ -80,7 +80,7 @@ Operation-backed tools also accept `wait_seconds` (0–600, default 120) and `id
 * **procedural** (11): `proc.array_pattern`, `proc.math_surface`, `proc.nodes_apply`, `proc.nodes_create`, `proc.nodes_inspect`, `proc.nodes_set_input`, `proc.rock`, `proc.scatter`, `proc.sdf`, `proc.terrain`, `proc.tree_simple`
 * **quality** (1): `quality.validate`
 * **render** (3): `render.compare_reference`, `render.contact_sheet`, `render.view`
-* **rigging** (9): `rig.armature_create`, `rig.bind_auto`, `rig.bind_rigid`, `rig.deformation_test`, `rig.ik`, `rig.limits`, `rig.normalize_weights`, `rig.pose`, `rig.weights_check`
+* **rigging** (10): `rig.armature_create`, `rig.bind_auto`, `rig.bind_rigid`, `rig.deformation_test`, `rig.ik`, `rig.inspect`, `rig.limits`, `rig.normalize_weights`, `rig.pose`, `rig.weights_check`
 * **scene** (5): `scene.adopt`, `scene.delete`, `scene.inspect`, `scene.inspect_object`, `scene.transform`
 * **surfaces** (8): `surface.curve`, `surface.curve_to_mesh`, `surface.loft`, `surface.patch`, `surface.profile`, `surface.revolve`, `surface.sweep`, `surface.thickness`
 * **system** (3): `system.checkpoint_create`, `system.checkpoint_restore`, `system.wait`
@@ -451,6 +451,7 @@ Revolve a 2D (radius, height) profile about an axis; segment count derived from 
 | `tolerance` | number |  | `0.0001` | maximum=`1.0`; exclusiveMinimum=`0` | max chordal deviation of curved edges from the ideal curve, meters |
 | `segments` | integer |  |  | minimum=`1`; maximum=`2048` | override the tolerance-derived segment count (deviation is then reported, not bounded) |
 | `cap_ends` | boolean |  | `true` |  | partial angle + closed profile: close both ends |
+| `smooth_angle_deg` | number |  | `30.0` | minimum=`0`; maximum=`180` | shading only (geometry is unchanged): faces are smooth shaded and edges whose face angle exceeds this many degrees are marked sharp, so curved walls look round while caps and real corners stay crisp. 0 = flat shading |
 | `name` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` |  |
 | `location` | array<number> |  | `[0, 0, 0]` | minItems=`3`; maxItems=`3` |  |
 | `rotation` | array<number> |  | `[0, 0, 0]` | minItems=`3`; maxItems=`3` |  |
@@ -481,6 +482,7 @@ Extrude a closed 2D profile (lines + arcs) with optional holes into a manifold s
 | `offset` | number |  | `0.0` |  | start of the extrusion along the plane normal |
 | `symmetric` | boolean |  | `false` |  | center the depth on the sketch plane (+offset) |
 | `tolerance` | number |  | `0.0001` | maximum=`1.0`; exclusiveMinimum=`0` | max chordal deviation of curved edges from the ideal curve, meters |
+| `smooth_angle_deg` | number |  | `30.0` | minimum=`0`; maximum=`180` | shading only (geometry is unchanged): faces are smooth shaded and edges whose face angle exceeds this many degrees are marked sharp, so curved walls look round while caps and real corners stay crisp. 0 = flat shading |
 | `name` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` |  |
 | `location` | array<number> |  | `[0, 0, 0]` | minItems=`3`; maxItems=`3` |  |
 | `rotation` | array<number> |  | `[0, 0, 0]` | minItems=`3`; maxItems=`3` |  |
@@ -763,6 +765,7 @@ Export objects/collection to glb/gltf/fbx/obj/stl/ply with an engine profile and
 | `profile` | string |  | `"generic"` | one of `"generic"`, `"godot"`, `"unreal"`, `"unity"` | Engine axis/scale/collision-name conventions. |
 | `objects` | array<string> |  |  | items: minLength=`1`; maxLength=`128` | Objects to export. Default: every object of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise every object of the MESHFORGE collection. |
 | `collection` | string |  |  |  | Export all objects of this collection instead. |
+| `override_blocked_export` | boolean |  | `false` |  | Export although the active asset's qa.json has critical FAILs. Only with explicit user approval. |
 | `apply_modifiers` | boolean |  | `true` |  |  |
 | `materials` | boolean |  | `true` |  | Include materials and textures (embedded in GLB). |
 | `animations` | boolean |  | `true` |  |  |
@@ -807,7 +810,6 @@ Load an exported GLB in a headless Godot project and report node/mesh/triangle c
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `path` | string | yes |  | minLength=`1` | Existing .glb/.gltf file inside the allowed roots (relative: user outputs dir). |
-| `godot_path` | string |  |  |  | Godot 4 executable (file name must start with 'godot'). Default: auto-detect. |
 | `timeout` | number |  | `120` | minimum=`5`; maximum=`600` | Seconds per Godot invocation. |
 | `expect_triangles` | integer |  |  | minimum=`0` | If given, the triangle count seen by Godot must match. |
 | `keep_project` | boolean |  | `false` |  |  |
@@ -2749,7 +2751,7 @@ Render the same view at a reference image's aspect, compute silhouette IoU and w
 | `frame_max` | array<number> |  |  | minItems=`3`; maxItems=`3` |  |
 | `target` | object |  |  | keys: `object`, `normal`, `point`, `size`, `normal_tolerance`, `oblique` | Aim the camera: frame this object, or with 'normal' (local space) look at that face, or with 'point' (local space) frame a cube around it. Overrides frame_min/frame_max and, when a face is aimed at, view/azimuth/elevation. Ignored when 'camera' is given. |
 | `reference` | string | yes |  | minLength=`1`; maxLength=`400` | Reference image path (PNG/JPG) inside allowed roots. |
-| `shading` | string |  | `"clay"` | one of `"clay"`, `"material"`, `"wireframe"`, `"uv_checker"`, `"normals"` |  |
+| `shading` | string |  | `"clay"` | one of `"clay"`, `"material"`, `"wireframe"`, `"uv_checker"`, `"normals"`, `"backface"` |  |
 | `resolution` | integer |  | `768` | minimum=`64`; maximum=`2048` | Longest side of the comparison image. |
 | `mask_mode` | string |  | `"auto"` | one of `"auto"`, `"alpha"`, `"background"` | Reference silhouette: alpha channel, or difference from the corner background colour (auto picks alpha when it varies). |
 | `threshold` | number |  | `0.08` | minimum=`0.005`; maximum=`0.9` | Background-difference threshold (0..1). |
@@ -2770,7 +2772,7 @@ Render the required QA set (front, back, side, top, 3/4, clay, wireframe, materi
 * Mutates scene: **no**
 * Side effects: writes PNG files; scene is not modified
 * Units: meters, radians
-* Limitations: Standard cells: front/back/side(right)/top are orthographic clay; three_quarter (front-right) and clay (rear-left) are perspective clay; wireframe/material/uv_checker are perspective front-right. Objects without UVs get a temporary box-projection UV on the render copy for the checker cell (labelled AUTO UV; it says nothing about real UV quality). Labels use a built-in 5x7 bitmap font (ASCII upper case). Deformation poses are not rendered here.
+* Limitations: Standard cells: front/back/side(right)/top are orthographic clay; three_quarter (front-right) and clay (rear-left) are perspective clay; wireframe/material/uv_checker are perspective front-right. Objects without UVs get a temporary box-projection UV on the render copy for the checker cell (labelled AUTO UV; it says nothing about real UV quality). The NORMALS/BACKFACE cell is two half-size perspective renders (front-right, rear-left), so faces seen only from below can be missed; red also appears legitimately on open/single-sided surfaces seen from behind; it is rendered with EEVEE or Cycles even when engine='workbench'. Labels use a built-in 5x7 bitmap font (ASCII upper case). Deformation poses are not rendered here.
 * Required params: none
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -2787,6 +2789,7 @@ Render the required QA set (front, back, side, top, 3/4, clay, wireframe, materi
 | `cameras` | object |  |  |  | Reuse cameras from a previous sheet result ('cameras') for same-camera before/after. |
 | `before_views` | object |  |  |  | name -> PNG path from a previous sheet ('views'); shown as BEFORE cells next to the new renders (max 6). |
 | `consistent_scale` | boolean |  | `true` |  | One ortho_scale for front/back/side/top (fits the largest extent) so all orthographic cells share the same scale; false = frame each view. |
+| `include_normals_cell` | boolean |  | `true` |  | Add the NORMALS/BACKFACE cell: backface culling off, front faces blue, back-facing (flipped) faces red; left half = 3/4 front-right, right half = 3/4 rear-left. Makes the grid 4 columns. |
 | `name` | string |  | `"contact_sheet"` | pattern=`"[A-Za-z0-9_\\-]{1,40}"` |  |
 
 Examples:
@@ -2797,7 +2800,7 @@ Examples:
 
 ### `render.view`
 
-Render one auto-framed review image (clay/material/wireframe/uv_checker/normals) from a named or custom view.
+Render one auto-framed review image (clay/material/wireframe/uv_checker/normals/backface) from a named or custom view.
 
 * Mutates scene: **no**
 * Side effects: writes one PNG into a new unique folder (or to 'path'); scene is not modified (temporary scene is created and deleted)
@@ -2822,7 +2825,7 @@ Render one auto-framed review image (clay/material/wireframe/uv_checker/normals)
 | `frame_min` | array<number> |  |  | minItems=`3`; maxItems=`3` |  |
 | `frame_max` | array<number> |  |  | minItems=`3`; maxItems=`3` |  |
 | `target` | object |  |  | keys: `object`, `normal`, `point`, `size`, `normal_tolerance`, `oblique` | Aim the camera: frame this object, or with 'normal' (local space) look at that face, or with 'point' (local space) frame a cube around it. Overrides frame_min/frame_max and, when a face is aimed at, view/azimuth/elevation. Ignored when 'camera' is given. |
-| `shading` | string |  | `"clay"` | one of `"clay"`, `"material"`, `"wireframe"`, `"uv_checker"`, `"normals"` | wireframe = real mesh edges (Wireframe modifier on a temp copy of the evaluated mesh) over clay; normals = camera-space shading normals. |
+| `shading` | string |  | `"clay"` | one of `"clay"`, `"material"`, `"wireframe"`, `"uv_checker"`, `"normals"`, `"backface"` | wireframe = real mesh edges (Wireframe modifier on a temp copy of the evaluated mesh) over clay; normals = camera-space shading normals; backface = culling off, front faces blue / back-facing (flipped) faces red (EEVEE or Cycles only). |
 | `resolution` | integer |  | `768` | minimum=`64`; maximum=`2048` | Image width in pixels. |
 | `aspect` | number |  | `1.0` | minimum=`0.25`; maximum=`4.0` | width / height. |
 | `path` | string |  |  | maxLength=`400` | Explicit output PNG (inside allowed roots). An existing file is NOT overwritten unless overwrite=true. |
@@ -2845,7 +2848,7 @@ Create an armature object from a list of bones (head/tail/parent/roll/connected/
 * Mutates scene: **yes**
 * Side effects: creates an armature object in the MESHFORGE collection
 * Units: meters, radians
-* Limitations: Bone head/tail are armature-local. Bones shorter than 1e-5 m are rejected. Creates a new armature only (no editing of existing armatures).
+* Limitations: Bone head/tail are armature-local. Bones shorter than 1e-5 m are rejected. The result lists each bone's rest-pose local axes in world space (x_axis, y_axis = bone direction, z_axis) and rotation_mode, so rig.limits axes can be chosen without probing. Creates a new armature only (no editing of existing armatures).
 * Required params: `bones`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -2961,6 +2964,26 @@ Examples:
 {"armature": "ArmRig", "bone": "fore", "chain_length": 2, "target": [0.8, 0, 1.0]}
 ```
 
+### `rig.inspect`
+
+List an armature's bones: hierarchy, rest head/tail, world-space local axes, rotation mode, limits.
+
+* Mutates scene: **no**
+* Side effects: none
+* Units: meters, radians
+* Limitations: Axes are the REST-pose bone axes in world space (y_axis = bone direction head->tail); the current pose is not applied. Limits are only the active local-space XYZ Limit Rotation constraints.
+* Required params: `armature`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `armature` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+
+Examples:
+
+```json
+{"armature": "ArmRig"}
+```
+
 ### `rig.limits`
 
 Set per-bone rotation limits (LIMIT_ROTATION constraint in local space + matching IK limits).
@@ -3011,7 +3034,7 @@ Set pose bone rotations/locations; returns evaluated (constraint-clamped) bone t
 * Mutates scene: **yes**
 * Side effects: changes the armature pose
 * Units: meters, radians
-* Limitations: rotation_euler is XYZ order; for bones in another rotation mode it is converted. Returned effective values come from the evaluated pose (after constraints such as limits and IK).
+* Limitations: rotation_euler is XYZ order; for bones in another rotation mode it is converted. Returned effective values come from the evaluated pose (after constraints such as limits and IK). On XYZ-euler bones with rotation limits (rig.limits) an out-of-range euler is clamped per axis to the limit before it is written (never wrapped by 2*pi); each bone reports requested / applied (evaluated with constraints) / clamped. 'clamped' only reflects rotation limits, not IK or other constraints (compare requested and applied for those).
 * Required params: `armature`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -3605,7 +3628,7 @@ Automatic seams: sharp edges + boundaries, topology cuts to discs, distortion-dr
 * Mutates scene: **yes**
 * Side effects: changes seam flags only (trial unwraps use a temporary UV layer that is removed; existing UV layers are untouched)
 * Units: degrees
-* Limitations: Heuristic and deterministic, not an optimiser: (1) sharp/boundary seams, (2) every chart is cut to a disc (loops connected, handles cut via tree-cotree, closed surfaces slit between far points), (3) up to max_iterations rounds split the islands whose trial unwrap exceeds max_stretch along the cheapest central path between their two farthest boundary points and cut islands longer than max_span across their waist. Visibility is a static estimate (concave / bottom / back facing, crease following) - no camera or occlusion test, no symmetry awareness, so organic characters still deserve a manual review of seam placement. Python graph search: ~1-3 s per 10k faces per round. Hidden faces are ignored.
+* Limitations: Heuristic and deterministic, not an optimiser: (1) sharp/boundary seams, (2) every chart is cut to a disc (loops connected, handles cut via tree-cotree, closed surfaces slit between far points), (3) up to max_iterations rounds split the islands whose trial unwrap exceeds max_stretch along the cheapest central path between their two farthest boundary points and cut islands longer than max_span across their waist. Visibility is a static estimate (concave / bottom / back facing, crease following) - no camera or occlusion test, no symmetry awareness, so organic characters still deserve a manual review of seam placement. Python graph search: ~1-3 s per 10k faces per round. Hidden faces are ignored. 'converged' means no island is left that the splitter may cut (islands below min_island_faces are never split, so final_worst_stretch can stay above max_stretch). Sharp-edge seams that do not separate two islands are dropped. Long strips are cut by max_span, which adds seams.
 * Required params: `object`
 
 | Param | Type | Required | Default | Constraints | Description |

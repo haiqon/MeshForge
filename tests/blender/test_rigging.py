@@ -412,3 +412,53 @@ def test_pose_location_on_connected_bone_is_rejected():
     r = run("rig.pose", armature="Rig", bones=[{"bone": "base", "location": [0, 0.5, 0]}])  # root: allowed
     by = {b["bone"]: b for b in r["bones"]}
     approx(by["base"]["head_world"], [0, 0, 0.5], 1e-6)  # bone-local +Y is world +Z for this bone
+
+
+def test_bone_axes_reported_by_create_and_inspect():
+    bones = [{"name": "up", "head": [0, 0, 0], "tail": [0, 0, 0.5]},
+             {"name": "diag", "head": [0, 0, 0.5], "tail": [0.3, -0.4, 1.1], "parent": "up", "roll": 0.7},
+             {"name": "side", "head": [0.2, 0, 0], "tail": [-0.6, 0.1, 0.0], "roll": -1.2}]
+    r = run("rig.armature_create", name="AxRig", location=[1, 2, 3], bones=bones, rotation_mode="QUATERNION")
+    arm = bpy.data.objects["AxRig"]
+
+    def check(rep, world):
+        assert [b["name"] for b in rep] == [b["name"] for b in bones]
+        for b, spec in zip(rep, bones):
+            x, y, z = Vector(b["x_axis"]), Vector(b["y_axis"]), Vector(b["z_axis"])
+            d = world.to_3x3() @ (Vector(spec["tail"]) - Vector(spec["head"]))
+            approx(list(y), list(d.normalized()), 1e-5)                       # y axis = bone direction
+            for v in (x, y, z):
+                approx(v.length, 1.0, 1e-5)
+            approx([x.dot(y), y.dot(z), x.dot(z)], [0, 0, 0], 1e-5)           # orthonormal, right-handed
+            approx(list(x.cross(y)), list(z), 1e-5)
+            approx(b["head_world"], list(world @ Vector(spec["head"])), 1e-5)
+            approx(b["tail_world"], list(world @ Vector(spec["tail"])), 1e-5)
+            assert b["rotation_mode"] == "QUATERNION" and b["limits"] == {"x": None, "y": None, "z": None}
+
+    check(r["bones"], Matrix.Translation((1, 2, 3)))
+    up = r["bones"][0]                       # Blender convention: +Z bone with roll 0 has X = +X, Z = -Y
+    approx(up["x_axis"], [1, 0, 0], 1e-5)
+    approx(up["z_axis"], [0, -1, 0], 1e-5)
+    # the reported x axis really is the pose rotation axis: rotate 'side' about local X and watch its child-free tail
+    arm.rotation_euler = (0.3, -0.5, 1.1)
+    bpy.context.view_layer.update()
+    before = [o.name for o in bpy.data.objects]
+    ri = run("rig.inspect", armature="AxRig")
+    assert ri["armature"] == "AxRig" and [o.name for o in bpy.data.objects] == before
+    check(ri["bones"], arm.matrix_world)
+    pb = arm.pose.bones["diag"]
+    pb.rotation_mode = "XYZ"
+    pb.rotation_euler = (0.9, 0, 0)
+    bpy.context.view_layer.update()
+    rep = {b["name"]: b for b in ri["bones"]}["diag"]
+    axis, head = Vector(rep["x_axis"]), Vector(rep["head_world"])
+    want = head + Matrix.Rotation(0.9, 3, axis) @ (Vector(rep["tail_world"]) - head)
+    approx(list(arm.matrix_world @ pb.tail), list(want), 1e-4)
+    # limits and rotation mode are reported after rig.limits
+    run("rig.limits", armature="AxRig", limits=[{"bone": "side", "min": [-0.5, 0, 0], "max": [0.25, 0, 0]}])
+    side = {b["name"]: b for b in run("rig.inspect", armature="AxRig")["bones"]}["side"]
+    assert side["rotation_mode"] == "XYZ"
+    approx(side["limits"]["x"], [-0.5, 0.25], 1e-6)
+    assert run_fail("rig.inspect", armature="NoSuchRig")["error"]["code"] in ("not_found", "object_not_found")
+    _box("NotArm", (0, 0, 0))
+    assert run_fail("rig.inspect", armature="NotArm")["status"] != "ok"

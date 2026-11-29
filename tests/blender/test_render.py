@@ -126,12 +126,13 @@ def test_contact_sheet_grid_views_and_before_after():
     _mesh_obj(cuts=1, uv=True)
     r = run("render.contact_sheet", cell_resolution=128)
     sheet = r["images"][0]
-    assert r["grid"]["cols"] == 3 and r["grid"]["rows"] == 3 and r["grid"]["cells"] == 9 and r["grid"]["cell"] == 128
+    assert r["grid"]["cols"] == 4 and r["grid"]["rows"] == 3 and r["grid"]["cells"] == 10 and r["grid"]["cell"] == 128
     assert _png_size(sheet) == tuple(r["grid"]["size"]) and r["grid"]["size"][0] <= 2048
-    assert _png_size(sheet) == (3 * 128 + 4 * 6, 26 + 3 * (128 + 20) + 4 * 6)
+    assert _png_size(sheet) == (4 * 128 + 5 * 6, 26 + 3 * (128 + 20) + 4 * 6)
     assert os.path.getsize(sheet) < 4_000_000
-    want = {"front", "back", "side", "top", "three_quarter", "clay", "wireframe", "material", "uv_checker"}
-    assert set(r["views"]) == want and set(r["cameras"]) == want and len(r["legend"]) == 9
+    want = {"front", "back", "side", "top", "three_quarter", "clay", "wireframe", "material", "uv_checker", "normals"}
+    assert set(r["views"]) == want and set(r["cameras"]) == want and len(r["legend"]) == 10
+    assert "NORMALS/BACKFACE (RED=FLIPPED)" in r["legend"]
     for name, p in r["views"].items():
         assert _png_size(p) == (128, 128) and r["metrics"]["coverage"][name] > 0.1, name
     px = R.read_image(sheet)
@@ -148,7 +149,7 @@ def test_contact_sheet_grid_views_and_before_after():
              before_views={"three_quarter": r["views"]["three_quarter"], "wireframe": r["views"]["wireframe"]},
              detail_crops=[{"name": "corner", "min": [0.2, -0.5, 0.0], "max": [0.5, -0.2, 0.25], "shading": "wireframe"}])
     assert r2["cameras"]["three_quarter"] == r["cameras"]["three_quarter"], "before/after must share the camera"
-    assert r2["grid"]["cells"] == 12 and r2["grid"]["cols"] == 4 and r2["grid"]["rows"] == 3
+    assert r2["grid"]["cells"] == 13 and r2["grid"]["cols"] == 4 and r2["grid"]["rows"] == 4
     assert "detail_corner" in r2["views"] and "BEFORE THREE QUARTER" in r2["legend"]
     assert r2["metrics"]["coverage"]["front"] < r["metrics"]["coverage"]["front"] * 0.6   # same camera, half height
     assert _png_size(r2["images"][0])[0] <= 2048
@@ -191,6 +192,9 @@ def test_user_scene_is_untouched_all_engines():
     mw = [list(r) for r in o.matrix_world]
     for eng, ident in (("eevee", "BLENDER_EEVEE_NEXT"), ("workbench", "BLENDER_WORKBENCH"), ("cycles", "CYCLES")):
         for sh in R.SHADINGS:
+            if (eng, sh) == ("workbench", "backface"):   # documented: Workbench cannot colour back faces
+                assert run_fail("render.view", shading=sh, resolution=96, engine=eng)["error"]["code"] == "unsupported_engine"
+                continue
             r = run("render.view", shading=sh, resolution=96, engine=eng, samples=4)
             assert r["engine"] == ident and r["engine_fallbacks"] == [], (eng, sh, r["engine_fallbacks"])
             assert r["metrics"]["coverage"] > 0.1, (eng, sh, r["metrics"])
@@ -407,3 +411,54 @@ def test_default_objects_are_the_active_asset():
     del bpy.context.scene[ids.ASSET_KEY]
     r = run("render.view", view="front", resolution=96)
     assert r["objects"] == ["Stale"]
+
+
+def _red_fraction(sheet_result):
+    """Red-ish share of the object pixels inside the NORMALS/BACKFACE cell of the composed sheet."""
+    px = R.read_image(sheet_result["images"][0])
+    x, y, w, h = sheet_result["legend"]["NORMALS/BACKFACE (RED=FLIPPED)"]["rect"]
+    c = px[y:y + h, x:x + w, :3]
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    red = (r > 0.3) & (r > 2 * g) & (r > 2 * b)
+    blue = (b > 0.3) & (b > 1.3 * r)
+    return float(red.sum()) / max(1, int(red.sum() + blue.sum())), float(blue.mean())
+
+
+def test_contact_sheet_normals_cell_shows_flipped_faces_red():
+    from meshforge.core import executor
+    o = _mesh_obj()
+    env = executor.execute("render.contact_sheet", {"cell_resolution": 256})
+    assert env["status"] == "ok", env
+    good = env["result"]
+    red, blue = _red_fraction(good)
+    assert red < 0.005 and blue > 0.1, f"correct cube must be blue without red: red={red} blue={blue}"
+    assert good["metrics"]["backface_fraction"] < 0.005 and good["metrics"]["coverage"]["normals"] > 0.05
+    assert not any("back-facing" in str(w) for w in env["warnings"]), env["warnings"]
+    # flip the +X and -Y faces (both visible in the front-right half of the cell)
+    flip = [p for p in o.data.polygons if p.normal.x > 0.9 or p.normal.y < -0.9]
+    assert len(flip) == 2
+    for p in flip:
+        p.flip()
+    o.data.update()
+    assert sum(1 for p in o.data.polygons if p.center.dot(p.normal) < 0) == 2, "two faces must point inwards"
+    state = _state()
+    env = executor.execute("render.contact_sheet", {"cell_resolution": 256})
+    assert env["status"] == "ok", env
+    bad = env["result"]
+    red, blue = _red_fraction(bad)
+    assert red > 0.2 and blue > 0.1, f"two flipped faces must show as red: red={red} blue={blue}"
+    assert bad["metrics"]["backface_fraction"] > 0.2
+    assert any("back-facing" in str(w) for w in env["warnings"]), env["warnings"]
+    assert _state() == state, "normals cell must not change the user scene"
+    assert not any(m.name.startswith(R.TMP_PREFIX) for m in bpy.data.materials)
+    # the cell is optional: without it the sheet is the classic 3 x 3
+    off = run("render.contact_sheet", cell_resolution=128, include_normals_cell=False)
+    assert off["grid"]["cols"] == 3 and off["grid"]["cells"] == 9 and "normals" not in off["views"]
+    assert off["metrics"]["backface_fraction"] is None
+    # single view with the same shading; Workbench cannot colour back faces -> explicit error
+    v = R.read_image(run("render.view", view="three_quarter", shading="backface", resolution=160)["images"][0])
+    assert ((v[..., 0] > 0.3) & (v[..., 0] > 2 * v[..., 1]) & (v[..., 3] > 0.9)).mean() > 0.05
+    assert run_fail("render.view", shading="backface", engine="workbench", resolution=96)["error"]["code"] == "unsupported_engine"
+    # explicit workbench sheet still gets a working normals cell (rendered with EEVEE/Cycles)
+    wb = run("render.contact_sheet", cell_resolution=128, engine="workbench")
+    assert wb["engine"] == "BLENDER_WORKBENCH" and wb["metrics"]["backface_fraction"] > 0.2

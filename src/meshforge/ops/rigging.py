@@ -216,6 +216,26 @@ def _deform_names(arm):
 
 
 # --------------------------------------------------------------------------- armature
+def _bone_report(arm, world: Matrix) -> list:
+    """Per-bone rest data. x/y/z_axis: the bone's local axes as unit vectors in world space (y = head->tail);
+    a pose rotation about local X turns the bone around x_axis, etc."""
+    rot = world.to_3x3()
+    out = []
+    for b in arm.data.bones:
+        pb = arm.pose.bones[b.name]
+        m = rot @ b.matrix_local.to_3x3()
+        ax = [[round(v, 6) for v in m.col[i].normalized()] for i in range(3)]
+        lim = _euler_limits(pb)
+        out.append({"name": b.name, "parent": b.parent.name if b.parent else None,
+                    "length": round(b.length, 6), "connected": b.use_connect, "deform": b.use_deform,
+                    "head": [round(v, 6) for v in b.head_local], "tail": [round(v, 6) for v in b.tail_local],
+                    "head_world": [round(v, 6) for v in world @ b.head_local],
+                    "tail_world": [round(v, 6) for v in world @ b.tail_local],
+                    "x_axis": ax[0], "y_axis": ax[1], "z_axis": ax[2], "rotation_mode": pb.rotation_mode,
+                    "limits": {a: ([round(l[0], 6), round(l[1], 6)] if l else None) for a, l in zip("xyz", lim)}})
+    return out
+
+
 @operation(
     name="rig.armature_create", category="rigging",
     summary="Create an armature object from a list of bones (head/tail/parent/roll/connected/deform).",
@@ -236,7 +256,9 @@ def _deform_names(arm):
                           "description": "Pose bone rotation mode (XYZ euler suits mechanical joints and limits)."},
     },
     required=["bones"], side_effects="creates an armature object in the MESHFORGE collection",
-    limitations="Bone head/tail are armature-local. Bones shorter than 1e-5 m are rejected. Creates a new "
+    limitations="Bone head/tail are armature-local. Bones shorter than 1e-5 m are rejected. The result lists "
+                "each bone's rest-pose local axes in world space (x_axis, y_axis = bone direction, z_axis) and "
+                "rotation_mode, so rig.limits axes can be chosen without probing. Creates a new "
                 "armature only (no editing of existing armatures).",
     examples=[{"name": "ArmRig", "bones": [
         {"name": "base", "head": [0, 0, 0], "tail": [0, 0, 0.5]},
@@ -282,11 +304,21 @@ def armature_create(ctx, p):
     for pb in arm.pose.bones:
         pb.rotation_mode = p["rotation_mode"]
     ids.bump(arm)
-    return {"objects": [ctx.describe(arm)],
-            "bones": [{"name": b.name, "parent": b.parent.name if b.parent else None,
-                       "length": round(b.length, 6), "connected": b.use_connect, "deform": b.use_deform,
-                       "head": [round(v, 6) for v in b.head_local], "tail": [round(v, 6) for v in b.tail_local]}
-                      for b in data.bones]}
+    # matrix_world is not evaluated yet for a brand-new object: its basis matrix is its world matrix (no parent)
+    return {"objects": [ctx.describe(arm)], "bones": _bone_report(arm, arm.matrix_basis)}
+
+
+@operation(
+    name="rig.inspect", category="rigging", mutates=False,
+    summary="List an armature's bones: hierarchy, rest head/tail, world-space local axes, rotation mode, limits.",
+    params={"armature": OBJ_REF},
+    required=["armature"], side_effects="none",
+    limitations="Axes are the REST-pose bone axes in world space (y_axis = bone direction head->tail); the "
+                "current pose is not applied. Limits are only the active local-space XYZ Limit Rotation constraints.",
+    examples=[{"armature": "ArmRig"}])
+def rig_inspect(ctx, p):
+    arm = ctx.resolve(p["armature"], expect_type="ARMATURE")
+    return {"armature": arm.name, "bones": _bone_report(arm, arm.matrix_world)}
 
 
 # --------------------------------------------------------------------------- binding
