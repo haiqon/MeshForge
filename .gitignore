@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+dist/
+build/
+.venv/
+# runtime / secrets
+*.token
+.mcp.json.bak*
+.claude/settings.local.json
+work/
+output/tmp/
+*.blend1

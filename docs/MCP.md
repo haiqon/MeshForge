@@ -1,0 +1,8 @@
+# MCP contract
+Проверь https://code.claude.com/docs/en/mcp и https://github.com/modelcontextprotocol/python-sdk. Выбери поддерживаемый транспорт. Loopback only, auth token, payload size, timeout, schema validation, path allowlist, no secrets in logs. stdio: stdout только protocol, logs stderr. Не исполняй bpy в сетевых потоках. Очередь + bpy.app.timers для live; worker для долгих операций. Job IDs, idempotency keys, revision, cancel/checkpoint.
+
+Компактные tools: ping, status, list_capabilities, describe_operation, execute_operation, execute_recipe, validate_recipe, create_asset, inspect_scene, inspect_object, inspect_mesh, query_geometry, edit_geometry, render, compare_reference, validate_asset, repair_asset, manage_assets, create_checkpoint, restore_checkpoint, get_job_status, cancel_job, export_asset (prefix meshforge_). Каждая операция имеет schema, units, side effects, limitations, examples. Возврат: status, object UUIDs, revision, metrics, errors, warnings, elapsed, artifact paths. Images via MCP image content или локальные файлы; фактически проверить, что Claude их видит.
+
+MeshDSL: JSON, schema version, named objects/selections, typed params, bounded repeat, dependencies, dry run, transactions, deterministic seed, no eval/exec. Unknown operation rejects before mutation. Validate recipe, execute on checkpoint, report partial failure and rollback. Индексы меша не считать стабильными; selectors и revisions.
+
+E2E: Claude Code подключается, вызывает ping, создаёт сложный корпус loft + cutout + bevel, получает contact sheet, исправляет форму, валидирует, экспортирует GLB, повторно импортирует. Сохрани лог и файлы. Если CLI отсутствует — протокольный тест отдельно, Claude E2E NOT RUN.

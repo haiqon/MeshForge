@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "asset",
+    "profile",
+    "checks",
+    "visual_review"
+  ],
+  "properties": {
+    "asset": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_RUN",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "observed": {},
+          "threshold": {},
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "visual_review": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "criterion",
+          "status",
+          "finding"
+        ],
+        "properties": {
+          "criterion": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "REVISE",
+              "UNCERTAIN"
+            ]
+          },
+          "finding": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
