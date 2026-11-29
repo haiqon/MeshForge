@@ -57,3 +57,18 @@ Source: reports/B01/iteration_log.md, reports/B02/README.md, reports/B10/README.
 48. Contact sheet for grid-spread kits: tiny cells; need per-module sheet / interior camera preset.
 49. uv.auto ~2.9 s per small module (slow for kits).
 50. One qa.json per asset; multi-GLB kits have no per-file export record.
+
+## From B08 control room (2026-11-29)
+51. env.kit_module board_form + chamfer produces degenerate geometry (zero-length edges, dup verts, zero-area faces) → kit output fails QA critically.
+52. env.navigation_check single-level: cannot reach raised platform via steps; no way to declare steps/platform walkable.
+53. scene.delete leaves empty layout sub-collection → env.layout same name fails already_exists; no collection removal op.
+54. render.contact_sheet has no interior/cutaway mode.
+55. quality.validate on 161 objects ~2 min per run.
+56. scene.inspect truncates at 200 objects, no paging; meshforge_inspect_scene rejects include_auxiliary.
+57. Collision naming inconsistent (-convcolonly vs -colonly for boxes); no box-from-bounds op.
+58. env.collision_proxies can't close window openings or merge coplanar floor/ceiling boxes.
+59. Kit windows one grid module only; no glazing/mullion option.
+60. Board-form grooves ~600 tris/wall, barely visible under concrete preset noise.
+61. bare_metal preset on plain box → blown-out white face.
+62. Emissives don't light review renders; indoor lighting flat (env.lighting_setup untried).
+63. Hand-made collision meshes not tagged auxiliary (mf_role) — needs a tagging op/param.

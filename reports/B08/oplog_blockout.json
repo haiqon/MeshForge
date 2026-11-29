@@ -1,0 +1,269 @@
+[
+{
+"op": "env.layout",
+"params": {
+"name": "Room",
+"map": [
+"RRRRR",
+"RRRRR",
+"RRRRR",
+"RRRRR"
+],
+"doors": [
+{
+"x": 1,
+"y": 0,
+"side": "S"
+}
+],
+"windows": [
+{
+"x": 1,
+"y": 3,
+"side": "N"
+},
+{
+"x": 2,
+"y": 3,
+"side": "N"
+},
+{
+"x": 3,
+"y": 3,
+"side": "N"
+}
+],
+"ceiling": true,
+"kit": {
+"height": 4.0,
+"thickness": 0.3,
+"door_width": 1.3,
+"door_height": 2.25,
+"window_width": 1.6,
+"window_height": 1.6,
+"window_sill": 1.3,
+"chamfer": 0.03,
+"board_form": 0.4,
+"groove_width": 0.02,
+"groove_depth": 0.01
+}
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+4.499999999999999,
+3.1,
+0.54
+],
+"location": [
+7.449999999999999,
+1.8499999999999999,
+0.27
+],
+"name": "BLK_platform"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.3000000000000007,
+1.4,
+0.18
+],
+"location": [
+4.75,
+1.7,
+0.09
+],
+"name": "BLK_step1"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.2999999999999998,
+1.4,
+0.36
+],
+"location": [
+5.050000000000001,
+1.7,
+0.18
+],
+"name": "BLK_step2"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.3999999999999995,
+0.8000000000000007,
+1.1
+],
+"location": [
+3.4,
+4.6,
+0.55
+],
+"name": "BLK_console0"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.4000000000000004,
+0.8000000000000007,
+1.1
+],
+"location": [
+5.0,
+4.9,
+0.55
+],
+"name": "BLK_console1"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.4000000000000004,
+0.8000000000000007,
+1.1
+],
+"location": [
+6.6,
+4.6,
+0.55
+],
+"name": "BLK_console2"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.40000000000000013,
+7.4,
+0.5
+],
+"location": [
+2.0,
+4.0,
+3.75
+],
+"name": "BLK_beam0"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.40000000000000036,
+7.4,
+0.5
+],
+"location": [
+4.0,
+4.0,
+3.75
+],
+"name": "BLK_beam1"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.40000000000000036,
+7.4,
+0.5
+],
+"location": [
+6.0,
+4.0,
+3.75
+],
+"name": "BLK_beam2"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.39999999999999947,
+7.4,
+0.5
+],
+"location": [
+8.0,
+4.0,
+3.75
+],
+"name": "BLK_beam3"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.5999999999999996,
+7.4,
+0.5
+],
+"location": [
+9.399999999999999,
+4.0,
+3.15
+],
+"name": "BLK_duct"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.2,
+7.4,
+0.7000000000000002
+],
+"location": [
+0.4,
+4.0,
+2.75
+],
+"name": "BLK_pipes"
+},
+"status": "ok"
+}
+]

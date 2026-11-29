@@ -1,0 +1,53 @@
+{
+ "asset": "B08_control_room",
+ "created": "2026-11-29T19:11:04",
+ "profile": "environment_module",
+ "triangle_budget": 60000,
+ "target_engine": "godot",
+ "brief": {
+  "purpose": "B08 benchmark: brutalist sci-fi control room interior for Godot, one scene GLB",
+  "style": "brutalist sci-fi: heavy board-formed concrete shell, deep beams, steel operator platform, restrained teal/amber emissive accents",
+  "dimensions_m": {
+   "room_outer": [
+    10,
+    8
+   ],
+   "ceiling_clear": 4.0,
+   "wall_thickness": 0.3,
+   "platform": [
+    4.5,
+    3.1,
+    0.54
+   ],
+   "door_clear_min": [
+    1.0,
+    2.1
+   ]
+  },
+  "elements": [
+   "entrance door (south wall)",
+   "raised operator platform with 3 risers and railing (south-east)",
+   "central console cluster (3 desks) facing the screen wall",
+   "wall pipes (west) and duct (east)",
+   "4 ceiling beams with light strips",
+   "window/screen wall (north, 3 openings)",
+   "floor drainage grates"
+  ],
+  "triangle_budget": 60000,
+  "texture_size": "none baked; procedural materials, flat glTF factors",
+  "target_engine": "Godot 4 GLB (single scene)",
+  "rig": "none",
+  "lod": "not requested",
+  "collision": "walls/floor/ceiling (kit proxies), platform, steps, consoles",
+  "assumptions": [
+   "metres, +Z up; room on the 2 m kit grid = 5 x 4 cells, origin at SW outer corner",
+   "mission-control arrangement: consoles in the room centre face the north screen wall, supervisor platform behind them (SE) overlooks both",
+   "door off-centre in the south wall (cell x=1) for purposeful asymmetry",
+   "platform height 0.54 m = 3 risers x 0.18 m, treads 0.30 m, railing 1.1 m",
+   "agent radius 0.3 m, height 1.8 m",
+   "no reference images, original design",
+   "repeated props (beams, light strips, consoles, grates, brackets, railing posts) are linked-data instances",
+   "no door leaf animation, no rig, no baked textures"
+  ]
+ }
+}

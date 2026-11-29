@@ -1,0 +1,3078 @@
+[
+{
+"op": "scene.delete",
+"params": {
+"objects": [
+"PLAT_base",
+"PLAT_deck",
+"STEP_1",
+"STEP_2",
+"NOSE_master",
+"NOSE_i1",
+"NOSE_i2",
+"POST_master",
+"POST_i0",
+"POST_i1",
+"POST_i2",
+"POST_i3",
+"POST_i4",
+"POST_i5",
+"POST_i6",
+"RAIL_N0",
+"RAIL_Wa0",
+"RAIL_Wb0",
+"RAIL_N1",
+"RAIL_Wa1",
+"RAIL_Wb1",
+"RAIL_N2",
+"RAIL_Wa2",
+"RAIL_Wb2",
+"CON_master",
+"CON_left",
+"CON_right",
+"CON_supervisor",
+"SCR_master",
+"SCR_i1",
+"SCR_i2",
+"SILL",
+"BEAM_master",
+"BEAM_i0",
+"BEAM_i1",
+"BEAM_i2",
+"LIGHT_master",
+"LIGHT_i0",
+"LIGHT_i1",
+"LIGHT_i2",
+"PIPE_big",
+"PIPE_mid",
+"PIPE_low",
+"PIPE_drop",
+"PIPE_cdrop",
+"VALVE_wheel",
+"VALVE_body",
+"FLANGE_master",
+"FLANGE_i0",
+"FLANGE_i1",
+"FLANGE_i2",
+"BRKT_master",
+"BRKT_i0",
+"BRKT_i1",
+"BRKT_i2",
+"BRKT_i3",
+"DUCT",
+"DFLG_master",
+"DFLG_i0",
+"DFLG_i1",
+"DFLG_i2",
+"DFLG_i3",
+"DVENT_master",
+"DVENT_i0",
+"GRATE_master",
+"GRATE_i0",
+"GRATE_i1",
+"GRATE_i2",
+"GRATE_i3",
+"GRATE_i4",
+"GRATE_i5",
+"GRATE_i6",
+"DOOR_jl",
+"DOOR_jr",
+"DOOR_hd",
+"DOOR_haz",
+"DOOR_sign",
+"DOOR_leaf"
+]
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_concrete",
+"preset": "concrete",
+"base_color": [
+0.52,
+0.51,
+0.48,
+1.0
+],
+"replace": true
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_floor",
+"preset": "concrete",
+"base_color": [
+0.1,
+0.1,
+0.11,
+1.0
+],
+"replace": true,
+"roughness": 0.35
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_ceiling",
+"preset": "concrete",
+"base_color": [
+0.27,
+0.27,
+0.28,
+1.0
+],
+"replace": true
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_steel_dark",
+"preset": "painted_metal",
+"base_color": [
+0.035,
+0.04,
+0.05,
+1.0
+],
+"replace": true,
+"roughness": 0.45
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_galv",
+"preset": "bare_metal",
+"base_color": [
+0.62,
+0.64,
+0.66,
+1.0
+],
+"replace": true,
+"roughness": 0.4
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_copper",
+"preset": "painted_metal",
+"base_color": [
+0.55,
+0.16,
+0.04,
+1.0
+],
+"replace": true,
+"roughness": 0.4
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_rubber",
+"preset": "rubber",
+"base_color": [
+0.015,
+0.015,
+0.015,
+1.0
+],
+"replace": true
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_hazard",
+"preset": "painted_metal",
+"base_color": [
+0.85,
+0.55,
+0.02,
+1.0
+],
+"replace": true,
+"roughness": 0.5
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_glass",
+"preset": "plastic_glossy",
+"base_color": [
+0.01,
+0.03,
+0.04,
+1.0
+],
+"replace": true,
+"roughness": 0.08
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_screen",
+"preset": "emissive",
+"base_color": [
+0.02,
+0.25,
+0.3,
+1.0
+],
+"replace": true,
+"emission_color": [
+0.05,
+0.75,
+0.9,
+1
+],
+"emission_strength": 3.0
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_light",
+"preset": "emissive",
+"base_color": [
+1,
+0.9,
+0.75,
+1.0
+],
+"replace": true,
+"emission_color": [
+1,
+0.85,
+0.65,
+1
+],
+"emission_strength": 8.0
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_amber",
+"preset": "emissive",
+"base_color": [
+0.9,
+0.4,
+0.02,
+1.0
+],
+"replace": true,
+"emission_color": [
+1,
+0.45,
+0.05,
+1
+],
+"emission_strength": 4.0
+},
+"status": "ok"
+},
+{
+"op": "env.layout",
+"params": {
+"name": "CRoom",
+"map": [
+"RRRRR",
+"RRRRR",
+"RRRRR",
+"RRRRR"
+],
+"doors": [
+{
+"x": 1,
+"y": 0,
+"side": "S"
+}
+],
+"windows": [
+{
+"x": 1,
+"y": 3,
+"side": "N"
+},
+{
+"x": 2,
+"y": 3,
+"side": "N"
+},
+{
+"x": 3,
+"y": 3,
+"side": "N"
+}
+],
+"ceiling": true,
+"kit": {
+"height": 4.0,
+"thickness": 0.3,
+"door_width": 1.3,
+"door_height": 2.25,
+"window_width": 1.7,
+"window_height": 2.0,
+"window_sill": 1.0,
+"chamfer": 0.03,
+"board_form": 0.4,
+"groove_width": 0.02,
+"groove_depth": 0.01
+}
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_0_0_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_0_0_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_0_1_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_0_1_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_0_2_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_0_2_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_0_3_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_0_3_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_1_0_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_1_0_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_1_1_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_1_1_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_1_2_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_1_2_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_1_3_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_1_3_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_2_0_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_2_0_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_2_1_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_2_1_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_2_2_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_2_2_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_2_3_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_2_3_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_3_0_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_3_0_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_3_1_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_3_1_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_3_2_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_3_2_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_3_3_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_3_3_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_4_0_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_4_0_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_4_1_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_4_1_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_4_2_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_4_2_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_floor_4_3_0_0",
+"material": "M_floor"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_ceiling_4_3_0_0",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_0_0_0_0",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_0_0_0_270",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_0_1_0_270",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_0_2_0_270",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_0_3_0_180",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_0_3_0_270",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_door_1_0_0_0",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_window_1_3_0_180",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_2_0_0_0",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_window_2_3_0_180",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_3_0_0_0",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_window_3_3_0_180",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_4_0_0_90",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_4_0_0_0",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_4_1_0_90",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_4_2_0_90",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_4_3_0_90",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_wall_4_3_0_180",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_corner_outer_0_0_0_0",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_corner_outer_0_3_0_270",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_corner_outer_4_0_0_90",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CRoom_corner_outer_4_3_0_180",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+4.499999999999999,
+3.1,
+0.5
+],
+"location": [
+7.449999999999999,
+1.8499999999999999,
+0.25
+],
+"name": "PLAT_base"
+},
+"status": "ok"
+},
+{
+"op": "geometry.bevel",
+"params": {
+"object": "PLAT_base",
+"width": 0.03,
+"segments": 1
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PLAT_base",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+4.549999999999999,
+3.1500000000000004,
+0.040000000000000036
+],
+"location": [
+7.425,
+1.875,
+0.52
+],
+"name": "PLAT_deck"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PLAT_deck",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.3000000000000007,
+1.4,
+0.18
+],
+"location": [
+4.75,
+1.7,
+0.09
+],
+"name": "STEP_1"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "STEP_1",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.2999999999999998,
+1.4,
+0.36
+],
+"location": [
+5.050000000000001,
+1.7,
+0.18
+],
+"name": "STEP_2"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "STEP_2",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.05000000000000071,
+1.4,
+0.006000000000000005
+],
+"location": [
+4.625,
+1.7,
+0.183
+],
+"name": "NOSE_master"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "NOSE_master",
+"material": "M_hazard"
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "NOSE_master",
+"placements": [
+{
+"location": [
+4.925,
+1.7,
+0.363
+],
+"name": "NOSE_i1"
+},
+{
+"location": [
+5.175,
+1.7,
+0.5429999999999999
+],
+"name": "NOSE_i2"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.04999999999999982,
+0.04999999999999982,
+1.08
+],
+"location": [
+5.244999999999999,
+3.395,
+1.08
+],
+"name": "POST_master"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "POST_master",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "POST_master",
+"placements": [
+{
+"location": [
+6.33,
+3.395,
+1.08
+],
+"name": "POST_i0"
+},
+{
+"location": [
+7.41,
+3.395,
+1.08
+],
+"name": "POST_i1"
+},
+{
+"location": [
+8.49,
+3.395,
+1.08
+],
+"name": "POST_i2"
+},
+{
+"location": [
+9.57,
+3.395,
+1.08
+],
+"name": "POST_i3"
+},
+{
+"location": [
+5.245,
+2.45,
+1.08
+],
+"name": "POST_i4"
+},
+{
+"location": [
+5.245,
+0.95,
+1.08
+],
+"name": "POST_i5"
+},
+{
+"location": [
+5.245,
+0.38,
+1.08
+],
+"name": "POST_i6"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+4.4799999999999995,
+0.040000000000000036,
+0.040000000000000036
+],
+"location": [
+7.459999999999999,
+3.395,
+1.6400000000000001
+],
+"name": "RAIL_N0"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "RAIL_N0",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.040000000000000036,
+0.9499999999999997,
+0.040000000000000036
+],
+"location": [
+5.244999999999999,
+2.925,
+1.6400000000000001
+],
+"name": "RAIL_Wa0"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "RAIL_Wa0",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.040000000000000036,
+0.6499999999999999,
+0.040000000000000036
+],
+"location": [
+5.244999999999999,
+0.625,
+1.6400000000000001
+],
+"name": "RAIL_Wb0"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "RAIL_Wb0",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+4.4799999999999995,
+0.040000000000000036,
+0.02499999999999991
+],
+"location": [
+7.459999999999999,
+3.395,
+1.1325
+],
+"name": "RAIL_N1"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "RAIL_N1",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.040000000000000036,
+0.9499999999999997,
+0.02499999999999991
+],
+"location": [
+5.244999999999999,
+2.925,
+1.1325
+],
+"name": "RAIL_Wa1"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "RAIL_Wa1",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.040000000000000036,
+0.6499999999999999,
+0.02499999999999991
+],
+"location": [
+5.244999999999999,
+0.625,
+1.1325
+],
+"name": "RAIL_Wb1"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "RAIL_Wb1",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+4.4799999999999995,
+0.040000000000000036,
+0.025000000000000022
+],
+"location": [
+7.459999999999999,
+3.395,
+0.6525000000000001
+],
+"name": "RAIL_N2"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "RAIL_N2",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.040000000000000036,
+0.9499999999999997,
+0.025000000000000022
+],
+"location": [
+5.244999999999999,
+2.925,
+0.6525000000000001
+],
+"name": "RAIL_Wa2"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "RAIL_Wa2",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.040000000000000036,
+0.6499999999999999,
+0.025000000000000022
+],
+"location": [
+5.244999999999999,
+0.625,
+0.6525000000000001
+],
+"name": "RAIL_Wb2"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "RAIL_Wb2",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "cad.sketch_extrude",
+"params": {
+"profile": [
+[
+0.25,
+0
+],
+[
+0.8,
+0
+],
+[
+0.8,
+1.15
+],
+[
+0.62,
+1.15
+],
+[
+0.5,
+0.75
+],
+[
+0,
+0.75
+],
+[
+0,
+0.68
+],
+[
+0.25,
+0.6
+]
+],
+"depth": 1.4,
+"plane": "YZ",
+"name": "CON_master",
+"location": [
+4.3,
+4.9,
+0
+]
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CON_master",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.24,
+0.02,
+0.32
+],
+"location": [
+5.0,
+5.451441000000001,
+0.952781
+],
+"rotation": [
+-0.3141592653589793,
+0,
+0
+],
+"name": "CON_scr"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CON_scr",
+"material": "M_screen"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.8999999999999995,
+0.2599999999999998,
+0.015000000000000013
+],
+"location": [
+5.0,
+5.11,
+0.7575000000000001
+],
+"name": "CON_kbd"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CON_kbd",
+"material": "M_rubber"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.5,
+0.040000000000000036,
+0.010000000000000009
+],
+"location": [
+4.8,
+5.300000000000001,
+0.755
+],
+"name": "CON_btn"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CON_btn",
+"material": "M_amber"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.3999999999999995,
+0.5500000000000007,
+0.06
+],
+"location": [
+5.0,
+5.445,
+0.03
+],
+"name": "CON_plinth"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CON_plinth",
+"material": "M_rubber"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999574,
+0.03000000000000025,
+0.8
+],
+"location": [
+5.67,
+5.715,
+0.6
+],
+"name": "CON_side"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CON_side",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.join",
+"params": {
+"objects": [
+"CON_master",
+"CON_scr",
+"CON_kbd",
+"CON_btn",
+"CON_plinth",
+"CON_side"
+]
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "CON_master",
+"placements": [
+{
+"location": [
+2.93,
+4.42,
+0
+],
+"rotation": [
+0,
+0,
+0.35
+],
+"name": "CON_left"
+},
+{
+"location": [
+5.75,
+4.9,
+0
+],
+"rotation": [
+0,
+0,
+-0.35
+],
+"name": "CON_right"
+},
+{
+"location": [
+6.8,
+2.15,
+0.54
+],
+"name": "CON_supervisor"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.7000000000000002,
+0.040000000000000036,
+2.0
+],
+"location": [
+3.0,
+7.859999999999999,
+2.0
+],
+"name": "SCR_master"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "SCR_master",
+"material": "M_glass"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.4000000000000004,
+0.009999999999999787,
+0.44999999999999973
+],
+"location": [
+3.0,
+7.835,
+2.575
+],
+"name": "SCR_a"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "SCR_a",
+"material": "M_screen"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.6000000000000001,
+0.009999999999999787,
+1.0000000000000002
+],
+"location": [
+2.5999999999999996,
+7.835,
+1.7000000000000002
+],
+"name": "SCR_b"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "SCR_b",
+"material": "M_screen"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.7000000000000002,
+0.009999999999999787,
+0.30000000000000027
+],
+"location": [
+3.35,
+7.835,
+2.05
+],
+"name": "SCR_c"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "SCR_c",
+"material": "M_amber"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.7000000000000002,
+0.009999999999999787,
+0.6000000000000001
+],
+"location": [
+3.35,
+7.835,
+1.5
+],
+"name": "SCR_d"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "SCR_d",
+"material": "M_screen"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.040000000000000036,
+0.05999999999999961,
+2.0
+],
+"location": [
+3.0,
+7.8100000000000005,
+2.0
+],
+"name": "SCR_mull"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "SCR_mull",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.join",
+"params": {
+"objects": [
+"SCR_master",
+"SCR_a",
+"SCR_b",
+"SCR_c",
+"SCR_d",
+"SCR_mull"
+]
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "SCR_master",
+"placements": [
+{
+"location": [
+5.0,
+7.86,
+2.0
+],
+"name": "SCR_i1"
+},
+{
+"location": [
+7.0,
+7.86,
+2.0
+],
+"name": "SCR_i2"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+6.0,
+0.25,
+0.18000000000000005
+],
+"location": [
+5.0,
+7.575,
+0.9099999999999999
+],
+"name": "SILL"
+},
+"status": "ok"
+},
+{
+"op": "geometry.bevel",
+"params": {
+"object": "SILL",
+"width": 0.03,
+"segments": 1
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "SILL",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.40000000000000013,
+7.4,
+0.5
+],
+"location": [
+2.0,
+4.0,
+3.75
+],
+"name": "BEAM_master"
+},
+"status": "ok"
+},
+{
+"op": "geometry.bevel",
+"params": {
+"object": "BEAM_master",
+"width": 0.03,
+"segments": 1
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "BEAM_master",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "BEAM_master",
+"placements": [
+{
+"location": [
+4,
+4.0,
+3.75
+],
+"name": "BEAM_i0"
+},
+{
+"location": [
+6,
+4.0,
+3.75
+],
+"name": "BEAM_i1"
+},
+{
+"location": [
+8,
+4.0,
+3.75
+],
+"name": "BEAM_i2"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.20000000000000018,
+6.0,
+0.040000000000000036
+],
+"location": [
+2.0,
+4.0,
+3.48
+],
+"name": "LIGHT_master"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "LIGHT_master",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.1399999999999999,
+5.9,
+0.009999999999999787
+],
+"location": [
+2.0,
+4.0,
+3.455
+],
+"name": "LIGHT_e"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "LIGHT_e",
+"material": "M_light"
+},
+"status": "ok"
+},
+{
+"op": "geometry.join",
+"params": {
+"objects": [
+"LIGHT_master",
+"LIGHT_e"
+]
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "LIGHT_master",
+"placements": [
+{
+"location": [
+4,
+4.0,
+3.48
+],
+"name": "LIGHT_i0"
+},
+{
+"location": [
+6,
+4.0,
+3.48
+],
+"name": "LIGHT_i1"
+},
+{
+"location": [
+8,
+4.0,
+3.48
+],
+"name": "LIGHT_i2"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "cylinder",
+"radius": 0.09,
+"depth": 7.4,
+"segments": 16,
+"location": [
+0.46,
+4.0,
+3.0
+],
+"rotation": [
+1.5707963267948966,
+0,
+0
+],
+"name": "PIPE_big"
+},
+"status": "ok"
+},
+{
+"op": "geometry.set_shading",
+"params": {
+"object": "PIPE_big",
+"mode": "auto"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PIPE_big",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "cylinder",
+"radius": 0.05,
+"depth": 7.4,
+"segments": 12,
+"location": [
+0.42,
+4.0,
+2.72
+],
+"rotation": [
+1.5707963267948966,
+0,
+0
+],
+"name": "PIPE_mid"
+},
+"status": "ok"
+},
+{
+"op": "geometry.set_shading",
+"params": {
+"object": "PIPE_mid",
+"mode": "auto"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PIPE_mid",
+"material": "M_copper"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "cylinder",
+"radius": 0.07,
+"depth": 5.6,
+"segments": 16,
+"location": [
+0.44,
+4.9,
+2.47
+],
+"rotation": [
+1.5707963267948966,
+0,
+0
+],
+"name": "PIPE_low"
+},
+"status": "ok"
+},
+{
+"op": "geometry.set_shading",
+"params": {
+"object": "PIPE_low",
+"mode": "auto"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PIPE_low",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "cylinder",
+"radius": 0.07,
+"depth": 2.47,
+"segments": 16,
+"location": [
+0.44,
+2.1,
+1.235
+],
+"rotation": [
+0,
+0,
+0
+],
+"name": "PIPE_drop"
+},
+"status": "ok"
+},
+{
+"op": "geometry.set_shading",
+"params": {
+"object": "PIPE_drop",
+"mode": "auto"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PIPE_drop",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "cylinder",
+"radius": 0.05,
+"depth": 2.72,
+"segments": 12,
+"location": [
+0.42,
+6.9,
+1.36
+],
+"rotation": [
+0,
+0,
+0
+],
+"name": "PIPE_cdrop"
+},
+"status": "ok"
+},
+{
+"op": "geometry.set_shading",
+"params": {
+"object": "PIPE_cdrop",
+"mode": "auto"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PIPE_cdrop",
+"material": "M_copper"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "torus",
+"radius": 0.13,
+"minor_radius": 0.018,
+"segments": 20,
+"rings": 6,
+"location": [
+0.56,
+2.1,
+1.2
+],
+"rotation": [
+0,
+1.5707963267948966,
+0
+],
+"name": "VALVE_wheel"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "VALVE_wheel",
+"material": "M_hazard"
+},
+"status": "ok"
+},
+{
+"op": "geometry.set_shading",
+"params": {
+"object": "VALVE_wheel",
+"mode": "smooth"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "cylinder",
+"radius": 0.1,
+"depth": 0.22,
+"segments": 12,
+"location": [
+0.44,
+2.1,
+1.2
+],
+"rotation": [
+0,
+0,
+0
+],
+"name": "VALVE_body"
+},
+"status": "ok"
+},
+{
+"op": "geometry.set_shading",
+"params": {
+"object": "VALVE_body",
+"mode": "auto"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "VALVE_body",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "cylinder",
+"radius": 0.125,
+"depth": 0.05,
+"segments": 16,
+"location": [
+0.46,
+1.6,
+3.0
+],
+"rotation": [
+1.5707963267948966,
+0,
+0
+],
+"name": "FLANGE_master"
+},
+"status": "ok"
+},
+{
+"op": "geometry.set_shading",
+"params": {
+"object": "FLANGE_master",
+"mode": "auto"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "FLANGE_master",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "FLANGE_master",
+"placements": [
+{
+"location": [
+0.46,
+3.4,
+3.0
+],
+"name": "FLANGE_i0"
+},
+{
+"location": [
+0.46,
+5.2,
+3.0
+],
+"name": "FLANGE_i1"
+},
+{
+"location": [
+0.46,
+7.0,
+3.0
+],
+"name": "FLANGE_i2"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.27999999999999997,
+0.06000000000000005,
+0.7800000000000002
+],
+"location": [
+0.43999999999999995,
+1.0,
+2.75
+],
+"name": "BRKT_master"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "BRKT_master",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "BRKT_master",
+"placements": [
+{
+"location": [
+0.44,
+2.6,
+2.75
+],
+"name": "BRKT_i0"
+},
+{
+"location": [
+0.44,
+4.2,
+2.75
+],
+"name": "BRKT_i1"
+},
+{
+"location": [
+0.44,
+5.8,
+2.75
+],
+"name": "BRKT_i2"
+},
+{
+"location": [
+0.44,
+7.3,
+2.75
+],
+"name": "BRKT_i3"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.5,
+7.4,
+0.5
+],
+"location": [
+9.45,
+4.0,
+3.15
+],
+"name": "DUCT"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "DUCT",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.5299999999999994,
+0.040000000000000036,
+0.56
+],
+"location": [
+9.434999999999999,
+1.0,
+3.1500000000000004
+],
+"name": "DFLG_master"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "DFLG_master",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "DFLG_master",
+"placements": [
+{
+"location": [
+9.435,
+2.5,
+3.15
+],
+"name": "DFLG_i0"
+},
+{
+"location": [
+9.435,
+4.0,
+3.15
+],
+"name": "DFLG_i1"
+},
+{
+"location": [
+9.435,
+5.5,
+3.15
+],
+"name": "DFLG_i2"
+},
+{
+"location": [
+9.435,
+7.0,
+3.15
+],
+"name": "DFLG_i3"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999574,
+0.5,
+0.2999999999999998
+],
+"location": [
+9.19,
+4.75,
+3.15
+],
+"name": "DVENT_master"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "DVENT_master",
+"material": "M_rubber"
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "DVENT_master",
+"placements": [
+{
+"location": [
+9.19,
+6.25,
+3.15
+],
+"name": "DVENT_i0"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.8999999999999999,
+0.2999999999999998,
+0.006
+],
+"location": [
+1.0,
+3.9,
+0.003
+],
+"name": "GRATE_master"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GRATE_master",
+"material": "M_rubber"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999907,
+0.26000000000000023,
+0.008
+],
+"location": [
+0.6000000000000001,
+3.9000000000000004,
+0.01
+],
+"name": "GR_b0"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_b0",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999907,
+0.26000000000000023,
+0.008
+],
+"location": [
+0.7,
+3.9000000000000004,
+0.01
+],
+"name": "GR_b1"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_b1",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.020000000000000018,
+0.26000000000000023,
+0.008
+],
+"location": [
+0.8,
+3.9000000000000004,
+0.01
+],
+"name": "GR_b2"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_b2",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999907,
+0.26000000000000023,
+0.008
+],
+"location": [
+0.9000000000000001,
+3.9000000000000004,
+0.01
+],
+"name": "GR_b3"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_b3",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999907,
+0.26000000000000023,
+0.008
+],
+"location": [
+1.0,
+3.9000000000000004,
+0.01
+],
+"name": "GR_b4"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_b4",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999796,
+0.26000000000000023,
+0.008
+],
+"location": [
+1.1,
+3.9000000000000004,
+0.01
+],
+"name": "GR_b5"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_b5",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999796,
+0.26000000000000023,
+0.008
+],
+"location": [
+1.2000000000000002,
+3.9000000000000004,
+0.01
+],
+"name": "GR_b6"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_b6",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.020000000000000018,
+0.26000000000000023,
+0.008
+],
+"location": [
+1.3,
+3.9000000000000004,
+0.01
+],
+"name": "GR_b7"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_b7",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.020000000000000018,
+0.26000000000000023,
+0.008
+],
+"location": [
+1.4000000000000001,
+3.9000000000000004,
+0.01
+],
+"name": "GR_b8"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_b8",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.8999999999999999,
+0.020000000000000018,
+0.008
+],
+"location": [
+1.0,
+3.76,
+0.01
+],
+"name": "GR_f0"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_f0",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.8999999999999999,
+0.019999999999999574,
+0.008
+],
+"location": [
+1.0,
+4.04,
+0.01
+],
+"name": "GR_f1"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GR_f1",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.join",
+"params": {
+"objects": [
+"GRATE_master",
+"GR_b0",
+"GR_b1",
+"GR_b2",
+"GR_b3",
+"GR_b4",
+"GR_b5",
+"GR_b6",
+"GR_b7",
+"GR_b8",
+"GR_f0",
+"GR_f1"
+]
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "GRATE_master",
+"placements": [
+{
+"location": [
+2.1,
+3.9,
+0.003
+],
+"name": "GRATE_i0"
+},
+{
+"location": [
+3.2,
+3.9,
+0.003
+],
+"name": "GRATE_i1"
+},
+{
+"location": [
+4.3,
+3.9,
+0.003
+],
+"name": "GRATE_i2"
+},
+{
+"location": [
+5.4,
+3.9,
+0.003
+],
+"name": "GRATE_i3"
+},
+{
+"location": [
+6.5,
+3.9,
+0.003
+],
+"name": "GRATE_i4"
+},
+{
+"location": [
+7.6,
+3.9,
+0.003
+],
+"name": "GRATE_i5"
+},
+{
+"location": [
+8.7,
+3.9,
+0.003
+],
+"name": "GRATE_i6"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.08000000000000007,
+0.36,
+2.25
+],
+"location": [
+2.39,
+0.15000000000000002,
+1.125
+],
+"name": "DOOR_jl"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "DOOR_jl",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.08000000000000007,
+0.36,
+2.25
+],
+"location": [
+3.61,
+0.15000000000000002,
+1.125
+],
+"name": "DOOR_jr"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "DOOR_jr",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.1399999999999997,
+0.36,
+0.08000000000000007
+],
+"location": [
+3.0,
+0.15000000000000002,
+2.21
+],
+"name": "DOOR_hd"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "DOOR_hd",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.2999999999999998,
+0.030000000000000027,
+0.1499999999999999
+],
+"location": [
+3.0,
+0.315,
+2.3449999999999998
+],
+"name": "DOOR_haz"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "DOOR_haz",
+"material": "M_hazard"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.40000000000000036,
+0.030000000000000027,
+0.10000000000000009
+],
+"location": [
+3.0,
+0.315,
+2.55
+],
+"name": "DOOR_sign"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "DOOR_sign",
+"material": "M_amber"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.2999999999999998,
+0.06,
+2.2
+],
+"location": [
+4.35,
+-0.06,
+1.1
+],
+"name": "DOOR_leaf"
+},
+"status": "ok"
+},
+{
+"op": "geometry.bevel",
+"params": {
+"object": "DOOR_leaf",
+"width": 0.01,
+"segments": 1
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "DOOR_leaf",
+"material": "M_steel_dark"
+},
+"status": "ok"
+}
+]

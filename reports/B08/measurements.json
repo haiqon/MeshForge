@@ -1,0 +1,332 @@
+{
+ "stairs": {
+  "risers": 3,
+  "rise_m": [
+   0.18,
+   0.18,
+   0.18
+  ],
+  "run_m": [
+   0.3,
+   0.3
+  ],
+  "run_note": "visible going of tread 2 measured to the deck edge (deck overhangs the base by 0.05 m)",
+  "width_m": 1.4,
+  "platform_top_z": 0.54
+ },
+ "railing": {
+  "top_z": 1.66,
+  "height_above_deck_m": 1.12,
+  "mid_rail_z": 1.12,
+  "toe_board_top": 0.66,
+  "stair_gap_between_posts_m": 1.45
+ },
+ "door": {
+  "kit_opening": [
+   1.3,
+   2.25
+  ],
+  "clear_width_m": 1.14,
+  "clear_height_m": 2.17
+ },
+ "headroom_platform_m": {
+  "under_light_strip": 2.91,
+  "under_duct_flange": 2.33
+ },
+ "nav_door_to_stair_foot_after_fix": {
+  "reachable": true,
+  "path_length": 1.7728,
+  "passed": true,
+  "goal": {
+   "point": "goal",
+   "label": "STAIR_mark",
+   "position": [
+    4.49,
+    1.7
+   ]
+  }
+ },
+ "nav_door_to_console": {
+  "reachable": true,
+  "path_length": 4.5284,
+  "passed": true,
+  "doors": [
+   {
+    "object": "CRoom_wall_door_1_0_0_0",
+    "nominal_width": 1.3,
+    "nominal_height": 2.25,
+    "clear_width": 1.1402,
+    "clear_height": 2.17,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   }
+  ],
+  "stairs": [],
+  "endpoint_errors": [],
+  "blocking_elements": [],
+  "metrics": {
+   "nodes": 8181,
+   "modules": 62,
+   "blocked_nodes": 4550,
+   "cell_size": 0.1,
+   "floor_z": 0.0,
+   "agent": {
+    "radius": 0.3,
+    "height": 1.8
+   },
+   "collision_objects": 180
+  }
+ },
+ "nav_door_to_platform_top": {
+  "reachable": false,
+  "path_length": null,
+  "passed": false,
+  "doors": [
+   {
+    "object": "CRoom_wall_door_1_0_0_0",
+    "nominal_width": 1.3,
+    "nominal_height": 2.25,
+    "clear_width": 1.1402,
+    "clear_height": 2.17,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   }
+  ],
+  "stairs": [],
+  "endpoint_errors": [
+   {
+    "point": "goal",
+    "label": "MARK_plat",
+    "position": [
+     6.5,
+     1.7
+    ],
+    "reason": "no free walkable node within 0.5 m",
+    "blocked_by": [
+     "MARK_plat",
+     "PLAT_base",
+     "PLAT_base-convcolonly",
+     "PLAT_deck",
+     "PLAT_deck-convcolonly"
+    ]
+   }
+  ],
+  "blocking_elements": [
+   {
+    "name": "MARK_plat",
+    "kind": "endpoint"
+   },
+   {
+    "name": "PLAT_base",
+    "kind": "endpoint"
+   },
+   {
+    "name": "PLAT_base-convcolonly",
+    "kind": "endpoint"
+   },
+   {
+    "name": "PLAT_deck",
+    "kind": "endpoint"
+   },
+   {
+    "name": "PLAT_deck-convcolonly",
+    "kind": "endpoint"
+   }
+  ],
+  "metrics": {
+   "nodes": 8181,
+   "modules": 62,
+   "blocked_nodes": 4550,
+   "cell_size": 0.1,
+   "floor_z": 0.0,
+   "agent": {
+    "radius": 0.3,
+    "height": 1.8
+   },
+   "collision_objects": 180
+  }
+ },
+ "nav_door_to_platform_top_max_step_0.19": {
+  "reachable": false,
+  "path_length": null,
+  "passed": false,
+  "doors": [
+   {
+    "object": "CRoom_wall_door_1_0_0_0",
+    "nominal_width": 1.3,
+    "nominal_height": 2.25,
+    "clear_width": 1.1402,
+    "clear_height": 2.17,
+    "required_width": 0.65,
+    "required_height": 1.8,
+    "width_ok": true,
+    "height_ok": true,
+    "passed": true
+   }
+  ],
+  "stairs": [],
+  "endpoint_errors": [
+   {
+    "point": "goal",
+    "label": "MARK_plat",
+    "position": [
+     6.5,
+     1.7
+    ],
+    "reason": "no free walkable node within 0.5 m",
+    "blocked_by": [
+     "MARK_plat",
+     "PLAT_base",
+     "PLAT_base-convcolonly",
+     "PLAT_deck",
+     "PLAT_deck-convcolonly"
+    ]
+   }
+  ],
+  "blocking_elements": [
+   {
+    "name": "MARK_plat",
+    "kind": "endpoint"
+   },
+   {
+    "name": "PLAT_base",
+    "kind": "endpoint"
+   },
+   {
+    "name": "PLAT_base-convcolonly",
+    "kind": "endpoint"
+   },
+   {
+    "name": "PLAT_deck",
+    "kind": "endpoint"
+   },
+   {
+    "name": "PLAT_deck-convcolonly",
+    "kind": "endpoint"
+   }
+  ],
+  "metrics": {
+   "nodes": 8181,
+   "modules": 62,
+   "blocked_nodes": 4534,
+   "cell_size": 0.1,
+   "floor_z": 0.0,
+   "agent": {
+    "radius": 0.3,
+    "height": 1.8
+   },
+   "collision_objects": 180
+  }
+ },
+ "collision": {
+  "kit_proxies": 73,
+  "prop_collision": [
+   "PLAT_base-convcolonly",
+   "PLAT_deck-convcolonly",
+   "STEP_1-convcolonly",
+   "CON_master-convcolonly",
+   "CON_left-convcolonly",
+   "CON_right-convcolonly",
+   "CON_supervisor-convcolonly",
+   "CAB_body-convcolonly",
+   "SILL-convcolonly",
+   "DUCT-convcolonly",
+   "PIPE_drop-convcolonly",
+   "PIPE_cdrop-convcolonly",
+   "RAILCOL_N-colonly",
+   "RAILCOL_Wa-colonly",
+   "RAILCOL_Wb-colonly",
+   "STEP_2-convcolonly"
+  ],
+  "covered": [
+   "walls 18 + corner posts 4 (door/window openings open)",
+   "floor 20",
+   "ceiling 20",
+   "platform base+deck",
+   "2 steps",
+   "4 consoles (convex hulls)",
+   "railing 3 blocker boxes",
+   "cabinet",
+   "sill",
+   "duct",
+   "2 pipe drops"
+  ],
+  "not_covered": [
+   "horizontal wall pipes (z>2.3, out of reach)",
+   "beams/corbels/light strips (z>=3.1)",
+   "screens (inside window openings, behind the wall plane)",
+   "door frame/leaf",
+   "floor grates and walkway (<=14 mm)",
+   "valve, brackets, cable tray"
+  ]
+ },
+ "triangles_visual_total": 19272,
+ "objects_visual": 161,
+ "prop_instancing": {
+  "NOSE": {
+   "users": 3
+  },
+  "POST": {
+   "users": 8
+  },
+  "CON": {
+   "users": 4
+  },
+  "SCR": {
+   "users": 3
+  },
+  "BEAM": {
+   "users": 4
+  },
+  "LIGHT": {
+   "users": 4
+  },
+  "FLANGE": {
+   "users": 4
+  },
+  "BRKT": {
+   "users": 5
+  },
+  "DFLG": {
+   "users": 5
+  },
+  "DVENT": {
+   "users": 2
+  },
+  "GRATE": {
+   "users": 8
+  },
+  "CORB": {
+   "users": 8
+  }
+ },
+ "prop_instance_objects": 58,
+ "prop_unique_meshes_instanced": 12,
+ "triangles_collision": 1228,
+ "triangles_visual_before_wall_repair": 23648,
+ "triangles_exported_incl_collision": 20500,
+ "glb": {
+  "nodes": 250,
+  "meshes": 90,
+  "materials": 14,
+  "bytes": 397628
+ },
+ "layout_instancing": {
+  "modules": 62,
+  "unique_meshes": 8,
+  "floor": 20,
+  "ceiling": 20,
+  "wall": 6,
+  "wall_tL": 4,
+  "wall_tR": 4,
+  "wall_door": 1,
+  "wall_window": 3,
+  "corner_outer": 4
+ }
+}

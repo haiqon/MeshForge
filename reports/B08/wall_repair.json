@@ -1,0 +1,326 @@
+{
+ "CRoom_wall_0_0_0_0": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 104,
+   "duplicate_verts": 104,
+   "triangles": 836,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_0_0_0_270": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 104,
+   "duplicate_verts": 104,
+   "triangles": 836,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_0_1_0_270": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 104,
+   "duplicate_verts": 104,
+   "triangles": 836,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_0_2_0_270": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_0_3_0_180": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_0_3_0_270": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_door_1_0_0_0": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 180,
+   "duplicate_verts": 180,
+   "triangles": 1660,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 1300,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_window_1_3_0_180": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 182,
+   "zero_length_edges": 184,
+   "duplicate_verts": 184,
+   "triangles": 1744,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 1376,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_2_0_0_0": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_window_2_3_0_180": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 1376,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 1376,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_3_0_0_0": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_window_3_3_0_180": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 1376,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 1376,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_4_0_0_90": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_4_0_0_0": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_4_1_0_90": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_4_2_0_90": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_4_3_0_90": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ },
+ "CRoom_wall_4_3_0_180": {
+  "status": "ok",
+  "before": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0
+  },
+  "after": {
+   "zero_area_faces": 0,
+   "zero_length_edges": 0,
+   "duplicate_verts": 0,
+   "triangles": 628,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0
+  }
+ }
+}

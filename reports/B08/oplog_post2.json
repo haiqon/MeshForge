@@ -1,0 +1,161 @@
+[
+{
+"op": "scene.transform",
+"params": {
+"object": "STEP_1",
+"location": [
+4.7,
+1.7,
+0.09
+]
+},
+"status": "ok"
+},
+{
+"op": "scene.delete",
+"params": {
+"objects": [
+"STEP_2-convcolonly",
+"STEP_2"
+]
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.35000000000000053,
+1.4,
+0.36
+],
+"location": [
+5.025,
+1.7,
+0.18
+],
+"name": "STEP_2"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "STEP_2",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "optimization.collision",
+"params": {
+"object": "STEP_2",
+"method": "box",
+"engine": "godot",
+"replace": true
+},
+"status": "ok"
+},
+{
+"op": "scene.transform",
+"params": {
+"object": "NOSE_master",
+"location": [
+4.575,
+1.7,
+0.183
+]
+},
+"status": "ok"
+},
+{
+"op": "scene.transform",
+"params": {
+"object": "NOSE_i1",
+"location": [
+4.875,
+1.7,
+0.363
+]
+},
+"status": "ok"
+},
+{
+"op": "scene.transform",
+"params": {
+"object": "STAIR_mark",
+"location": [
+4.49,
+1.7,
+0.002
+]
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.20000000000000018,
+0.20000000000000007,
+0.004
+],
+"location": [
+3.0,
+0.8,
+0.002
+],
+"name": "MARK_door"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.1999999999999993,
+0.1999999999999993,
+0.004
+],
+"location": [
+5.0,
+4.5,
+0.002
+],
+"name": "MARK_console"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.1999999999999993,
+0.19999999999999996,
+0.0040000000000000036
+],
+"location": [
+6.5,
+1.7000000000000002,
+0.542
+],
+"name": "MARK_plat"
+},
+"status": "ok"
+},
+{
+"op": "scene.delete",
+"params": {
+"objects": [
+"MARK_door",
+"MARK_console",
+"MARK_plat"
+]
+},
+"status": "ok"
+}
+]

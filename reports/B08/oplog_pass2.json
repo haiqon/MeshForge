@@ -1,0 +1,645 @@
+[
+{
+"op": "material.create",
+"params": {
+"name": "M_screen",
+"preset": "emissive",
+"base_color": [
+0.01,
+0.12,
+0.15,
+1
+],
+"emission_color": [
+0.03,
+0.45,
+0.55,
+1
+],
+"emission_strength": 1.4,
+"replace": true
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_deck",
+"preset": "painted_metal",
+"base_color": [
+0.16,
+0.17,
+0.18,
+1
+],
+"roughness": 0.55
+},
+"status": "ok"
+},
+{
+"op": "material.create",
+"params": {
+"name": "M_path",
+"preset": "painted_metal",
+"base_color": [
+0.28,
+0.29,
+0.3,
+1
+],
+"roughness": 0.6
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PLAT_deck",
+"material": "M_deck"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.04999999999999982,
+0.6100000000000003,
+1.19
+],
+"location": [
+4.295,
+5.425000000000001,
+0.595
+],
+"name": "CONX_cl"
+},
+"status": "ok"
+},
+{
+"op": "geometry.bevel",
+"params": {
+"object": "CONX_cl",
+"width": 0.01,
+"segments": 1
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CONX_cl",
+"material": "M_deck"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.04999999999999982,
+0.6100000000000003,
+1.19
+],
+"location": [
+5.705,
+5.425000000000001,
+0.595
+],
+"name": "CONX_cr"
+},
+"status": "ok"
+},
+{
+"op": "geometry.bevel",
+"params": {
+"object": "CONX_cr",
+"width": 0.01,
+"segments": 1
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CONX_cr",
+"material": "M_deck"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.0,
+0.01499999999999968,
+0.44999999999999996
+],
+"location": [
+5.0,
+5.7075,
+0.475
+],
+"name": "CONX_vent"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CONX_vent",
+"material": "M_rubber"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.46,
+0.23000000000000043,
+0.040000000000000036
+],
+"location": [
+5.0,
+5.615,
+1.17
+],
+"name": "CONX_cap"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CONX_cap",
+"material": "M_deck"
+},
+"status": "ok"
+},
+{
+"op": "geometry.join",
+"params": {
+"objects": [
+"CON_master",
+"CONX_cl",
+"CONX_cr",
+"CONX_vent",
+"CONX_cap"
+]
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+4.449999999999999,
+0.020000000000000018,
+0.12
+],
+"location": [
+7.475,
+3.3949999999999996,
+0.6000000000000001
+],
+"name": "TOE_N"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "TOE_N",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999574,
+0.9499999999999997,
+0.12
+],
+"location": [
+5.245,
+2.925,
+0.6000000000000001
+],
+"name": "TOE_Wa"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "TOE_Wa",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.019999999999999574,
+0.6499999999999999,
+0.12
+],
+"location": [
+5.245,
+0.625,
+0.6000000000000001
+],
+"name": "TOE_Wb"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "TOE_Wb",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+4.449999999999999,
+0.010000000000000231,
+0.04999999999999999
+],
+"location": [
+7.475,
+3.4050000000000002,
+0.46499999999999997
+],
+"name": "GLOW_N"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "GLOW_N",
+"material": "M_amber"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.009999999999999787,
+0.9299999999999997,
+0.32
+],
+"location": [
+5.195,
+2.915,
+0.24000000000000002
+],
+"name": "PLAT_band"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PLAT_band",
+"material": "M_ceiling"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.5,
+0.3,
+0.3999999999999999
+],
+"location": [
+2.0,
+0.44999999999999996,
+3.3
+],
+"name": "CORB_master"
+},
+"status": "ok"
+},
+{
+"op": "geometry.bevel",
+"params": {
+"object": "CORB_master",
+"width": 0.04,
+"segments": 1
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CORB_master",
+"material": "M_concrete"
+},
+"status": "ok"
+},
+{
+"op": "scene.instance",
+"params": {
+"object": "CORB_master",
+"placements": [
+{
+"location": [
+2,
+7.55,
+3.3
+],
+"name": "CORB_i0"
+},
+{
+"location": [
+4,
+0.45,
+3.3
+],
+"name": "CORB_i1"
+},
+{
+"location": [
+4,
+7.55,
+3.3
+],
+"name": "CORB_i2"
+},
+{
+"location": [
+6,
+0.45,
+3.3
+],
+"name": "CORB_i3"
+},
+{
+"location": [
+6,
+7.55,
+3.3
+],
+"name": "CORB_i4"
+},
+{
+"location": [
+8,
+0.45,
+3.3
+],
+"name": "CORB_i5"
+},
+{
+"location": [
+8,
+7.55,
+3.3
+],
+"name": "CORB_i6"
+}
+],
+"snap_empties": false
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+1.0999999999999996,
+3.2,
+0.004
+],
+"location": [
+3.0,
+1.9,
+0.002
+],
+"name": "PATH_a"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PATH_a",
+"material": "M_path"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+2.0999999999999996,
+0.1200000000000001,
+0.004
+],
+"location": [
+3.5,
+3.56,
+0.002
+],
+"name": "PATH_b"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "PATH_b",
+"material": "M_path"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.08000000000000007,
+1.4,
+0.004
+],
+"location": [
+4.54,
+1.7,
+0.002
+],
+"name": "STAIR_mark"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "STAIR_mark",
+"material": "M_hazard"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.25000000000000006,
+0.9,
+1.7999999999999998
+],
+"location": [
+0.42500000000000004,
+1.05,
+1.0
+],
+"name": "CAB_body"
+},
+"status": "ok"
+},
+{
+"op": "geometry.bevel",
+"params": {
+"object": "CAB_body",
+"width": 0.015,
+"segments": 1
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CAB_body",
+"material": "M_deck"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.014999999999999902,
+0.7799999999999999,
+1.6
+],
+"location": [
+0.5575,
+1.05,
+1.0
+],
+"name": "CAB_door"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CAB_door",
+"material": "M_steel_dark"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+0.0050000000000000044,
+0.22999999999999998,
+0.039999999999999813
+],
+"location": [
+0.5674999999999999,
+0.835,
+1.62
+],
+"name": "CAB_led"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "CAB_led",
+"material": "M_amber"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+7.6000000000000005,
+0.20000000000000018,
+0.06000000000000005
+],
+"location": [
+5.0,
+7.6,
+3.2800000000000002
+],
+"name": "TRAY"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "TRAY",
+"material": "M_galv"
+},
+"status": "ok"
+},
+{
+"op": "geometry.primitive",
+"params": {
+"type": "box",
+"size": [
+7.6000000000000005,
+0.019999999999999574,
+0.06000000000000005
+],
+"location": [
+5.0,
+7.51,
+3.34
+],
+"name": "TRAY_lip"
+},
+"status": "ok"
+},
+{
+"op": "material.assign",
+"params": {
+"object": "TRAY_lip",
+"material": "M_galv"
+},
+"status": "ok"
+}
+]
