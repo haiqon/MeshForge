@@ -1,0 +1,39 @@
+{
+ "asset": "B04_heavy_mech",
+ "created": "2026-11-29T16:52:51",
+ "profile": "hero_mech",
+ "triangle_budget": 40000,
+ "target_engine": "godot",
+ "brief": {
+  "purpose": "B04 benchmark: original bipedal heavy mech, game-ready hero asset for Godot (GLB)",
+  "style": "sci-fi brutalism: mass, purposeful asymmetry, structural framing, recessed panels, visible attachment logic, restrained accents",
+  "dimensions_m": {
+   "height": 3.5,
+   "width": "~3.0",
+   "depth": "~2.5"
+  },
+  "triangle_budget": 40000,
+  "texture_size": 2048,
+  "target_engine": "Godot 4 GLB",
+  "rig": "rigid bone-parent, ~12 bones: root, hips, torso yaw, thigh/shin/foot x2, shoulder/forearm x2; limits; 3 test poses",
+  "lod": "1 / 0.5 / 0.25",
+  "collision": "convex parts, Godot naming",
+  "features": [
+   "armored torso/cockpit block with recessed panels and structural framing",
+   "heavier weapon mount on one shoulder",
+   "digitigrade legs with hydraulic pistons and pinned joints",
+   "wide feet with toes",
+   "waist turret ring",
+   "modular weapon sockets on arms/shoulders, at least one pod attached via kitbash.attach",
+   "vents/exhaust",
+   "cables torso-arms",
+   "fasteners/panel lines by functional hierarchy"
+  ],
+  "assumptions": [
+   "front = -Y, up = +Z, meters",
+   "no reference images; original design",
+   "procedural materials, no baked textures unless needed",
+   "no animation clips, pose tests only"
+  ]
+ }
+}

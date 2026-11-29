@@ -1,0 +1,62 @@
+{
+ "main": {
+  "hips": "B04_Pelvis",
+  "torso": "B04_Torso",
+  "thigh_L": "B04_ThighL",
+  "shin_L": "B04_ShinL",
+  "foot_L": "B04_SoleL",
+  "shoulder_L": "B04_ShBlockL",
+  "forearm_L": "B04_ForearmL",
+  "thigh_R": "B04_ThighR",
+  "shin_R": "B04_ShinR",
+  "foot_R": "B04_SoleR",
+  "shoulder_R": "B04_ShBlockR",
+  "forearm_R": "B04_ForearmR"
+ },
+ "parts": {
+  "hips": [
+   "B04_Pelvis"
+  ],
+  "torso": [
+   "B04_Torso",
+   "B04_SockTop",
+   "B04_SockShL",
+   "B04_SockShR",
+   "B04_Cannon"
+  ],
+  "thigh_L": [
+   "B04_ThighL"
+  ],
+  "shin_L": [
+   "B04_ShinL"
+  ],
+  "foot_L": [
+   "B04_SoleL"
+  ],
+  "shoulder_L": [
+   "B04_ShBlockL"
+  ],
+  "forearm_L": [
+   "B04_ForearmL",
+   "B04_SockForeL",
+   "B04_PodL"
+  ],
+  "thigh_R": [
+   "B04_ThighR"
+  ],
+  "shin_R": [
+   "B04_ShinR"
+  ],
+  "foot_R": [
+   "B04_SoleR"
+  ],
+  "shoulder_R": [
+   "B04_ShBlockR"
+  ],
+  "forearm_R": [
+   "B04_ForearmR",
+   "B04_SockForeR",
+   "B04_PodR"
+  ]
+ }
+}

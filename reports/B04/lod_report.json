@@ -1,0 +1,942 @@
+{
+ "B04_Pelvis": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_Pelvis_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 3744,
+    "actual_ratio": 1.0,
+    "verts": 1952,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.08811381961762445,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_Pelvis_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 1872,
+    "actual_ratio": 0.5,
+    "verts": 1016,
+    "hausdorff": 0.0019844165071845055,
+    "mean_deviation": 0.0002937117515223031,
+    "rms_deviation": 0.0005229565505444533,
+    "bbox_change": 0.00019800662994384766,
+    "deviation_limit": 0.08811381961762445,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_Pelvis_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 936,
+    "actual_ratio": 0.25,
+    "verts": 548,
+    "hausdorff": 0.01652354747056961,
+    "mean_deviation": 0.0024426643875105378,
+    "rms_deviation": 0.0036727507115916582,
+    "bbox_change": 0.00977945327758789,
+    "deviation_limit": 0.08811381961762445,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.08811381961762445
+ },
+ "B04_Torso": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_Torso_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 3308,
+    "actual_ratio": 1.0,
+    "verts": 1712,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.11483218868780354,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_Torso_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 1654,
+    "actual_ratio": 0.5,
+    "verts": 885,
+    "hausdorff": 0.008266698569059372,
+    "mean_deviation": 0.000745101951746207,
+    "rms_deviation": 0.0013732026151781563,
+    "bbox_change": 0.001988649368286133,
+    "deviation_limit": 0.11483218868780354,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_Torso_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 826,
+    "actual_ratio": 0.24969770253929868,
+    "verts": 471,
+    "hausdorff": 0.028729025274515152,
+    "mean_deviation": 0.003911214615462633,
+    "rms_deviation": 0.00561115190503767,
+    "bbox_change": 0.007814407348632812,
+    "deviation_limit": 0.11483218868780354,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.11483218868780354
+ },
+ "B04_SockTop": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_SockTop_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 688,
+    "actual_ratio": 1.0,
+    "verts": 358,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.015333053339737779,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_SockTop_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 344,
+    "actual_ratio": 0.5,
+    "verts": 186,
+    "hausdorff": 0.002188191981986165,
+    "mean_deviation": 0.0002340451754364075,
+    "rms_deviation": 0.0004393025434058324,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.015333053339737779,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_SockTop_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 172,
+    "actual_ratio": 0.25,
+    "verts": 100,
+    "hausdorff": 0.008028972893953323,
+    "mean_deviation": 0.0010880502258314884,
+    "rms_deviation": 0.0018512092385522363,
+    "bbox_change": 0.0006070137023925781,
+    "deviation_limit": 0.015333053339737779,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.015333053339737779
+ },
+ "B04_SockShL": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_SockShL_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 548,
+    "actual_ratio": 1.0,
+    "verts": 284,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.018761552384387408,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_SockShL_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 274,
+    "actual_ratio": 0.5,
+    "verts": 147,
+    "hausdorff": 0.0020178433042019606,
+    "mean_deviation": 0.00027192777721340484,
+    "rms_deviation": 0.0005521110315274447,
+    "bbox_change": 0.000978231430053711,
+    "deviation_limit": 0.018761552384387408,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_SockShL_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 136,
+    "actual_ratio": 0.24817518248175183,
+    "verts": 78,
+    "hausdorff": 0.011015068739652634,
+    "mean_deviation": 0.0018867188717615108,
+    "rms_deviation": 0.002921211371354699,
+    "bbox_change": 0.005950242280960083,
+    "deviation_limit": 0.018761552384387408,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.018761552384387408
+ },
+ "B04_SockShR": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_SockShR_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 548,
+    "actual_ratio": 1.0,
+    "verts": 284,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.018761552384387408,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_SockShR_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 274,
+    "actual_ratio": 0.5,
+    "verts": 147,
+    "hausdorff": 0.0020178433042019606,
+    "mean_deviation": 0.0002719584889226459,
+    "rms_deviation": 0.0005521138584235275,
+    "bbox_change": 0.000978231430053711,
+    "deviation_limit": 0.018761552384387408,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_SockShR_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 136,
+    "actual_ratio": 0.24817518248175183,
+    "verts": 78,
+    "hausdorff": 0.011016478762030602,
+    "mean_deviation": 0.001884856373488526,
+    "rms_deviation": 0.002921082381228248,
+    "bbox_change": 0.005950242280960083,
+    "deviation_limit": 0.018761552384387408,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.018761552384387408
+ },
+ "B04_Cannon": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_Cannon_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1208,
+    "actual_ratio": 1.0,
+    "verts": 630,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.08134056439888115,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_Cannon_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 604,
+    "actual_ratio": 0.5,
+    "verts": 328,
+    "hausdorff": 0.004393232055008411,
+    "mean_deviation": 0.0006377203110213895,
+    "rms_deviation": 0.0010601802806802553,
+    "bbox_change": 0.00022554397583007812,
+    "deviation_limit": 0.08134056439888115,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_Cannon_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 302,
+    "actual_ratio": 0.25,
+    "verts": 177,
+    "hausdorff": 0.013194791041314602,
+    "mean_deviation": 0.003930148524298822,
+    "rms_deviation": 0.005191743578048702,
+    "bbox_change": 0.007823586463928223,
+    "deviation_limit": 0.08134056439888115,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.08134056439888115
+ },
+ "B04_ThighL": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_ThighL_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1088,
+    "actual_ratio": 1.0,
+    "verts": 564,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.05656268610759828,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_ThighL_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 544,
+    "actual_ratio": 0.5,
+    "verts": 292,
+    "hausdorff": 0.004949986003339291,
+    "mean_deviation": 0.000397988330042036,
+    "rms_deviation": 0.0008858981247814605,
+    "bbox_change": 0.0015735626220703125,
+    "deviation_limit": 0.05656268610759828,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_ThighL_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 272,
+    "actual_ratio": 0.25,
+    "verts": 156,
+    "hausdorff": 0.01804930716753006,
+    "mean_deviation": 0.00692849774994567,
+    "rms_deviation": 0.008503603206168334,
+    "bbox_change": 0.010675430297851562,
+    "deviation_limit": 0.05656268610759828,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.05656268610759828
+ },
+ "B04_ShinL": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_ShinL_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1660,
+    "actual_ratio": 1.0,
+    "verts": 860,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.06102481153881383,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_ShinL_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 830,
+    "actual_ratio": 0.5,
+    "verts": 445,
+    "hausdorff": 0.006460759323090315,
+    "mean_deviation": 0.0007602019797351173,
+    "rms_deviation": 0.00141348716165439,
+    "bbox_change": 0.002878546714782715,
+    "deviation_limit": 0.06102481153881383,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_ShinL_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 414,
+    "actual_ratio": 0.2493975903614458,
+    "verts": 237,
+    "hausdorff": 0.016695495694875717,
+    "mean_deviation": 0.005757235598705586,
+    "rms_deviation": 0.0070777781633181444,
+    "bbox_change": 0.007989883422851562,
+    "deviation_limit": 0.06102481153881383,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.06102481153881383
+ },
+ "B04_SoleL": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_SoleL_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1972,
+    "actual_ratio": 1.0,
+    "verts": 1012,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.06421123574383861,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_SoleL_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 986,
+    "actual_ratio": 0.5,
+    "verts": 519,
+    "hausdorff": 0.006102804094552994,
+    "mean_deviation": 0.0005422782934668815,
+    "rms_deviation": 0.001131709880911806,
+    "bbox_change": 0.0004436373710632324,
+    "deviation_limit": 0.06421123574383861,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_SoleL_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 492,
+    "actual_ratio": 0.24949290060851928,
+    "verts": 272,
+    "hausdorff": 0.017530327662825584,
+    "mean_deviation": 0.004771896677535188,
+    "rms_deviation": 0.006229353947726234,
+    "bbox_change": 0.004845738410949707,
+    "deviation_limit": 0.06421123574383861,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.06421123574383861
+ },
+ "B04_ShBlockL": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_ShBlockL_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1700,
+    "actual_ratio": 1.0,
+    "verts": 876,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.05645038710379909,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_ShBlockL_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 850,
+    "actual_ratio": 0.5,
+    "verts": 451,
+    "hausdorff": 0.004049460403621197,
+    "mean_deviation": 0.0003536277460610235,
+    "rms_deviation": 0.0007447667685494852,
+    "bbox_change": 0.0009777843952178955,
+    "deviation_limit": 0.05645038710379909,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_ShBlockL_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 424,
+    "actual_ratio": 0.24941176470588236,
+    "verts": 238,
+    "hausdorff": 0.017100108787417412,
+    "mean_deviation": 0.00258174768595267,
+    "rms_deviation": 0.003923813989297176,
+    "bbox_change": 0.009126752614974976,
+    "deviation_limit": 0.05645038710379909,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.05645038710379909
+ },
+ "B04_ForearmL": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_ForearmL_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 436,
+    "actual_ratio": 1.0,
+    "verts": 224,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.04013394789762934,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_ForearmL_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 218,
+    "actual_ratio": 0.5,
+    "verts": 115,
+    "hausdorff": 0.005715823732316494,
+    "mean_deviation": 0.00108279894911452,
+    "rms_deviation": 0.001880915632498117,
+    "bbox_change": 0.0004315376281738281,
+    "deviation_limit": 0.04013394789762934,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_ForearmL_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 108,
+    "actual_ratio": 0.24770642201834864,
+    "verts": 60,
+    "hausdorff": 0.01960243284702301,
+    "mean_deviation": 0.007438069599862917,
+    "rms_deviation": 0.008320597116243262,
+    "bbox_change": 0.008590459823608398,
+    "deviation_limit": 0.04013394789762934,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.04013394789762934
+ },
+ "B04_SockForeL": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_SockForeL_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 688,
+    "actual_ratio": 1.0,
+    "verts": 358,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.01279932247612954,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_SockForeL_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 344,
+    "actual_ratio": 0.5,
+    "verts": 186,
+    "hausdorff": 0.0018249753629788756,
+    "mean_deviation": 0.0002350540847365135,
+    "rms_deviation": 0.0004305786741212468,
+    "bbox_change": 1.1920928955078125e-07,
+    "deviation_limit": 0.01279932247612954,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_SockForeL_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 172,
+    "actual_ratio": 0.25,
+    "verts": 100,
+    "hausdorff": 0.008307461626827717,
+    "mean_deviation": 0.0010164516591644158,
+    "rms_deviation": 0.0017429478678012379,
+    "bbox_change": 0.0020971298217773438,
+    "deviation_limit": 0.01279932247612954,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.01279932247612954
+ },
+ "B04_PodL": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_PodL_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1044,
+    "actual_ratio": 1.0,
+    "verts": 542,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.032247242840113904,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_PodL_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 522,
+    "actual_ratio": 0.5,
+    "verts": 281,
+    "hausdorff": 0.003959758207201958,
+    "mean_deviation": 0.00042987504138415405,
+    "rms_deviation": 0.0008020981092982079,
+    "bbox_change": 0.0018246173858642578,
+    "deviation_limit": 0.032247242840113904,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_PodL_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 260,
+    "actual_ratio": 0.24904214559386972,
+    "verts": 150,
+    "hausdorff": 0.013060028664767742,
+    "mean_deviation": 0.0033085447995179888,
+    "rms_deviation": 0.004317885559418428,
+    "bbox_change": 0.0039397478103637695,
+    "deviation_limit": 0.032247242840113904,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.032247242840113904
+ },
+ "B04_ThighR": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_ThighR_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1088,
+    "actual_ratio": 1.0,
+    "verts": 564,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.05656268610759828,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_ThighR_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 544,
+    "actual_ratio": 0.5,
+    "verts": 292,
+    "hausdorff": 0.0050867595709860325,
+    "mean_deviation": 0.00038044319213545284,
+    "rms_deviation": 0.0008542023464321006,
+    "bbox_change": 0.0015735626220703125,
+    "deviation_limit": 0.05656268610759828,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_ThighR_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 272,
+    "actual_ratio": 0.25,
+    "verts": 156,
+    "hausdorff": 0.01806671731173992,
+    "mean_deviation": 0.0068956205154192315,
+    "rms_deviation": 0.008508308401280366,
+    "bbox_change": 0.011801540851593018,
+    "deviation_limit": 0.05656268610759828,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.05656268610759828
+ },
+ "B04_ShinR": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_ShinR_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1660,
+    "actual_ratio": 1.0,
+    "verts": 860,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.06102481153881383,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_ShinR_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 830,
+    "actual_ratio": 0.5,
+    "verts": 445,
+    "hausdorff": 0.006887376308441162,
+    "mean_deviation": 0.0007640734249545105,
+    "rms_deviation": 0.001436656278431578,
+    "bbox_change": 0.002878546714782715,
+    "deviation_limit": 0.06102481153881383,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_ShinR_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 414,
+    "actual_ratio": 0.2493975903614458,
+    "verts": 237,
+    "hausdorff": 0.016022928059101105,
+    "mean_deviation": 0.005817252321433587,
+    "rms_deviation": 0.007059528576227267,
+    "bbox_change": 0.00971674919128418,
+    "deviation_limit": 0.06102481153881383,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.06102481153881383
+ },
+ "B04_SoleR": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_SoleR_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1972,
+    "actual_ratio": 1.0,
+    "verts": 1012,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.06421123574383861,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_SoleR_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 986,
+    "actual_ratio": 0.5,
+    "verts": 519,
+    "hausdorff": 0.005519682075828314,
+    "mean_deviation": 0.0005245406320416462,
+    "rms_deviation": 0.0011088767945708561,
+    "bbox_change": 0.0004259347915649414,
+    "deviation_limit": 0.06421123574383861,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_SoleR_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 492,
+    "actual_ratio": 0.24949290060851928,
+    "verts": 272,
+    "hausdorff": 0.01971789076924324,
+    "mean_deviation": 0.004783373036287025,
+    "rms_deviation": 0.006270862139911036,
+    "bbox_change": 0.002487778663635254,
+    "deviation_limit": 0.06421123574383861,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.06421123574383861
+ },
+ "B04_ShBlockR": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_ShBlockR_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1640,
+    "actual_ratio": 1.0,
+    "verts": 844,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.05031717864983559,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_ShBlockR_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 820,
+    "actual_ratio": 0.5,
+    "verts": 434,
+    "hausdorff": 0.0038683160673826933,
+    "mean_deviation": 0.00036198272404481917,
+    "rms_deviation": 0.0007641206008544323,
+    "bbox_change": 0.0008522868156433105,
+    "deviation_limit": 0.05031717864983559,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_ShBlockR_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 410,
+    "actual_ratio": 0.25,
+    "verts": 229,
+    "hausdorff": 0.01599954441189766,
+    "mean_deviation": 0.00320361541992305,
+    "rms_deviation": 0.004380274160881322,
+    "bbox_change": 0.00912696123123169,
+    "deviation_limit": 0.05031717864983559,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.05031717864983559
+ },
+ "B04_ForearmR": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_ForearmR_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 436,
+    "actual_ratio": 1.0,
+    "verts": 224,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.03905142426948968,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_ForearmR_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 218,
+    "actual_ratio": 0.5,
+    "verts": 115,
+    "hausdorff": 0.005715607665479183,
+    "mean_deviation": 0.001061078627598347,
+    "rms_deviation": 0.001866666110511061,
+    "bbox_change": 0.0005443096160888672,
+    "deviation_limit": 0.03905142426948968,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_ForearmR_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 108,
+    "actual_ratio": 0.24770642201834864,
+    "verts": 60,
+    "hausdorff": 0.01953670009970665,
+    "mean_deviation": 0.007192887803853619,
+    "rms_deviation": 0.00811348273574121,
+    "bbox_change": 0.00594782829284668,
+    "deviation_limit": 0.03905142426948968,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.03905142426948968
+ },
+ "B04_SockForeR": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_SockForeR_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 688,
+    "actual_ratio": 1.0,
+    "verts": 358,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.011113175585659716,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_SockForeR_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 344,
+    "actual_ratio": 0.5,
+    "verts": 186,
+    "hausdorff": 0.001718153478577733,
+    "mean_deviation": 0.00018710756888327848,
+    "rms_deviation": 0.00037704886138159273,
+    "bbox_change": 1.1920928955078125e-07,
+    "deviation_limit": 0.011113175585659716,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_SockForeR_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 172,
+    "actual_ratio": 0.25,
+    "verts": 100,
+    "hausdorff": 0.008587894029915333,
+    "mean_deviation": 0.0010952861039026922,
+    "rms_deviation": 0.001889617790988942,
+    "bbox_change": 0.0008606910705566406,
+    "deviation_limit": 0.011113175585659716,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.011113175585659716
+ },
+ "B04_PodR": {
+  "levels": [
+   {
+    "level": 0,
+    "object": "B04_PodR_LOD0",
+    "requested_ratio": 1.0,
+    "triangles": 1184,
+    "actual_ratio": 1.0,
+    "verts": 614,
+    "hausdorff": 0.0,
+    "mean_deviation": 0.0,
+    "rms_deviation": 0.0,
+    "bbox_change": 0.0,
+    "deviation_limit": 0.03601407818302947,
+    "within_limit": true
+   },
+   {
+    "level": 1,
+    "object": "B04_PodR_LOD1",
+    "requested_ratio": 0.5,
+    "triangles": 592,
+    "actual_ratio": 0.5,
+    "verts": 318,
+    "hausdorff": 0.002988336840644479,
+    "mean_deviation": 0.0003946438816955377,
+    "rms_deviation": 0.0006939526450386887,
+    "bbox_change": 1.1920928955078125e-07,
+    "deviation_limit": 0.03601407818302947,
+    "within_limit": true
+   },
+   {
+    "level": 2,
+    "object": "B04_PodR_LOD2",
+    "requested_ratio": 0.25,
+    "triangles": 296,
+    "actual_ratio": 0.25,
+    "verts": 170,
+    "hausdorff": 0.011207915842533112,
+    "mean_deviation": 0.0028170366139940706,
+    "rms_deviation": 0.0036713411916376865,
+    "bbox_change": 0.005867600440979004,
+    "deviation_limit": 0.03601407818302947,
+    "within_limit": true
+   }
+  ],
+  "deviation_limit": 0.03601407818302947
+ }
+}

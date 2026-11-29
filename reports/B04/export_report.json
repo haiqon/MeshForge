@@ -1,0 +1,317 @@
+{
+ "status": "ok",
+ "warnings": [
+  "auto-included armature(s): B04_Rig"
+ ],
+ "artifacts": [
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B04_heavy_mech\\exports\\B04_heavy_mech.glb",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B04_heavy_mech\\exports\\B04_heavy_mech.blend",
+  "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B04_heavy_mech\\export_last.json"
+ ],
+ "scene_revision": 1770,
+ "elapsed": 0.818,
+ "result": {
+  "operation": "export.asset",
+  "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B04_heavy_mech\\exports\\B04_heavy_mech.glb",
+  "format": "glb",
+  "profile": "godot",
+  "file_size": 1473180,
+  "sidecar_files": [],
+  "exported_objects": [
+   "B04_Pelvis",
+   "B04_Torso",
+   "B04_SockTop",
+   "B04_SockShL",
+   "B04_SockShR",
+   "B04_Cannon",
+   "B04_ThighL",
+   "B04_ShinL",
+   "B04_SoleL",
+   "B04_ShBlockL",
+   "B04_ForearmL",
+   "B04_SockForeL",
+   "B04_PodL",
+   "B04_ThighR",
+   "B04_ShinR",
+   "B04_SoleR",
+   "B04_ShBlockR",
+   "B04_ForearmR",
+   "B04_SockForeR",
+   "B04_PodR",
+   "B04_SoleL-convcolonly",
+   "B04_ShBlockL-convcolonly",
+   "B04_ForearmL-convcolonly",
+   "B04_ThighR-convcolonly",
+   "B04_SoleR-convcolonly",
+   "B04_ShBlockR-convcolonly",
+   "B04_ForearmR-convcolonly",
+   "B04_PodR-convcolonly",
+   "B04_PodL-convcolonly",
+   "B04_Pelvis-convcolonly",
+   "B04_Torso-convcolonly",
+   "B04_ThighL-convcolonly",
+   "B04_ShinL-convcolonly",
+   "B04_ShinR-convcolonly",
+   "B04_Cannon-convcolonly",
+   "B04_Rig"
+  ],
+  "source": {
+   "mesh_objects": 35,
+   "armatures": 1,
+   "bones": 13,
+   "triangles": 29134,
+   "triangles_per_object": {
+    "B04_Pelvis": 3744,
+    "B04_Torso": 3308,
+    "B04_SockTop": 688,
+    "B04_SockShL": 548,
+    "B04_SockShR": 548,
+    "B04_Cannon": 1208,
+    "B04_ThighL": 1088,
+    "B04_ShinL": 1660,
+    "B04_SoleL": 1972,
+    "B04_ShBlockL": 1700,
+    "B04_ForearmL": 436,
+    "B04_SockForeL": 688,
+    "B04_PodL": 1044,
+    "B04_ThighR": 1088,
+    "B04_ShinR": 1660,
+    "B04_SoleR": 1972,
+    "B04_ShBlockR": 1640,
+    "B04_ForearmR": 436,
+    "B04_SockForeR": 688,
+    "B04_PodR": 1184,
+    "B04_SoleL-convcolonly": 152,
+    "B04_ShBlockL-convcolonly": 244,
+    "B04_ForearmL-convcolonly": 150,
+    "B04_ThighR-convcolonly": 134,
+    "B04_SoleR-convcolonly": 152,
+    "B04_ShBlockR-convcolonly": 240,
+    "B04_ForearmR-convcolonly": 158,
+    "B04_PodR-convcolonly": 164,
+    "B04_PodL-convcolonly": 164,
+    "B04_Pelvis-convcolonly": 12,
+    "B04_Torso-convcolonly": 216,
+    "B04_ThighL-convcolonly": 12,
+    "B04_ShinL-convcolonly": 12,
+    "B04_ShinR-convcolonly": 12,
+    "B04_Cannon-convcolonly": 12
+   },
+   "bounds_min": [
+    -1.6079998863967084,
+    -1.9099999333622484,
+    -1.3411045607369942e-08
+   ],
+   "bounds_max": [
+    1.7430002106308962,
+    1.1399999856948853,
+    3.820000190332551
+   ],
+   "dimensions": [
+    3.3510000970276046,
+    3.0499999190571336,
+    3.8200002037435965
+   ],
+   "materials": [
+    "B04_Frame",
+    "B04_Glow",
+    "B04_Hazard",
+    "B04_Hull",
+    "B04_Plate",
+    "B04_Rubber",
+    "B04_Steel"
+   ]
+  },
+  "source_actions": [],
+  "profile_notes": "Godot 4: GLB recommended (+Y up, meters). Object name suffixes -col/-convcol/-colonly/-convcolonly are passed through unchanged for Godot's importer.",
+  "exporter_options": {
+   "export_format": "GLB",
+   "use_selection": true,
+   "use_active_scene": true,
+   "export_yup": true,
+   "export_apply": true,
+   "export_materials": "EXPORT",
+   "export_animations": false,
+   "export_skins": true,
+   "export_tangents": false
+  },
+  "collision_objects": [
+   "B04_SoleL-convcolonly",
+   "B04_ShBlockL-convcolonly",
+   "B04_ForearmL-convcolonly",
+   "B04_ThighR-convcolonly",
+   "B04_SoleR-convcolonly",
+   "B04_ShBlockR-convcolonly",
+   "B04_ForearmR-convcolonly",
+   "B04_PodR-convcolonly",
+   "B04_PodL-convcolonly",
+   "B04_Pelvis-convcolonly",
+   "B04_Torso-convcolonly",
+   "B04_ThighL-convcolonly",
+   "B04_ShinL-convcolonly",
+   "B04_ShinR-convcolonly",
+   "B04_Cannon-convcolonly"
+  ],
+  "source_blend": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B04_heavy_mech\\exports\\B04_heavy_mech.blend",
+  "verify": {
+   "status": "PASS",
+   "failed": [],
+   "checks": [
+    {
+     "check": "object_count",
+     "status": "PASS",
+     "expected": 35,
+     "observed": 35,
+     "note": "mesh objects"
+    },
+    {
+     "check": "triangle_count",
+     "status": "PASS",
+     "expected": 29134,
+     "observed": 29134,
+     "note": "evaluated source after triangulation vs re-imported file"
+    },
+    {
+     "check": "bounds",
+     "status": "PASS",
+     "expected": {
+      "min": [
+       -1.608,
+       -1.91,
+       -0.0
+      ],
+      "max": [
+       1.743,
+       1.14,
+       3.82
+      ]
+     },
+     "observed": {
+      "min": [
+       -1.608,
+       -1.91,
+       -0.0
+      ],
+      "max": [
+       1.743,
+       1.140001,
+       3.82
+      ],
+      "max_error": 7.215915776015436e-07
+     },
+     "tolerance": 0.0001,
+     "note": "world bounds in Blender space after axis conversion back"
+    },
+    {
+     "check": "material_count",
+     "status": "PASS",
+     "expected": 7,
+     "observed": 7,
+     "note": "materials used by faces"
+    },
+    {
+     "check": "image_references",
+     "status": "PASS",
+     "expected": {
+      "missing": 0
+     },
+     "observed": {
+      "missing_after_import": [],
+      "missing_in_source": [],
+      "images_after_import": 0
+     }
+    },
+    {
+     "check": "armature_count",
+     "status": "PASS",
+     "expected": 1,
+     "observed": 1
+    },
+    {
+     "check": "bone_count",
+     "status": "PASS",
+     "expected": 13,
+     "observed": 13
+    },
+    {
+     "check": "action_count",
+     "status": "NOT_APPLICABLE",
+     "note": "no animation exported"
+    }
+   ],
+   "imported": {
+    "mesh_objects": 35,
+    "armatures": 1,
+    "bones": 13,
+    "triangles": 29134,
+    "triangles_per_object": {
+     "B04_Cannon-convcolonly.001": 12,
+     "B04_Cannon.001": 1208,
+     "B04_ForearmL-convcolonly.001": 150,
+     "B04_ForearmL.001": 436,
+     "B04_ForearmR-convcolonly.001": 158,
+     "B04_ForearmR.001": 436,
+     "B04_Pelvis-convcolonly.001": 12,
+     "B04_Pelvis.001": 3744,
+     "B04_PodL-convcolonly.001": 164,
+     "B04_PodL.001": 1044,
+     "B04_PodR-convcolonly.001": 164,
+     "B04_PodR.001": 1184,
+     "B04_ShBlockL-convcolonly.001": 244,
+     "B04_ShBlockL.001": 1700,
+     "B04_ShBlockR-convcolonly.001": 240,
+     "B04_ShBlockR.001": 1640,
+     "B04_ShinL-convcolonly.001": 12,
+     "B04_ShinL.001": 1660,
+     "B04_ShinR-convcolonly.001": 12,
+     "B04_ShinR.001": 1660,
+     "B04_SockForeL.001": 688,
+     "B04_SockForeR.001": 688,
+     "B04_SockShL.001": 548,
+     "B04_SockShR.001": 548,
+     "B04_SockTop.001": 688,
+     "B04_SoleL-convcolonly.001": 152,
+     "B04_SoleL.001": 1972,
+     "B04_SoleR-convcolonly.001": 152,
+     "B04_SoleR.001": 1972,
+     "B04_ThighL-convcolonly.001": 12,
+     "B04_ThighL.001": 1088,
+     "B04_ThighR-convcolonly.001": 134,
+     "B04_ThighR.001": 1088,
+     "B04_Torso-convcolonly.001": 216,
+     "B04_Torso.001": 3308
+    },
+    "bounds_min": [
+     -1.6080000507387648,
+     -1.9100000013163663,
+     -4.574756793079048e-07
+    ],
+    "bounds_max": [
+     1.7429999900098139,
+     1.1400007072864629,
+     3.8200002579216235
+    ],
+    "dimensions": [
+     3.3510000407485787,
+     3.050000708602829,
+     3.8200007153973026
+    ],
+    "materials": [
+     "B04_Frame.001",
+     "B04_Glow.001",
+     "B04_Hazard.001",
+     "B04_Hull.001",
+     "B04_Plate.001",
+     "B04_Rubber.001",
+     "B04_Steel.001"
+    ]
+   }
+  },
+  "qa": {
+   "record": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B04_heavy_mech\\export_last.json",
+   "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B04_heavy_mech\\qa.json",
+   "qa_export_status": "PASS"
+  }
+ },
+ "job_id": "job_f57ebd0d189b4878"
+}

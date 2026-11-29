@@ -14,3 +14,16 @@ Source: reports/B01/iteration_log.md, reports/B02/README.md, reports/B10/README.
 11. uv.auto fragments hard-surface parts (469 islands / 5.2k tris at 60°) — smarter seam merging for hard surface.
 12. [DONE] Bone local axes not reported — rig.armature_create/inspect should report local axes for limits.
 13. [DONE sharp-by-angle; weighted normals pending] Revolved CAD parts render faceted (flat shading) — auto smooth-by-angle + weighted normals for cad.revolve_profile output.
+
+## From B04 heavy mech (2026-11-29)
+14. hard.armor_plate fails "margin too large" on a plain loft face even at margin 0.01.
+15. optimization.collision convex_hull rejects its own hull on some parts (max_outside 2e-5..9e-4 m) — tolerance should be relative to part size.
+16. uv.auto fails with file_exists on its own earlier uv_checker.png — needs overwrite / unique name.
+17. uv.auto margin_px 4 yields 3 px measured padding (fails gate); too many islands (1585 / 27k tris) — see #11.
+18. MeshDSL 256-step limit undocumented (document in tool description + USER_GUIDE).
+19. Hazard decal with only `color` renders solid — default color2.
+20. Edge wear / dirt strength not scale-aware (0.45 invisible at mech scale, 0.85 harsh).
+21. LOD and collision objects join the active asset and pollute default renders — exclude by default (tag mf_role).
+22. Pistons/cables cannot track two bones (no two-bone constraint helper, e.g. damped-track pair).
+23. meshforge_render returns no sheet path field.
+24. scene.delete on a socket mesh leaves its SOCKET_* empty.

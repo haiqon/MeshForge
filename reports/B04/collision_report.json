@@ -1,0 +1,837 @@
+{
+ "B04_SoleL": {
+  "objects": [
+   {
+    "name": "B04_SoleL-convcolonly",
+    "uuid": "0d15bf80dd2b45239848fbbf26e98294",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.76,
+     1.785552,
+     0.903
+    ],
+    "parent": "B04_SoleL",
+    "managed": true,
+    "mesh": {
+     "vertices": 78,
+     "edges": 176,
+     "faces": 100,
+     "triangles": 152
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_SoleL-convcolonly",
+    "verts": 78,
+    "faces": 100,
+    "triangles": 152,
+    "volume_local": 0.5941586186404345,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 5.168840289115906e-08
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_SoleL",
+  "simplify_planar": true
+ },
+ "B04_ShBlockL": {
+  "objects": [
+   {
+    "name": "B04_ShBlockL-convcolonly",
+    "uuid": "cacecad704834af8813e30f4be46fe1e",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.883001,
+     0.895,
+     1.400001
+    ],
+    "parent": "B04_ShBlockL",
+    "managed": true,
+    "mesh": {
+     "vertices": 124,
+     "edges": 259,
+     "faces": 137,
+     "triangles": 244
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_ShBlockL-convcolonly",
+    "verts": 124,
+    "faces": 137,
+    "triangles": 244,
+    "volume_local": 0.6684138017101925,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 1.3269572818330744e-07
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_ShBlockL",
+  "simplify_planar": true
+ },
+ "B04_ForearmL": {
+  "objects": [
+   {
+    "name": "B04_ForearmL-convcolonly",
+    "uuid": "87ed8d74604e489f8cf6efbfdbc488f7",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.470001,
+     1.180001,
+     0.42
+    ],
+    "parent": "B04_ForearmL",
+    "managed": true,
+    "mesh": {
+     "vertices": 77,
+     "edges": 163,
+     "faces": 88,
+     "triangles": 150
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_ForearmL-convcolonly",
+    "verts": 77,
+    "faces": 88,
+    "triangles": 150,
+    "volume_local": 0.1940903748876588,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 4.361286336518333e-07
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_ForearmL",
+  "simplify_planar": true
+ },
+ "B04_ThighR": {
+  "objects": [
+   {
+    "name": "B04_ThighR-convcolonly",
+    "uuid": "488e0822ef704be1aa06b467fade9cfe",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.59,
+     1.229524,
+     1.301918
+    ],
+    "parent": "B04_ThighR",
+    "managed": true,
+    "mesh": {
+     "vertices": 69,
+     "edges": 145,
+     "faces": 78,
+     "triangles": 134
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_ThighR-convcolonly",
+    "verts": 69,
+    "faces": 78,
+    "triangles": 134,
+    "volume_local": 0.5481466529711905,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 2.123415470123291e-07
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_ThighR",
+  "simplify_planar": true
+ },
+ "B04_SoleR": {
+  "objects": [
+   {
+    "name": "B04_SoleR-convcolonly",
+    "uuid": "41b18caef6234ce5b0d91f545d9352d5",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.76,
+     1.785552,
+     0.903
+    ],
+    "parent": "B04_SoleR",
+    "managed": true,
+    "mesh": {
+     "vertices": 78,
+     "edges": 176,
+     "faces": 100,
+     "triangles": 152
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_SoleR-convcolonly",
+    "verts": 78,
+    "faces": 100,
+    "triangles": 152,
+    "volume_local": 0.5941586146739232,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 6.647314876317978e-08
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_SoleR",
+  "simplify_planar": true
+ },
+ "B04_ShBlockR": {
+  "objects": [
+   {
+    "name": "B04_ShBlockR-convcolonly",
+    "uuid": "6cb8b89aa7994925ae3602225a0aaee9",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.748001,
+     0.715,
+     1.320001
+    ],
+    "parent": "B04_ShBlockR",
+    "managed": true,
+    "mesh": {
+     "vertices": 122,
+     "edges": 257,
+     "faces": 137,
+     "triangles": 240
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_ShBlockR-convcolonly",
+    "verts": 122,
+    "faces": 137,
+    "triangles": 240,
+    "volume_local": 0.4237132738616273,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 1.0803341865539551e-07
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_ShBlockR",
+  "simplify_planar": true
+ },
+ "B04_ForearmR": {
+  "objects": [
+   {
+    "name": "B04_ForearmR-convcolonly",
+    "uuid": "c293ee9817f94b97b8c289083d97cf3b",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.410001,
+     1.180001,
+     0.366
+    ],
+    "parent": "B04_ForearmR",
+    "managed": true,
+    "mesh": {
+     "vertices": 81,
+     "edges": 169,
+     "faces": 90,
+     "triangles": 158
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_ForearmR-convcolonly",
+    "verts": 81,
+    "faces": 90,
+    "triangles": 158,
+    "volume_local": 0.1471965066241709,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 2.276689343716498e-07
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_ForearmR",
+  "simplify_planar": true
+ },
+ "B04_PodR": {
+  "objects": [
+   {
+    "name": "B04_PodR-convcolonly",
+    "uuid": "86aba530a1634fa1b07329eb766d5c02",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.299999,
+     0.39,
+     1.095
+    ],
+    "parent": "B04_PodR",
+    "managed": true,
+    "mesh": {
+     "vertices": 84,
+     "edges": 192,
+     "faces": 110,
+     "triangles": 164
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_PodR-convcolonly",
+    "verts": 84,
+    "faces": 110,
+    "triangles": 164,
+    "volume_local": 0.09049615094679966,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 4.4424086809158325e-07
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_PodR",
+  "simplify_planar": true
+ },
+ "B04_PodL": {
+  "objects": [
+   {
+    "name": "B04_PodL-convcolonly",
+    "uuid": "45470df294904825a61be6f4f7a0c9fe",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.400002,
+     0.42,
+     0.905
+    ],
+    "parent": "B04_PodL",
+    "managed": true,
+    "mesh": {
+     "vertices": 84,
+     "edges": 190,
+     "faces": 108,
+     "triangles": 164
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_PodL-convcolonly",
+    "verts": 84,
+    "faces": 108,
+    "triangles": 164,
+    "volume_local": 0.11828325108232693,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 2.4703732925956956e-07
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_PodL",
+  "simplify_planar": true
+ },
+ "B04_Pelvis": {
+  "objects": [
+   {
+    "name": "B04_Pelvis-convcolonly",
+    "uuid": "6388816c35384a459ad8c4c9f2b75602",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     2.525,
+     1.33,
+     0.6944
+    ],
+    "parent": "B04_Pelvis",
+    "managed": true,
+    "mesh": {
+     "vertices": 8,
+     "edges": 12,
+     "faces": 6,
+     "triangles": 12
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_Pelvis-convcolonly",
+    "verts": 8,
+    "faces": 6,
+    "triangles": 12,
+    "volume_local": 2.331968996428385,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 0.0
+   }
+  ],
+  "method": "box",
+  "engine": "godot",
+  "source": "B04_Pelvis"
+ },
+ "B04_Torso": {
+  "objects": [
+   {
+    "name": "B04_Torso-convcolonly",
+    "uuid": "4bb0a6cc29004ab19a5aacd082097a3b",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     2.708822,
+     2.340001,
+     1.355828
+    ],
+    "parent": "B04_Torso",
+    "managed": true,
+    "mesh": {
+     "vertices": 110,
+     "edges": 324,
+     "faces": 216,
+     "triangles": 216
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_Torso-convcolonly",
+    "verts": 110,
+    "faces": 216,
+    "triangles": 216,
+    "volume_local": 4.327080290320958,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 6.631016731262207e-07
+   }
+  ],
+  "method": "convex_hull",
+  "engine": "godot",
+  "source": "B04_Torso",
+  "simplify_planar": false
+ },
+ "B04_ThighL": {
+  "objects": [
+   {
+    "name": "B04_ThighL-convcolonly",
+    "uuid": "31460d513d584c318b5ab51135d69e6e",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.59,
+     1.229524,
+     1.301918
+    ],
+    "parent": "B04_ThighL",
+    "managed": true,
+    "mesh": {
+     "vertices": 8,
+     "edges": 12,
+     "faces": 6,
+     "triangles": 12
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_ThighL-convcolonly",
+    "verts": 8,
+    "faces": 6,
+    "triangles": 12,
+    "volume_local": 0.9444360646515451,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 0.0
+   }
+  ],
+  "method": "box",
+  "engine": "godot",
+  "source": "B04_ThighL"
+ },
+ "B04_ShinL": {
+  "objects": [
+   {
+    "name": "B04_ShinL-convcolonly",
+    "uuid": "bb1c772d7b5d44aa96e29be91dd13872",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.683001,
+     1.398973,
+     1.309272
+    ],
+    "parent": "B04_ShinL",
+    "managed": true,
+    "mesh": {
+     "vertices": 8,
+     "edges": 12,
+     "faces": 6,
+     "triangles": 12
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_ShinL-convcolonly",
+    "verts": 8,
+    "faces": 6,
+    "triangles": 12,
+    "volume_local": 1.2510087903012357,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 0.0
+   }
+  ],
+  "method": "box",
+  "engine": "godot",
+  "source": "B04_ShinL"
+ },
+ "B04_ShinR": {
+  "objects": [
+   {
+    "name": "B04_ShinR-convcolonly",
+    "uuid": "ab0f4935cc0c495fb5cc1cb741ec5e21",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.683001,
+     1.398973,
+     1.309272
+    ],
+    "parent": "B04_ShinR",
+    "managed": true,
+    "mesh": {
+     "vertices": 8,
+     "edges": 12,
+     "faces": 6,
+     "triangles": 12
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_ShinR-convcolonly",
+    "verts": 8,
+    "faces": 6,
+    "triangles": 12,
+    "volume_local": 1.2510087903012357,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 0.0
+   }
+  ],
+  "method": "box",
+  "engine": "godot",
+  "source": "B04_ShinR"
+ },
+ "B04_Cannon": {
+  "objects": [
+   {
+    "name": "B04_Cannon-convcolonly",
+    "uuid": "fbc4fa9614b64141a4bfa7eede00cdb4",
+    "type": "MESH",
+    "revision": 1,
+    "location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dimensions": [
+     0.580002,
+     2.6,
+     0.505
+    ],
+    "parent": "B04_Cannon",
+    "managed": true,
+    "mesh": {
+     "vertices": 8,
+     "edges": 12,
+     "faces": 6,
+     "triangles": 12
+    },
+    "modifiers": [],
+    "materials": []
+   }
+  ],
+  "parts": [
+   {
+    "object": "B04_Cannon-convcolonly",
+    "verts": 8,
+    "faces": 6,
+    "triangles": 12,
+    "volume_local": 0.7615424912586568,
+    "convex": true,
+    "manifold": true,
+    "max_outside": 0.0
+   }
+  ],
+  "method": "box",
+  "engine": "godot",
+  "source": "B04_Cannon"
+ }
+}

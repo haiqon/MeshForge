@@ -1,0 +1,10565 @@
+[
+ {
+  "meshdsl": 1,
+  "name": "B04_heavy_mech_1_geometry",
+  "description": "Original brutalist bipedal heavy mech: bunker torso with recessed panels and cockpit prow, portal frame, backpack vent + exhaust stacks, waist turret ring, digitigrade legs with pinned joints and hydraulic rams, hinged toes, asymmetric arms with flange sockets, three socket-attached weapon pods.",
+  "seed": 0,
+  "steps": [
+   {
+    "op": "material.create",
+    "params": {
+     "name": "B04_Hull",
+     "preset": "painted_metal",
+     "base_color": [
+      0.2,
+      0.23,
+      0.21,
+      1
+     ],
+     "roughness": 0.6,
+     "layers": [
+      {
+       "type": "edge_wear",
+       "color": [
+        0.55,
+        0.55,
+        0.53,
+        1
+       ],
+       "amount": 0.85,
+       "width": 0.03
+      },
+      {
+       "type": "dirt",
+       "color": [
+        0.05,
+        0.04,
+        0.03,
+        1
+       ],
+       "amount": 0.8,
+       "width": 0.25
+      }
+     ],
+     "replace": true
+    }
+   },
+   {
+    "op": "material.create",
+    "params": {
+     "name": "B04_Plate",
+     "preset": "painted_metal",
+     "base_color": [
+      0.5,
+      0.49,
+      0.44,
+      1
+     ],
+     "roughness": 0.55,
+     "layers": [
+      {
+       "type": "edge_wear",
+       "color": [
+        0.55,
+        0.55,
+        0.53,
+        1
+       ],
+       "amount": 0.85,
+       "width": 0.03
+      },
+      {
+       "type": "dirt",
+       "color": [
+        0.05,
+        0.04,
+        0.03,
+        1
+       ],
+       "amount": 0.8,
+       "width": 0.25
+      }
+     ],
+     "replace": true
+    }
+   },
+   {
+    "op": "material.create",
+    "params": {
+     "name": "B04_Frame",
+     "preset": "bare_metal",
+     "base_color": [
+      0.045,
+      0.045,
+      0.05,
+      1
+     ],
+     "roughness": 0.5,
+     "replace": true
+    }
+   },
+   {
+    "op": "material.create",
+    "params": {
+     "name": "B04_Steel",
+     "preset": "brushed_metal",
+     "base_color": [
+      0.62,
+      0.62,
+      0.64,
+      1
+     ],
+     "roughness": 0.3,
+     "replace": true
+    }
+   },
+   {
+    "op": "material.create",
+    "params": {
+     "name": "B04_Hazard",
+     "preset": "painted_metal",
+     "base_color": [
+      0.85,
+      0.55,
+      0.03,
+      1
+     ],
+     "roughness": 0.5,
+     "layers": [
+      {
+       "type": "decal",
+       "pattern": "hazard",
+       "color": [
+        0.9,
+        0.6,
+        0.03,
+        1
+       ],
+       "color2": [
+        0.02,
+        0.02,
+        0.02,
+        1
+       ],
+       "scale": 8.0
+      }
+     ],
+     "replace": true
+    }
+   },
+   {
+    "op": "material.create",
+    "params": {
+     "name": "B04_Glow",
+     "preset": "emissive",
+     "base_color": [
+      1,
+      0.3,
+      0.05,
+      1
+     ],
+     "emission_color": [
+      1,
+      0.28,
+      0.04,
+      1
+     ],
+     "emission_strength": 8.0,
+     "replace": true
+    }
+   },
+   {
+    "op": "material.create",
+    "params": {
+     "name": "B04_Rubber",
+     "preset": "rubber",
+     "base_color": [
+      0.02,
+      0.02,
+      0.02,
+      1
+     ],
+     "replace": true
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ThighL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.41,
+        "height": 0.55,
+        "chamfer": 0.022
+       },
+       "position": [
+        0.85,
+        0.22569,
+        2.04166
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.52,
+        "height": 0.66,
+        "chamfer": 0.0385
+       },
+       "position": [
+        0.85,
+        0.18852,
+        2.00112
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.46,
+        "height": 0.54,
+        "chamfer": 0.0385
+       },
+       "position": [
+        0.85,
+        -0.59798,
+        1.14311
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.35,
+        "height": 0.43,
+        "chamfer": 0.022
+       },
+       "position": [
+        0.85,
+        -0.63514,
+        1.10257
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ThighPlateL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.03,
+        "height": 0.34,
+        "chamfer": 0.009
+       },
+       "position": [
+        1.135,
+        -0.02228,
+        1.77115
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.06,
+        "height": 0.42,
+        "chamfer": 0.018
+       },
+       "position": [
+        1.135,
+        -0.04255,
+        1.74903
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.06,
+        "height": 0.36,
+        "chamfer": 0.018
+       },
+       "position": [
+        1.135,
+        -0.36014,
+        1.40257
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.03,
+        "height": 0.3,
+        "chamfer": 0.009
+       },
+       "position": [
+        1.135,
+        -0.38042,
+        1.38045
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ThighFrontL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.36,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        0.85,
+        -0.25571,
+        2.01226
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.42,
+        "height": 0.07,
+        "chamfer": 0.021
+       },
+       "position": [
+        0.85,
+        -0.27599,
+        1.99014
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.4,
+        "height": 0.07,
+        "chamfer": 0.021
+       },
+       "position": [
+        0.85,
+        -0.62061,
+        1.61419
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.34,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        0.85,
+        -0.64088,
+        1.59208
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_HipHubL",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.27999,
+        "segments": 24
+       },
+       "position": [
+        0.5,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.3294,
+        "segments": 24
+       },
+       "position": [
+        0.516,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.3294,
+        "segments": 24
+       },
+       "position": [
+        0.54,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.27,
+        "segments": 24
+       },
+       "position": [
+        0.54,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.27,
+        "segments": 24
+       },
+       "position": [
+        1.16,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.3294,
+        "segments": 24
+       },
+       "position": [
+        1.16,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.3294,
+        "segments": 24
+       },
+       "position": [
+        1.184,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.27999,
+        "segments": 24
+       },
+       "position": [
+        1.2,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_HipBoltsL",
+     "type": "hex_bolt",
+     "size": "M24",
+     "scale": 1.5,
+     "segments": 12,
+     "points": [
+      [
+       1.24,
+       0.27,
+       1.85
+      ],
+      [
+       1.24,
+       0.20556,
+       2.00556
+      ],
+      [
+       1.24,
+       0.05,
+       2.07
+      ],
+      [
+       1.24,
+       -0.10556,
+       2.00556
+      ],
+      [
+       1.24,
+       -0.17,
+       1.85
+      ],
+      [
+       1.24,
+       -0.10556,
+       1.69444
+      ],
+      [
+       1.24,
+       0.05,
+       1.63
+      ],
+      [
+       1.24,
+       0.20556,
+       1.69444
+      ]
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneePinL",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22814,
+        "segments": 20
+       },
+       "position": [
+        0.535,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.2684,
+        "segments": 20
+       },
+       "position": [
+        0.549,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.2684,
+        "segments": 20
+       },
+       "position": [
+        0.57,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22,
+        "segments": 20
+       },
+       "position": [
+        0.57,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22,
+        "segments": 20
+       },
+       "position": [
+        1.13,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.2684,
+        "segments": 20
+       },
+       "position": [
+        1.13,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.2684,
+        "segments": 20
+       },
+       "position": [
+        1.151,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22814,
+        "segments": 20
+       },
+       "position": [
+        1.165,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_KneeBoltsL",
+     "type": "hex_bolt",
+     "size": "M24",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       1.2,
+       -0.33,
+       1.25
+      ],
+      [
+       1.2,
+       -0.415,
+       1.39722
+      ],
+      [
+       1.2,
+       -0.585,
+       1.39722
+      ],
+      [
+       1.2,
+       -0.67,
+       1.25
+      ],
+      [
+       1.2,
+       -0.585,
+       1.10278
+      ],
+      [
+       1.2,
+       -0.415,
+       1.10278
+      ]
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShinL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.32,
+        "height": 0.42,
+        "chamfer": 0.02
+       },
+       "position": [
+        0.85,
+        -0.65117,
+        1.34771
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.42,
+        "height": 0.52,
+        "chamfer": 0.035
+       },
+       "position": [
+        0.85,
+        -0.60918,
+        1.32057
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.34,
+        "height": 0.38,
+        "chamfer": 0.035
+       },
+       "position": [
+        0.85,
+        0.39559,
+        0.67115
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.28,
+        "chamfer": 0.02
+       },
+       "position": [
+        0.85,
+        0.43758,
+        0.644
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShinPlateL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.03,
+        "height": 0.3,
+        "chamfer": 0.009
+       },
+       "position": [
+        1.06,
+        -0.34195,
+        1.14785
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.06,
+        "height": 0.36,
+        "chamfer": 0.018
+       },
+       "position": [
+        1.06,
+        -0.31676,
+        1.13156
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.06,
+        "height": 0.28,
+        "chamfer": 0.018
+       },
+       "position": [
+        1.06,
+        0.11996,
+        0.84929
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.03,
+        "height": 0.22,
+        "chamfer": 0.009
+       },
+       "position": [
+        1.06,
+        0.14516,
+        0.83301
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneeGuardL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.43,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        0.85,
+        -0.84797,
+        1.06027
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.1,
+        "chamfer": 0.02275
+       },
+       "position": [
+        0.85,
+        -0.83763,
+        1.09371
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.1,
+        "chamfer": 0.02275
+       },
+       "position": [
+        0.85,
+        -0.72237,
+        1.46629
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.43,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        0.85,
+        -0.71203,
+        1.49973
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_AnklePinL",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15555,
+        "segments": 20
+       },
+       "position": [
+        0.61,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        0.622,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        0.64,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15,
+        "segments": 20
+       },
+       "position": [
+        0.64,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15,
+        "segments": 20
+       },
+       "position": [
+        1.06,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        1.06,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        1.078,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15555,
+        "segments": 20
+       },
+       "position": [
+        1.09,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_MetaL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.22,
+        "height": 0.26,
+        "chamfer": 0.016
+       },
+       "position": [
+        0.85,
+        0.373,
+        0.8048
+       ],
+       "rotation": [
+        2.58299,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.3,
+        "height": 0.34,
+        "chamfer": 0.028
+       },
+       "position": [
+        0.85,
+        0.3518,
+        0.77088
+       ],
+       "rotation": [
+        2.58299,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.36,
+        "height": 0.42,
+        "chamfer": 0.028
+       },
+       "position": [
+        0.85,
+        0.02,
+        0.24
+       ],
+       "rotation": [
+        2.58299,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.28,
+        "height": 0.34,
+        "chamfer": 0.016
+       },
+       "position": [
+        0.85,
+        -0.0012,
+        0.20608
+       ],
+       "rotation": [
+        2.58299,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_SoleL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.68,
+        "height": 0.8,
+        "chamfer": 0.05
+       },
+       "position": [
+        0.85,
+        -0.05,
+        0.0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.76,
+        "height": 0.88,
+        "chamfer": 0.07
+       },
+       "position": [
+        0.85,
+        -0.05,
+        0.05
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.76,
+        "height": 0.88,
+        "chamfer": 0.07
+       },
+       "position": [
+        0.85,
+        -0.05,
+        0.15
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.54,
+        "height": 0.6,
+        "chamfer": 0.05
+       },
+       "position": [
+        0.85,
+        -0.05,
+        0.27
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ToeLa",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.25,
+        "height": 0.17,
+        "chamfer": 0.012
+       },
+       "position": [
+        1.05,
+        -0.44,
+        0.125
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.31,
+        "height": 0.23,
+        "chamfer": 0.021
+       },
+       "position": [
+        1.05,
+        -0.46986,
+        0.12207
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.11,
+        "chamfer": 0.021
+       },
+       "position": [
+        1.05,
+        -0.97014,
+        0.07293
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.18,
+        "height": 0.05,
+        "chamfer": 0.012
+       },
+       "position": [
+        1.05,
+        -1.0,
+        0.07
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.hinge",
+    "params": {
+     "name": "B04_ToeHingeLa",
+     "length": 0.24,
+     "pin_diameter": 0.045,
+     "leaf_width": 0.11,
+     "leaf_thickness": 0.02,
+     "knuckles": 3,
+     "segments": 16,
+     "location": [
+      0.93,
+      -0.47,
+      0.26
+     ],
+     "rotation": [
+      1.5708,
+      0,
+      1.5708
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ToeLb",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.25,
+        "height": 0.17,
+        "chamfer": 0.012
+       },
+       "position": [
+        0.65,
+        -0.44,
+        0.125
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.31,
+        "height": 0.23,
+        "chamfer": 0.021
+       },
+       "position": [
+        0.65,
+        -0.46986,
+        0.12207
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.11,
+        "chamfer": 0.021
+       },
+       "position": [
+        0.65,
+        -0.97014,
+        0.07293
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.18,
+        "height": 0.05,
+        "chamfer": 0.012
+       },
+       "position": [
+        0.65,
+        -1.0,
+        0.07
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.hinge",
+    "params": {
+     "name": "B04_ToeHingeLb",
+     "length": 0.24,
+     "pin_diameter": 0.045,
+     "leaf_width": 0.11,
+     "leaf_thickness": 0.02,
+     "knuckles": 3,
+     "segments": 16,
+     "location": [
+      0.53,
+      -0.47,
+      0.26
+     ],
+     "rotation": [
+      1.5708,
+      0,
+      1.5708
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_HeelL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.28,
+        "height": 0.17,
+        "chamfer": 0.012
+       },
+       "position": [
+        0.85,
+        0.3,
+        0.125
+       ],
+       "rotation": [
+        -1.67459,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.34,
+        "height": 0.23,
+        "chamfer": 0.021
+       },
+       "position": [
+        0.85,
+        0.32984,
+        0.12189
+       ],
+       "rotation": [
+        -1.67459,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.12,
+        "chamfer": 0.021
+       },
+       "position": [
+        0.85,
+        0.75016,
+        0.07811
+       ],
+       "rotation": [
+        -1.67459,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.06,
+        "chamfer": 0.012
+       },
+       "position": [
+        0.85,
+        0.78,
+        0.075
+       ],
+       "rotation": [
+        -1.67459,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.piston",
+    "params": {
+     "name": "B04_KneePistonL",
+     "bore": 0.17,
+     "stroke": 0.1559,
+     "extension": 0.35,
+     "segments": 16,
+     "location": [
+      0.85,
+      0.29,
+      1.56
+     ],
+     "rotation": [
+      -3.03486,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneeLugAL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.21,
+        "height": 0.13,
+        "chamfer": 0.00875
+       },
+       "position": [
+        0.85,
+        0.29406,
+        1.64897
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.18,
+        "chamfer": 0.01625
+       },
+       "position": [
+        0.85,
+        0.27716,
+        1.63054
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.18,
+        "chamfer": 0.01625
+       },
+       "position": [
+        0.85,
+        0.20284,
+        1.54946
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.21,
+        "height": 0.13,
+        "chamfer": 0.00875
+       },
+       "position": [
+        0.85,
+        0.18594,
+        1.53103
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneeLugBL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.11,
+        "chamfer": 0.00875
+       },
+       "position": [
+        0.85,
+        0.23281,
+        1.02343
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.16,
+        "chamfer": 0.01625
+       },
+       "position": [
+        0.85,
+        0.25381,
+        1.00986
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.16,
+        "chamfer": 0.01625
+       },
+       "position": [
+        0.85,
+        0.34619,
+        0.95014
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.11,
+        "chamfer": 0.00875
+       },
+       "position": [
+        0.85,
+        0.36719,
+        0.93657
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.piston",
+    "params": {
+     "name": "B04_AnklePistonL",
+     "bore": 0.16,
+     "stroke": 0.2203,
+     "extension": 0.35,
+     "segments": 16,
+     "location": [
+      0.85,
+      -0.48,
+      0.9
+     ],
+     "rotation": [
+      -2.83492,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_AnkLugAL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.11,
+        "chamfer": 0.00875
+       },
+       "position": [
+        0.85,
+        -0.50719,
+        0.97343
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.16,
+        "chamfer": 0.01625
+       },
+       "position": [
+        0.85,
+        -0.48619,
+        0.95986
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.16,
+        "chamfer": 0.01625
+       },
+       "position": [
+        0.85,
+        -0.39381,
+        0.90014
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.11,
+        "chamfer": 0.00875
+       },
+       "position": [
+        0.85,
+        -0.37281,
+        0.88657
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_AnkLugBL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.14,
+        "chamfer": 0.007
+       },
+       "position": [
+        0.85,
+        -0.29,
+        0.23
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.18,
+        "chamfer": 0.013
+       },
+       "position": [
+        0.85,
+        -0.29,
+        0.25
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.18,
+        "chamfer": 0.013
+       },
+       "position": [
+        0.85,
+        -0.29,
+        0.31
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.14,
+        "chamfer": 0.007
+       },
+       "position": [
+        0.85,
+        -0.29,
+        0.33
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_ThighPlateBoltsL",
+     "type": "hex_bolt",
+     "size": "M20",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       1.165,
+       -0.18568796068796073,
+       1.7852579852579855
+      ],
+      [
+       1.165,
+       0.0059582309582309895,
+       1.6095823095823096
+      ],
+      [
+       1.165,
+       -0.428931203931204,
+       1.51990171990172
+      ],
+      [
+       1.165,
+       -0.2372850122850123,
+       1.344226044226044
+      ]
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneeHazL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.408,
+        "height": 0.013,
+        "chamfer": 0.0021
+       },
+       "position": [
+        0.85,
+        -0.83978,
+        1.36223
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.42,
+        "height": 0.025,
+        "chamfer": 0.0039
+       },
+       "position": [
+        0.85,
+        -0.838,
+        1.36797
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.42,
+        "height": 0.025,
+        "chamfer": 0.0039
+       },
+       "position": [
+        0.85,
+        -0.812,
+        1.45203
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.408,
+        "height": 0.013,
+        "chamfer": 0.0021
+       },
+       "position": [
+        0.85,
+        -0.81022,
+        1.45777
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ThighR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.41,
+        "height": 0.55,
+        "chamfer": 0.022
+       },
+       "position": [
+        -0.85,
+        0.22569,
+        2.04166
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.52,
+        "height": 0.66,
+        "chamfer": 0.0385
+       },
+       "position": [
+        -0.85,
+        0.18852,
+        2.00112
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.46,
+        "height": 0.54,
+        "chamfer": 0.0385
+       },
+       "position": [
+        -0.85,
+        -0.59798,
+        1.14311
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.35,
+        "height": 0.43,
+        "chamfer": 0.022
+       },
+       "position": [
+        -0.85,
+        -0.63514,
+        1.10257
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ThighPlateR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.03,
+        "height": 0.34,
+        "chamfer": 0.009
+       },
+       "position": [
+        -1.135,
+        -0.02228,
+        1.77115
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.06,
+        "height": 0.42,
+        "chamfer": 0.018
+       },
+       "position": [
+        -1.135,
+        -0.04255,
+        1.74903
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.06,
+        "height": 0.36,
+        "chamfer": 0.018
+       },
+       "position": [
+        -1.135,
+        -0.36014,
+        1.40257
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.03,
+        "height": 0.3,
+        "chamfer": 0.009
+       },
+       "position": [
+        -1.135,
+        -0.38042,
+        1.38045
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ThighFrontR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.36,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        -0.85,
+        -0.25571,
+        2.01226
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.42,
+        "height": 0.07,
+        "chamfer": 0.021
+       },
+       "position": [
+        -0.85,
+        -0.27599,
+        1.99014
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.4,
+        "height": 0.07,
+        "chamfer": 0.021
+       },
+       "position": [
+        -0.85,
+        -0.62061,
+        1.61419
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.34,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        -0.85,
+        -0.64088,
+        1.59208
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_HipHubR",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.27999,
+        "segments": 24
+       },
+       "position": [
+        -1.2,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.3294,
+        "segments": 24
+       },
+       "position": [
+        -1.184,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.3294,
+        "segments": 24
+       },
+       "position": [
+        -1.16,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.27,
+        "segments": 24
+       },
+       "position": [
+        -1.16,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.27,
+        "segments": 24
+       },
+       "position": [
+        -0.54,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.3294,
+        "segments": 24
+       },
+       "position": [
+        -0.54,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.3294,
+        "segments": 24
+       },
+       "position": [
+        -0.516,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.27999,
+        "segments": 24
+       },
+       "position": [
+        -0.5,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_HipBoltsR",
+     "type": "hex_bolt",
+     "size": "M24",
+     "scale": 1.5,
+     "segments": 12,
+     "points": [
+      [
+       -1.24,
+       0.27,
+       1.85
+      ],
+      [
+       -1.24,
+       0.20556,
+       2.00556
+      ],
+      [
+       -1.24,
+       0.05,
+       2.07
+      ],
+      [
+       -1.24,
+       -0.10556,
+       2.00556
+      ],
+      [
+       -1.24,
+       -0.17,
+       1.85
+      ],
+      [
+       -1.24,
+       -0.10556,
+       1.69444
+      ],
+      [
+       -1.24,
+       0.05,
+       1.63
+      ],
+      [
+       -1.24,
+       0.20556,
+       1.69444
+      ]
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneePinR",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22814,
+        "segments": 20
+       },
+       "position": [
+        -1.165,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.2684,
+        "segments": 20
+       },
+       "position": [
+        -1.151,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.2684,
+        "segments": 20
+       },
+       "position": [
+        -1.13,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22,
+        "segments": 20
+       },
+       "position": [
+        -1.13,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22,
+        "segments": 20
+       },
+       "position": [
+        -0.57,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.2684,
+        "segments": 20
+       },
+       "position": [
+        -0.57,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.2684,
+        "segments": 20
+       },
+       "position": [
+        -0.549,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22814,
+        "segments": 20
+       },
+       "position": [
+        -0.535,
+        -0.5,
+        1.25
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_KneeBoltsR",
+     "type": "hex_bolt",
+     "size": "M24",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       -1.2,
+       -0.33,
+       1.25
+      ],
+      [
+       -1.2,
+       -0.415,
+       1.39722
+      ],
+      [
+       -1.2,
+       -0.585,
+       1.39722
+      ],
+      [
+       -1.2,
+       -0.67,
+       1.25
+      ],
+      [
+       -1.2,
+       -0.585,
+       1.10278
+      ],
+      [
+       -1.2,
+       -0.415,
+       1.10278
+      ]
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShinR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.32,
+        "height": 0.42,
+        "chamfer": 0.02
+       },
+       "position": [
+        -0.85,
+        -0.65117,
+        1.34771
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.42,
+        "height": 0.52,
+        "chamfer": 0.035
+       },
+       "position": [
+        -0.85,
+        -0.60918,
+        1.32057
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.34,
+        "height": 0.38,
+        "chamfer": 0.035
+       },
+       "position": [
+        -0.85,
+        0.39559,
+        0.67115
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.28,
+        "chamfer": 0.02
+       },
+       "position": [
+        -0.85,
+        0.43758,
+        0.644
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShinPlateR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.03,
+        "height": 0.3,
+        "chamfer": 0.009
+       },
+       "position": [
+        -1.06,
+        -0.34195,
+        1.14785
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.06,
+        "height": 0.36,
+        "chamfer": 0.018
+       },
+       "position": [
+        -1.06,
+        -0.31676,
+        1.13156
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.06,
+        "height": 0.28,
+        "chamfer": 0.018
+       },
+       "position": [
+        -1.06,
+        0.11996,
+        0.84929
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.03,
+        "height": 0.22,
+        "chamfer": 0.009
+       },
+       "position": [
+        -1.06,
+        0.14516,
+        0.83301
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneeGuardR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.43,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        -0.85,
+        -0.84797,
+        1.06027
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.1,
+        "chamfer": 0.02275
+       },
+       "position": [
+        -0.85,
+        -0.83763,
+        1.09371
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.1,
+        "chamfer": 0.02275
+       },
+       "position": [
+        -0.85,
+        -0.72237,
+        1.46629
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.43,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        -0.85,
+        -0.71203,
+        1.49973
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_AnklePinR",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15555,
+        "segments": 20
+       },
+       "position": [
+        -1.09,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        -1.078,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        -1.06,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15,
+        "segments": 20
+       },
+       "position": [
+        -1.06,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15,
+        "segments": 20
+       },
+       "position": [
+        -0.64,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        -0.64,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        -0.622,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15555,
+        "segments": 20
+       },
+       "position": [
+        -0.61,
+        0.32,
+        0.72
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_MetaR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.22,
+        "height": 0.26,
+        "chamfer": 0.016
+       },
+       "position": [
+        -0.85,
+        0.373,
+        0.8048
+       ],
+       "rotation": [
+        2.58299,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.3,
+        "height": 0.34,
+        "chamfer": 0.028
+       },
+       "position": [
+        -0.85,
+        0.3518,
+        0.77088
+       ],
+       "rotation": [
+        2.58299,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.36,
+        "height": 0.42,
+        "chamfer": 0.028
+       },
+       "position": [
+        -0.85,
+        0.02,
+        0.24
+       ],
+       "rotation": [
+        2.58299,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.28,
+        "height": 0.34,
+        "chamfer": 0.016
+       },
+       "position": [
+        -0.85,
+        -0.0012,
+        0.20608
+       ],
+       "rotation": [
+        2.58299,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_SoleR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.68,
+        "height": 0.8,
+        "chamfer": 0.05
+       },
+       "position": [
+        -0.85,
+        -0.05,
+        0.0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.76,
+        "height": 0.88,
+        "chamfer": 0.07
+       },
+       "position": [
+        -0.85,
+        -0.05,
+        0.05
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.76,
+        "height": 0.88,
+        "chamfer": 0.07
+       },
+       "position": [
+        -0.85,
+        -0.05,
+        0.15
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.54,
+        "height": 0.6,
+        "chamfer": 0.05
+       },
+       "position": [
+        -0.85,
+        -0.05,
+        0.27
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ToeRa",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.25,
+        "height": 0.17,
+        "chamfer": 0.012
+       },
+       "position": [
+        -0.65,
+        -0.44,
+        0.125
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.31,
+        "height": 0.23,
+        "chamfer": 0.021
+       },
+       "position": [
+        -0.65,
+        -0.46986,
+        0.12207
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.11,
+        "chamfer": 0.021
+       },
+       "position": [
+        -0.65,
+        -0.97014,
+        0.07293
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.18,
+        "height": 0.05,
+        "chamfer": 0.012
+       },
+       "position": [
+        -0.65,
+        -1.0,
+        0.07
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.hinge",
+    "params": {
+     "name": "B04_ToeHingeRa",
+     "length": 0.24,
+     "pin_diameter": 0.045,
+     "leaf_width": 0.11,
+     "leaf_thickness": 0.02,
+     "knuckles": 3,
+     "segments": 16,
+     "location": [
+      -0.77,
+      -0.47,
+      0.26
+     ],
+     "rotation": [
+      1.5708,
+      0,
+      1.5708
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ToeRb",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.25,
+        "height": 0.17,
+        "chamfer": 0.012
+       },
+       "position": [
+        -1.05,
+        -0.44,
+        0.125
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.31,
+        "height": 0.23,
+        "chamfer": 0.021
+       },
+       "position": [
+        -1.05,
+        -0.46986,
+        0.12207
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.11,
+        "chamfer": 0.021
+       },
+       "position": [
+        -1.05,
+        -0.97014,
+        0.07293
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.18,
+        "height": 0.05,
+        "chamfer": 0.012
+       },
+       "position": [
+        -1.05,
+        -1.0,
+        0.07
+       ],
+       "rotation": [
+        1.6687,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.hinge",
+    "params": {
+     "name": "B04_ToeHingeRb",
+     "length": 0.24,
+     "pin_diameter": 0.045,
+     "leaf_width": 0.11,
+     "leaf_thickness": 0.02,
+     "knuckles": 3,
+     "segments": 16,
+     "location": [
+      -1.17,
+      -0.47,
+      0.26
+     ],
+     "rotation": [
+      1.5708,
+      0,
+      1.5708
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_HeelR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.28,
+        "height": 0.17,
+        "chamfer": 0.012
+       },
+       "position": [
+        -0.85,
+        0.3,
+        0.125
+       ],
+       "rotation": [
+        -1.67459,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.34,
+        "height": 0.23,
+        "chamfer": 0.021
+       },
+       "position": [
+        -0.85,
+        0.32984,
+        0.12189
+       ],
+       "rotation": [
+        -1.67459,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.12,
+        "chamfer": 0.021
+       },
+       "position": [
+        -0.85,
+        0.75016,
+        0.07811
+       ],
+       "rotation": [
+        -1.67459,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.06,
+        "chamfer": 0.012
+       },
+       "position": [
+        -0.85,
+        0.78,
+        0.075
+       ],
+       "rotation": [
+        -1.67459,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.piston",
+    "params": {
+     "name": "B04_KneePistonR",
+     "bore": 0.17,
+     "stroke": 0.1559,
+     "extension": 0.35,
+     "segments": 16,
+     "location": [
+      -0.85,
+      0.29,
+      1.56
+     ],
+     "rotation": [
+      -3.03486,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneeLugAR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.21,
+        "height": 0.13,
+        "chamfer": 0.00875
+       },
+       "position": [
+        -0.85,
+        0.29406,
+        1.64897
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.18,
+        "chamfer": 0.01625
+       },
+       "position": [
+        -0.85,
+        0.27716,
+        1.63054
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.18,
+        "chamfer": 0.01625
+       },
+       "position": [
+        -0.85,
+        0.20284,
+        1.54946
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.21,
+        "height": 0.13,
+        "chamfer": 0.00875
+       },
+       "position": [
+        -0.85,
+        0.18594,
+        1.53103
+       ],
+       "rotation": [
+        2.39965,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneeLugBR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.11,
+        "chamfer": 0.00875
+       },
+       "position": [
+        -0.85,
+        0.23281,
+        1.02343
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.16,
+        "chamfer": 0.01625
+       },
+       "position": [
+        -0.85,
+        0.25381,
+        1.00986
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.16,
+        "chamfer": 0.01625
+       },
+       "position": [
+        -0.85,
+        0.34619,
+        0.95014
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.11,
+        "chamfer": 0.00875
+       },
+       "position": [
+        -0.85,
+        0.36719,
+        0.93657
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.piston",
+    "params": {
+     "name": "B04_AnklePistonR",
+     "bore": 0.16,
+     "stroke": 0.2203,
+     "extension": 0.35,
+     "segments": 16,
+     "location": [
+      -0.85,
+      -0.48,
+      0.9
+     ],
+     "rotation": [
+      -2.83492,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_AnkLugAR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.11,
+        "chamfer": 0.00875
+       },
+       "position": [
+        -0.85,
+        -0.50719,
+        0.97343
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.16,
+        "chamfer": 0.01625
+       },
+       "position": [
+        -0.85,
+        -0.48619,
+        0.95986
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.16,
+        "chamfer": 0.01625
+       },
+       "position": [
+        -0.85,
+        -0.39381,
+        0.90014
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.11,
+        "chamfer": 0.00875
+       },
+       "position": [
+        -0.85,
+        -0.37281,
+        0.88657
+       ],
+       "rotation": [
+        -2.1446,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_AnkLugBR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.14,
+        "chamfer": 0.007
+       },
+       "position": [
+        -0.85,
+        -0.29,
+        0.23
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.18,
+        "chamfer": 0.013
+       },
+       "position": [
+        -0.85,
+        -0.29,
+        0.25
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.18,
+        "chamfer": 0.013
+       },
+       "position": [
+        -0.85,
+        -0.29,
+        0.31
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.14,
+        "chamfer": 0.007
+       },
+       "position": [
+        -0.85,
+        -0.29,
+        0.33
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_ThighPlateBoltsR",
+     "type": "hex_bolt",
+     "size": "M20",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       -1.165,
+       -0.18568796068796073,
+       1.7852579852579855
+      ],
+      [
+       -1.165,
+       0.0059582309582309895,
+       1.6095823095823096
+      ],
+      [
+       -1.165,
+       -0.428931203931204,
+       1.51990171990172
+      ],
+      [
+       -1.165,
+       -0.2372850122850123,
+       1.344226044226044
+      ]
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_KneeHazR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.408,
+        "height": 0.013,
+        "chamfer": 0.0021
+       },
+       "position": [
+        -0.85,
+        -0.83978,
+        1.36223
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.42,
+        "height": 0.025,
+        "chamfer": 0.0039
+       },
+       "position": [
+        -0.85,
+        -0.838,
+        1.36797
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.42,
+        "height": 0.025,
+        "chamfer": 0.0039
+       },
+       "position": [
+        -0.85,
+        -0.812,
+        1.45203
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.408,
+        "height": 0.013,
+        "chamfer": 0.0021
+       },
+       "position": [
+        -0.85,
+        -0.81022,
+        1.45777
+       ],
+       "rotation": [
+        -0.3,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Pelvis",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.7,
+        "height": 0.6,
+        "chamfer": 0.08
+       },
+       "position": [
+        0.0,
+        0.05,
+        1.6
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.02,
+        "height": 0.84,
+        "chamfer": 0.1
+       },
+       "position": [
+        0.0,
+        0.05,
+        1.72
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.02,
+        "height": 0.84,
+        "chamfer": 0.1
+       },
+       "position": [
+        0.0,
+        0.05,
+        2.0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.9,
+        "height": 0.7,
+        "chamfer": 0.08
+       },
+       "position": [
+        0.0,
+        0.05,
+        2.1
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_HipAxle",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.153,
+        "segments": 20
+       },
+       "position": [
+        -0.605,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.18,
+        "segments": 20
+       },
+       "position": [
+        -0.603,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.18,
+        "segments": 20
+       },
+       "position": [
+        -0.6,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.17,
+        "segments": 20
+       },
+       "position": [
+        -0.6,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.17,
+        "segments": 20
+       },
+       "position": [
+        0.6,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.18,
+        "segments": 20
+       },
+       "position": [
+        0.6,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.18,
+        "segments": 20
+       },
+       "position": [
+        0.603,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.153,
+        "segments": 20
+       },
+       "position": [
+        0.605,
+        0.05,
+        1.85
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_GroinHaz",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.488,
+        "height": 0.013,
+        "chamfer": 0.0021
+       },
+       "position": [
+        0.0,
+        -0.49007,
+        1.851
+       ],
+       "rotation": [
+        0.2,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.025,
+        "chamfer": 0.0039
+       },
+       "position": [
+        0.0,
+        -0.49126,
+        1.85688
+       ],
+       "rotation": [
+        0.2,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.025,
+        "chamfer": 0.0039
+       },
+       "position": [
+        0.0,
+        -0.50874,
+        1.94312
+       ],
+       "rotation": [
+        0.2,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.488,
+        "height": 0.013,
+        "chamfer": 0.0021
+       },
+       "position": [
+        0.0,
+        -0.50993,
+        1.949
+       ],
+       "rotation": [
+        0.2,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Groin",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.49,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        0.0,
+        -0.37033,
+        1.53498
+       ],
+       "rotation": [
+        0.2,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.56,
+        "height": 0.1,
+        "chamfer": 0.02275
+       },
+       "position": [
+        0.0,
+        -0.37729,
+        1.56929
+       ],
+       "rotation": [
+        0.2,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.56,
+        "height": 0.1,
+        "chamfer": 0.02275
+       },
+       "position": [
+        0.0,
+        -0.46271,
+        1.99071
+       ],
+       "rotation": [
+        0.2,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.49,
+        "height": 0.03,
+        "chamfer": 0.009
+       },
+       "position": [
+        0.0,
+        -0.46967,
+        2.02502
+       ],
+       "rotation": [
+        0.2,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Tail",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.56,
+        "height": 0.3,
+        "chamfer": 0.0175
+       },
+       "position": [
+        0.0,
+        0.6,
+        1.77
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.66,
+        "height": 0.4,
+        "chamfer": 0.0325
+       },
+       "position": [
+        0.0,
+        0.6,
+        1.82
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.66,
+        "height": 0.4,
+        "chamfer": 0.0325
+       },
+       "position": [
+        0.0,
+        0.6,
+        2.02
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.56,
+        "height": 0.3,
+        "chamfer": 0.0175
+       },
+       "position": [
+        0.0,
+        0.6,
+        2.07
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_RingLower",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.5,
+        "segments": 32
+       },
+       "position": [
+        0.0,
+        0.05,
+        2.08
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.58,
+        "segments": 32
+       },
+       "position": [
+        0.0,
+        0.05,
+        2.1
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.58,
+        "segments": 32
+       },
+       "position": [
+        0.0,
+        0.05,
+        2.2
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.5,
+        "segments": 32
+       },
+       "position": [
+        0.0,
+        0.05,
+        2.2
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_RingBolts",
+     "type": "hex_bolt",
+     "size": "M20",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       0.545,
+       0.05,
+       2.2
+      ],
+      [
+       0.50351,
+       0.25856,
+       2.2
+      ],
+      [
+       0.38537,
+       0.43537,
+       2.2
+      ],
+      [
+       0.20856,
+       0.55351,
+       2.2
+      ],
+      [
+       0.0,
+       0.595,
+       2.2
+      ],
+      [
+       -0.20856,
+       0.55351,
+       2.2
+      ],
+      [
+       -0.38537,
+       0.43537,
+       2.2
+      ],
+      [
+       -0.50351,
+       0.25856,
+       2.2
+      ],
+      [
+       -0.545,
+       0.05,
+       2.2
+      ],
+      [
+       -0.50351,
+       -0.15856,
+       2.2
+      ],
+      [
+       -0.38537,
+       -0.33537,
+       2.2
+      ],
+      [
+       -0.20856,
+       -0.45351,
+       2.2
+      ],
+      [
+       -0.0,
+       -0.495,
+       2.2
+      ],
+      [
+       0.20856,
+       -0.45351,
+       2.2
+      ],
+      [
+       0.38537,
+       -0.33537,
+       2.2
+      ],
+      [
+       0.50351,
+       -0.15856,
+       2.2
+      ]
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_RingUpper",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.5,
+        "segments": 32
+       },
+       "position": [
+        0.0,
+        0.05,
+        2.2
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.5,
+        "segments": 32
+       },
+       "position": [
+        0.0,
+        0.05,
+        2.34
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Torso",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.1,
+        "height": 1.0,
+        "chamfer": 0.1
+       },
+       "position": [
+        0.0,
+        0.0,
+        2.32
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.7,
+        "height": 1.5,
+        "chamfer": 0.14
+       },
+       "position": [
+        0.0,
+        0.0,
+        2.52
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.7,
+        "height": 1.5,
+        "chamfer": 0.14
+       },
+       "position": [
+        0.0,
+        0.0,
+        3.02
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.36,
+        "height": 1.24,
+        "chamfer": 0.1
+       },
+       "position": [
+        0.0,
+        0.0,
+        3.2
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.recess",
+    "params": {
+     "object": "B04_Torso",
+     "region": {
+      "normal": [
+       1,
+       0,
+       0
+      ],
+      "angle": 0.1
+     },
+     "margin": 0.05,
+     "depth": 0.04,
+     "wall_chamfer": 0.015
+    }
+   },
+   {
+    "op": "hard.recess",
+    "params": {
+     "object": "B04_Torso",
+     "region": {
+      "normal": [
+       -1,
+       0,
+       0
+      ],
+      "angle": 0.1
+     },
+     "margin": 0.05,
+     "depth": 0.04,
+     "wall_chamfer": 0.015
+    }
+   },
+   {
+    "op": "hard.recess",
+    "params": {
+     "object": "B04_Torso",
+     "region": {
+      "normal": [
+       0,
+       -1,
+       0
+      ],
+      "angle": 0.1
+     },
+     "margin": 0.06,
+     "depth": 0.05,
+     "wall_chamfer": 0.015
+    }
+   },
+   {
+    "op": "hard.recess",
+    "params": {
+     "object": "B04_Torso",
+     "region": {
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "angle": 0.1
+     },
+     "margin": 0.08,
+     "depth": 0.03,
+     "wall_chamfer": 0.015
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Cockpit",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.86,
+        "height": 0.46,
+        "chamfer": 0.06
+       },
+       "position": [
+        0.0,
+        -0.68,
+        2.76
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.84,
+        "height": 0.46,
+        "chamfer": 0.07
+       },
+       "position": [
+        0.0,
+        -0.98,
+        2.76
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.62,
+        "height": 0.3,
+        "chamfer": 0.05
+       },
+       "position": [
+        0.0,
+        -1.2,
+        2.76
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.recess",
+    "params": {
+     "object": "B04_Cockpit",
+     "region": {
+      "normal": [
+       0,
+       -1,
+       0
+      ],
+      "angle": 0.1
+     },
+     "margin": 0.04,
+     "depth": 0.04,
+     "wall_chamfer": 0.01
+    }
+   },
+   {
+    "op": "hard.panel_lines",
+    "params": {
+     "object": "B04_Cockpit",
+     "mode": "plane",
+     "plane_point": [
+      0,
+      -0.86,
+      2.76
+     ],
+     "plane_normal": [
+      0,
+      1,
+      0
+     ],
+     "width": 0.02,
+     "depth": 0.012
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Visor",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.44,
+        "height": 0.01,
+        "chamfer": 0.003
+       },
+       "position": [
+        0.0,
+        -1.165,
+        2.71
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.46,
+        "height": 0.03,
+        "chamfer": 0.0065
+       },
+       "position": [
+        0.0,
+        -1.165,
+        2.72
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.46,
+        "height": 0.03,
+        "chamfer": 0.0065
+       },
+       "position": [
+        0.0,
+        -1.165,
+        2.8
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.44,
+        "height": 0.01,
+        "chamfer": 0.003
+       },
+       "position": [
+        0.0,
+        -1.165,
+        2.81
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_FramePostL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.07,
+        "height": 0.1,
+        "chamfer": 0.007
+       },
+       "position": [
+        0.57,
+        -0.76,
+        2.52
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.11,
+        "height": 0.14,
+        "chamfer": 0.013
+       },
+       "position": [
+        0.57,
+        -0.76,
+        2.54
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.11,
+        "height": 0.14,
+        "chamfer": 0.013
+       },
+       "position": [
+        0.57,
+        -0.76,
+        3.0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.07,
+        "height": 0.1,
+        "chamfer": 0.007
+       },
+       "position": [
+        0.57,
+        -0.76,
+        3.02
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_FramePostR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.07,
+        "height": 0.1,
+        "chamfer": 0.007
+       },
+       "position": [
+        -0.57,
+        -0.76,
+        2.52
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.11,
+        "height": 0.14,
+        "chamfer": 0.013
+       },
+       "position": [
+        -0.57,
+        -0.76,
+        2.54
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.11,
+        "height": 0.14,
+        "chamfer": 0.013
+       },
+       "position": [
+        -0.57,
+        -0.76,
+        3.0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.07,
+        "height": 0.1,
+        "chamfer": 0.007
+       },
+       "position": [
+        -0.57,
+        -0.76,
+        3.02
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_PostBoltsL",
+     "type": "hex_bolt",
+     "size": "M20",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       0.57,
+       -0.83,
+       2.6
+      ],
+      [
+       0.57,
+       -0.83,
+       2.77
+      ],
+      [
+       0.57,
+       -0.83,
+       2.94
+      ]
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_PostBoltsR",
+     "type": "hex_bolt",
+     "size": "M20",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       -0.57,
+       -0.83,
+       2.6
+      ],
+      [
+       -0.57,
+       -0.83,
+       2.77
+      ],
+      [
+       -0.57,
+       -0.83,
+       2.94
+      ]
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_BrowBolts",
+     "type": "hex_bolt",
+     "size": "M20",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       -0.6,
+       -0.79,
+       3.08
+      ],
+      [
+       -0.3,
+       -0.79,
+       3.08
+      ],
+      [
+       0,
+       -0.79,
+       3.08
+      ],
+      [
+       0.3,
+       -0.79,
+       3.08
+      ],
+      [
+       0.6,
+       -0.79,
+       3.08
+      ]
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Brow",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.45,
+        "height": 0.09,
+        "chamfer": 0.00875
+       },
+       "position": [
+        0.0,
+        -0.72,
+        3.03
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.5,
+        "height": 0.14,
+        "chamfer": 0.01625
+       },
+       "position": [
+        0.0,
+        -0.72,
+        3.055
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.5,
+        "height": 0.14,
+        "chamfer": 0.01625
+       },
+       "position": [
+        0.0,
+        -0.72,
+        3.105
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.45,
+        "height": 0.09,
+        "chamfer": 0.00875
+       },
+       "position": [
+        0.0,
+        -0.72,
+        3.13
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Backpack",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.0,
+        "height": 0.32,
+        "chamfer": 0.0175
+       },
+       "position": [
+        0.0,
+        0.93,
+        2.45
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.1,
+        "height": 0.42,
+        "chamfer": 0.0325
+       },
+       "position": [
+        0.0,
+        0.93,
+        2.5
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.1,
+        "height": 0.42,
+        "chamfer": 0.0325
+       },
+       "position": [
+        0.0,
+        0.93,
+        3.06
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 1.0,
+        "height": 0.32,
+        "chamfer": 0.0175
+       },
+       "position": [
+        0.0,
+        0.93,
+        3.11
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.vent",
+    "params": {
+     "object": "B04_Backpack",
+     "region": {
+      "normal": [
+       0,
+       1,
+       0
+      ],
+      "angle": 0.1
+     },
+     "count": 7,
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.8,
+     "height": 0.4
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_StackL",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        0.36,
+        0.95,
+        3.05
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        0.36,
+        0.95,
+        3.2
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.13,
+        "segments": 20
+       },
+       "position": [
+        0.36,
+        0.95,
+        3.2
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.13,
+        "segments": 20
+       },
+       "position": [
+        0.36,
+        0.95,
+        3.27
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        0.36,
+        0.95,
+        3.27
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        0.36,
+        0.95,
+        3.45
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.recess",
+    "params": {
+     "object": "B04_StackL",
+     "region": {
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "angle": 0.1,
+      "box_min": [
+       -2,
+       -2,
+       3.4
+      ],
+      "box_max": [
+       2,
+       2,
+       3.5
+      ]
+     },
+     "margin": 0.02,
+     "depth": 0.12
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_StackR",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        -0.36,
+        0.95,
+        3.05
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        -0.36,
+        0.95,
+        3.2
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.13,
+        "segments": 20
+       },
+       "position": [
+        -0.36,
+        0.95,
+        3.2
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.13,
+        "segments": 20
+       },
+       "position": [
+        -0.36,
+        0.95,
+        3.27
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        -0.36,
+        0.95,
+        3.27
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        -0.36,
+        0.95,
+        3.45
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.recess",
+    "params": {
+     "object": "B04_StackR",
+     "region": {
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "angle": 0.1,
+      "box_min": [
+       -2,
+       -2,
+       3.4
+      ],
+      "box_max": [
+       2,
+       2,
+       3.5
+      ]
+     },
+     "margin": 0.02,
+     "depth": 0.12
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Mast",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.046,
+        "height": 0.046,
+        "chamfer": 0.0042
+       },
+       "position": [
+        -0.5,
+        -0.25,
+        3.17
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.07,
+        "height": 0.07,
+        "chamfer": 0.0078
+       },
+       "position": [
+        -0.5,
+        -0.25,
+        3.182
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.07,
+        "height": 0.07,
+        "chamfer": 0.0078
+       },
+       "position": [
+        -0.5,
+        -0.25,
+        3.458
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.046,
+        "height": 0.046,
+        "chamfer": 0.0042
+       },
+       "position": [
+        -0.5,
+        -0.25,
+        3.47
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Sensor",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.18,
+        "height": 0.12,
+        "chamfer": 0.007
+       },
+       "position": [
+        -0.5,
+        -0.29,
+        3.45
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.22,
+        "height": 0.16,
+        "chamfer": 0.013
+       },
+       "position": [
+        -0.5,
+        -0.29,
+        3.47
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.22,
+        "height": 0.16,
+        "chamfer": 0.013
+       },
+       "position": [
+        -0.5,
+        -0.29,
+        3.53
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.18,
+        "height": 0.12,
+        "chamfer": 0.007
+       },
+       "position": [
+        -0.5,
+        -0.29,
+        3.55
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_SensorEye",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.09,
+        "height": 0.01,
+        "chamfer": 0.00175
+       },
+       "position": [
+        -0.5,
+        -0.375,
+        3.48
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.1,
+        "height": 0.02,
+        "chamfer": 0.00325
+       },
+       "position": [
+        -0.5,
+        -0.375,
+        3.485
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.1,
+        "height": 0.02,
+        "chamfer": 0.00325
+       },
+       "position": [
+        -0.5,
+        -0.375,
+        3.515
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.09,
+        "height": 0.01,
+        "chamfer": 0.00175
+       },
+       "position": [
+        -0.5,
+        -0.375,
+        3.52
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Pedestal",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.4,
+        "height": 0.54,
+        "chamfer": 0.0105
+       },
+       "position": [
+        0.38,
+        0.15,
+        3.16
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.46,
+        "height": 0.6,
+        "chamfer": 0.0195
+       },
+       "position": [
+        0.38,
+        0.15,
+        3.19
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.46,
+        "height": 0.6,
+        "chamfer": 0.0195
+       },
+       "position": [
+        0.38,
+        0.15,
+        3.27
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.4,
+        "height": 0.54,
+        "chamfer": 0.0105
+       },
+       "position": [
+        0.38,
+        0.15,
+        3.3
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.socket",
+    "params": {
+     "name": "B04_SockTop",
+     "socket": "hardpoint_top",
+     "shape": "round",
+     "diameter": 0.36,
+     "thickness": 0.03,
+     "bolts": 6,
+     "bolt_size": "M16",
+     "bolt_scale": 1.5,
+     "segments": 20,
+     "location": [
+      0.38,
+      0.15,
+      3.3
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "hard.socket",
+    "params": {
+     "name": "B04_SockShL",
+     "socket": "shoulder_L",
+     "shape": "square",
+     "diameter": 0.44,
+     "thickness": 0.04,
+     "bolts": 4,
+     "bolt_size": "M24",
+     "bolt_scale": 1.5,
+     "segments": 20,
+     "location": [
+      0.81,
+      0.05,
+      2.78
+     ],
+     "rotation": [
+      0,
+      1.5708,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShDrumL",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.204,
+        "segments": 24
+       },
+       "position": [
+        0.86,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.24,
+        "segments": 24
+       },
+       "position": [
+        0.864,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.24,
+        "segments": 24
+       },
+       "position": [
+        0.87,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22,
+        "segments": 24
+       },
+       "position": [
+        0.87,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22,
+        "segments": 24
+       },
+       "position": [
+        1.05,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.24,
+        "segments": 24
+       },
+       "position": [
+        1.05,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.24,
+        "segments": 24
+       },
+       "position": [
+        1.056,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.204,
+        "segments": 24
+       },
+       "position": [
+        1.06,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShBlockL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.7,
+        "chamfer": 0.06
+       },
+       "position": [
+        1.36,
+        0.05,
+        2.5
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.6,
+        "height": 0.88,
+        "chamfer": 0.08
+       },
+       "position": [
+        1.36,
+        0.05,
+        2.6
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.6,
+        "height": 0.88,
+        "chamfer": 0.08
+       },
+       "position": [
+        1.36,
+        0.05,
+        3.0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.44,
+        "height": 0.6,
+        "chamfer": 0.06
+       },
+       "position": [
+        1.36,
+        0.05,
+        3.16
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_PauldronL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.02,
+        "height": 0.75,
+        "chamfer": 0.006
+       },
+       "position": [
+        1.69,
+        0.05,
+        2.61
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.07,
+        "height": 0.8,
+        "chamfer": 0.01625
+       },
+       "position": [
+        1.69,
+        0.05,
+        2.635
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.07,
+        "height": 0.8,
+        "chamfer": 0.01625
+       },
+       "position": [
+        1.69,
+        0.05,
+        3.085
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.02,
+        "height": 0.75,
+        "chamfer": 0.006
+       },
+       "position": [
+        1.69,
+        0.05,
+        3.11
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_HazStripL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.008,
+        "height": 0.588,
+        "chamfer": 0.0021
+       },
+       "position": [
+        1.732,
+        0.05,
+        2.66
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.02,
+        "height": 0.6,
+        "chamfer": 0.0039
+       },
+       "position": [
+        1.732,
+        0.05,
+        2.666
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.02,
+        "height": 0.6,
+        "chamfer": 0.0039
+       },
+       "position": [
+        1.732,
+        0.05,
+        2.774
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.008,
+        "height": 0.588,
+        "chamfer": 0.0021
+       },
+       "position": [
+        1.732,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_PauldronBoltsL",
+     "type": "hex_bolt",
+     "size": "M24",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       1.725,
+       -0.28,
+       2.95
+      ],
+      [
+       1.725,
+       -0.28,
+       3.05
+      ],
+      [
+       1.725,
+       0.38,
+       2.95
+      ],
+      [
+       1.725,
+       0.38,
+       3.05
+      ]
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "hard.vent",
+    "params": {
+     "object": "B04_ShBlockL",
+     "region": {
+      "normal": [
+       0,
+       -1,
+       0
+      ],
+      "angle": 0.1
+     },
+     "count": 4,
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.32,
+     "height": 0.16,
+     "center": [
+      1.36,
+      -0.39,
+      2.72
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShLightL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.01,
+        "chamfer": 0.00175
+       },
+       "position": [
+        1.36,
+        -0.395,
+        2.875
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.02,
+        "chamfer": 0.00325
+       },
+       "position": [
+        1.36,
+        -0.395,
+        2.88
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.02,
+        "chamfer": 0.00325
+       },
+       "position": [
+        1.36,
+        -0.395,
+        2.92
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.01,
+        "chamfer": 0.00175
+       },
+       "position": [
+        1.36,
+        -0.395,
+        2.925
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_UpperArmL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.27,
+        "height": 0.33,
+        "chamfer": 0.014
+       },
+       "position": [
+        1.36,
+        0.05,
+        2.56
+       ],
+       "rotation": [
+        -3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.34,
+        "height": 0.4,
+        "chamfer": 0.0245
+       },
+       "position": [
+        1.36,
+        0.05,
+        2.525
+       ],
+       "rotation": [
+        -3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.32,
+        "height": 0.36,
+        "chamfer": 0.0245
+       },
+       "position": [
+        1.36,
+        0.05,
+        1.795
+       ],
+       "rotation": [
+        -3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.25,
+        "height": 0.29,
+        "chamfer": 0.014
+       },
+       "position": [
+        1.36,
+        0.05,
+        1.76
+       ],
+       "rotation": [
+        -3.14159,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ElbowPinL",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15555,
+        "segments": 20
+       },
+       "position": [
+        1.125,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        1.135,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        1.15,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15,
+        "segments": 20
+       },
+       "position": [
+        1.15,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15,
+        "segments": 20
+       },
+       "position": [
+        1.57,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        1.57,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        1.585,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15555,
+        "segments": 20
+       },
+       "position": [
+        1.595,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ForearmL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.3,
+        "height": 0.34,
+        "chamfer": 0.016
+       },
+       "position": [
+        1.36,
+        0.38,
+        1.9
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.38,
+        "height": 0.42,
+        "chamfer": 0.028
+       },
+       "position": [
+        1.36,
+        0.34,
+        1.9
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.34,
+        "height": 0.36,
+        "chamfer": 0.028
+       },
+       "position": [
+        1.36,
+        -0.76,
+        1.9
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.28,
+        "chamfer": 0.016
+       },
+       "position": [
+        1.36,
+        -0.8,
+        1.9
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ForePlateL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.01,
+        "height": 0.56,
+        "chamfer": 0.003
+       },
+       "position": [
+        1.57,
+        -0.38,
+        1.74
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.05,
+        "height": 0.6,
+        "chamfer": 0.013
+       },
+       "position": [
+        1.57,
+        -0.38,
+        1.76
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.05,
+        "height": 0.6,
+        "chamfer": 0.013
+       },
+       "position": [
+        1.57,
+        -0.38,
+        2.04
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.01,
+        "height": 0.56,
+        "chamfer": 0.003
+       },
+       "position": [
+        1.57,
+        -0.38,
+        2.06
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.socket",
+    "params": {
+     "name": "B04_SockForeL",
+     "socket": "weapon_L",
+     "shape": "round",
+     "diameter": 0.3,
+     "thickness": 0.03,
+     "bolts": 6,
+     "bolt_size": "M16",
+     "bolt_scale": 1.5,
+     "segments": 20,
+     "location": [
+      1.36,
+      -0.8,
+      1.9
+     ],
+     "rotation": [
+      1.5708,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "hard.piston",
+    "params": {
+     "name": "B04_ElbowPistonL",
+     "bore": 0.075,
+     "stroke": 0.2404,
+     "extension": 0.35,
+     "segments": 16,
+     "location": [
+      1.36,
+      0.32,
+      2.42
+     ],
+     "rotation": [
+      -3.12076,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ElbLugL",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.12,
+        "height": 0.08,
+        "chamfer": 0.007
+       },
+       "position": [
+        1.36,
+        0.28,
+        2.38
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.16,
+        "height": 0.12,
+        "chamfer": 0.013
+       },
+       "position": [
+        1.36,
+        0.28,
+        2.4
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.16,
+        "height": 0.12,
+        "chamfer": 0.013
+       },
+       "position": [
+        1.36,
+        0.28,
+        2.48
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.12,
+        "height": 0.08,
+        "chamfer": 0.007
+       },
+       "position": [
+        1.36,
+        0.28,
+        2.5
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.cable",
+    "params": {
+     "name": "B04_CableAL",
+     "points": [
+      [
+       0.52,
+       1.0,
+       2.95
+      ],
+      [
+       1.36,
+       0.49,
+       2.95
+      ]
+     ],
+     "sag": 0.16,
+     "radius": 0.035,
+     "sides": 8,
+     "span_segments": 12
+    }
+   },
+   {
+    "op": "hard.cable",
+    "params": {
+     "name": "B04_CableBL",
+     "points": [
+      [
+       0.56,
+       0.9,
+       2.6
+      ],
+      [
+       1.31,
+       0.25,
+       2.3
+      ]
+     ],
+     "sag": 0.2,
+     "radius": 0.028,
+     "sides": 8,
+     "span_segments": 12
+    }
+   },
+   {
+    "op": "hard.socket",
+    "params": {
+     "name": "B04_SockShR",
+     "socket": "shoulder_R",
+     "shape": "square",
+     "diameter": 0.44,
+     "thickness": 0.04,
+     "bolts": 4,
+     "bolt_size": "M24",
+     "bolt_scale": 1.5,
+     "segments": 20,
+     "location": [
+      -0.81,
+      0.05,
+      2.78
+     ],
+     "rotation": [
+      0,
+      -1.5708,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShDrumR",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.204,
+        "segments": 24
+       },
+       "position": [
+        -1.06,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.24,
+        "segments": 24
+       },
+       "position": [
+        -1.056,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.24,
+        "segments": 24
+       },
+       "position": [
+        -1.05,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22,
+        "segments": 24
+       },
+       "position": [
+        -1.05,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.22,
+        "segments": 24
+       },
+       "position": [
+        -0.87,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.24,
+        "segments": 24
+       },
+       "position": [
+        -0.87,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.24,
+        "segments": 24
+       },
+       "position": [
+        -0.864,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.204,
+        "segments": 24
+       },
+       "position": [
+        -0.86,
+        0.05,
+        2.78
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShBlockR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.4,
+        "height": 0.56,
+        "chamfer": 0.05
+       },
+       "position": [
+        -1.3,
+        0.05,
+        2.54
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.48,
+        "height": 0.7,
+        "chamfer": 0.07
+       },
+       "position": [
+        -1.3,
+        0.05,
+        2.62
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.48,
+        "height": 0.7,
+        "chamfer": 0.07
+       },
+       "position": [
+        -1.3,
+        0.05,
+        2.96
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.36,
+        "height": 0.5,
+        "chamfer": 0.05
+       },
+       "position": [
+        -1.3,
+        0.05,
+        3.08
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_PauldronR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.01,
+        "height": 0.56,
+        "chamfer": 0.003
+       },
+       "position": [
+        -1.565,
+        0.05,
+        2.66
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.05,
+        "height": 0.6,
+        "chamfer": 0.013
+       },
+       "position": [
+        -1.565,
+        0.05,
+        2.68
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.05,
+        "height": 0.6,
+        "chamfer": 0.013
+       },
+       "position": [
+        -1.565,
+        0.05,
+        3.0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.01,
+        "height": 0.56,
+        "chamfer": 0.003
+       },
+       "position": [
+        -1.565,
+        0.05,
+        3.02
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.fastener",
+    "params": {
+     "name": "B04_PauldronBoltsR",
+     "type": "hex_bolt",
+     "size": "M24",
+     "scale": 1.2,
+     "segments": 12,
+     "points": [
+      [
+       -1.59,
+       -0.2,
+       2.76
+      ],
+      [
+       -1.59,
+       -0.2,
+       2.92
+      ],
+      [
+       -1.59,
+       0.3,
+       2.76
+      ],
+      [
+       -1.59,
+       0.3,
+       2.92
+      ]
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "hard.vent",
+    "params": {
+     "object": "B04_ShBlockR",
+     "region": {
+      "normal": [
+       0,
+       -1,
+       0
+      ],
+      "angle": 0.1
+     },
+     "count": 4,
+     "direction": [
+      1,
+      0,
+      0
+     ],
+     "width": 0.26,
+     "height": 0.16,
+     "center": [
+      -1.3,
+      -0.3,
+      2.74
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ShLightR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.01,
+        "chamfer": 0.00175
+       },
+       "position": [
+        -1.3,
+        -0.305,
+        2.875
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.02,
+        "chamfer": 0.00325
+       },
+       "position": [
+        -1.3,
+        -0.305,
+        2.88
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.02,
+        "chamfer": 0.00325
+       },
+       "position": [
+        -1.3,
+        -0.305,
+        2.92
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.01,
+        "chamfer": 0.00175
+       },
+       "position": [
+        -1.3,
+        -0.305,
+        2.925
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_UpperArmR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.21,
+        "height": 0.27,
+        "chamfer": 0.014
+       },
+       "position": [
+        -1.3,
+        0.05,
+        2.56
+       ],
+       "rotation": [
+        -3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.28,
+        "height": 0.34,
+        "chamfer": 0.0245
+       },
+       "position": [
+        -1.3,
+        0.05,
+        2.525
+       ],
+       "rotation": [
+        -3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.3,
+        "chamfer": 0.0245
+       },
+       "position": [
+        -1.3,
+        0.05,
+        1.795
+       ],
+       "rotation": [
+        -3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.19,
+        "height": 0.23,
+        "chamfer": 0.014
+       },
+       "position": [
+        -1.3,
+        0.05,
+        1.76
+       ],
+       "rotation": [
+        -3.14159,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ElbowPinR",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15555,
+        "segments": 20
+       },
+       "position": [
+        -1.505,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        -1.495,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        -1.48,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15,
+        "segments": 20
+       },
+       "position": [
+        -1.48,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15,
+        "segments": 20
+       },
+       "position": [
+        -1.12,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        -1.12,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.183,
+        "segments": 20
+       },
+       "position": [
+        -1.105,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.15555,
+        "segments": 20
+       },
+       "position": [
+        -1.095,
+        0.05,
+        1.9
+       ],
+       "rotation": [
+        0,
+        1.5708,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ForearmR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.28,
+        "chamfer": 0.016
+       },
+       "position": [
+        -1.3,
+        0.38,
+        1.9
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.32,
+        "height": 0.36,
+        "chamfer": 0.028
+       },
+       "position": [
+        -1.3,
+        0.34,
+        1.9
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.28,
+        "height": 0.3,
+        "chamfer": 0.028
+       },
+       "position": [
+        -1.3,
+        -0.76,
+        1.9
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.22,
+        "chamfer": 0.016
+       },
+       "position": [
+        -1.3,
+        -0.8,
+        1.9
+       ],
+       "rotation": [
+        1.5708,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ForePlateR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.01,
+        "height": 0.56,
+        "chamfer": 0.003
+       },
+       "position": [
+        -1.48,
+        -0.38,
+        1.77
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.05,
+        "height": 0.6,
+        "chamfer": 0.013
+       },
+       "position": [
+        -1.48,
+        -0.38,
+        1.79
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.05,
+        "height": 0.6,
+        "chamfer": 0.013
+       },
+       "position": [
+        -1.48,
+        -0.38,
+        2.01
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.01,
+        "height": 0.56,
+        "chamfer": 0.003
+       },
+       "position": [
+        -1.48,
+        -0.38,
+        2.03
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.socket",
+    "params": {
+     "name": "B04_SockForeR",
+     "socket": "weapon_R",
+     "shape": "round",
+     "diameter": 0.26,
+     "thickness": 0.03,
+     "bolts": 6,
+     "bolt_size": "M16",
+     "bolt_scale": 1.5,
+     "segments": 20,
+     "location": [
+      -1.3,
+      -0.8,
+      1.9
+     ],
+     "rotation": [
+      1.5708,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "hard.piston",
+    "params": {
+     "name": "B04_ElbowPistonR",
+     "bore": 0.075,
+     "stroke": 0.2415,
+     "extension": 0.35,
+     "segments": 16,
+     "location": [
+      -1.3,
+      0.29,
+      2.42
+     ],
+     "rotation": [
+      -3.05845,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_ElbLugR",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.12,
+        "height": 0.08,
+        "chamfer": 0.007
+       },
+       "position": [
+        -1.3,
+        0.25,
+        2.38
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.16,
+        "height": 0.12,
+        "chamfer": 0.013
+       },
+       "position": [
+        -1.3,
+        0.25,
+        2.4
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.16,
+        "height": 0.12,
+        "chamfer": 0.013
+       },
+       "position": [
+        -1.3,
+        0.25,
+        2.48
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.12,
+        "height": 0.08,
+        "chamfer": 0.007
+       },
+       "position": [
+        -1.3,
+        0.25,
+        2.5
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.cable",
+    "params": {
+     "name": "B04_CableAR",
+     "points": [
+      [
+       -0.52,
+       1.0,
+       2.95
+      ],
+      [
+       -1.3,
+       0.39999999999999997,
+       2.95
+      ]
+     ],
+     "sag": 0.16,
+     "radius": 0.035,
+     "sides": 8,
+     "span_segments": 12
+    }
+   },
+   {
+    "op": "hard.cable",
+    "params": {
+     "name": "B04_CableBR",
+     "points": [
+      [
+       -0.56,
+       0.9,
+       2.6
+      ],
+      [
+       -1.25,
+       0.22000000000000003,
+       2.3
+      ]
+     ],
+     "sag": 0.2,
+     "radius": 0.028,
+     "sides": 8,
+     "span_segments": 12
+    }
+   },
+   {
+    "op": "hard.socket",
+    "params": {
+     "name": "B04_PodR",
+     "socket": "mount_podR",
+     "shape": "round",
+     "diameter": 0.26,
+     "thickness": 0.03,
+     "bolts": 6,
+     "bolt_size": "M16",
+     "bolt_scale": 1.5,
+     "segments": 20,
+     "location": [
+      20,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_PodR_body",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.28,
+        "chamfer": 0.0105
+       },
+       "position": [
+        20.0,
+        0.0,
+        -0.4
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.3,
+        "height": 0.34,
+        "chamfer": 0.0195
+       },
+       "position": [
+        20.0,
+        0.0,
+        -0.37
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.3,
+        "height": 0.34,
+        "chamfer": 0.0195
+       },
+       "position": [
+        20.0,
+        0.0,
+        -0.03
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.24,
+        "height": 0.28,
+        "chamfer": 0.0105
+       },
+       "position": [
+        20.0,
+        0.0,
+        0.0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_PodR_top",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.17,
+        "height": 0.03,
+        "chamfer": 0.00525
+       },
+       "position": [
+        20.0,
+        0.19,
+        -0.37
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.06,
+        "chamfer": 0.00975
+       },
+       "position": [
+        20.0,
+        0.19,
+        -0.355
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.2,
+        "height": 0.06,
+        "chamfer": 0.00975
+       },
+       "position": [
+        20.0,
+        0.19,
+        -0.085
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.17,
+        "height": 0.03,
+        "chamfer": 0.00525
+       },
+       "position": [
+        20.0,
+        0.19,
+        -0.07
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_PodR_b1",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.06,
+        "segments": 16
+       },
+       "position": [
+        20.075,
+        -0.0,
+        -0.38
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.06,
+        "segments": 16
+       },
+       "position": [
+        20.075,
+        -0.0,
+        -0.46
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.045,
+        "segments": 16
+       },
+       "position": [
+        20.075,
+        -0.0,
+        -0.46
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.045,
+        "segments": 16
+       },
+       "position": [
+        20.075,
+        -0.0,
+        -0.95
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.06,
+        "segments": 16
+       },
+       "position": [
+        20.075,
+        -0.0,
+        -0.95
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.06,
+        "segments": 16
+       },
+       "position": [
+        20.075,
+        -0.0,
+        -1.05
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_PodR_b2",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.06,
+        "segments": 16
+       },
+       "position": [
+        19.925,
+        -0.0,
+        -0.38
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.06,
+        "segments": 16
+       },
+       "position": [
+        19.925,
+        -0.0,
+        -0.46
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.045,
+        "segments": 16
+       },
+       "position": [
+        19.925,
+        -0.0,
+        -0.46
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.045,
+        "segments": 16
+       },
+       "position": [
+        19.925,
+        -0.0,
+        -0.95
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.06,
+        "segments": 16
+       },
+       "position": [
+        19.925,
+        -0.0,
+        -0.95
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.06,
+        "segments": 16
+       },
+       "position": [
+        19.925,
+        -0.0,
+        -1.05
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.socket",
+    "params": {
+     "name": "B04_PodL",
+     "socket": "mount_podL",
+     "shape": "round",
+     "diameter": 0.3,
+     "thickness": 0.03,
+     "bolts": 6,
+     "bolt_size": "M16",
+     "bolt_scale": 1.5,
+     "segments": 20,
+     "location": [
+      24,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_PodL_body",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.31,
+        "height": 0.33,
+        "chamfer": 0.01225
+       },
+       "position": [
+        24.0,
+        0.0,
+        -0.4
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.38,
+        "height": 0.4,
+        "chamfer": 0.02275
+       },
+       "position": [
+        24.0,
+        0.0,
+        -0.365
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.38,
+        "height": 0.4,
+        "chamfer": 0.02275
+       },
+       "position": [
+        24.0,
+        0.0,
+        -0.035
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.31,
+        "height": 0.33,
+        "chamfer": 0.01225
+       },
+       "position": [
+        24.0,
+        0.0,
+        0.0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_PodL_haz",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.38,
+        "height": 0.4,
+        "chamfer": 0.0035
+       },
+       "position": [
+        24.0,
+        0.0,
+        -0.39
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.4,
+        "height": 0.42,
+        "chamfer": 0.0065
+       },
+       "position": [
+        24.0,
+        0.0,
+        -0.38
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.4,
+        "height": 0.42,
+        "chamfer": 0.0065
+       },
+       "position": [
+        24.0,
+        0.0,
+        -0.34
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.38,
+        "height": 0.4,
+        "chamfer": 0.0035
+       },
+       "position": [
+        24.0,
+        0.0,
+        -0.33
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_PodL_b",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.13,
+        "segments": 20
+       },
+       "position": [
+        24.0,
+        -0.0,
+        -0.38
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.13,
+        "segments": 20
+       },
+       "position": [
+        24.0,
+        -0.0,
+        -0.5
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        24.0,
+        -0.0,
+        -0.5
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.1,
+        "segments": 20
+       },
+       "position": [
+        24.0,
+        -0.0,
+        -0.72
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.14,
+        "segments": 20
+       },
+       "position": [
+        24.0,
+        -0.0,
+        -0.72
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.14,
+        "segments": 20
+       },
+       "position": [
+        24.0,
+        -0.0,
+        -0.86
+       ],
+       "rotation": [
+        3.14159,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "hard.socket",
+    "params": {
+     "name": "B04_Cannon",
+     "socket": "mount_cannon",
+     "shape": "round",
+     "diameter": 0.36,
+     "thickness": 0.03,
+     "bolts": 6,
+     "bolt_size": "M16",
+     "bolt_scale": 1.5,
+     "segments": 20,
+     "location": [
+      28,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Cannon_yoke",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.38,
+        "chamfer": 0.007
+       },
+       "position": [
+        28.0,
+        0.0,
+        -0.13
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.3,
+        "height": 0.42,
+        "chamfer": 0.013
+       },
+       "position": [
+        28.0,
+        0.0,
+        -0.11
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.3,
+        "height": 0.42,
+        "chamfer": 0.013
+       },
+       "position": [
+        28.0,
+        0.0,
+        -0.01
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.26,
+        "height": 0.38,
+        "chamfer": 0.007
+       },
+       "position": [
+        28.0,
+        0.0,
+        0.01
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Cannon_body",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.39,
+        "height": 0.91,
+        "chamfer": 0.01575
+       },
+       "position": [
+        28.0,
+        0.05,
+        -0.42
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.48,
+        "height": 1.0,
+        "chamfer": 0.02925
+       },
+       "position": [
+        28.0,
+        0.05,
+        -0.375
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.48,
+        "height": 1.0,
+        "chamfer": 0.02925
+       },
+       "position": [
+        28.0,
+        0.05,
+        -0.165
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.39,
+        "height": 0.91,
+        "chamfer": 0.01575
+       },
+       "position": [
+        28.0,
+        0.05,
+        -0.12
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Cannon_mag",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.22,
+        "chamfer": 0.014
+       },
+       "position": [
+        28.0,
+        -0.55,
+        -0.46
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.58,
+        "height": 0.3,
+        "chamfer": 0.026
+       },
+       "position": [
+        28.0,
+        -0.55,
+        -0.42
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.58,
+        "height": 0.3,
+        "chamfer": 0.026
+       },
+       "position": [
+        28.0,
+        -0.55,
+        -0.12
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.22,
+        "chamfer": 0.014
+       },
+       "position": [
+        28.0,
+        -0.55,
+        -0.08
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Cannon_haz",
+     "sections": [
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.48,
+        "height": 0.06,
+        "chamfer": 0.0035
+       },
+       "position": [
+        28.0,
+        0.45,
+        -0.43
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.08,
+        "chamfer": 0.0065
+       },
+       "position": [
+        28.0,
+        0.45,
+        -0.42
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.5,
+        "height": 0.08,
+        "chamfer": 0.0065
+       },
+       "position": [
+        28.0,
+        0.45,
+        -0.12
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "chamfered_rect",
+        "width": 0.48,
+        "height": 0.06,
+        "chamfer": 0.0035
+       },
+       "position": [
+        28.0,
+        0.45,
+        -0.11
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Cannon_barrel",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.12,
+        "segments": 20
+       },
+       "position": [
+        28.0,
+        0.5,
+        -0.27
+       ],
+       "rotation": [
+        -1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.12,
+        "segments": 20
+       },
+       "position": [
+        28.0,
+        0.7,
+        -0.27
+       ],
+       "rotation": [
+        -1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.085,
+        "segments": 20
+       },
+       "position": [
+        28.0,
+        0.7,
+        -0.27
+       ],
+       "rotation": [
+        -1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.085,
+        "segments": 20
+       },
+       "position": [
+        28.0,
+        1.65,
+        -0.27
+       ],
+       "rotation": [
+        -1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.125,
+        "segments": 20
+       },
+       "position": [
+        28.0,
+        1.65,
+        -0.27
+       ],
+       "rotation": [
+        -1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.125,
+        "segments": 20
+       },
+       "position": [
+        28.0,
+        1.9,
+        -0.27
+       ],
+       "rotation": [
+        -1.5708,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   },
+   {
+    "op": "surface.loft",
+    "params": {
+     "name": "B04_Cannon_coax",
+     "sections": [
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.04,
+        "segments": 12
+       },
+       "position": [
+        28.17,
+        0.5,
+        -0.2
+       ],
+       "rotation": [
+        -1.5708,
+        0,
+        0
+       ]
+      },
+      {
+       "profile": {
+        "type": "circle",
+        "radius": 0.04,
+        "segments": 12
+       },
+       "position": [
+        28.17,
+        1.1,
+        -0.2
+       ],
+       "rotation": [
+        -1.5708,
+        0,
+        0
+       ]
+      }
+     ],
+     "caps": "ngon"
+    }
+   }
+  ]
+ },
+ {
+  "meshdsl": 1,
+  "name": "B04_heavy_mech_2_materials_attach",
+  "description": "material assignment, pod joins, socket attachment (recipe step limit is 256, hence two parts)",
+  "seed": 0,
+  "steps": [
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ThighL",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ThighPlateL",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ThighFrontL",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_HipHubL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_HipBoltsL",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneePinL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeBoltsL",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShinL",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShinPlateL",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeGuardL",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnklePinL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_MetaL",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_SoleL",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeLa",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeLa_A",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeLa_B",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeLa_Pin",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeLb",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeLb_A",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeLb_B",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeLb_Pin",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_HeelL",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneePistonL_Barrel",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneePistonL_Rod",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeLugAL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeLugBL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnklePistonL_Barrel",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnklePistonL_Rod",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnkLugAL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnkLugBL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ThighPlateBoltsL",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeHazL",
+     "material": "B04_Hazard"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ThighR",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ThighPlateR",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ThighFrontR",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_HipHubR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_HipBoltsR",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneePinR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeBoltsR",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShinR",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShinPlateR",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeGuardR",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnklePinR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_MetaR",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_SoleR",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeRa",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeRa_A",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeRa_B",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeRa_Pin",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeRb",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeRb_A",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeRb_B",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ToeHingeRb_Pin",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_HeelR",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneePistonR_Barrel",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneePistonR_Rod",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeLugAR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeLugBR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnklePistonR_Barrel",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnklePistonR_Rod",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnkLugAR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_AnkLugBR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ThighPlateBoltsR",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_KneeHazR",
+     "material": "B04_Hazard"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Pelvis",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_HipAxle",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_GroinHaz",
+     "material": "B04_Hazard"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Groin",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Tail",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_RingLower",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_RingBolts",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_RingUpper",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Torso",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Cockpit",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Visor",
+     "material": "B04_Glow"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_FramePostL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_FramePostR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PostBoltsL",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PostBoltsR",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_BrowBolts",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Brow",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Backpack",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_StackL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_StackR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Mast",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Sensor",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_SensorEye",
+     "material": "B04_Glow"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Pedestal",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_SockTop",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_SockShL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShDrumL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShBlockL",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PauldronL",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_HazStripL",
+     "material": "B04_Hazard"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PauldronBoltsL",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShLightL",
+     "material": "B04_Glow"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_UpperArmL",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ElbowPinL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ForearmL",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ForePlateL",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_SockForeL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ElbowPistonL_Barrel",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ElbowPistonL_Rod",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ElbLugL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_CableAL",
+     "material": "B04_Rubber"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_CableBL",
+     "material": "B04_Rubber"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_SockShR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShDrumR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShBlockR",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PauldronR",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PauldronBoltsR",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ShLightR",
+     "material": "B04_Glow"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_UpperArmR",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ElbowPinR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ForearmR",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ForePlateR",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_SockForeR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ElbowPistonR_Barrel",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ElbowPistonR_Rod",
+     "material": "B04_Steel"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_ElbLugR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_CableAR",
+     "material": "B04_Rubber"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_CableBR",
+     "material": "B04_Rubber"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PodR",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PodR_body",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PodR_top",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PodR_b1",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PodR_b2",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PodL",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PodL_body",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PodL_haz",
+     "material": "B04_Hazard"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_PodL_b",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Cannon",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Cannon_yoke",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Cannon_body",
+     "material": "B04_Hull"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Cannon_mag",
+     "material": "B04_Plate"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Cannon_haz",
+     "material": "B04_Hazard"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Cannon_barrel",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "material.assign",
+    "params": {
+     "object": "B04_Cannon_coax",
+     "material": "B04_Frame"
+    }
+   },
+   {
+    "op": "geometry.join",
+    "params": {
+     "objects": [
+      "B04_PodR",
+      "B04_PodR_body",
+      "B04_PodR_top",
+      "B04_PodR_b1",
+      "B04_PodR_b2"
+     ]
+    }
+   },
+   {
+    "op": "geometry.join",
+    "params": {
+     "objects": [
+      "B04_PodL",
+      "B04_PodL_body",
+      "B04_PodL_haz",
+      "B04_PodL_b"
+     ]
+    }
+   },
+   {
+    "op": "geometry.join",
+    "params": {
+     "objects": [
+      "B04_Cannon",
+      "B04_Cannon_yoke",
+      "B04_Cannon_body",
+      "B04_Cannon_mag",
+      "B04_Cannon_haz",
+      "B04_Cannon_barrel",
+      "B04_Cannon_coax"
+     ]
+    }
+   },
+   {
+    "op": "kitbash.attach",
+    "params": {
+     "object": "B04_PodR",
+     "socket": "mount_podR",
+     "target_object": "B04_SockForeR",
+     "target_socket": "weapon_R"
+    }
+   },
+   {
+    "op": "kitbash.attach",
+    "params": {
+     "object": "B04_PodL",
+     "socket": "mount_podL",
+     "target_object": "B04_SockForeL",
+     "target_socket": "weapon_L"
+    }
+   },
+   {
+    "op": "kitbash.attach",
+    "params": {
+     "object": "B04_Cannon",
+     "socket": "mount_cannon",
+     "target_object": "B04_SockTop",
+     "target_socket": "hardpoint_top"
+    }
+   }
+  ]
+ }
+]
