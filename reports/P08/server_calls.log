@@ -1,0 +1,6 @@
+[meshforge.mcp] listening on http://127.0.0.1:55470/mcp
+[meshforge.mcp] tools/call meshforge_describe_operation session=PP_HrE status=ok isError=False images=0
+[meshforge.mcp] tools/call meshforge_describe_operation session=PP_HrE status=ok isError=False images=0
+[meshforge.mcp] tools/call meshforge_execute_operation session=wW3pLq status=ok isError=False images=0
+[meshforge.mcp] tools/call meshforge_execute_operation session=wW3pLq status=ok isError=False images=0
+[meshforge.mcp] tools/call meshforge_render session=wW3pLq status=ok isError=False images=1
