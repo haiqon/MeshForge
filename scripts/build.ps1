@@ -1,6 +1,6 @@
 # Build dist/MESH_FORGE.zip with Blender's official extension builder, then validate it.
 param([string]$Blender = "C:\Steam\steamapps\common\Blender\blender.exe")
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"  # native stderr must not abort (PS 5.1)
 $root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root "src\meshforge"
 $dist = Join-Path $root "dist"
