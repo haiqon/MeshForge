@@ -112,8 +112,9 @@ def _breaks(vals, lo, hi):
     return out
 
 
-def _voxel_bm(xs, ys, zs, fn):
-    """Boundary mesh of the rectilinear solid {cell | fn(X,Y,Z centre)}. Shared verts -> watertight."""
+def _voxel_bm(xs, ys, zs, fn, keep=None):
+    """Boundary mesh of the rectilinear solid {cell | fn(X,Y,Z centre)}. Shared verts -> watertight.
+    keep(co_a, co_b) -> True marks an edge that the coplanar merge must not dissolve (face boundary)."""
     cx = (np.array(xs[:-1]) + np.array(xs[1:])) / 2
     cy = (np.array(ys[:-1]) + np.array(ys[1:])) / 2
     cz = (np.array(zs[:-1]) + np.array(zs[1:])) / 2
@@ -147,13 +148,70 @@ def _voxel_bm(xs, ys, zs, fn):
             bm.faces.new((v(i, j, c), v(a, j, c), v(a, b, c), v(i, b, c)))
         if not pad[a, b, c - 1]:
             bm.faces.new((v(i, j, k), v(i, b, k), v(a, b, k), v(a, j, k)))
+    bm.normal_update()          # faces.new leaves normals at zero: dissolve_limit is a no-op without them
+    kept = [e for e in bm.edges if keep(e.verts[0].co, e.verts[1].co)] if keep else []
+    for e in kept:
+        e.seam = True
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts[:], edges=bm.edges[:],
-                             delimit={"NORMAL"})
+                             delimit={"NORMAL", "SEAM"} if kept else {"NORMAL"})
+    for e in bm.edges:
+        e.seam = False
     return bm
 
 
-def _chamfer(bm, c, primary):
-    """Bevel convex ~90 deg edges whose two faces both lie on 'primary' planes (axis -> coords)."""
+def _triangulate_ngons(bm):
+    """Replace every face that is not a triangle or a strictly convex quad by a constrained Delaunay
+    triangulation over its own vertices. The coplanar merge leaves concave n-gons with collinear T-vertices;
+    their implicit (polyfill) triangulation depends on float noise in the object transform and can produce
+    overlapping or zero-area triangles in QA and in exporters. Explicit triangles are the same everywhere."""
+    from mathutils.geometry import delaunay_2d_cdt
+    bm.normal_update()
+    done = 0
+    for f in bm.faces[:]:
+        vs = f.verts[:]
+        n = len(vs)
+        if n == 3:
+            continue
+        nrm = f.normal.copy()
+        ax = min(range(3), key=lambda i: abs(nrm[i]))
+        u = nrm.cross(Vector([1.0 if i == ax else 0.0 for i in range(3)])).normalized()
+        w = nrm.cross(u)
+        pts = [Vector((v.co.dot(u), v.co.dot(w))) for v in vs]
+        if n == 4:
+            cr = [(pts[(i + 1) % 4] - pts[i]).cross(pts[(i + 2) % 4] - pts[(i + 1) % 4]) for i in range(4)]
+            if all(c > 1e-9 for c in cr) or all(c < -1e-9 for c in cr):
+                continue
+        out_co, _e, tris, orig, _oe, _of = delaunay_2d_cdt(pts, [(i, (i + 1) % n) for i in range(n)],
+                                                             [list(range(n))], 1, 1e-7)
+        if len(out_co) != n or any(len(o) != 1 for o in orig) or len(tris) != n - 2                 or any(len(t) != 3 for t in tris):
+            _fail("internal: face triangulation changed the vertex set", "degenerate_geometry",
+                  {"face_verts": n, "cdt_verts": len(out_co), "cdt_faces": len(tris)})
+        bmesh.ops.delete(bm, geom=[f], context="FACES_ONLY")
+        for t in tris:
+            a, b, c = (vs[orig[i][0]] for i in t)
+            if (b.co - a.co).cross(c.co - a.co).dot(nrm) < 0:
+                b, c = c, b
+            bm.faces.new((a, b, c))
+        done += 1
+    if done:
+        bm.normal_update()
+    return done
+
+
+def _check_clean(bm, what):
+    """Generated kit geometry must never contain degenerate elements (they fail QA critically)."""
+    bm.normal_update()
+    short = sum(1 for e in bm.edges if e.calc_length() < 1e-6)
+    flat = sum(1 for f in bm.faces if f.calc_area() < 1e-10)
+    if short or flat:
+        _fail(f"{what}: styling produced degenerate geometry ({short} zero-length edges, {flat} zero-area "
+              "faces); reduce chamfer or groove/panel sizes", "degenerate_geometry",
+              {"zero_length_edges": short, "zero_area_faces": flat})
+
+
+def _chamfer(bm, c, primary, edge_ok=None):
+    """Bevel convex ~90 deg edges whose two faces both lie on 'primary' planes (axis -> coords).
+    edge_ok(midpoint) additionally restricts the edges (a styling feature may lie on a primary plane)."""
     if c <= 0:
         return 0
     def is_primary(f):
@@ -168,10 +226,13 @@ def _chamfer(bm, c, primary):
     bm.normal_update()
     edges = [e for e in bm.edges if e.is_manifold and len(e.link_faces) == 2
              and e.calc_face_angle_signed(0.0) > math.radians(60)
-             and all(is_primary(f) for f in e.link_faces)]
+             and all(is_primary(f) for f in e.link_faces)
+             and (edge_ok is None or edge_ok((e.verts[0].co + e.verts[1].co) / 2))]
     if edges:
+        # no clamp_overlap: it rescales EVERY chamfer to the shortest neighbouring edge (e.g. a 6 mm groove
+        # wall) and collapses geometry; the callers validate c against thickness/inset/groove margins instead
         bmesh.ops.bevel(bm, geom=edges, offset=c, offset_type="OFFSET", segments=1, profile=0.5,
-                        affect="EDGES", clamp_overlap=True)
+                        affect="EDGES", clamp_overlap=False)
     return len(edges)
 
 
@@ -212,7 +273,7 @@ def _build_piece(piece, k):
     G, H, t, ft = k["grid"], k["height"], k["thickness"], k["floor_thickness"]
     W = _mult(k.get("width", G), G, "width")
     c = k["chamfer"]
-    extra, col, primary, do_chamfer, shift_x = {}, [], None, False, 0.0
+    extra, col, primary, do_chamfer, shift_x, edge_ok = {}, [], None, False, 0.0, None
     if piece in ("wall", "wall_door", "wall_window"):
         if t >= G:
             _fail("thickness must be smaller than grid")
@@ -266,7 +327,7 @@ def _build_piece(piece, k):
         m = 1.5 * c  # grooves stop short of chamfered edges so chamfers stay unbroken
         ribs = [(W * (i + 1) / (nribs + 1) - rw / 2, W * (i + 1) / (nribs + 1) + rw / 2) for i in range(nribs)]
         bands = [(i * bh - gw / 2, i * bh + gw / 2) for i in range(1, int(H / bh - 1e-6) + 1)] if grooves else []
-        bands = [b for b in bands if b[1] < H - m - 1e-6]
+        bands = [b for b in bands if b[0] > m + 1e-6 and b[1] < H - m - 1e-6]
         xv, zv, yv = [], [], [pd, gd, pd + gd, t - pd, t - gd, t - pd - gd]
         if op:
             xv += [op[0], op[1], op[0] - inset, op[1] + inset, op[0] - m, op[1] + m]
@@ -296,9 +357,42 @@ def _build_piece(piece, k):
             if op:
                 s &= ~(_in(X, op[0], op[1]) & _in(Z, op[2], op[3]))
             return s
-        bm = _voxel_bm(xs, ys, zs, fn)
+        keep = None
+        if m > 0:
+            # A wall face is a planar region with holes (opening, grooves, panel): the merge has to leave bridge
+            # edges in it, and one lying closer than the chamfer to a chamfered edge makes the bevel overlap.
+            # Keep a frame of width m (strips + corner squares) along every chamfered edge as its own faces.
+            xl = [m, W - m] + ([op[0] - m, op[1] + m, op[0], op[1]] if op else [])   # op[0]/op[1]: ring cuts
+            zl = [m, H - m] + ([op[2] - m, op[3] + m] if op else [])
+            eps = 1e-6
+
+            def keep(a, b):
+                if not ((abs(a.y - t) < eps and abs(b.y - t) < eps) or (abs(a.y) < eps and abs(b.y) < eps)):
+                    return False
+                x, z = (a.x + b.x) / 2, (a.z + b.z) / 2
+                if abs(a.x - b.x) < eps:
+                    on_line = any(abs(x - q) < eps for q in xl)
+                elif abs(a.z - b.z) < eps:
+                    on_line = any(abs(z - q) < eps for q in zl)
+                else:
+                    return False
+                d = min(x, W - x, z, H - z)
+                if op:
+                    d = min(d, max(op[0] - x, x - op[1], op[2] - z, z - op[3]))
+                return on_line and d <= m + eps
+        bm = _voxel_bm(xs, ys, zs, fn, keep)
         primary = ([0, W] + ([op[0], op[1]] if op else []), [0, t], [0, H] + ([op[2], op[3]] if op else []))
         do_chamfer = True
+
+        def edge_ok(q, e=1e-5):
+            # only the edges of the wall box and of the opening: e.g. a rib side that happens to lie in the
+            # jamb plane above the door is styling, not a primary edge
+            cx = min(abs(q.x), abs(q.x - W)) < e
+            cz = min(abs(q.z), abs(q.z - H)) < e
+            if op:
+                cx = cx or (min(abs(q.x - op[0]), abs(q.x - op[1])) < e and op[2] - e <= q.z <= op[3] + e)
+                cz = cz or (min(abs(q.z - op[2]), abs(q.z - op[3])) < e and op[0] - e <= q.x <= op[1] + e)
+            return cx + cz + (min(abs(q.y), abs(q.y - t)) < e) >= 2
         bounds = ([tl, 0, 0], [Wf - tr, t, H])
         snaps = _wall_snaps(Wf, H)
         if tl:                                   # built at local x in [0, W]; moved to [tl, Wf - tr] below
@@ -413,7 +507,9 @@ def _build_piece(piece, k):
         extra["railing"] = {"posts": npost, "height": rh}
     else:
         _fail(f"unknown piece '{piece}'")
-    chamfered = _chamfer(bm, c, primary) if (do_chamfer and c > 0) else 0
+    chamfered = _chamfer(bm, c, primary, edge_ok) if (do_chamfer and c > 0) else 0
+    _triangulate_ngons(bm)
+    _check_clean(bm, piece)
     if shift_x:
         bmesh.ops.translate(bm, verts=bm.verts[:], vec=(shift_x, 0.0, 0.0))
     _box_uv(bm)
@@ -567,7 +663,9 @@ def _r(v, n=6):
                        "(stable per module; the bare snap name is in the 'mf_env_snap' property; Blender "
                        "truncates object names at 63 bytes). UVs are a box projection at 1 UV unit per meter "
                        "(tiling, overlapping by design: the mesh is tagged mf_uv_tiling so quality.validate "
-                       "does not gate overlap/bounds/padding). Faces are n-gons (triangulate on export).",
+                       "does not gate overlap/bounds/padding). Faces are triangles and convex quads only "
+                       "(coplanar regions are merged, then triangulated explicitly: no n-gons). Board-form "
+                       "grooves stay 1.5*chamfer away from chamfered edges.",
            examples=[{"piece": "wall_door", "chamfer": 0.02, "panel_inset": 0.25, "board_form": 0.15},
                      {"piece": "stairs", "stair_height": 3.0}])
 def kit_module(ctx, p):
@@ -768,8 +866,15 @@ def layout(ctx, p):
         if abs(origin[i] / G - round(origin[i] / G)) * G > 1e-6:
             _fail("origin x,y must be multiples of grid", "off_grid")
     name = p["name"]
-    if bpy.data.collections.get(name) is not None:
-        _fail(f"collection '{name}' already exists; choose another layout name", "already_exists")
+    old = bpy.data.collections.get(name)
+    if old is not None:
+        root = ids.managed_collection()
+        inside = old is not root and old.name in {c.name for c in root.children_recursive}
+        if not inside or old.all_objects or old.children or "mf_asset" in old:
+            _fail(f"collection '{name}' already exists" + (" and is not empty" if inside else "")
+                  + "; choose another layout name or delete it first (scene.delete collections=[name])",
+                  "already_exists")
+        bpy.data.collections.remove(old)        # an empty leftover of a deleted layout: rebuild under the name
     # build prototypes (validates kit params) and check occupancy before touching the scene collections
     protos, made = {}, []
 
@@ -1005,7 +1110,8 @@ def _collision_bvh(exclude=(), modules=None):
     dg = bpy.context.evaluated_depsgraph_get()
     verts, tris, owner, objs = [], [], [], []
     for o in sorted(col.all_objects if col else [], key=lambda o: o.name):
-        if o.type != "MESH" or o.hide_viewport or "mf_env_collision_of" in o or o.name in exclude:
+        if o.type != "MESH" or o.hide_viewport or "mf_env_collision_of" in o or o.name in exclude \
+                or ids.is_auxiliary(o):        # collision / LOD helpers duplicate the geometry they stand for
             continue
         if modules is not None:
             owner_mod = o if "mf_env_kind" in o else (o.parent if o.parent and "mf_env_kind" in o.parent else None)
@@ -1071,18 +1177,301 @@ def _door_report(bvh, door, r, h, margin, step):
             "passed": width >= req_w - 1e-6 and height >= h - 1e-6}
 
 
+def _ref_point(o):
+    """World point an object start/goal stands for: the opening centre of a kit door module (its pivot is a
+    grid corner inside the wall line), else the object's origin."""
+    ex = json.loads(o.get("mf_env_extra", "{}")) if "mf_env_extra" in o else {}
+    if "door" in ex:
+        x0, dw, _dh, t = ex["door"]
+        return o.matrix_world @ Vector((x0 + dw / 2, t / 2, 0.0))
+    return o.matrix_world.translation.copy()
+
+
+def _stair_reports(mods, step, min_run):
+    out = []
+    for o in mods:
+        ex = json.loads(o.get("mf_env_extra", "{}"))
+        if "stairs" in ex:
+            st = ex["stairs"]
+            out.append({"object": o.name, "rise": round(st["rise"], 5), "run": round(st["run"], 5),
+                        "steps": st["steps"], "max_rise": step, "min_run": min_run,
+                        "passed": st["rise"] <= step + 1e-9 and st["run"] >= min_run - 1e-9})
+        if "ramp" in ex:
+            rp = ex["ramp"]
+            out.append({"object": o.name, "slope": round(rp["slope"], 5), "limit": round(rp["limit"], 5),
+                        "passed": rp["slope"] <= rp["limit"] + 1e-9})
+    return out
+
+
+def _world_aabb(o):
+    pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    return ([min(q[i] for q in pts) for i in range(3)], [max(q[i] for q in pts) for i in range(3)])
+
+
+def _navigate_multi(ctx, p, mods, scope, extra_walkable):
+    """Layered 2.5D navigation: every lattice column holds the walkable surface heights found by vertical
+    rays; neighbouring nodes are connected when their heights differ by at most max_step."""
+    r, h, cs, step = p["agent_radius"], p["agent_height"], p["cell_size"], p["max_step"]
+    floors = [o for o in mods if o["mf_env_kind"] == "floor"]
+    walk = floors + [o for o in mods if o["mf_env_kind"] in ("stairs", "ramp")]
+    walk += [o for o in extra_walkable if o not in walk]
+    if not walk:
+        _fail("no walkable surfaces: no floor/stairs/ramp modules in scope and nothing declared walkable",
+              "not_found", {"scope": scope})
+    G = float(floors[0]["mf_env_grid"]) if floors else 1.0
+    dg = bpy.context.evaluated_depsgraph_get()
+    wverts, wtris, wowner = [], [], []
+    for k, o in enumerate(walk):
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        me.calc_loop_triangles()
+        base, mw = len(wverts), o.matrix_world
+        wverts.extend(mw @ v.co for v in me.vertices)
+        for lt in me.loop_triangles:
+            wtris.append((base + lt.vertices[0], base + lt.vertices[1], base + lt.vertices[2]))
+            wowner.append(k)
+        ev.to_mesh_clear()
+    if not wtris:
+        _fail("walkable objects have no faces", "invalid_geometry")
+    wbvh = BVHTree.FromPolygons(wverts, wtris, all_triangles=True)
+    boxes = [_world_aabb(o) for o in walk]
+    xmin, ymin = min(b[0][0] for b in boxes), min(b[0][1] for b in boxes)
+    xmax, ymax = max(b[1][0] for b in boxes), max(b[1][1] for b in boxes)
+    ztop, zbot = max(b[1][2] for b in boxes) + 1.0, min(b[0][2] for b in boxes) - 1.0
+    nx, ny = int(round((xmax - xmin) / cs)) + 1, int(round((ymax - ymin) / cs)) + 1
+    if nx * ny > 400000:
+        _fail("navigation lattice too large; increase cell_size", "too_large", {"nodes": nx * ny})
+    bvh, owner, objs = _collision_bvh(modules={o.name for o in mods})
+    nz = max(1, int(math.ceil((h - step - 2 * r) / (r / 2))) + 1)
+    offs = [step + r + (h - step - 2 * r) * (i / (nz - 1) if nz > 1 else 0.5) for i in range(nz)]
+    min_nz = math.cos(math.radians(p["max_slope"])) - 1e-6
+    down, up = Vector((0, 0, -1)), Vector((0, 0, 1))
+    JIT = 1e-4            # rays run just inside the lattice point: never exactly along shared module edges
+    layers, blocked, steep = {}, {}, 0
+    for i in range(nx):
+        if i % 20 == 0:
+            ctx.check_cancel()
+            ctx.progress(0.8 * i / nx, "sampling walkable layers")
+        x = xmin + i * cs
+        for j in range(ny):
+            y = ymin + j * cs
+            col, z = [], ztop
+            for _ in range(64):
+                hit = wbvh.ray_cast(Vector((x + JIT, y + JIT, z)), down, z - zbot)
+                if hit[0] is None:
+                    break
+                hz = hit[0].z
+                if hit[1].z >= min_nz:
+                    if not col or col[-1][0] - hz > 0.02:
+                        above = wbvh.ray_cast(Vector((x + JIT, y + JIT, hz + 1e-4)), up, ztop - hz)
+                        if above[0] is None or above[1].z <= 0:      # not buried inside a walkable solid
+                            col.append((hz, wowner[hit[2]]))
+                elif hit[1].z > 1e-3:
+                    steep += 1
+                z = hz - 1e-4
+                if len(col) >= 8:
+                    break
+            if not col:
+                continue
+            layers[(i, j)] = col
+            for l, (lz, _k) in enumerate(col):
+                own = set()
+                for off in offs:
+                    for hit in bvh.find_nearest_range(Vector((x, y, lz + off)), r - 1e-4):
+                        own.add(owner[hit[2]])
+                if own:
+                    blocked[(i, j, l)] = own
+    if not layers:
+        _fail("no walkable surface found under the lattice (check max_slope / walkable objects)", "not_found")
+
+    lvl = p["level"]
+    lvl_floors = [f for f in floors if f.get("mf_env_cell") is not None and int(f["mf_env_cell"][2]) == lvl]
+
+    def node_of(ref, what):
+        if isinstance(ref, str):
+            o = ctx.resolve(ref)
+            q = _ref_point(o)
+            label, want = o.name, (walk.index(o) if o in walk else None)
+        else:
+            if not floors:
+                _fail("a [x, y] cell start/goal needs floor modules; give an object instead", "invalid_params")
+            org = Vector((0.0, 0.0, 0.0))
+            for f in floors:
+                c = f.get("mf_env_cell")
+                if c is not None and int(f.get("mf_env_rot", 0)) == 0:
+                    org = f.matrix_world.translation - Vector((c[0] * G, c[1] * G, 0))
+                    break
+            zl = (lvl_floors[0] if lvl_floors else floors[0]).matrix_world.translation.z
+            q = Vector((org.x + (ref[0] + 0.5) * G, org.y + (ref[1] + 0.5) * G, zl))
+            label, want = f"cell{list(ref)}", None
+        ci, cj = int(round((q.x - xmin) / cs)), int(round((q.y - ymin) / cs))
+        reach = int(math.ceil(0.5 / cs))
+        if want is not None:            # a walkable object: stand on its top surface nearest to its origin XY
+            reach = max(nx, ny)
+        best, near_blocked = None, set()
+        for i in range(max(0, ci - reach), min(nx, ci + reach + 1)):
+            for j in range(max(0, cj - reach), min(ny, cj + reach + 1)):
+                d = (xmin + i * cs - q.x) ** 2 + (ymin + j * cs - q.y) ** 2
+                if want is None and d > 0.25 + 1e-9:
+                    continue
+                for l, (lz, k) in enumerate(layers.get((i, j), ())):
+                    if want is not None and k != want:
+                        continue
+                    if (i, j, l) in blocked:
+                        near_blocked |= blocked[(i, j, l)]
+                        continue
+                    key = (-lz, d) if want is not None else (abs(lz - q.z), d)
+                    if best is None or key < best[0]:
+                        best = (key, (i, j, l))
+        info = {"point": what, "label": label, "position": _r([q.x, q.y, q.z])}
+        if best is None:
+            info.update(reason="no free walkable node " + ("on this object" if want is not None
+                                                           else "within 0.5 m"),
+                        blocked_by=sorted(objs[k].name for k in near_blocked))
+            return None, info
+        i, j, l = best[1]
+        info["node"] = _r([xmin + i * cs, ymin + j * cs, layers[(i, j)][l][0]], 4)
+        return best[1], info
+
+    s, sinfo = node_of(p["start"], "start")
+    g, ginfo = node_of(p["goal"], "goal")
+    doors = [_door_report(bvh, o, r, h, p["margin"], step) for o in mods
+             if "door" in json.loads(o.get("mf_env_extra", "{}"))]
+    stairs = _stair_reports(mods, step, p["min_run"])
+    reachable, length, path, blockers, endpoint_errors, climb = False, None, [], [], [], None
+    for node, info in ((s, sinfo), (g, ginfo)):
+        if node is None:
+            endpoint_errors.append(info)
+            blockers += [{"name": nm, "kind": "endpoint"} for nm in info["blocked_by"]]
+
+    def zof(n):
+        return layers[(n[0], n[1])][n[2]][0]
+
+    def side_ok(i, j, z):               # a free layer within one step: diagonal moves may not cut corners
+        return any(abs(lz - z) <= step + 1e-6 and (i, j, l) not in blocked
+                   for l, (lz, _k) in enumerate(layers.get((i, j), ())))
+
+    if s is not None and g is not None:
+        pen = {key: (1e6 if any("mf_env_kind" in objs[k] for k in own) else 1e3) for key, own in blocked.items()}
+        dist, prev = {s: 0.0}, {}
+        pq = [(0.0, s)]
+        d8 = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)]
+        n_pop = 0
+        while pq:
+            d, u = heapq.heappop(pq)
+            if u == g:
+                break
+            if d > dist[u]:
+                continue
+            n_pop += 1
+            if n_pop % 20000 == 0:
+                ctx.check_cancel()
+            zu = zof(u)
+            for a, b in d8:
+                ij = (u[0] + a, u[1] + b)
+                col = layers.get(ij)
+                if not col:
+                    continue
+                if a and b and not (side_ok(u[0] + a, u[1], zu) and side_ok(u[0], u[1] + b, zu)):
+                    continue
+                for l, (lz, _k) in enumerate(col):
+                    dz = lz - zu
+                    if abs(dz) > step + 1e-6:
+                        continue
+                    vv = (ij[0], ij[1], l)
+                    nd = d + math.sqrt((a * a + b * b) * cs * cs + dz * dz) + pen.get(vv, 0.0)
+                    if nd < dist.get(vv, math.inf):
+                        dist[vv] = nd
+                        prev[vv] = u
+                        heapq.heappush(pq, (nd, vv))
+        if g in dist:
+            nodes = [g]
+            while nodes[-1] != s:
+                nodes.append(prev[nodes[-1]])
+            nodes.reverse()
+            hit = [n for n in nodes if n in blocked]
+            if not hit:
+                reachable = True
+                pts = [(xmin + n[0] * cs, ymin + n[1] * cs, zof(n)) for n in nodes]
+                length = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+                zs = [q[2] for q in pts]
+                climb = {"z_start": round(zs[0], 4), "z_goal": round(zs[-1], 4), "z_min": round(min(zs), 4),
+                         "z_max": round(max(zs), 4),
+                         "ascent": round(sum(max(0.0, b - a) for a, b in zip(zs, zs[1:])), 4),
+                         "descent": round(sum(max(0.0, a - b) for a, b in zip(zs, zs[1:])), 4),
+                         "max_step_taken": round(max([abs(b - a) for a, b in zip(zs, zs[1:])] or [0.0]), 4),
+                         "surfaces": sorted({walk[layers[(n[0], n[1])][n[2]][1]].name for n in nodes})}
+                for n, q in enumerate(pts):
+                    if 0 < n < len(pts) - 1:
+                        a, b = pts[n - 1], pts[n + 1]
+                        if all(abs((q[t] - a[t]) - (b[t] - q[t])) < 1e-6 for t in range(3)):
+                            continue
+                    path.append(_r(q, 4))
+            else:
+                names = {}
+                for n in hit:
+                    own = blocked[n]
+                    structural = [k for k in own if "mf_env_kind" in objs[k]]
+                    for kk in (structural if structural else own):
+                        names[objs[kk].name] = "module" if "mf_env_kind" in objs[kk] else "obstacle"
+                blockers += [{"name": nm, "kind": kd} for nm, kd in sorted(names.items())]
+        else:
+            # the goal surface is not connected: report the smallest height jump between the reached part
+            # and its unreached neighbours (a step higher than max_step is the usual reason)
+            gap = None
+            for u in dist:
+                zu = zof(u)
+                for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    for l, (lz, _k) in enumerate(layers.get((u[0] + a, u[1] + b), ())):
+                        if (u[0] + a, u[1] + b, l) not in dist and abs(lz - zu) > step + 1e-6:
+                            if gap is None or abs(lz - zu) < gap:
+                                gap = abs(lz - zu)
+            blockers.append({"name": None, "kind": "disconnected_surface", "max_step": step,
+                             "smallest_unclimbed_step": None if gap is None else round(gap, 4)})
+    doors_ok = all(d["passed"] for d in doors)
+    stairs_ok = all(st["passed"] for st in stairs)
+    return {"reachable": reachable, "path_length": None if length is None else round(length, 4),
+            "path": path, "climb": climb, "blocking_elements": blockers, "endpoint_errors": endpoint_errors,
+            "start": sinfo, "goal": ginfo, "doors": doors, "doors_ok": doors_ok,
+            "stairs": stairs, "stairs_ok": stairs_ok,
+            "passed": bool(reachable and doors_ok and stairs_ok), "scope": scope, "mode": "multi_level",
+            "walkable_objects": {"floors": len(floors),
+                                 "stairs_ramps": [o.name for o in walk if o.get("mf_env_kind") in ("stairs", "ramp")],
+                                 "declared": [o.name for o in extra_walkable]},
+            "metrics": {"nodes": sum(len(c) for c in layers.values()), "columns": len(layers),
+                        "max_layers": max(len(c) for c in layers.values()), "modules": len(mods),
+                        "blocked_nodes": len(blocked), "too_steep_hits": steep, "cell_size": cs,
+                        "agent": {"radius": r, "height": h}, "max_step": step, "collision_objects": len(objs)}}
+
+
 _POINT = {"anyOf": [OBJ_REF, {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}],
-          "description": "Object name/UUID (its world XY is used) or layout cell [x, y] (cell centre)."}
+          "description": "Object name/UUID (its world XY is used; a kit door module stands for the centre of "
+                         "its opening) or layout cell [x, y] (cell centre)."}
 
 
 @operation(name="env.navigation_check", category="environment", mutates=False,
-           summary="Walkability check for one level: walkable lattice over floor modules, capsule-agent "
-                   "collision against scene geometry, per-door clearance, stair/ramp limits and shortest-path "
-                   "connectivity between start and goal with the list of blocking elements.",
+           summary="Walkability check: capsule-agent collision against scene geometry, per-door clearance, "
+                   "stair/ramp limits and shortest-path connectivity between start and goal with the list of "
+                   "blocking elements. single_level: flat lattice over the floor modules of one level. "
+                   "multi_level: layered walkable surfaces (floors of every level, kit stairs/ramps, objects "
+                   "declared walkable) connected wherever the height change per lattice step is <= max_step, "
+                   "so steps, stairs, ramps and raised platforms are actually traversed.",
            params={"collection": {**NAME, "description": "Floors of these modules define the walkable area. "
                                                          + _SCOPE_DESC},
                    "start": _POINT, "goal": _POINT,
-                   "level": {"type": "integer", "default": 0},
+                   "level": {"type": "integer", "default": 0,
+                             "description": "single_level: the level checked. multi_level: the level whose "
+                                            "floor height a [x, y] cell start/goal refers to."},
+                   "mode": {"type": "string", "enum": ["auto", "single_level", "multi_level"], "default": "auto",
+                            "description": "auto = multi_level when 'walkable' is given or a visible managed "
+                                           "mesh carries the custom property mf_walkable (scene.set_role "
+                                           "walkable=true), else single_level."},
+                   "walkable": {"type": "array", "items": OBJ_REF, "maxItems": 500,
+                                "description": "Managed mesh objects whose upward-facing surfaces are walkable "
+                                               "in this check (platforms, hand-made steps, decks), in addition "
+                                               "to objects tagged mf_walkable."},
+                   "max_slope": _num(45.0, "multi_level: steepest walkable surface, DEGREES from horizontal.",
+                                     excl=0, hi=89.0),
                    "agent_radius": _num(0.3, "Agent radius (m).", excl=0),
                    "agent_height": _num(1.8, "Agent height (m).", excl=0),
                    "margin": _num(0.05, "Extra door width beyond 2*radius (m).", lo=0),
@@ -1090,15 +1479,26 @@ _POINT = {"anyOf": [OBJ_REF, {"type": "array", "items": {"type": "integer"}, "mi
                    "min_run": _num(0.28, "Stair tread limit (m).", excl=0),
                    "cell_size": _num(0.1, "Navigation lattice spacing (m).", excl=0.01)},
            required=["start", "goal"],
-           limitations="Single-level 2.5D check: connectivity is computed on the flat floor of one level; "
-                       "stairs and ramps are validated by their parameters (rise/run/slope), not traversed. "
+           limitations="single_level is a 2.5D check on the flat floor of one level: stairs and ramps are only "
+                       "validated by their parameters (rise/run/slope), not traversed, and they are obstacles. "
+                       "multi_level samples walkable surfaces by vertical rays (up to 8 layers per lattice "
+                       "column, layers closer than 2 cm merged, surfaces buried inside a walkable solid "
+                       "dropped); a height change is climbable only if it is <= max_step between two adjacent "
+                       "lattice nodes, so a stair whose run is shorter than cell_size is not climbable; the "
+                       "capsule is lifted by max_step, hence stairs much steeper than the comfort limits "
+                       "collide with the agent. Walkable objects are obstacles from the side like any other "
+                       "mesh. An object start/goal uses the top surface of a walkable object, else the "
+                       "walkable layer nearest to the object's world Z; path points are [x, y, z] in "
+                       "multi_level and [x, y] in single_level. "
                        "Agent is a capsule sampled on a lattice (resolution = cell_size); openings barely wider "
                        "than 2*radius may be missed between lattice points. Collision is against mesh surfaces "
                        "of visible MESHFORGE objects (collision proxies excluded; kit modules outside the "
                        "checked scope are ignored, any non-kit object is an obstacle), so the hollow interior of a "
                        "large closed obstacle is not marked. Door clearance is measured by rays inside the "
                        "opening and assumes closed (watertight) obstacles.",
-           examples=[{"collection": "Plan", "start": [0, 0], "goal": [5, 0]}])
+           examples=[{"collection": "Plan", "start": [0, 0], "goal": [5, 0]},
+                     {"collection": "Plan", "start": "Plan_wall_door_1_0_0_90", "goal": "Platform",
+                      "walkable": ["Platform"]}])
 def navigation_check(ctx, p):
     _update()
     r, h, cs, step = p["agent_radius"], p["agent_height"], p["cell_size"], p["max_step"]
@@ -1106,6 +1506,25 @@ def navigation_check(ctx, p):
         _fail("agent_height - max_step must be at least 2*agent_radius")
     mods, scope = _scope_modules(p.get("collection"))
     lvl = p["level"]
+    declared = []
+    for ref in p.get("walkable", []):
+        o = ids.resolve(ref, "MESH", True)
+        if ids.is_auxiliary(o):
+            _fail(f"'{o.name}' is an auxiliary {o.get(ids.ROLE_KEY)} helper: it is not part of the navigation "
+                  "scene and cannot be walkable", "invalid_params")
+        if o not in declared:
+            declared.append(o)
+    root = bpy.data.collections.get(ids.COLLECTION)
+    tagged = [o for o in (root.all_objects if root else [])
+              if o.type == "MESH" and o.get(ids.WALKABLE_KEY) and not o.hide_viewport
+              and not ids.is_auxiliary(o) and o not in declared]
+    mode = p["mode"]
+    if mode == "auto":
+        mode = "multi_level" if (declared or tagged) else "single_level"
+    if mode == "multi_level":
+        return _navigate_multi(ctx, p, mods, scope, declared + sorted(tagged, key=lambda o: o.name))
+    if declared:
+        _fail("'walkable' objects need mode multi_level (or auto)", "invalid_params")
     def on_level(o):
         c = o.get("mf_env_cell")
         return c is None or int(c[2]) == lvl
@@ -1148,7 +1567,7 @@ def navigation_check(ctx, p):
     def node_of(ref, what):
         if isinstance(ref, str):
             o = ctx.resolve(ref)
-            q = o.matrix_world.translation
+            q = _ref_point(o)
             label = o.name
         else:
             org = Vector((0.0, 0.0, 0.0))
@@ -1178,18 +1597,7 @@ def navigation_check(ctx, p):
     g, ginfo = node_of(p["goal"], "goal")
     doors = [_door_report(bvh, o, r, h, p["margin"], step) for o in mods
              if on_level(o) and "door" in json.loads(o.get("mf_env_extra", "{}"))]
-    stairs = []
-    for o in mods:
-        ex = json.loads(o.get("mf_env_extra", "{}"))
-        if "stairs" in ex:
-            st = ex["stairs"]
-            stairs.append({"object": o.name, "rise": round(st["rise"], 5), "run": round(st["run"], 5),
-                           "steps": st["steps"], "max_rise": step, "min_run": p["min_run"],
-                           "passed": st["rise"] <= step + 1e-9 and st["run"] >= p["min_run"] - 1e-9})
-        if "ramp" in ex:
-            rp = ex["ramp"]
-            stairs.append({"object": o.name, "slope": round(rp["slope"], 5), "limit": round(rp["limit"], 5),
-                           "passed": rp["slope"] <= rp["limit"] + 1e-9})
+    stairs = _stair_reports(mods, step, p["min_run"])
     reachable, length, path, blockers, endpoint_errors = False, None, [], [], []
     for node, info in ((s, sinfo), (g, ginfo)):
         if node is None:
@@ -1252,7 +1660,7 @@ def navigation_check(ctx, p):
             "path": path, "blocking_elements": blockers, "endpoint_errors": endpoint_errors,
             "start": sinfo, "goal": ginfo, "doors": doors, "doors_ok": doors_ok,
             "stairs": stairs, "stairs_ok": stairs_ok,
-            "passed": bool(reachable and doors_ok and stairs_ok), "scope": scope,
+            "passed": bool(reachable and doors_ok and stairs_ok), "scope": scope, "mode": "single_level",
             "metrics": {"nodes": int(ground.sum()), "modules": len(mods), "blocked_nodes": len(blocked), "cell_size": cs,
                         "floor_z": round(z0, 6), "agent": {"radius": r, "height": h},
                         "collision_objects": len(objs)}}
@@ -1275,16 +1683,22 @@ def _shape_bm(shape):
 
 @operation(name="env.collision_proxies", category="environment",
            summary="Create simple box/convex collision objects per kit module, named for the target engine "
-                   "(Godot '<name>_NN-col', Unreal 'UCX_<name>_NN'); door/window openings stay open.",
+                   "(Godot '<name>_NN-convcolonly', Unreal 'UCX_<name>_NN'); door/window openings stay open.",
            params={"collection": {**NAME, "description": "Layout sub-collection. Default: all kit modules."},
                    "objects": {"type": "array", "items": OBJ_REF, "maxItems": 2000,
                                "description": "Explicit module list (overrides collection)."},
                    "engine": {"type": "string", "enum": ["godot", "unreal", "generic"], "default": "godot"},
                    "godot_suffix": {"type": "string", "enum": ["-col", "-convcol", "-colonly", "-convcolonly"],
-                                    "default": "-col"},
+                                    "default": "-convcolonly",
+                                    "description": "Godot import hint. Default -convcolonly (convex shape, no "
+                                                   "visible mesh): every proxy is a box or a convex prism; it "
+                                                   "is the suffix optimization.collision uses too. -colonly = "
+                                                   "trimesh shape only; -col / -convcol also keep the proxy "
+                                                   "as a visible mesh."},
                    "replace": {"type": "boolean", "default": True,
                                "description": "Delete proxies previously generated for the same modules."}},
-           side_effects="creates wire-display mesh objects parented to their modules",
+           side_effects="creates wire-display mesh objects parented to their modules, tagged "
+                        "mf_role='collision' (auxiliary: left out of default render / QA object lists)",
            limitations="Proxies come from the module's declared envelope (boxes; convex prism for stairs and "
                        "ramps), not from styling details. Module names longer than ~50 characters are rejected "
                        "because Blender truncates names at 63 characters, which would break the engine naming "
@@ -1338,6 +1752,7 @@ def collision_proxies(ctx, p):
             c.parent = o
             c.display_type = "WIRE"
             c.hide_render = True
+            c[ids.ROLE_KEY] = "collision"
             c["mf_env_collision_of"] = o.name
             c["mf_env_collision_engine"] = eng
             c["mf_env_collision_shape"] = sh[0]

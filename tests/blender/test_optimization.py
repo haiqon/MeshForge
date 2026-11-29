@@ -332,3 +332,111 @@ def test_lod_and_collision_objects_are_tagged_and_left_out_of_default_render_and
     assert q["report"]["objects"] == ["Rock"] and sorted(q["excluded_auxiliary"]) == sorted(lods + [col])
     q2 = run("quality.validate", profile="custom", triangle_budget=100000, require_uv=False, include_auxiliary=True)
     assert sorted(q2["report"]["objects"]) == sorted(["Rock", col, *lods]) and q2["excluded_auxiliary"] == []
+
+
+# ------------------------------------------------------------------ backlog #57 / #63 (B08)
+def test_godot_box_collision_uses_the_convex_collision_only_suffix():
+    _obj("Crate", lambda bm: bmesh.ops.create_cube(bm, size=1.0))
+    box = run("optimization.collision", object="Crate", method="box", engine="godot")
+    hull = run("optimization.collision", object="Crate", method="convex_hull", engine="godot", name="CrateHull")
+    assert box["parts"][0]["object"] == "Crate-convcolonly" and hull["parts"][0]["object"] == "CrateHull-convcolonly"
+    assert bpy.data.objects["Crate-convcolonly"]["mf_collision_kind"] == "box"
+    # the environment proxies use the same suffix for their boxes by default
+    run("env.kit_module", piece="wall", name="W", location=[4, 0, 0], snap_empties=False)
+    prox = run("env.collision_proxies", objects=["W"])["proxies"]
+    assert prox == ["W_00-convcolonly"] and bpy.data.objects[prox[0]]["mf_env_collision_shape"] == "box"
+    from meshforge.ops import export as X
+    import re
+    pat = re.compile(X._PROFILE["godot"]["collision"])
+    assert all(pat.match(n) for n in prox + ["Crate-convcolonly", "CrateHull-convcolonly"])
+
+
+def test_box_collision_from_explicit_bounds():
+    src = _obj("Slab", lambda bm: bmesh.ops.create_cube(bm, size=2.0))
+    src.location = (10.0, 0.0, 1.0)
+    src.rotation_euler = (0.0, 0.0, 0.5)
+    bpy.context.view_layer.update()
+    # local-space bounds: follows the source like the automatic box, but with the given size
+    r = run("optimization.collision", object="Slab", method="box", engine="godot", name="SlabLow",
+            bounds={"min": [-1, -1, -1], "max": [1, 1, -0.5]})
+    o = bpy.data.objects["SlabLow-convcolonly"]
+    assert r["bounds"]["space"] == "local" and o.parent == src and o["mf_role"] == "collision"
+    assert o["mf_collision_for"] == src["mf_uuid"] and o["mf_collision_bounds"] == "local"
+    lo = [min(v.co[i] for v in o.data.vertices) for i in range(3)]
+    hi = [max(v.co[i] for v in o.data.vertices) for i in range(3)]
+    approx(lo, [-1, -1, -1], 1e-6)
+    approx(hi, [1, 1, -0.5], 1e-6)
+    approx(_assert_convex_closed(o), 2 * 2 * 0.5, 1e-5)
+    approx(list(o.matrix_world.translation), [10.0, 0.0, 1.0], 1e-6)
+    # world-space bounds with a source: world placement is exact although the source is rotated
+    r = run("optimization.collision", object="Slab", method="box", engine="unreal", name="SlabW",
+            bounds={"min": [8, -2, 0], "max": [12, 2, 0.1]}, bounds_space="world")
+    w = bpy.data.objects["UBX_SlabW_01"]
+    pts = [w.matrix_world @ v.co for v in w.data.vertices]
+    approx([min(q[i] for q in pts) for i in range(3)], [8, -2, 0], 1e-5)
+    approx([max(q[i] for q in pts) for i in range(3)], [12, 2, 0.1], 1e-5)
+    assert w.parent == src and r["bounds"]["space"] == "world"
+    # free-standing: no source object at all (e.g. one floor box under a whole room)
+    before = _managed_names()
+    r = run("optimization.collision", method="box", name="RoomFloor", bounds={"min": [0, 0, -0.2], "max": [8, 6, 0]})
+    f = bpy.data.objects["RoomFloor-convcolonly"]
+    assert r["source"] is None and f.parent is None and "mf_collision_for" not in f and ids.is_managed(f)
+    assert f["mf_role"] == "collision" and f.display_type == "WIRE" and f.hide_render
+    pts = [f.matrix_world @ v.co for v in f.data.vertices]
+    approx([min(q[i] for q in pts) for i in range(3)], [0, 0, -0.2], 1e-6)
+    approx([max(q[i] for q in pts) for i in range(3)], [8, 6, 0], 1e-6)
+    approx(r["parts"][0]["volume_local"], 8 * 6 * 0.2, 1e-5)
+    assert _managed_names() == sorted(before + ["RoomFloor-convcolonly"])
+    assert run("topology.inspect", object="RoomFloor-convcolonly")["metrics"]["is_watertight"]
+    # invalid requests create nothing
+    state = _managed_names()
+    assert run_fail("optimization.collision", method="box", bounds={"min": [0, 0, 0], "max": [1, 1, 1]}
+                    )["error"]["code"] == "invalid_params"                       # no name
+    assert run_fail("optimization.collision", method="box", name="Flat",
+                    bounds={"min": [0, 0, 0], "max": [1, 1, 0]})["error"]["code"] == "degenerate_hull"
+    assert run_fail("optimization.collision", object="Slab", method="convex_hull", name="X",
+                    bounds={"min": [0, 0, 0], "max": [1, 1, 1]})["error"]["code"] == "invalid_params"
+    assert run_fail("optimization.collision", method="box", name="X")["error"]["code"] == "invalid_params"
+    assert _managed_names() == state
+
+
+def test_scene_set_role_tags_hand_made_collision_as_auxiliary():
+    bpy.context.scene[ids.ASSET_KEY] = "t_role"
+    _sphere("Console", subdivisions=3)
+    col = _obj("Console_hand-convcolonly", lambda bm: bmesh.ops.create_cube(bm, size=2.2))
+    assert not ids.is_auxiliary(col)
+    # untagged, the hand-made collision mesh is rendered and validated like a real part of the asset
+    assert run("render.view", view="front", resolution=96)["objects"] == ["Console", col.name]
+    r = run("scene.set_role", objects=[col.name], role="collision", collision_for="Console")
+    assert r["tagged"] == [{"name": col.name, "role": "collision", "walkable": False, "auxiliary": True}]
+    assert col["mf_role"] == "collision" and col["mf_collision_for"] == bpy.data.objects["Console"]["mf_uuid"]
+    assert col.display_type == "WIRE" and col.hide_render and r["objects"][0]["role"] == "collision"
+    v = run("render.view", view="front", resolution=96)
+    assert v["objects"] == ["Console"] and v["excluded_auxiliary"] == []          # collision is never a render default
+    q = run("quality.validate", profile="custom", triangle_budget=100000, require_uv=False)
+    assert q["report"]["objects"] == ["Console"] and q["excluded_auxiliary"] == [col.name]
+    ins = run("scene.inspect", include_auxiliary=False)
+    assert [o["name"] for o in ins["objects"]] == ["Console"] and ins["auxiliary"] == {"count": 1, "included": False}
+    # LOD role, and clearing
+    lod = _sphere("Console_LOD1_hand", subdivisions=1)
+    run("scene.set_role", objects=[lod.name], role="lod")
+    assert lod["mf_role"] == "lod" and lod.display_type == "TEXTURED" and not lod.hide_render
+    assert run("render.view", view="front", resolution=96)["excluded_auxiliary"] == [lod.name]
+    rev = int(col["mf_rev"])
+    r = run("scene.set_role", objects=[col.name, lod.name], role="none")
+    assert "mf_role" not in col and "mf_collision_for" not in col and "mf_role" not in lod
+    assert col.display_type == "TEXTURED" and not col.hide_render and int(col["mf_rev"]) == rev + 1
+    assert [t["auxiliary"] for t in r["tagged"]] == [False, False]
+    assert run("render.view", view="front", resolution=96)["objects"] == ["Console", col.name, lod.name]
+    # invalid requests change nothing
+    _sphere("UserMesh", subdivisions=1, managed=False)
+    cn = col.name                      # a rolled-back operation invalidates Python object references
+    assert run_fail("scene.set_role", objects=["UserMesh"], role="collision")["error"]["code"] == "not_managed"
+    assert run_fail("scene.set_role", objects=[cn])["error"]["code"] == "invalid_params"
+    bad = run_fail("scene.set_role", objects=[cn], role="lod", collision_for="Console")
+    assert bad["error"]["code"] == "invalid_params"
+    bad = run_fail("scene.set_role", objects=[cn], role="collision", walkable=True)
+    assert bad["error"]["code"] == "invalid_params"
+    assert run_fail("scene.set_role", objects=[cn], role="banana")["status"] != "ok"
+    col, user = bpy.data.objects[cn], bpy.data.objects["UserMesh"]
+    assert "mf_role" not in col and "mf_role" not in user and "mf_walkable" not in col

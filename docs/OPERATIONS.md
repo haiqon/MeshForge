@@ -3,7 +3,7 @@
 > GENERATED FILE — do not edit by hand. Regenerate with
 > `blender -b --factory-startup --python tools/gen_operations_doc.py -- docs/OPERATIONS.md`.
 
-Generated from the live registry on Blender 4.5.17 LTS; extension version 0.1.0. **148 operations** in **22 categories**; **23 MCP tools**.
+Generated from the live registry on Blender 4.5.17 LTS; extension version 0.1.0. **149 operations** in **22 categories**; **23 MCP tools**.
 
 Every operation is called through `meshforge_execute_operation` (`operation`, `params`), as a step of a MeshDSL recipe (`meshforge_execute_recipe`), or through its dedicated MCP tool where one exists. Parameters are validated against the schema below before anything is mutated; unknown parameters are rejected (`additionalProperties: false`).
 
@@ -81,7 +81,7 @@ Operation-backed tools also accept `wait_seconds` (0–600, default 120) and `id
 * **quality** (1): `quality.validate`
 * **render** (3): `render.compare_reference`, `render.contact_sheet`, `render.view`
 * **rigging** (10): `rig.armature_create`, `rig.bind_auto`, `rig.bind_rigid`, `rig.deformation_test`, `rig.ik`, `rig.inspect`, `rig.limits`, `rig.normalize_weights`, `rig.pose`, `rig.weights_check`
-* **scene** (6): `scene.adopt`, `scene.delete`, `scene.inspect`, `scene.inspect_object`, `scene.instance`, `scene.transform`
+* **scene** (7): `scene.adopt`, `scene.delete`, `scene.inspect`, `scene.inspect_object`, `scene.instance`, `scene.set_role`, `scene.transform`
 * **surfaces** (8): `surface.curve`, `surface.curve_to_mesh`, `surface.loft`, `surface.patch`, `surface.profile`, `surface.revolve`, `surface.sweep`, `surface.thickness`
 * **system** (3): `system.checkpoint_create`, `system.checkpoint_restore`, `system.wait`
 * **topology** (4): `topology.inspect`, `topology.remesh`, `topology.repair`, `topology.surface_deviation`
@@ -499,10 +499,10 @@ Examples:
 
 ### `env.collision_proxies`
 
-Create simple box/convex collision objects per kit module, named for the target engine (Godot '<name>_NN-col', Unreal 'UCX_<name>_NN'); door/window openings stay open.
+Create simple box/convex collision objects per kit module, named for the target engine (Godot '<name>_NN-convcolonly', Unreal 'UCX_<name>_NN'); door/window openings stay open.
 
 * Mutates scene: **yes**
-* Side effects: creates wire-display mesh objects parented to their modules
+* Side effects: creates wire-display mesh objects parented to their modules, tagged mf_role='collision' (auxiliary: left out of default render / QA object lists)
 * Units: meters, radians
 * Limitations: Proxies come from the module's declared envelope (boxes; convex prism for stairs and ramps), not from styling details. Module names longer than ~50 characters are rejected because Blender truncates names at 63 characters, which would break the engine naming convention. Engine import of these names is not verified here.
 * Required params: none
@@ -512,7 +512,7 @@ Create simple box/convex collision objects per kit module, named for the target 
 | `collection` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Layout sub-collection. Default: all kit modules. |
 | `objects` | array<string> |  |  | maxItems=`2000`; items: minLength=`1`; maxLength=`128` | Explicit module list (overrides collection). |
 | `engine` | string |  | `"godot"` | one of `"godot"`, `"unreal"`, `"generic"` |  |
-| `godot_suffix` | string |  | `"-col"` | one of `"-col"`, `"-convcol"`, `"-colonly"`, `"-convcolonly"` |  |
+| `godot_suffix` | string |  | `"-convcolonly"` | one of `"-col"`, `"-convcol"`, `"-colonly"`, `"-convcolonly"` | Godot import hint. Default -convcolonly (convex shape, no visible mesh): every proxy is a box or a convex prism; it is the suffix optimization.collision uses too. -colonly = trimesh shape only; -col / -convcol also keep the proxy as a visible mesh. |
 | `replace` | boolean |  | `true` |  | Delete proxies previously generated for the same modules. |
 
 Examples:
@@ -528,7 +528,7 @@ Create one parametric grid-aligned kit piece (wall/door/window/floor/ceiling/cor
 * Mutates scene: **yes**
 * Side effects: creates a mesh object (+ child empties) in MESHFORGE
 * Units: meters
-* Limitations: Rectilinear geometry only (no curved walls/arches). doorway_frame, pillar and railing are not grid-sized by nature. Styling (panel/ribs/board-form) applies to wall pieces; chamfer to walls, corners, pillars and frames. Snap empties are named SNAP_<module>_<snap> (stable per module; the bare snap name is in the 'mf_env_snap' property; Blender truncates object names at 63 bytes). UVs are a box projection at 1 UV unit per meter (tiling, overlapping by design: the mesh is tagged mf_uv_tiling so quality.validate does not gate overlap/bounds/padding). Faces are n-gons (triangulate on export).
+* Limitations: Rectilinear geometry only (no curved walls/arches). doorway_frame, pillar and railing are not grid-sized by nature. Styling (panel/ribs/board-form) applies to wall pieces; chamfer to walls, corners, pillars and frames. Snap empties are named SNAP_<module>_<snap> (stable per module; the bare snap name is in the 'mf_env_snap' property; Blender truncates object names at 63 bytes). UVs are a box projection at 1 UV unit per meter (tiling, overlapping by design: the mesh is tagged mf_uv_tiling so quality.validate does not gate overlap/bounds/padding). Faces are triangles and convex quads only (coplanar regions are merged, then triangulated explicitly: no n-gons). Board-form grooves stay 1.5*chamfer away from chamfered edges.
 * Required params: `piece`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -642,20 +642,23 @@ Examples:
 
 ### `env.navigation_check`
 
-Walkability check for one level: walkable lattice over floor modules, capsule-agent collision against scene geometry, per-door clearance, stair/ramp limits and shortest-path connectivity between start and goal with the list of blocking elements.
+Walkability check: capsule-agent collision against scene geometry, per-door clearance, stair/ramp limits and shortest-path connectivity between start and goal with the list of blocking elements. single_level: flat lattice over the floor modules of one level. multi_level: layered walkable surfaces (floors of every level, kit stairs/ramps, objects declared walkable) connected wherever the height change per lattice step is <= max_step, so steps, stairs, ramps and raised platforms are actually traversed.
 
 * Mutates scene: **no**
 * Side effects: none
 * Units: meters, radians
-* Limitations: Single-level 2.5D check: connectivity is computed on the flat floor of one level; stairs and ramps are validated by their parameters (rise/run/slope), not traversed. Agent is a capsule sampled on a lattice (resolution = cell_size); openings barely wider than 2*radius may be missed between lattice points. Collision is against mesh surfaces of visible MESHFORGE objects (collision proxies excluded; kit modules outside the checked scope are ignored, any non-kit object is an obstacle), so the hollow interior of a large closed obstacle is not marked. Door clearance is measured by rays inside the opening and assumes closed (watertight) obstacles.
+* Limitations: single_level is a 2.5D check on the flat floor of one level: stairs and ramps are only validated by their parameters (rise/run/slope), not traversed, and they are obstacles. multi_level samples walkable surfaces by vertical rays (up to 8 layers per lattice column, layers closer than 2 cm merged, surfaces buried inside a walkable solid dropped); a height change is climbable only if it is <= max_step between two adjacent lattice nodes, so a stair whose run is shorter than cell_size is not climbable; the capsule is lifted by max_step, hence stairs much steeper than the comfort limits collide with the agent. Walkable objects are obstacles from the side like any other mesh. An object start/goal uses the top surface of a walkable object, else the walkable layer nearest to the object's world Z; path points are [x, y, z] in multi_level and [x, y] in single_level. Agent is a capsule sampled on a lattice (resolution = cell_size); openings barely wider than 2*radius may be missed between lattice points. Collision is against mesh surfaces of visible MESHFORGE objects (collision proxies excluded; kit modules outside the checked scope are ignored, any non-kit object is an obstacle), so the hollow interior of a large closed obstacle is not marked. Door clearance is measured by rays inside the opening and assumes closed (watertight) obstacles.
 * Required params: `start`, `goal`
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `collection` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Floors of these modules define the walkable area. Layout sub-collection to check ('MESHFORGE' = every kit module in the scene). Default: the single env.layout of the active asset (or of MESHFORGE when no asset is active); several layouts -> error ambiguous_collection; no layout -> the loose kit modules of the active asset (or of MESHFORGE). The scope used is returned as 'scope'. |
-| `start` | string \| array<integer> | yes |  |  | Object name/UUID (its world XY is used) or layout cell [x, y] (cell centre). |
-| `goal` | string \| array<integer> | yes |  |  | Object name/UUID (its world XY is used) or layout cell [x, y] (cell centre). |
-| `level` | integer |  | `0` |  |  |
+| `start` | string \| array<integer> | yes |  |  | Object name/UUID (its world XY is used; a kit door module stands for the centre of its opening) or layout cell [x, y] (cell centre). |
+| `goal` | string \| array<integer> | yes |  |  | Object name/UUID (its world XY is used; a kit door module stands for the centre of its opening) or layout cell [x, y] (cell centre). |
+| `level` | integer |  | `0` |  | single_level: the level checked. multi_level: the level whose floor height a [x, y] cell start/goal refers to. |
+| `mode` | string |  | `"auto"` | one of `"auto"`, `"single_level"`, `"multi_level"` | auto = multi_level when 'walkable' is given or a visible managed mesh carries the custom property mf_walkable (scene.set_role walkable=true), else single_level. |
+| `walkable` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Managed mesh objects whose upward-facing surfaces are walkable in this check (platforms, hand-made steps, decks), in addition to objects tagged mf_walkable. |
+| `max_slope` | number |  | `45.0` | maximum=`89.0`; exclusiveMinimum=`0` | multi_level: steepest walkable surface, DEGREES from horizontal. |
 | `agent_radius` | number |  | `0.3` | exclusiveMinimum=`0` | Agent radius (m). |
 | `agent_height` | number |  | `1.8` | exclusiveMinimum=`0` | Agent height (m). |
 | `margin` | number |  | `0.05` | minimum=`0` | Extra door width beyond 2*radius (m). |
@@ -667,6 +670,7 @@ Examples:
 
 ```json
 {"collection": "Plan", "start": [0, 0], "goal": [5, 0]}
+{"collection": "Plan", "start": "Plan_wall_door_1_0_0_90", "goal": "Platform", "walkable": ["Platform"]}
 ```
 
 ### `env.place_props`
@@ -1979,7 +1983,7 @@ Create a Principled BSDF material from a preset with overrides and optional proc
 * Mutates scene: **yes**
 * Side effects: creates (or rebuilds) a material datablock. Returns {material: <name>, created: bool (false = an existing material was rebuilt because replace=true), replaced: bool, preset, values: {base_color, metallic, roughness, users, layers...}, layers}
 * Units: linear RGB 0..1, meters
-* Limitations: Procedural detail/layers are shader nodes: they render in EEVEE Next and Cycles but are NOT exported by glTF/FBX until baked (baking.bake_maps + baking.make_baked_material). Anisotropy shows in Cycles only. Edge wear/dirt masks use the AO node: screen-space in EEVEE, ray-traced in Cycles - so a Cycles render and every baking.bake_maps result show clearly MORE dirt/wear than the EEVEE preview (bake_maps warns; judge the look from engine='cycles' or the baked material).
+* Limitations: Procedural detail/layers are shader nodes: they render in EEVEE Next and Cycles but are NOT exported by glTF/FBX until baked (baking.bake_maps + baking.make_baked_material). Anisotropy shows in Cycles only. Edge wear/dirt masks use the AO node: screen-space in EEVEE, ray-traced in Cycles - so a Cycles render and every baking.bake_maps result show clearly MORE dirt/wear than the EEVEE preview (bake_maps warns; judge the look from engine='cycles' or the baked material). Review renders use sun lights and the Standard view transform (no tone mapping): a FLAT face that mirrors the key light into the camera clips to white when a metallic or glossy material has roughness below about 0.6 (bare_metal is tuned to stay below white; brushed_metal, plastic_glossy, carbon and low roughness overrides can still clip on such a face - bevel/break up large flat faces or raise roughness).
 * Required params: `name`, `preset`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -2089,19 +2093,21 @@ Examples:
 
 ### `optimization.collision`
 
-Create collision meshes: convex hull, box, or one convex hull per loose part
+Create collision meshes: convex hull, box (from the mesh bounds or from explicit bounds), or one convex hull per loose part
 
 * Mutates scene: **yes**
 * Side effects: creates collision objects (wire display, tagged mf_role='collision': excluded from default render / QA object lists); source is not modified
 * Units: meters
-* Limitations: convex_parts splits by existing loose parts only - it is not an approximate convex decomposition (no V-HACD): a single concave part still gets one convex hull that fills its concavities. Hulls are not vertex-count limited. Convexity is verified with a tolerance of max(1e-6 m, 0.1% of the hull bbox diagonal) (reported per part); when merging coplanar faces breaks it, the unsimplified triangle hull is kept (planar_simplified=false). The box is axis-aligned in the source object's local space. Engine import behaviour of the names is not verified here.
-* Required params: `object`
+* Limitations: convex_parts splits by existing loose parts only - it is not an approximate convex decomposition (no V-HACD): a single concave part still gets one convex hull that fills its concavities. Hulls are not vertex-count limited. Convexity is verified with a tolerance of max(1e-6 m, 0.1% of the hull bbox diagonal) (reported per part); when merging coplanar faces breaks it, the unsimplified triangle hull is kept (planar_simplified=false). The box is axis-aligned in the source object's local space (bounds_space=world or no object: axis-aligned in world space; with parent=true it still follows the source). Give 'object' and/or box 'bounds'. Engine import behaviour of the names is not verified here.
+* Required params: none
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
-| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `object` | string |  |  | minLength=`1`; maxLength=`128` | Source mesh. Optional only for method=box with explicit 'bounds' (then 'name' is required and the box is a free-standing world-space collision object). |
 | `method` | enum |  | `"convex_hull"` | one of `"convex_hull"`, `"box"`, `"convex_parts"` |  |
-| `engine` | enum |  | `"godot"` | one of `"godot"`, `"none"`, `"unity"`, `"unreal"` | Naming convention: godot '<name>-convcolonly', unreal 'UCX_<name>_NN' (box: 'UBX_'), unity '<name>_collider' (no engine convention), none. |
+| `bounds` | object |  |  | keys: `min`, `max` | method=box: explicit box corners (m) instead of the mesh bounding box, e.g. a thin floor slab, a closed window opening or one box covering several render meshes. |
+| `bounds_space` | enum |  | `"local"` | one of `"local"`, `"world"` | Space of 'bounds' when 'object' is given: the object's local space or world space. Without 'object' bounds are always world. |
+| `engine` | enum |  | `"godot"` | one of `"godot"`, `"none"`, `"unity"`, `"unreal"` | Naming convention: godot '<name>-convcolonly' for every shape incl. boxes (convex collision shape, no visible mesh), unreal 'UCX_<name>_NN' (box: 'UBX_'), unity '<name>_collider' (no engine convention), none. |
 | `name` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` |  |
 | `max_parts` | integer |  | `32` | minimum=`1`; maximum=`256` | convex_parts: refuse meshes with more loose parts than this. |
 | `simplify_planar` | boolean |  | `true` |  | Merge coplanar hull triangles into polygons. |
@@ -2113,6 +2119,7 @@ Examples:
 ```json
 {"object": "Crate", "method": "box", "engine": "unreal"}
 {"object": "Mech", "method": "convex_parts", "engine": "godot"}
+{"method": "box", "name": "Floor", "bounds": {"min": [0, 0, -0.2], "max": [8, 6, 0]}}
 ```
 
 ### `optimization.lod`
@@ -3104,36 +3111,50 @@ Copy a user object into the MESHFORGE collection so it can be edited non-destruc
 
 ### `scene.delete`
 
-Delete managed objects (never user objects outside MESHFORGE) together with the SOCKET_* empties parented to them.
+Delete managed objects (never user objects outside MESHFORGE) together with the SOCKET_* empties parented to them, and/or whole managed sub-collections (e.g. an env.layout) with everything inside. Sub-collections left empty are removed too.
 
 * Mutates scene: **yes**
-* Side effects: deletes managed objects and their child SOCKET_* empties
+* Side effects: deletes managed objects and their child SOCKET_* empties; removes the managed sub-collections this leaves empty
 * Units: meters, radians
-* Limitations: Only socket empties (custom prop mf_socket) directly parented to a deleted object are removed with it (reported as deleted_sockets); other children are kept and become unparented at their current world transform.
-* Required params: `objects`
+* Limitations: Give 'objects' and/or 'collections' (at least one). Only socket empties (custom prop mf_socket) directly parented to a deleted object are removed with it (reported as deleted_sockets); other children are kept and become unparented at their current world transform. Deleting an asset collection (MF_<asset>) by name removes its objects but does not delete the asset workspace folder.
+* Required params: none
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
-| `objects` | array<string> | yes |  | minItems=`1`; maxItems=`500`; items: minLength=`1`; maxLength=`128` |  |
+| `objects` | array<string> |  |  | minItems=`1`; maxItems=`500`; items: minLength=`1`; maxLength=`128` |  |
+| `collections` | array<string> |  |  | minItems=`1`; maxItems=`50`; items: minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Sub-collections of MESHFORGE to delete with all their objects and child collections (not MESHFORGE itself). |
+| `remove_empty_collections` | boolean |  | `true` |  | Remove managed sub-collections that held a deleted object and are now empty (no objects, no child collections). The MESHFORGE root and asset collections (MF_<asset>) are kept. |
+
+Examples:
+
+```json
+{"objects": ["Crate"]}
+{"collections": ["Plan"]}
+```
 
 ### `scene.inspect`
 
-List scene objects (default: MESHFORGE collection only) with UUID, revision, dims, tris.
+List scene objects (default: MESHFORGE collection only) with UUID, revision, dims, tris; paged with offset/limit (objects sorted by name).
 
 * Mutates scene: **no**
 * Side effects: none
 * Units: meters, radians
+* Limitations: Paging is by name order at call time; objects created or deleted between pages shift the pages (compare scene_revision). metrics count ALL matching objects, not just the returned page.
 * Required params: none
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `scope` | string |  | `"managed"` | one of `"managed"`, `"all"`, `"asset"` | asset = only the active asset's collection |
-| `limit` | integer |  | `200` | minimum=`1`; maximum=`2000` |  |
+| `limit` | integer |  | `200` | minimum=`1`; maximum=`2000` | Page size. |
+| `offset` | integer |  | `0` | minimum=`0` | Index of the first object of the page (use next_offset of the previous page). |
+| `include_auxiliary` | boolean |  | `true` |  | false = leave out LOD / collision helper objects (mf_role), like the render and QA defaults. |
+| `types` | array<string> |  |  | maxItems=`12`; items: one of `"MESH"`, `"EMPTY"`, `"LIGHT"`, `"CAMERA"`, `"CURVE"`, `"ARMATURE"` | Only objects of these types (default: every type). |
 
 Examples:
 
 ```json
 {"scope": "managed"}
+{"scope": "asset", "offset": 200, "limit": 200, "include_auxiliary": false}
 ```
 
 ### `scene.inspect_object`
@@ -3170,6 +3191,31 @@ Examples:
 
 ```json
 {"object": "KIT_wall_custom", "placements": [{"location": [2, 0, 0]}, {"location": [4, 0, 0], "rotation": [0, 0, 1.570796]}]}
+```
+
+### `scene.set_role`
+
+Tag managed objects as auxiliary helpers (role collision / lod: left out of default render, QA and navigation obstacle lists, like the helpers made by optimization.collision / optimization.lod) and/or declare meshes walkable for env.navigation_check. Use it for hand-made collision meshes and platforms.
+
+* Mutates scene: **yes**
+* Side effects: sets/clears the custom properties mf_role and mf_walkable (and display options) on managed objects
+* Units: meters, radians
+* Limitations: Give 'role' and/or 'walkable'. The role does not rename objects: engine collision naming (Godot '-convcolonly'/'-colonly', Unreal 'UCX_') is still what exporters and importers use. walkable needs MESH objects. An object cannot be auxiliary and walkable at once (auxiliary objects are not part of the navigation scene).
+* Required params: `objects`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `objects` | array<string> | yes |  | minItems=`1`; maxItems=`2000`; items: minLength=`1`; maxLength=`128` |  |
+| `role` | string |  |  | one of `"collision"`, `"lod"`, `"none"` | collision / lod = auxiliary helper (mf_role); none = clear the role (a normal asset object again). Omit to leave it unchanged. |
+| `walkable` | boolean |  |  |  | true = upward-facing surfaces of the mesh are walkable in env.navigation_check (mf_walkable); false = clear. |
+| `collision_for` | string |  |  | minLength=`1`; maxLength=`128` | role=collision: the render object this collision mesh belongs to (stored as mf_collision_for = its UUID). |
+| `display` | boolean |  | `true` |  | role=collision: show as wireframe and hide from renders (like generated proxies); role=none: restore textured display and render visibility. |
+
+Examples:
+
+```json
+{"objects": ["Console_col-convcolonly"], "role": "collision", "collision_for": "Console"}
+{"objects": ["Platform", "Step_A"], "walkable": true}
 ```
 
 ### `scene.transform`

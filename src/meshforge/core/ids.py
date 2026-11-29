@@ -97,6 +97,7 @@ def check_revision(obj, expected: int | None):
 ASSET_KEY = "mf_active_asset"
 ROLE_KEY = "mf_role"
 AUX_ROLES = ("lod", "collision")
+WALKABLE_KEY = "mf_walkable"
 
 
 def is_auxiliary(obj) -> bool:
@@ -142,6 +143,10 @@ def describe(obj) -> dict:
         "parent": obj.parent.name if obj.parent else None,
         "managed": is_managed(obj),
     }
+    if obj.get(ROLE_KEY):
+        d["role"] = str(obj[ROLE_KEY])
+    if obj.get(WALKABLE_KEY):
+        d["walkable"] = True
     if obj.type == "MESH":
         me = obj.data
         d["mesh"] = {"vertices": len(me.vertices), "edges": len(me.edges), "faces": len(me.polygons),

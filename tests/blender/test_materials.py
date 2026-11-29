@@ -316,3 +316,47 @@ def test_hazard_decal_with_one_colour_still_shows_stripes():
     yellow = ((px[..., 0] > 0.6) & (px[..., 1] > 0.5) & (px[..., 2] < 0.35))[mask].mean()
     black = (px.max(axis=2) < 0.3)[mask].mean()
     assert yellow > 0.25 and black > 0.25, f"expected two-colour stripes, got yellow={yellow:.2f} black={black:.2f}"
+
+
+# ------------------------------------------------------------------ backlog #61 (B08)
+def _mirror_face_stats(preset, engine, **over):
+    """Render a cube whose front face mirrors the review KEY light straight into the camera (worst case for a
+    flat glossy face) and return (blown fraction of object pixels, sRGB mean of the centre of that face)."""
+    from mathutils import Vector
+    o = bpy.data.objects.get("MirrorBox") or _cube("MirrorBox", 1.0)
+    fwd, up, right = Vector((0, 1, 0)), Vector((0, 0, 1)), Vector((1, 0, 0))     # 'front' view camera frame
+    to_light = -(fwd * 0.75 - up * 0.65 + right * 0.55).normalized()             # key light of render._Stage
+    half = (to_light - fwd).normalized()
+    o.rotation_mode = "QUATERNION"
+    o.rotation_quaternion = Vector((0, -1, 0)).rotation_difference(half)
+    bpy.context.view_layer.update()
+    run("material.create", name="MirrorMat", preset=preset, replace=True, **over)
+    run("material.assign", object=o.name, material="MirrorMat")
+    px, mask = _render([o.name], engine, view="front", res=200, )
+    obj = px[mask]
+    return float((obj.min(axis=1) > 0.97).mean()), float(px[90:110, 90:110].mean())
+
+
+def test_bare_metal_flat_face_facing_the_key_light_is_not_blown_out():
+    from meshforge.ops import render as RR
+    import inspect
+    assert "fwd * 0.75 - up * 0.65 + right * 0.55" in inspect.getsource(RR), "key light changed: update the test"
+    p = M.PRESETS["bare_metal"]
+    assert p["Metallic"] == 1.0 and 0.55 <= p["Roughness"] <= 0.75 and max(p["Base Color"]) <= 0.56
+    for engine in ("eevee", "cycles"):
+        blown, face = _mirror_face_stats("bare_metal", engine)
+        assert blown < 0.02, (engine, blown)                 # B08: ~60 % of the object pixels were pure white
+        assert 0.6 < face < 0.96, (engine, face)             # still a bright metallic highlight, with headroom
+        # the test really hits the specular peak: the old preset values clip the whole face
+        old_blown, old_face = _mirror_face_stats("bare_metal", engine, roughness=0.32, base_color=[0.56, 0.57, 0.58])
+        assert old_blown > 0.4 and old_face > 0.99, (engine, old_blown, old_face)
+    # away from the highlight it still reads as mid-grey metal, not as white or black
+    o = bpy.data.objects["MirrorBox"]
+    o.rotation_quaternion = (1, 0, 0, 0)
+    bpy.context.view_layer.update()
+    run("material.create", name="MirrorMat", preset="bare_metal", replace=True)
+    px, mask = _render([o.name], "eevee", view="three_quarter", res=160)
+    obj = px[mask]
+    assert 0.2 < float(obj.mean()) < 0.6 and float((obj.min(axis=1) > 0.97).mean()) < 0.01, float(obj.mean())
+    bsdf = M.principled(bpy.data.materials["MirrorMat"])
+    assert bsdf.inputs["Metallic"].default_value == 1.0 and bsdf.inputs["Roughness"].is_linked   # detail noise kept

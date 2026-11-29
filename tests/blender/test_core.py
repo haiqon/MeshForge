@@ -382,3 +382,69 @@ def test_mcp_render_tool_returns_sheet_path():
     assert len(res.images) == 1 and res.images[0][0] == open(r["sheet"], "rb").read()
     v = executor.execute("render.view", {"view": "front", "resolution": 96})["result"]
     assert v["path"] == v["images"][0] and os.path.isfile(v["path"])
+
+
+# ------------------------------------------------------------------ backlog #56 (B08)
+def test_scene_inspect_paging_and_auxiliary_filter():
+    for i in range(7):
+        executor.execute("test.make_cube", {"name": f"Pg_{i}"})
+    bpy.data.objects["Pg_3"][ids.ROLE_KEY] = "collision"
+    bpy.data.objects["Pg_5"][ids.ROLE_KEY] = "lod"
+    e = bpy.data.objects.new("Pg_empty", None)
+    ids.managed_collection().objects.link(e)
+    full = run("scene.inspect")
+    assert full["count"] == 8 and full["returned"] == 8 and not full["truncated"] and full["next_offset"] is None
+    assert [o["name"] for o in full["objects"]] == sorted(o["name"] for o in full["objects"])
+    assert full["auxiliary"] == {"count": 2, "included": True} and full["metrics"]["triangles_base_mesh"] == 7 * 12
+    assert full["metrics"]["objects_by_type"] == {"MESH": 7, "EMPTY": 1}
+    assert {o["name"]: o.get("role") for o in full["objects"]}["Pg_3"] == "collision"
+    # walk the pages: every object exactly once, in order
+    seen, off, pages = [], 0, 0
+    while off is not None:
+        pg = run("scene.inspect", limit=3, offset=off)
+        assert pg["offset"] == off and pg["count"] == 8 and pg["returned"] == len(pg["objects"]) <= 3
+        assert pg["metrics"]["triangles_base_mesh"] == 7 * 12          # totals describe the whole listing
+        seen += [o["name"] for o in pg["objects"]]
+        assert pg["truncated"] == (pg["next_offset"] is not None)
+        off, pages = pg["next_offset"], pages + 1
+    assert pages == 3 and seen == [o["name"] for o in full["objects"]]
+    past = run("scene.inspect", limit=3, offset=50)
+    assert past["objects"] == [] and past["returned"] == 0 and not past["truncated"] and past["count"] == 8
+    # filters
+    no_aux = run("scene.inspect", include_auxiliary=False)
+    assert no_aux["count"] == 6 and "Pg_3" not in [o["name"] for o in no_aux["objects"]]
+    assert no_aux["auxiliary"] == {"count": 2, "included": False}
+    assert no_aux["metrics"]["triangles_base_mesh"] == 5 * 12
+    only = run("scene.inspect", types=["EMPTY"])
+    assert [o["name"] for o in only["objects"]] == ["Pg_empty"] and only["count"] == 1
+    assert run_fail("scene.inspect", offset=-1)["status"] != "ok"
+    assert run_fail("scene.inspect", limit=0)["status"] != "ok"
+
+
+def test_mcp_inspect_scene_tool_accepts_paging_and_include_auxiliary():
+    from meshforge.mcp.tools import Provider
+    for i in range(5):
+        executor.execute("test.make_cube", {"name": f"Mi_{i}"})
+    bpy.data.objects["Mi_1"][ids.ROLE_KEY] = "collision"
+    prov = Provider()
+    schema = next(t for t in prov.list_tools() if t["name"] == "meshforge_inspect_scene")["inputSchema"]
+    assert {"scope", "limit", "offset", "include_auxiliary", "types"} <= set(schema["properties"])
+    out = {}
+
+    def client():
+        out["a"] = prov.call("meshforge_inspect_scene", {"include_auxiliary": False, "limit": 2, "offset": 2}, "s")
+        out["b"] = prov.call("meshforge_inspect_scene", {"include_auxiliary": True}, "s")
+        out["bad"] = prov.call("meshforge_inspect_scene", {"include_aux": False}, "s")
+
+    t = threading.Thread(target=client)
+    t.start()
+    _pump_until(lambda: not t.is_alive(), 60)
+    t.join(1)
+    a = out["a"].data
+    assert a["status"] == "ok", a                                   # B08: was rejected as an unknown property
+    ra = a["result"]
+    assert [o["name"] for o in ra["objects"]] == ["Mi_3", "Mi_4"] and ra["count"] == 4 and ra["offset"] == 2
+    assert ra["next_offset"] is None and ra["auxiliary"] == {"count": 1, "included": False}
+    rb = out["b"].data["result"]
+    assert rb["count"] == 5 and "Mi_1" in [o["name"] for o in rb["objects"]]
+    assert out["bad"].data["status"] == "invalid" and out["bad"].is_error

@@ -379,8 +379,11 @@ def test_collision_proxies_naming():
     before_mod = len(bpy.data.collections["Plan"].objects)
     r = run("env.collision_proxies", collection="Plan", engine="godot")
     assert r["metrics"]["proxies"] == 12 + 18 + 2 * 3 + 8 and r["metrics"]["unique_meshes"] == 8
-    assert all(n.endswith("-col") for n in r["proxies"])
-    assert "Plan_wall_0_0_0_0_00-col" in r["proxies"]
+    # backlog #57: one Godot suffix for every convex shape (boxes included), same as optimization.collision
+    assert all(n.endswith("-convcolonly") for n in r["proxies"])
+    assert "Plan_wall_0_0_0_0_00-convcolonly" in r["proxies"]
+    assert all(bpy.data.objects[n]["mf_role"] == "collision" and ids.is_auxiliary(bpy.data.objects[n])
+               for n in r["proxies"])
     door = bpy.data.objects["Plan_wall_door_1_0_0_90"]
     prox = [c for c in door.children if "mf_env_collision_of" in c]
     assert len(prox) == 3 and all(ids.is_managed(c) for c in prox)
@@ -400,7 +403,7 @@ def test_collision_proxies_naming():
     assert r["metrics"]["removed"] == 44 and len(r["proxies"]) == 44
     assert all(n.startswith("UCX_") and n[-3] == "_" and n[-2:].isdigit() for n in r["proxies"])
     assert "UCX_Plan_wall_door_1_0_0_90_02" in r["proxies"]
-    assert not [o for o in bpy.data.objects if o.name.endswith("-col")]
+    assert not [o for o in bpy.data.objects if o.name.endswith("colonly")]
     assert len([o for o in bpy.data.collections["Plan"].objects if "mf_env_collision_of" not in o]) == before_mod
     run("env.kit_module", piece="stairs", name="St", location=[20, 0, 0], snap_empties=False)
     r = run("env.collision_proxies", objects=["St"], engine="godot", godot_suffix="-convcol")
@@ -747,3 +750,243 @@ def test_layout_lives_inside_the_active_asset():
     assert nav["scope"]["collection"] == "Kit" and nav["metrics"]["modules"] == 9
     run("asset.activate", asset=None)
     assert run_fail("env.validate_grid")["error"]["code"] == "ambiguous_collection"
+
+
+# ----------------------------------------------------------------------------- backlog #51 (B08)
+_STYLES = [
+    {},
+    {"chamfer": 0.02},
+    {"board_form": 0.15},
+    {"chamfer": 0.02, "board_form": 0.15},
+    {"chamfer": 0.02, "board_form": 0.15, "style_sides": "both"},
+    {"panel_inset": 0.25},
+    {"chamfer": 0.02, "panel_inset": 0.25, "ribs": 2},
+    {"chamfer": 0.02, "panel_inset": 0.25, "panel_depth": 0.03, "ribs": 2, "board_form": 0.15},
+    {"chamfer": 0.02, "panel_inset": 0.25, "ribs": 3, "board_form": 0.15, "style_sides": "both"},
+    {"chamfer": 0.05, "board_form": 0.3, "groove_width": 0.02, "groove_depth": 0.01},
+    {"chamfer": 0.02, "board_form": 0.15, "trim_left": 0.2, "trim_right": 0.2},
+    {"chamfer": 0.02, "board_form": 0.15, "width": 4.0},
+]
+_CLEAN_KEYS = ("nan_verts", "zero_area_faces", "zero_length_edges", "duplicate_verts", "duplicate_faces",
+               "loose_verts", "loose_edges", "boundary_edges", "non_manifold_edges", "non_manifold_verts",
+               "inverted_shells", "self_intersecting_face_pairs")
+
+
+def _degenerate_after_triangulation(o):
+    """Export triangulates the n-gons: no triangle may be degenerate and no edge shorter than 0.1 mm."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bad = sum(1 for f in bm.faces if f.calc_area() < 1e-9)
+    short = min(e.calc_length() for e in bm.edges)
+    bm.free()
+    return bad, short
+
+
+def test_every_kit_module_style_and_rotation_has_clean_topology():
+    from meshforge.ops import environment as E
+    checked = 0
+    for piece in E.PIECES:
+        for si, style in enumerate(_STYLES):
+            st = dict(style)
+            if piece == "doorway_frame" and st.get("chamfer", 0) > 0.025:
+                st["chamfer"] = 0.025                       # limit: min(frame_width, thickness) / 4
+            if piece not in ("wall", "wall_door", "wall_window"):
+                st.pop("trim_left", None), st.pop("trim_right", None)
+            rot = (0, 90, 180, 270)[(si + checked) % 4] if si else None
+            for rotation in ((0, 90, 180, 270) if rot is None else (rot,)):
+                r = run("env.kit_module", piece=piece, name="K", rotation=rotation, location=[2, 4, 0], **st)
+                o = bpy.data.objects["K"]
+                rep = run("topology.inspect", object="K")["reports"][0]["metrics"]
+                dirty = {k: rep[k] for k in _CLEAN_KEYS if rep[k]}
+                assert not dirty, (piece, st, rotation, dirty)
+                assert rep["closed_shells"] == rep["shells"] >= 1 and r["metrics"]["watertight"], (piece, st)
+                bad, short = _degenerate_after_triangulation(o)
+                assert bad == 0 and short > 1e-4, (piece, st, bad, short)
+                lo, hi = _bounds(o)                         # styling/chamfer never change the declared bounds
+                approx(lo, r["metrics"]["bounds_min"], 1e-6)
+                approx(hi, r["metrics"]["bounds_max"], 1e-6)
+                approx(math.degrees(o.rotation_euler.z), rotation, 1e-4)
+                run("scene.delete", objects=["K"])
+                checked += 1
+    assert checked >= len(E.PIECES) * (len(_STYLES) + 3)
+
+
+def test_chamfer_keeps_its_full_width_next_to_board_form_grooves():
+    # B08: the bevel used to be clamped to groove_depth (6 mm) by stray coplanar edges and collapsed
+    c = 0.02
+    for piece in ("wall", "wall_door", "wall_window"):
+        r = run("env.kit_module", piece=piece, name="K", chamfer=c, board_form=0.15)
+        o = bpy.data.objects["K"]
+        assert r["metrics"]["chamfered_edges"] >= 12, r["metrics"]
+        xs = sorted({round(v.co.x, 5) for v in o.data.vertices if v.co.x < 0.1})
+        ys = sorted({round(v.co.y, 5) for v in o.data.vertices if v.co.y < 0.1})
+        assert xs[:2] == [0.0, c] and ys[:2] == [0.0, c], (piece, xs, ys)
+        plain = run("env.kit_module", piece=piece, name="P", board_form=0.15, location=[4, 0, 0])
+        tris = lambda ob: sum(len(p.vertices) - 2 for p in ob.data.polygons)
+        assert tris(o) < 3 * tris(bpy.data.objects["P"]) + 200, (piece, tris(o))
+        run("scene.delete", objects=["K", "P"])
+
+
+# ----------------------------------------------------------------------------- backlog #52 (B08)
+NAV = dict(name="Nav", map=["AABBB", "AABBB", "AABBB"], doors=[{"x": 1, "y": 1, "side": "E"}],
+           cells=[{"x": 3, "y": 1, "piece": "stairs"}], kit={"stair_height": 1.0})
+NAV_DOOR, NAV_STAIRS = "Nav_wall_door_1_1_0_90", "Nav_stairs_3_1_0_0"
+
+
+def test_navigation_multi_level_door_to_platform_top_through_stairs():
+    run("env.layout", **NAV)
+    st = json.loads(bpy.data.objects[NAV_STAIRS]["mf_env_extra"])["stairs"]
+    assert st["steps"] == 6 and st["rise"] <= 0.18
+    approx(list(bpy.data.objects[NAV_STAIRS].matrix_world.translation), [6, 2, 0], 1e-6)   # treads y 2..4, top z = 1
+    _box("Deck", (7.0, 4.85, 0.5), (5.4, 1.7, 1.0))                                   # platform top at z = 1.0
+    # single level (legacy): the deck is only an obstacle
+    r = run("env.navigation_check", collection="Nav", start=NAV_DOOR, goal="Deck")
+    assert r["mode"] == "single_level" and not r["reachable"] and not r["passed"]
+    # multi level without declaring the deck walkable: nothing to stand on at the goal
+    r = run("env.navigation_check", collection="Nav", start=NAV_DOOR, goal="Deck", mode="multi_level")
+    assert r["mode"] == "multi_level" and not r["reachable"] and r["endpoint_errors"], r["goal"]
+    assert {"name": "Deck", "kind": "endpoint"} in r["blocking_elements"]
+    # declared walkable: door -> floor -> 6 risers -> deck top
+    r = run("env.navigation_check", collection="Nav", start=NAV_DOOR, goal="Deck", walkable=["Deck"])
+    assert r["mode"] == "multi_level" and r["reachable"] and r["passed"], (r["blocking_elements"], r["goal"])
+    assert r["walkable_objects"] == {"floors": 15, "stairs_ramps": [NAV_STAIRS], "declared": ["Deck"]}
+    c = r["climb"]
+    approx(c["z_start"], 0.0, 1e-4)
+    approx(c["z_goal"], 1.0, 1e-4)
+    approx(c["ascent"], 1.0, 1e-3)
+    assert c["descent"] == 0 and 0.16 < c["max_step_taken"] <= 0.18 + 1e-6, c
+    assert NAV_STAIRS in c["surfaces"] and "Deck" in c["surfaces"]
+    approx(r["path"][0], [3.9, 3.0, 0.0], 0.06)          # the door module stands for its opening centre
+    assert r["path"][-1][2] == 1.0 and 4.0 < r["path"][-1][1] < 5.7
+    zs = [q[2] for q in r["path"]]
+    assert zs == sorted(zs) and len({round(z, 3) for z in zs}) == 7          # floor + 6 treads (top = deck level)
+    on_stairs = [q for q in r["path"] if 0.01 < q[2] < 0.99]
+    assert on_stairs and all(6.0 <= q[0] <= 8.0 and 2.0 <= q[1] <= 4.0 for q in on_stairs), on_stairs
+    assert r["path_length"] > math.dist((3.9, 3.0, 0.0), r["path"][-1])
+    assert r["stairs"][0]["passed"] and r["doors"][0]["passed"] and r["metrics"]["max_layers"] >= 1
+    # agent that cannot take a 16.7 cm riser: the stairs do not connect the deck any more
+    r = run("env.navigation_check", collection="Nav", start=NAV_DOOR, goal="Deck", walkable=["Deck"],
+            max_step=0.12)
+    assert not r["reachable"] and not r["passed"]
+    b = [x for x in r["blocking_elements"] if x["kind"] == "disconnected_surface"]
+    assert b and abs(b[0]["smallest_unclimbed_step"] - 1 / 6) < 1e-3, r["blocking_elements"]
+    # deck raised 0.3 m above the stair top: not climbable; the report names the missing step height
+    d = bpy.data.objects["Deck"]
+    d.scale.z, d.location.z = 1.3, 0.65
+    bpy.context.view_layer.update()
+    r = run("env.navigation_check", collection="Nav", start=NAV_DOOR, goal="Deck", walkable=["Deck"])
+    assert not r["reachable"]
+    b = [x for x in r["blocking_elements"] if x["kind"] == "disconnected_surface"]
+    assert b and abs(b[0]["smallest_unclimbed_step"] - 0.3) < 1e-3, r["blocking_elements"]
+    # an obstacle on the stairs blocks the only way up and is named
+    d.scale.z, d.location.z = 1.0, 0.5
+    _box("Crate", (7.0, 3.0, 1.0), (1.98, 0.5, 1.2))
+    r = run("env.navigation_check", collection="Nav", start=NAV_DOOR, goal="Deck", walkable=["Deck"])
+    assert not r["reachable"] and {"name": "Crate", "kind": "obstacle"} in r["blocking_elements"]
+    assert run_fail("env.navigation_check", collection="Nav", start=NAV_DOOR, goal="Deck", walkable=["Deck"],
+                    mode="single_level")["error"]["code"] == "invalid_params"
+
+
+def test_navigation_steps_up_to_max_step_and_walkable_tag():
+    run("env.layout", **PLAN)
+    _box("Dais", (2.6, 2.6, 0.075), (1.5, 1.5, 0.15))
+    _box("High", (1.0, 1.0, 0.15), (0.9, 0.9, 0.3))
+    # untagged: legacy single-level check, the 0.3 m block is an obstacle and nothing is "on top"
+    r = run("env.navigation_check", collection="Plan", start=[0, 1], goal="High")
+    assert r["mode"] == "single_level" and not r["reachable"]
+    t = run("scene.set_role", objects=["Dais", "High"], walkable=True)
+    assert [x["walkable"] for x in t["tagged"]] == [True, True] and bpy.data.objects["Dais"]["mf_walkable"]
+    assert run("scene.inspect_object", object="Dais")["objects"][0]["walkable"] is True
+    # tag -> auto multi level: a 15 cm dais is one step (<= max_step 0.18)
+    r = run("env.navigation_check", collection="Plan", start=[0, 1], goal="Dais")
+    assert r["mode"] == "multi_level" and r["reachable"] and r["passed"], r["blocking_elements"]
+    approx(r["climb"]["z_goal"], 0.15, 1e-4)
+    approx(r["climb"]["max_step_taken"], 0.15, 1e-4)
+    assert r["walkable_objects"]["declared"] == ["Dais", "High"]
+    # 30 cm in one go is not a step
+    r = run("env.navigation_check", collection="Plan", start=[0, 1], goal="High")
+    assert not r["reachable"]
+    assert abs(r["blocking_elements"][-1]["smallest_unclimbed_step"] - 0.3) < 1e-3, r["blocking_elements"]
+    # ... until an intermediate 15 cm step is put next to it
+    _box("Step", (1.75, 1.0, 0.075), (0.6, 0.9, 0.15))
+    r = run("env.navigation_check", collection="Plan", start=[0, 1], goal="High", walkable=["Step"])
+    assert r["reachable"] and r["passed"], r["blocking_elements"]
+    approx(r["climb"]["z_goal"], 0.3, 1e-4)
+    approx(r["climb"]["ascent"], 0.3, 1e-4)
+    assert {"Step", "High"} <= set(r["climb"]["surfaces"]) and r["walkable_objects"]["declared"][0] == "Step"
+    # the far room is still reached on the flat floor in multi-level mode (same doors, same clearance)
+    r = run("env.navigation_check", collection="Plan", start=[0, 1], goal=[5, 0])
+    assert r["mode"] == "multi_level" and r["reachable"] and r["passed"] and len(r["doors"]) == 2
+    assert r["climb"]["z_goal"] == 0 and r["climb"]["ascent"] <= 0.15 + 1e-6      # may cut across the low dais
+    assert math.hypot(11 - 1, 1 - 3) <= r["path_length"] <= math.hypot(11 - 1, 1 - 3) * 1.3
+    # untag: back to the single-level behaviour
+    run("scene.set_role", objects=["Dais", "High"], walkable=False)
+    assert "mf_walkable" not in bpy.data.objects["Dais"]
+    assert run("env.navigation_check", collection="Plan", start=[0, 1], goal=[5, 0])["mode"] == "single_level"
+    # an auxiliary collision helper is neither walkable nor an obstacle
+    _box("Blocker_col", (DOOR_BC[0], DOOR_BC[1], 1.0), (0.6, 0.98, 2.0))
+    assert not run("env.navigation_check", collection="Plan", start=[0, 1], goal=[5, 0])["reachable"]
+    run("scene.set_role", objects=["Blocker_col"], role="collision")
+    assert run("env.navigation_check", collection="Plan", start=[0, 1], goal=[5, 0])["reachable"]
+    assert run_fail("scene.set_role", objects=["Blocker_col"], walkable=True)["error"]["code"] == "invalid_params"
+    assert run_fail("env.navigation_check", collection="Plan", start=[0, 1], goal=[5, 0],
+                    walkable=["Blocker_col"])["error"]["code"] == "invalid_params"
+
+
+# ----------------------------------------------------------------------------- backlog #53 (B08)
+def _delete_all(names, **kw):
+    out = {"removed_collections": [], "deleted": []}
+    for i in range(0, len(names), 400):
+        d = run("scene.delete", objects=names[i:i + 400], **kw)
+        out["removed_collections"] += d["removed_collections"]
+        out["deleted"] += d["deleted"]
+    return out
+
+
+def test_scene_delete_removes_emptied_layout_collection_and_the_name_is_reusable():
+    r1 = run("env.layout", **PLAN)
+    names = sorted(o.name for o in bpy.data.collections["Plan"].all_objects)
+    d = _delete_all(names)
+    assert d["removed_collections"] == ["Plan"] and bpy.data.collections.get("Plan") is None
+    assert not [n for n in names if n in bpy.data.objects]
+    r2 = run("env.layout", **PLAN)                                  # B08: used to fail with already_exists
+    assert r2["metrics"]["modules"] == r1["metrics"]["modules"] and "Plan" in bpy.data.collections
+    assert run("env.validate_grid", collection="Plan")["passed"]
+    assert run_fail("env.layout", **PLAN)["error"]["code"] == "already_exists"      # a live layout is protected
+    # whole collection in one call
+    n_before = len(bpy.data.objects)
+    d = run("scene.delete", collections=["Plan"])
+    assert d["removed_collections"] == ["Plan"] and sorted(d["deleted"]) == names
+    assert bpy.data.collections.get("Plan") is None and len(bpy.data.objects) == n_before - len(names)
+    # opt out: the empty collection stays, and env.layout rebuilds under the same name anyway
+    run("env.layout", **PLAN)
+    d = _delete_all(names, remove_empty_collections=False)
+    assert d["removed_collections"] == [] and len(bpy.data.collections["Plan"].all_objects) == 0
+    run("env.layout", **PLAN)
+    assert len(bpy.data.collections["Plan"].all_objects) == len(names)
+    assert bpy.data.collections["Plan"].name in {c.name for c in ids.managed_collection().children_recursive}
+    # protected: root, user collections, unknown names; nothing is touched by a rejected call
+    user = bpy.data.collections.new("UserCol")
+    bpy.context.scene.collection.children.link(user)
+    state = _state()
+    assert run_fail("scene.delete", collections=["UserCol"])["error"]["code"] == "not_managed"
+    assert run_fail("scene.delete", collections=["Nope"])["error"]["code"] == "not_found"
+    assert run_fail("scene.delete", collections=[ids.COLLECTION])["error"]["code"] == "invalid_params"
+    assert run_fail("scene.delete")["error"]["code"] == "invalid_params"
+    assert _state() == state
+
+
+def test_scene_delete_keeps_asset_collections_and_removes_nested_empties():
+    run("asset.create", asset="t_del", brief={"what": "delete test"})
+    run("env.layout", **PLAN)
+    run("env.kit_module", piece="pillar", name="Loose", location=[20, 0, 0], snap_empties=False)
+    asset_col = bpy.data.collections["MF_t_del"]
+    assert bpy.data.collections["Plan"].name in asset_col.children       # layout nested inside the asset
+    d = run("scene.delete", collections=["Plan"])
+    assert d["removed_collections"] == ["Plan"]
+    d = run("scene.delete", objects=["Loose"])
+    assert d["removed_collections"] == [] and bpy.data.collections.get("MF_t_del") is not None   # asset stays
+    assert len(asset_col.all_objects) == 0
+    r = run("env.layout", **PLAN)                                        # and can be rebuilt in the same asset
+    assert bpy.data.collections["Plan"].name in asset_col.children and r["metrics"]["modules"] > 0

@@ -26,7 +26,9 @@ UNIT = {"type": "number", "minimum": 0, "maximum": 1}
 PRESETS = {
     "painted_metal": {"Base Color": (0.55, 0.08, 0.06), "Metallic": 0.0, "Roughness": 0.42, "Coat Weight": 0.35,
                       "Coat Roughness": 0.15, "detail": "fine_noise"},
-    "bare_metal": {"Base Color": (0.56, 0.57, 0.58), "Metallic": 1.0, "Roughness": 0.32, "detail": "fine_noise"},
+    # Mill-finish / galvanised look. Roughness 0.65 (detail noise 0.60-0.70) with a slightly darker base keeps
+    # a flat face that mirrors the review key light below white (roughness 0.32 gave ~8x white: backlog #61).
+    "bare_metal": {"Base Color": (0.50, 0.51, 0.53), "Metallic": 1.0, "Roughness": 0.65, "detail": "fine_noise"},
     "brushed_metal": {"Base Color": (0.62, 0.62, 0.64), "Metallic": 1.0, "Roughness": 0.38, "Anisotropic": 0.6,
                       "detail": "brushed"},
     "plastic_glossy": {"Base Color": (0.05, 0.22, 0.6), "Metallic": 0.0, "Roughness": 0.12, "IOR": 1.46},
@@ -562,7 +564,11 @@ def _viewport_props(mat, bsdf):
                        "Anisotropy shows in Cycles only. Edge wear/dirt masks use the AO node: screen-space in EEVEE, "
                        "ray-traced in Cycles - so a Cycles render and every baking.bake_maps result show clearly MORE "
                        "dirt/wear than the EEVEE preview (bake_maps warns; judge the look from engine='cycles' or the "
-                       "baked material).",
+                       "baked material). Review renders use sun lights and the Standard view transform (no tone "
+                       "mapping): a FLAT face that mirrors the key light into the camera clips to white when a "
+                       "metallic or glossy material has roughness below about 0.6 (bare_metal is tuned to stay "
+                       "below white; brushed_metal, plastic_glossy, carbon and low roughness overrides can still "
+                       "clip on such a face - bevel/break up large flat faces or raise roughness).",
            examples=[{"name": "HullPaint", "preset": "painted_metal", "base_color": [0.1, 0.25, 0.12],
                       "layers": [{"type": "edge_wear", "amount": 0.6}, {"type": "dirt", "amount": 0.4}]}])
 def material_create(ctx, p):

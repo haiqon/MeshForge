@@ -145,6 +145,7 @@ def lod(ctx, p):
 # --------------------------------------------------------------------------- collision
 ENGINE_NAMING = {
     # Godot import hints: "-convcolonly" = convex collision shape only; "-colonly" = trimesh collision only.
+    # Boxes and hulls are both convex, so every shape made here (and by env.collision_proxies) is -convcolonly.
     "godot": lambda base, i, n, kind: f"{base}{'' if n == 1 else f'_{i:02d}'}-convcolonly",
     # Unreal FBX collision prefixes: UCX_ convex, UBX_ box; numbered per render mesh.
     "unreal": lambda base, i, n, kind: f"{'UBX' if kind == 'box' else 'UCX'}_{base}_{i:02d}",
@@ -222,13 +223,29 @@ def _box_bmesh(mn, mx):
 
 
 @operation(name="optimization.collision", category="optimization",
-           summary="Create collision meshes: convex hull, box, or one convex hull per loose part",
+           summary="Create collision meshes: convex hull, box (from the mesh bounds or from explicit bounds), "
+                   "or one convex hull per loose part",
            params={
-               "object": OBJ_REF,
+               "object": dict(OBJ_REF, description="Source mesh. Optional only for method=box with explicit "
+                                                   "'bounds' (then 'name' is required and the box is a "
+                                                   "free-standing world-space collision object)."),
                "method": {"enum": ["convex_hull", "box", "convex_parts"], "default": "convex_hull"},
+               "bounds": {"type": "object", "additionalProperties": False, "required": ["min", "max"],
+                          "properties": {"min": {"type": "array", "items": {"type": "number"}, "minItems": 3,
+                                                 "maxItems": 3},
+                                         "max": {"type": "array", "items": {"type": "number"}, "minItems": 3,
+                                                 "maxItems": 3}},
+                          "description": "method=box: explicit box corners (m) instead of the mesh bounding box, "
+                                         "e.g. a thin floor slab, a closed window opening or one box covering "
+                                         "several render meshes."},
+               "bounds_space": {"enum": ["local", "world"], "default": "local",
+                                "description": "Space of 'bounds' when 'object' is given: the object's local "
+                                               "space or world space. Without 'object' bounds are always world."},
                "engine": {"enum": sorted(ENGINE_NAMING), "default": "godot",
-                          "description": "Naming convention: godot '<name>-convcolonly', unreal 'UCX_<name>_NN' "
-                                         "(box: 'UBX_'), unity '<name>_collider' (no engine convention), none."},
+                          "description": "Naming convention: godot '<name>-convcolonly' for every shape incl. "
+                                         "boxes (convex collision shape, no visible mesh), unreal "
+                                         "'UCX_<name>_NN' (box: 'UBX_'), unity '<name>_collider' (no engine "
+                                         "convention), none."},
                "name": NAME,
                "max_parts": {"type": "integer", "minimum": 1, "maximum": 256, "default": 32,
                              "description": "convex_parts: refuse meshes with more loose parts than this."},
@@ -238,26 +255,45 @@ def _box_bmesh(mn, mx):
                           "description": "Parent the collision objects to the source (same local space)."},
                "replace": {"type": "boolean", "default": False},
            },
-           required=["object"], side_effects="creates collision objects (wire display, tagged mf_role='collision': "
-                                             "excluded from default render / QA object lists); source is not modified",
+           side_effects="creates collision objects (wire display, tagged mf_role='collision': "
+                        "excluded from default render / QA object lists); source is not modified",
            units="meters",
            limitations="convex_parts splits by existing loose parts only - it is not an approximate convex "
                        "decomposition (no V-HACD): a single concave part still gets one convex hull that fills "
                        "its concavities. Hulls are not vertex-count limited. Convexity is verified with a tolerance "
                        "of max(1e-6 m, 0.1% of the hull bbox diagonal) (reported per part); when merging coplanar "
                        "faces breaks it, the unsimplified triangle hull is kept (planar_simplified=false). The box is axis-aligned in the "
-                       "source object's local space. Engine import behaviour of the names is not verified here.",
+                       "source object's local space (bounds_space=world or no object: axis-aligned in world "
+                       "space; with parent=true it still follows the source). Give 'object' and/or box 'bounds'. "
+                       "Engine import behaviour of the names is not verified here.",
            examples=[{"object": "Crate", "method": "box", "engine": "unreal"},
-                     {"object": "Mech", "method": "convex_parts", "engine": "godot"}], mutates=True)
+                     {"object": "Mech", "method": "convex_parts", "engine": "godot"},
+                     {"method": "box", "name": "Floor", "bounds": {"min": [0, 0, -0.2], "max": [8, 6, 0]}}],
+           mutates=True)
 def collision(ctx, p):
+    method = p["method"]
+    bounds = p.get("bounds")
+    if bounds is not None:
+        if method != "box":
+            raise OperationError("'bounds' needs method='box'", "invalid_params")
+        if any(b - a <= 1e-9 for a, b in zip(bounds["min"], bounds["max"])):
+            raise OperationError("bounds max must be greater than min on every axis; box collision needs volume",
+                                 "degenerate_hull")
+    if "object" not in p:
+        if bounds is None:
+            raise OperationError("give 'object' (or method='box' with explicit 'bounds')", "invalid_params")
+        if not p.get("name"):
+            raise OperationError("'name' is required when no source object is given", "invalid_params")
+        return _collision_objects(ctx, p, None, [None], [(bounds["min"], bounds["max"])])
     src = ctx.resolve(p["object"], expect_type="MESH", managed=True)
     T.require_object_mode(src)
+    if bounds is not None:
+        return _collision_objects(ctx, p, src, [None], [(bounds["min"], bounds["max"])])
     bm = T.bm_from_object(src, evaluated=True, world=False)
     try:
         if not bm.verts:
             raise OperationError(f"'{src.name}' has no geometry", "empty_mesh")
         bm.verts.index_update()
-        method = p["method"]
         groups = []
         if method == "convex_parts":
             uf, shells = T._shell_labels(bm)
@@ -271,7 +307,14 @@ def collision(ctx, p):
             groups.append([tuple(v.co) for v in bm.verts])
     finally:
         bm.free()
+    return _collision_objects(ctx, p, src, groups, None)
 
+
+def _collision_objects(ctx, p, src, groups, boxes):
+    """Build, verify, name and tag the collision objects. groups: point lists (hull / mesh bbox);
+    boxes: explicit (min, max) per shape instead (src may then be None = free-standing, world space)."""
+    method = p["method"]
+    world_box = boxes is not None and (src is None or p["bounds_space"] == "world")
     base = p.get("name") or src.name
     kind = "box" if method == "box" else "convex"
     namer = ENGINE_NAMING[p["engine"]]
@@ -282,9 +325,11 @@ def collision(ctx, p):
         _remove_existing(n, p["replace"])
 
     out_objs, parts = [], []
-    for name, pts in zip(names, groups):
+    for n_shape, (name, pts) in enumerate(zip(names, groups)):
         ctx.check_cancel()
-        if method == "box":
+        if boxes is not None:
+            hb = _box_bmesh(*boxes[n_shape])
+        elif method == "box":
             arr = np.array(pts, dtype=float)
             hb = _box_bmesh(arr.min(axis=0), arr.max(axis=0))
         else:
@@ -307,7 +352,14 @@ def collision(ctx, p):
             bpy.data.meshes.remove(me)
             raise OperationError(f"collision shape '{name}' failed verification", "collision_invalid", rep)
         o = ctx.new_object(name, me)
-        if p["parent"]:
+        if src is None:
+            pass                                             # world-space box, identity transform
+        elif world_box:
+            if p["parent"]:                                  # keep the world placement under the parent
+                bpy.context.view_layer.update()
+                o.parent = src
+                o.matrix_parent_inverse = src.matrix_world.inverted()
+        elif p["parent"]:
             o.parent = src
             o.matrix_parent_inverse = Matrix.Identity(4)
         else:
@@ -315,8 +367,11 @@ def collision(ctx, p):
         o.display_type = "WIRE"
         o.hide_render = True
         o[ids.ROLE_KEY] = "collision"
-        o["mf_collision_for"] = ids.ensure_uuid(src)
+        if src is not None:
+            o["mf_collision_for"] = ids.ensure_uuid(src)
         o["mf_collision_kind"] = kind
+        if boxes is not None:
+            o["mf_collision_bounds"] = "world" if world_box else "local"
         out_objs.append(o)
         parts.append({"object": o.name, "verts": len(me.vertices), "faces": len(me.polygons),
                       "triangles": T.mesh_tri_count(me), "volume_local": rep["volume"],
@@ -326,7 +381,10 @@ def collision(ctx, p):
             ctx.warn(f"Blender renamed '{name}' to '{o.name}' (name collision); the engine suffix may be affected")
     bpy.context.view_layer.update()
     return {"objects": [ctx.describe(o) for o in out_objs], "parts": parts, "method": method,
-            "engine": p["engine"], "source": src.name}
+            "engine": p["engine"], "source": src.name if src is not None else None,
+            "bounds": None if boxes is None else {"min": [float(v) for v in boxes[0][0]],
+                                                  "max": [float(v) for v in boxes[0][1]],
+                                                  "space": "world" if world_box else "local"}}
 
 
 # --------------------------------------------------------------------------- triangle budget

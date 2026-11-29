@@ -13,11 +13,27 @@ from ..core.schema import NAME, OBJ_REF, VEC3
 
 
 @operation(name="scene.inspect", category="scene", mutates=False, side_effects="none",
-           summary="List scene objects (default: MESHFORGE collection only) with UUID, revision, dims, tris.",
+           summary="List scene objects (default: MESHFORGE collection only) with UUID, revision, dims, tris; "
+                   "paged with offset/limit (objects sorted by name).",
            params={"scope": {"type": "string", "enum": ["managed", "all", "asset"], "default": "managed",
                              "description": "asset = only the active asset's collection"},
-                   "limit": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 200}},
-           examples=[{"scope": "managed"}])
+                   "limit": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 200,
+                             "description": "Page size."},
+                   "offset": {"type": "integer", "minimum": 0, "default": 0,
+                              "description": "Index of the first object of the page (use next_offset of the "
+                                             "previous page)."},
+                   "include_auxiliary": {"type": "boolean", "default": True,
+                                         "description": "false = leave out LOD / collision helper objects "
+                                                        "(mf_role), like the render and QA defaults."},
+                   "types": {"type": "array", "maxItems": 12,
+                             "items": {"type": "string", "enum": ["MESH", "EMPTY", "LIGHT", "CAMERA", "CURVE",
+                                                                  "ARMATURE"]},
+                             "description": "Only objects of these types (default: every type)."}},
+           limitations="Paging is by name order at call time; objects created or deleted between pages shift "
+                       "the pages (compare scene_revision). metrics count ALL matching objects, not just the "
+                       "returned page.",
+           examples=[{"scope": "managed"}, {"scope": "asset", "offset": 200, "limit": 200,
+                                            "include_auxiliary": False}])
 def scene_inspect(ctx, p):
     col = bpy.data.collections.get(ids.COLLECTION)
     if p["scope"] == "asset":
@@ -27,14 +43,25 @@ def scene_inspect(ctx, p):
         p = dict(p, scope="managed")
     objs = list(col.all_objects) if (p["scope"] == "managed" and col) else (
         [] if p["scope"] == "managed" else list(bpy.context.scene.objects))
-    tris = 0
-    out = []
-    for o in objs[: p["limit"]]:
-        d = ids.describe(o)
-        tris += d.get("mesh", {}).get("triangles", 0)
-        out.append(d)
-    return {"objects": out, "count": len(objs), "truncated": len(objs) > p["limit"],
-            "metrics": {"triangles_base_mesh": tris}, "scene_revision": ids.scene_rev(),
+    aux = [o for o in objs if ids.is_auxiliary(o)]
+    if not p["include_auxiliary"]:
+        objs = [o for o in objs if not ids.is_auxiliary(o)]
+    if p.get("types"):
+        objs = [o for o in objs if o.type in p["types"]]
+    objs.sort(key=lambda o: o.name)
+    tris = sum(sum(len(f.vertices) - 2 for f in o.data.polygons) for o in objs if o.type == "MESH")
+    by_type = {}
+    for o in objs:
+        by_type[o.type] = by_type.get(o.type, 0) + 1
+    off, lim = p["offset"], p["limit"]
+    page = objs[off: off + lim]
+    out = [ids.describe(o) for o in page]
+    nxt = off + len(page)
+    return {"objects": out, "count": len(objs), "offset": off, "returned": len(out),
+            "truncated": nxt < len(objs), "next_offset": nxt if nxt < len(objs) else None,
+            "auxiliary": {"count": len(aux), "included": bool(p["include_auxiliary"])},
+            "metrics": {"triangles_base_mesh": tris, "objects_by_type": by_type},
+            "scene_revision": ids.scene_rev(),
             "unit_system": bpy.context.scene.unit_settings.system,
             "scale_length": bpy.context.scene.unit_settings.scale_length}
 
@@ -91,20 +118,52 @@ def scene_adopt(ctx, p):
 
 
 @operation(name="scene.delete", category="scene",
-           side_effects="deletes managed objects and their child SOCKET_* empties",
+           side_effects="deletes managed objects and their child SOCKET_* empties; removes the managed "
+                        "sub-collections this leaves empty",
            summary="Delete managed objects (never user objects outside MESHFORGE) together with the SOCKET_* "
-                   "empties parented to them.",
-           params={"objects": {"type": "array", "items": OBJ_REF, "minItems": 1, "maxItems": 500}},
-           required=["objects"],
-           limitations="Only socket empties (custom prop mf_socket) directly parented to a deleted object are "
+                   "empties parented to them, and/or whole managed sub-collections (e.g. an env.layout) with "
+                   "everything inside. Sub-collections left empty are removed too.",
+           params={"objects": {"type": "array", "items": OBJ_REF, "minItems": 1, "maxItems": 500},
+                   "collections": {"type": "array", "items": NAME, "minItems": 1, "maxItems": 50,
+                                   "description": "Sub-collections of MESHFORGE to delete with all their "
+                                                  "objects and child collections (not MESHFORGE itself)."},
+                   "remove_empty_collections": {"type": "boolean", "default": True,
+                                                "description": "Remove managed sub-collections that held a "
+                                                               "deleted object and are now empty (no objects, "
+                                                               "no child collections). The MESHFORGE root and "
+                                                               "asset collections (MF_<asset>) are kept."}},
+           limitations="Give 'objects' and/or 'collections' (at least one). Only socket empties (custom prop "
+                       "mf_socket) directly parented to a deleted object are "
                        "removed with it (reported as deleted_sockets); other children are kept and become "
-                       "unparented at their current world transform.")
+                       "unparented at their current world transform. Deleting an asset collection (MF_<asset>) "
+                       "by name removes its objects but does not delete the asset workspace folder.",
+           examples=[{"objects": ["Crate"]}, {"collections": ["Plan"]}])
 def scene_delete(ctx, p):
+    if not p.get("objects") and not p.get("collections"):
+        raise OperationError("give 'objects' and/or 'collections'", "invalid_params")
+    root = bpy.data.collections.get(ids.COLLECTION)
+    managed_cols = {c.name: c for c in root.children_recursive} if root else {}
+    del_cols = []
+    for name in p.get("collections", []):
+        if name == ids.COLLECTION:
+            raise OperationError(f"the {ids.COLLECTION} root collection cannot be deleted", "invalid_params")
+        c = managed_cols.get(name)
+        if c is None:
+            code = "not_managed" if bpy.data.collections.get(name) is not None else "not_found"
+            raise OperationError(f"collection '{name}' is not a sub-collection of {ids.COLLECTION}", code)
+        if c not in del_cols:
+            del_cols.append(c)
     targets = []
-    for r in p["objects"]:
+    for r in p.get("objects", []):
         o = ctx.resolve(r, managed=True)
         if o not in targets:
             targets.append(o)
+    for c in del_cols:
+        for o in c.all_objects:
+            if o not in targets:
+                targets.append(o)
+    touched = list(dict.fromkeys(c.name for o in targets for c in o.users_collection if c.name in managed_cols))
+    parent_of = {ch.name: q.name for q in managed_cols.values() for ch in q.children}
     sockets = []
     for o in targets:
         for c in o.children:
@@ -119,8 +178,105 @@ def scene_delete(ctx, p):
             bpy.data.meshes.remove(data)
     for c, mw in keep:                     # surviving children keep their world placement
         c.matrix_world = mw
+    removed_cols = []
+    # collections are handled by NAME from here on: removing one invalidates Python references to it
+    for name in [sub.name for c in del_cols for sub in list(c.children_recursive) + [c]]:
+        sub = bpy.data.collections.get(name)       # explicit: the collection and every child collection
+        if sub is not None and name not in removed_cols and not sub.all_objects:
+            removed_cols.append(name)
+            bpy.data.collections.remove(sub)
+    if p["remove_empty_collections"]:
+        pending = [n for n in touched if n not in removed_cols]
+        while pending:
+            name = pending.pop()
+            c = bpy.data.collections.get(name)
+            if c is None or name in removed_cols or c.objects or c.children or "mf_asset" in c:
+                continue
+            removed_cols.append(name)
+            bpy.data.collections.remove(c)
+            if name in parent_of:                  # a parent that only held this collection is empty now
+                pending.append(parent_of[name])
     ids.scene_bump()
-    return {"deleted": names, "deleted_sockets": socket_names}
+    return {"deleted": names, "deleted_sockets": socket_names, "removed_collections": sorted(removed_cols)}
+
+
+@operation(name="scene.set_role", category="scene",
+           side_effects="sets/clears the custom properties mf_role and mf_walkable (and display options) on "
+                        "managed objects",
+           summary="Tag managed objects as auxiliary helpers (role collision / lod: left out of default render, "
+                   "QA and navigation obstacle lists, like the helpers made by optimization.collision / "
+                   "optimization.lod) and/or declare meshes walkable for env.navigation_check. Use it for "
+                   "hand-made collision meshes and platforms.",
+           params={"objects": {"type": "array", "items": OBJ_REF, "minItems": 1, "maxItems": 2000},
+                   "role": {"type": "string", "enum": ["collision", "lod", "none"],
+                            "description": "collision / lod = auxiliary helper (mf_role); none = clear the "
+                                           "role (a normal asset object again). Omit to leave it unchanged."},
+                   "walkable": {"type": "boolean",
+                                "description": "true = upward-facing surfaces of the mesh are walkable in "
+                                               "env.navigation_check (mf_walkable); false = clear."},
+                   "collision_for": dict(OBJ_REF, description="role=collision: the render object this "
+                                                              "collision mesh belongs to (stored as "
+                                                              "mf_collision_for = its UUID)."),
+                   "display": {"type": "boolean", "default": True,
+                               "description": "role=collision: show as wireframe and hide from renders "
+                                              "(like generated proxies); role=none: restore textured "
+                                              "display and render visibility."}},
+           required=["objects"], mutates=True,
+           limitations="Give 'role' and/or 'walkable'. The role does not rename objects: engine collision "
+                       "naming (Godot '-convcolonly'/'-colonly', Unreal 'UCX_') is still what exporters and "
+                       "importers use. walkable needs MESH objects. An object cannot be auxiliary and walkable "
+                       "at once (auxiliary objects are not part of the navigation scene).",
+           examples=[{"objects": ["Console_col-convcolonly"], "role": "collision", "collision_for": "Console"},
+                     {"objects": ["Platform", "Step_A"], "walkable": True}])
+def scene_set_role(ctx, p):
+    if "role" not in p and "walkable" not in p:
+        raise OperationError("give 'role' and/or 'walkable'", "invalid_params")
+    if "collision_for" in p and p.get("role") != "collision":
+        raise OperationError("collision_for needs role='collision'", "invalid_params")
+    objs = []
+    for r in p["objects"]:
+        o = ctx.resolve(r, managed=True)
+        if o not in objs:
+            objs.append(o)
+    owner = ctx.resolve(p["collision_for"], managed=True) if "collision_for" in p else None
+    if owner is not None and owner in objs:
+        raise OperationError("collision_for cannot be one of the tagged objects", "invalid_params")
+    role, walk = p.get("role"), p.get("walkable")
+    for o in objs:
+        new_role = (None if role == "none" else role) if role is not None else o.get(ids.ROLE_KEY)
+        new_walk = walk if walk is not None else bool(o.get(ids.WALKABLE_KEY))
+        if walk and o.type != "MESH":
+            raise OperationError(f"'{o.name}' is {o.type}; only meshes can be walkable", "wrong_type")
+        if new_walk and new_role in ids.AUX_ROLES:
+            raise OperationError(f"'{o.name}' cannot be both auxiliary ({new_role}) and walkable",
+                                 "invalid_params")
+    for o in objs:
+        if role is not None:
+            if role == "none":
+                was = o.get(ids.ROLE_KEY)
+                for k in (ids.ROLE_KEY, "mf_collision_for"):
+                    if k in o:
+                        del o[k]
+                if p["display"] and was == "collision":
+                    o.display_type = "TEXTURED"
+                    o.hide_render = False
+            else:
+                o[ids.ROLE_KEY] = role
+                if role == "collision":
+                    if owner is not None:
+                        o["mf_collision_for"] = ids.ensure_uuid(owner)
+                    if p["display"]:
+                        o.display_type = "WIRE"
+                        o.hide_render = True
+        if walk is not None:
+            if walk:
+                o[ids.WALKABLE_KEY] = True
+            elif ids.WALKABLE_KEY in o:
+                del o[ids.WALKABLE_KEY]
+        ids.bump(o)
+    return {"objects": [ids.describe(o) for o in objs[:50]], "objects_truncated": len(objs) > 50,
+            "tagged": [{"name": o.name, "role": o.get(ids.ROLE_KEY), "walkable": bool(o.get(ids.WALKABLE_KEY)),
+                        "auxiliary": ids.is_auxiliary(o)} for o in objs]}
 
 
 @operation(name="scene.instance", category="scene",
