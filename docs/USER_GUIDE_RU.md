@@ -143,7 +143,11 @@
 
 * `rig.armature_create`, `rig.bind_rigid` (механика) или `rig.bind_auto`, `rig.ik`, `rig.limits`,
   `rig.normalize_weights`, `rig.weights_check`, `rig.pose`.
-* `rig.deformation_test`: тестовые позы с измерением растяжения рёбер и изменения объёма.
+* `rig.deformation_test`: тестовые позы с измерением растяжения рёбер, изменения объёма и самопересечений в позе;
+  для каждой проваленной метрики — `locations` (худшие рёбра/пары граней с мировыми координатами, костью или
+  суставом `a|b`) и сводка `regions` по костям. Результат записывается и подхватывается `quality.validate`.
+* Правка весов: `rig.weights_set` (покраска по селектору: константа или градиент), `rig.weights_smooth`,
+  `rig.weights_mirror` (по X, `.L/.R`), `rig.weights_transfer` (с другого меша по ближайшей грани).
 * Анимация: `anim.keyframe`, `anim.action`, `anim.cycle`, `anim.list`.
 
 ## 9. LOD и коллизии
@@ -172,18 +176,22 @@
 | `declarations` | объявленные исключения: открытые границы, намеренные пересечения, зеркальные UV, `require_uv` |
 
 Критические проверки: `nan_inf`, `zero_area_faces`, `zero_length_edges`, `duplicate_vertices`, `duplicate_faces`,
-`closed_manifold`, `normals`, `self_intersection`, `triangle_count`, `uv_overlap`, `texture_references`.
+`closed_manifold`, `normals`, `self_intersection`, `triangle_count`, `uv_overlap`, `texture_references`, `deformation`.
 
 Важно:
 
 * QA измеряет только технику. Силуэт, шейдинг и материалы **не измеряются**: критерии, которые Claude не
   заполнил по рендерам, остаются `UNCERTAIN` с пометкой «requires render review».
   `technical_pass: true` — необходимое условие, но не художественное одобрение.
-* Проверки `deformation` и `export` сама `quality.validate` не выполняет (`NOT_RUN`/`NOT_APPLICABLE`).
-  Деформацию проверяет `rig.deformation_test`; `export.asset` для активного ассета записывает результат в
-  `export_last.json` и обновляет проверку `export` в существующем `qa.json`.
-* `blocked_export` — флаг в отчёте. Сама операция `export.asset` его не читает: блокировку экспорта при
-  критическом дефекте соблюдает Claude по правилам скилла (исключение — только с вашего согласия).
+* Проверка `deformation` — критическая: для скиннутых мешей `quality.validate` берёт записанный результат
+  `rig.deformation_test` (пока меш, веса и риг не менялись), иначе запускает тест сама (записанные позы или
+  стандартные позы по одной кости на 45°; параметр `deformation`). FAIL блокирует экспорт. Жёсткая привязка и
+  меши без арматуры — `NOT_APPLICABLE`; `NOT_RUN` — только с указанной причиной.
+* Проверку `export` сама `quality.validate` не выполняет: `export.asset` для активного ассета записывает
+  результат в `export_last.json` и обновляет проверку `export` в существующем `qa.json`.
+* `blocked_export` — флаг в отчёте. `export.asset` читает `qa.json` активного ассета и при критическом `FAIL`
+  отказывает с кодом `export_blocked`; обойти можно только параметром `override_blocked_export=true`
+  (исключение — только с вашего согласия).
 
 ## 11. Экспорт
 

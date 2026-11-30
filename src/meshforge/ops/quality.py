@@ -17,12 +17,30 @@ import numpy as np
 from ..core import ids, paths
 from ..core import schema as S
 from ..core.registry import operation, OperationError
-from ..core.schema import OBJ_REF
+from ..core.schema import NAME, OBJ_REF, VEC3
 from . import topology as T
 from . import uv as U
 
 # Embedded copy of quality/qa_report.schema.json (the repo file is not shipped inside the extension;
 # tests/blender/test_quality.py asserts both stay identical).
+# Same shapes as rig.deformation_test (ops/rigging.py); repeated here so that quality loads without rigging.
+_DEFORM_POSES = {"type": "array", "minItems": 1, "maxItems": 64, "items": {
+    "type": "object", "additionalProperties": False, "required": ["bones"],
+    "properties": {"name": NAME, "bones": {"type": "array", "minItems": 1, "items": {
+        "type": "object", "additionalProperties": False, "required": ["bone"],
+        "properties": {"bone": NAME, "rotation_euler": {**VEC3, "description": "Local XYZ euler, radians."},
+                       "rotation_quaternion": {"type": "array", "items": {"type": "number"}, "minItems": 4,
+                                               "maxItems": 4, "description": "Quaternion (w, x, y, z)."},
+                       "location": {**VEC3, "description": "Local pose translation, metres."}}}}}}}
+_DEFORM_THRESHOLDS = {
+    "max_stretch": {"type": "number", "exclusiveMinimum": 0, "description": "Default 0.5 (|L/L0 - 1|)."},
+    "collapse_ratio": {"type": "number", "exclusiveMinimum": 0, "description": "Default 0.1."},
+    "tear_ratio": {"type": "number", "exclusiveMinimum": 1, "description": "Default 3.0."},
+    "max_volume_change": {"type": "number", "exclusiveMinimum": 0, "description": "Default 0.2."},
+    "max_self_intersections": {"type": "integer", "minimum": 0,
+                               "description": "Default 0 new intersecting face pairs per pose."},
+}
+
 QA_SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
@@ -208,7 +226,9 @@ def combined_texel_density(objs, texture_size: int, tolerance: float = 0.2) -> d
 
 CRITICAL = {"nan_inf", "zero_area_faces", "zero_length_edges", "duplicate_vertices", "duplicate_faces",
             "closed_manifold", "normals", "self_intersection", "triangle_count", "uv_overlap",
-            "texture_references"}
+            "texture_references", "deformation"}
+DEFORMATION_THRESHOLD = "weights normalized 1e-4, no unweighted vertices; no collapse / tearing / stretch / " \
+                        "volume / new self-intersection flags in the test poses"
 
 
 def evaluated_triangle_count(obj) -> int:
@@ -245,6 +265,88 @@ def _material_issues(obj) -> tuple[list[str], int]:
                 if not fp or not os.path.isfile(fp):
                     issues.append(f"{obj.name}/{mat.name}/{node.name}: image file missing '{img.filepath}'")
     return issues, checked
+
+
+def _deformation_gate(ctx, objs, cfg: dict):
+    """'deformation' check over the validated objects -> (status, observed, threshold, evidence, per-object detail)."""
+    skinned = [o for o in objs if any(m.type == "ARMATURE" for m in o.modifiers)]
+    if not skinned:
+        return "NOT_APPLICABLE", None, None, "no armature modifiers on the validated objects", None
+    try:
+        from . import rigging as R
+    except Exception as e:      # module isolation: a broken rigging module must not take quality.validate down
+        return ("NOT_RUN", None, DEFORMATION_THRESHOLD,
+                f"rigging module unavailable ({type(e).__name__}: {e}); objects {[o.name for o in skinned]}", None)
+    explicit = "poses" in cfg or any(k in cfg for k in R.DEFORM_DEFAULTS)
+    angle = float(cfg.get("auto_angle_deg", 45.0))
+    per, notes, thr = {}, [], {}
+    for o in skinned:
+        ctx.check_cancel()
+        mods = [m for m in o.modifiers if m.type == "ARMATURE"]
+        arm = next((m.object for m in mods if m.object is not None), None)
+        if arm is None:
+            per[o.name] = {"status": "NOT_RUN", "reason": "Armature modifier has no armature object"}
+            continue
+        deform = R._deform_names(arm)
+        if not deform:
+            per[o.name] = {"status": "NOT_APPLICABLE", "reason": f"armature '{arm.name}' has no deform bones"}
+            continue
+        wrep = R._weights_report(o, deform, 16, 1e-4)
+        weights = {k: wrep[k] for k in ("max_normalization_error", "vertices_not_normalized", "unweighted_vertices")}
+        w_ok = wrep["max_normalization_error"] <= 1e-4 and wrep["unweighted_vertices"] == 0
+        if w_ok and R.is_rigid_skin(o, deform):
+            per[o.name] = {"status": "NOT_APPLICABLE", "armature": arm.name, "weights": weights,
+                           "reason": "rigid skin: every vertex follows one bone with weight 1, no edge across bones"}
+            continue
+        rec, fresh, why = R.load_deformation_record(o, arm)
+        if rec is not None and fresh and not explicit and not cfg.get("rerun"):
+            result, path = rec["result"], rec["path"]
+            source = f"ingested {rec.get('source', 'rig.deformation_test')} record of {rec.get('recorded')} ({why})"
+        else:
+            reusable = rec is not None and bool(rec["pose_specs"]) and all(
+                isinstance(ps, dict) and all(s.get("bone") in arm.pose.bones for s in ps.get("bones", []))
+                for ps in rec["pose_specs"])
+            if "poses" in cfg:
+                poses, source = cfg["poses"], "ran the poses given to quality.validate"
+            elif reusable:
+                poses = rec["pose_specs"]
+                source = f"re-ran the {len(poses)} recorded poses ({'rerun requested' if fresh else why})"
+            else:
+                poses = R.standard_poses(o, arm, float(np.radians(angle)))
+                source = (f"ran {len(poses)} standard single-bone poses at {angle:g} deg ({why}); they do not "
+                          "replace rig.deformation_test with the asset's real poses")
+            if not poses:
+                per[o.name] = {"status": "NOT_RUN", "armature": arm.name, "weights": weights,
+                               "reason": f"no testable pose: {why}; no weighted deform bone can rotate >= 0.1 rad "
+                                         "within its limits - run rig.deformation_test with explicit poses"}
+                continue
+            th = {}
+            if not explicit and rec is not None and reusable:
+                th = dict(rec["result"].get("thresholds") or {})
+            th.update({k: cfg[k] for k in R.DEFORM_DEFAULTS if k in cfg})
+            result = R.run_deformation(o, arm, poses, th, check_cancel=ctx.check_cancel, warn=ctx.warn)
+            path = R.store_deformation_record(o, arm, result, poses, "quality.validate")
+            ctx.artifact(path)
+        slim = R.slim_deformation(result)
+        thr[o.name] = slim.pop("thresholds")
+        status = "PASS" if (slim["status"] == "PASS" and w_ok) else "FAIL"
+        per[o.name] = {**slim, "status": status, "deformation_test": slim["status"], "armature": arm.name,
+                       "weights": weights, "weights_ok": w_ok, "source": source, "record": path}
+        notes.append(f"{o.name}: {source}; full result with locations in {path}")
+    sts = [v["status"] for v in per.values()]
+    status = ("FAIL" if "FAIL" in sts else "NOT_RUN" if "NOT_RUN" in sts else "PASS" if "PASS" in sts
+              else "NOT_APPLICABLE")
+    for n, v in per.items():
+        if v["status"] in ("NOT_RUN", "NOT_APPLICABLE"):
+            notes.append(f"{n}: {v['status']} - {v['reason']}")
+        elif v["status"] == "FAIL":
+            bad = "; ".join(f"{k} {x['flags']} at {x['failing_regions'][:3]}"
+                            for k, x in list(v["failed_poses"].items())[:4])
+            notes.append(f"{n} FAIL: " + (bad or "skin weights not normalized / unweighted vertices")
+                         + ("" if v["weights_ok"] else f"; weights {v['weights']}"))
+    observed = {n: {k: v[k] for k in ("status", "deformation_test", "poses", "failed_poses", "worst", "weights",
+                                      "reason") if k in v} for n, v in per.items()}
+    return status, observed, {"gate": DEFORMATION_THRESHOLD, "per_object": thr}, " | ".join(notes), per
 
 
 @operation(name="quality.validate", category="quality",
@@ -305,6 +407,24 @@ def _material_issues(obj) -> tuple[list[str], int]:
                                                      "left out of the combined texel_density (separate "
                                                      "texture set). Declared objects are listed in the report "
                                                      "as uv_tiling_declared."},
+               "deformation": {
+                   "type": "object", "additionalProperties": False, "default": {},
+                   "description": "Deformation gate for skinned meshes (Armature modifier with deforming, "
+                                  "non-rigid weights). Default {}: ingest the object's recorded "
+                                  "rig.deformation_test result while its fingerprint (mesh, weights, rig) is "
+                                  "unchanged; re-run the recorded poses when it is stale; with no record run the "
+                                  "standard poses (every weighted deform bone alone, rotated auto_angle_deg about "
+                                  "its local X and Z within its limits). Giving poses or any threshold here "
+                                  "always runs the test now with them. A FAIL is a critical QA failure.",
+                   "properties": {
+                       "poses": dict(_DEFORM_POSES, description="Test poses (same format as rig.deformation_test); "
+                                                                "applied to every skinned object."),
+                       **_DEFORM_THRESHOLDS,
+                       "auto_angle_deg": {"type": "number", "minimum": 5, "maximum": 170,
+                                          "description": "DEGREES: rotation of the standard poses. Default 45."},
+                       "rerun": {"type": "boolean",
+                                 "description": "true: ignore a fresh record and run again (recorded poses, else "
+                                                "standard poses)."}}},
                "require_uv": {"type": "boolean", "default": True,
                               "description": "False: UV checks become NOT_APPLICABLE (e.g. vertex-colour assets)."},
                "visual_review": {"type": "array", "maxItems": 64, "items": {
@@ -321,10 +441,20 @@ def _material_issues(obj) -> tuple[list[str], int]:
                                   "listed). Several entries for one criterion are merged (worst status, findings "
                                   "joined). Criteria not supplied stay UNCERTAIN / 'requires render review'."},
            },
-           side_effects="writes qa.json; does not modify the scene", units="meters, pixels",
+           side_effects="writes qa.json (and a deformation record file when the deformation test runs here); "
+                        "does not modify the scene (test poses are applied temporarily and restored)",
+           units="meters, pixels",
            limitations="Technical gates only. Shading artifacts, silhouette and material quality are NOT "
                        "measured: visual_review entries are UNCERTAIN unless the caller supplies them. "
-                       "Deformation is reported NOT_RUN/NOT_APPLICABLE here (run the rigging checks); the "
+                       "Deformation (critical): skinned meshes are gated on skin weights (normalized, no "
+                       "unweighted vertices) and on rig.deformation_test - a recorded result is ingested while "
+                       "mesh / weights / rig are unchanged, otherwise the test runs here (recorded poses, the "
+                       "given poses or standard single-bone poses; see 'deformation'); meshes without an "
+                       "armature, bone-parented parts and rigid skins (every vertex on one bone, no edge "
+                       "across bones) are NOT_APPLICABLE; NOT_RUN only with the stated reason (armature "
+                       "modifier without object, rigging module unavailable, no testable pose). Standard poses "
+                       "test single joints only, not combined poses: run rig.deformation_test with the asset's "
+                       "real poses. The "
                        "export check is PASS/FAIL only from an export.asset verify result (export_report or "
                        "the asset's recorded last export), otherwise NOT_RUN. Triangle budgets for environment_module and ps1 are "
                        "project assumptions. Inherits the limits of topology.inspect and uv.analyze.",
@@ -527,12 +657,10 @@ def validate(ctx, p):
     add("texture_references", "PASS" if not tex_issues else "FAIL", tex_issues or 0, 0,
         f"{tex_checked} image texture nodes checked on {len(objs)} objects"
         + ("" if any(o.material_slots for o in objs) else " (no materials assigned)"))
-    rigged = [o.name for o in objs if any(m.type == "ARMATURE" for m in o.modifiers)]
-    if rigged:
-        add("deformation", "NOT_RUN", None, "no collapse in test poses; weights normalized 1e-4",
-            f"armature-deformed objects {rigged}: run the rigging deformation tests")
-    else:
-        add("deformation", "NOT_APPLICABLE", None, None, "no armature modifiers on the validated objects")
+    d_status, d_obs, d_thr, d_ev, d_detail = _deformation_gate(ctx, objs, p.get("deformation") or {})
+    add("deformation", d_status, d_obs, d_thr, d_ev)
+    if d_detail:
+        extra["deformation"] = d_detail
     exp = p.get("export_report")
     if exp is None:
         rec = qa_path.parent / EXPORT_RECORD

@@ -1,6 +1,6 @@
 # MESH FORGE — Project status
 
-Last update: 2026-11-29. Next task: remaining backlog (docs/BACKLOG.md) and benchmarks B05, B06, B09.
+Last update: 2026-11-30 (backlog #64-66: deformation QA gate, weight-editing ops, deformation failure locations). Next task: remaining backlog (docs/BACKLOG.md) and benchmarks B05, B06, B09.
 
 | Stage | Status | Evidence / tests | Notes |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Last update: 2026-11-29. Next task: remaining backlog (docs/BACKLOG.md) and benc
 | B07 modular corridor kit | PASS (technical); visual REVISE: shape_hierarchy, detail_distribution | reports/B07 |
 | B08 brutalist control room | PASS (technical); visual REVISE: shape_hierarchy, surface_shading, detail_distribution | reports/B08 |
 | B10 damaged mesh repair | PASS | reports/B10 |
-| B05 stylized humanoid | **FAIL** (deformation fails all 3 poses: shoulders, elbow/knee self-intersection); blockout-plus visual | reports/B05 |
+| B05 stylized humanoid | **FAIL** (deformation fails all 3 poses: shoulders, elbow/knee self-intersection); blockout-plus visual. Not re-run after backlog #64-66 (deformation QA gate, weight ops, failure locations) | reports/B05 |
 | B06 organic creature, B09 reference-driven | NOT RUN | |
 | Godot import smoke (all) | NOT RUN | Godot not installed on this machine |
 

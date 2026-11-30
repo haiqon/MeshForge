@@ -379,3 +379,138 @@ def test_declared_tiling_uvs_do_not_fail_overlap_bounds_padding():
     c = _by_name(run("quality.validate", object="KitWall", texture_size=1024, profile="environment_module")["report"])
     assert c["uv_overlap"]["status"] == "NOT_APPLICABLE" and c["uv_bounds"]["status"] == "NOT_APPLICABLE"
     assert c["texel_density"]["status"] == "PASS"
+
+
+# ----------------------------------------------------------------------------- deformation gate (#64)
+def _hard_limb(name="Limb", rig="LimbRig"):
+    """Closed 2 m tube with 16 edge rings, two bones, and a hard b1 -> b2 weight step at the joint (bad skin)."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.2, radius2=0.2, depth=2.0)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, 1.0))
+    for i in range(1, 16):
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, 2.0 * i / 16), plane_no=(0, 0, 1))
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(me)
+    bm.free()
+    ids.new_object(name, me)
+    run("rig.armature_create", name=rig, bones=[
+        {"name": "b1", "head": [0, 0, 0], "tail": [0, 0, 1]},
+        {"name": "b2", "head": [0, 0, 1], "tail": [0, 0, 2], "parent": "b1"}])
+    run("rig.bind_rigid", armature=rig, parts=[{"object": name, "bone": "b1"}], mode="vertex_groups")
+    return bpy.data.objects[name]
+
+
+def _split_weights(name="Limb"):
+    run("rig.weights_set", object=name, group="b2", weight=1.0,
+        select={"region": {"min": [-1, -1, 1.01], "max": [1, 1, 3]}})
+
+
+def _bend(deg):
+    import math
+    return {"name": f"bend{deg}", "bones": [{"bone": "b2", "rotation_euler": [math.radians(deg), 0, 0]}]}
+
+
+def test_skinned_deformation_fail_blocks_export_until_weights_are_fixed():
+    assert "deformation" in Q.CRITICAL
+    run("asset.create", asset="limb", brief={"what": "skinned limb"})
+    _hard_limb()
+    adir = paths.outputs() / "limb"
+    # still a rigid skin (every vertex on b1): nothing can deform -> NOT_APPLICABLE, no test, no record
+    r = run("quality.validate", require_uv=False)
+    c = _by_name(r["report"])["deformation"]
+    assert c["status"] == "NOT_APPLICABLE" and "rigid skin" in c["evidence"], c
+    assert not (adir / "deformation_Limb.json").exists() and r["blocked_export"] is False
+    # bad skin, no rig.deformation_test run by the caller: the gate runs standard poses itself
+    _split_weights()
+    r = run("quality.validate", require_uv=False)
+    data = _load_and_check_schema(r["qa_path"])
+    c = _by_name(data)["deformation"]
+    assert c["status"] == "FAIL" and c["critical"] is True, c
+    assert "standard single-bone poses" in c["evidence"] and "no rig.deformation_test record" in c["evidence"]
+    obs = c["observed"]["Limb"]
+    assert obs["poses"] == 4 and set(obs["failed_poses"]) == {"b2_x+45", "b2_z+45"}, obs     # b1 poses move it rigidly
+    assert obs["failed_poses"]["b2_x+45"]["flags"] == ["stretch"]
+    assert obs["failed_poses"]["b2_x+45"]["failing_regions"] == ["b1|b2"]
+    assert obs["worst"]["edge_stretch_max"] > 1.0 and obs["weights"]["unweighted_vertices"] == 0
+    assert c["threshold"]["per_object"]["Limb"]["max_stretch"] == 0.5
+    assert data["blocked_export"] is True and "deformation" in data["summary"]["critical_fails"]
+    assert "deformation" not in data["summary"]["not_run"]
+    rec_path = adir / "deformation_Limb.json"
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
+    assert rec["source"] == "quality.validate" and str(rec_path) in c["evidence"]
+    assert rec["result"]["poses"][2]["locations"]["stretch"][0]["bone"] == "b1|b2"       # full detail on disk
+    assert data["deformation"]["Limb"]["record"] == str(rec_path)
+    approx_pose = bpy.data.objects["LimbRig"].pose.bones["b2"].rotation_euler
+    assert max(abs(v) for v in approx_pose) < 1e-9                                       # scene not modified
+    # ---- the export gate: blocked, explicit override only
+    f = run_fail("export.asset", path="limb/exports/limb.glb")
+    assert f["error"]["code"] == "export_blocked" and "deformation" in f["error"]["message"], f
+    assert not (adir / "exports" / "limb.glb").exists()
+    ex = run("export.asset", path="limb/exports/limb_override.glb", override_blocked_export=True)
+    assert ex["verify"]["status"] == "PASS" and pathlib.Path(ex["path"]).is_file()
+    # ---- a caller-run rig.deformation_test is ingested (not re-run, not NOT_RUN)
+    d = run("rig.deformation_test", object="Limb", poses=[_bend(45)])
+    assert d["status"] == "FAIL" and d["record"] == str(rec_path)
+    r = run("quality.validate", require_uv=False)
+    c = _by_name(r["report"])["deformation"]
+    assert c["status"] == "FAIL" and "ingested rig.deformation_test record" in c["evidence"], c["evidence"]
+    assert list(c["observed"]["Limb"]["failed_poses"]) == ["bend45"] and r["blocked_export"] is True
+    # ---- fix the weights: the record is stale -> the recorded pose is re-run on the new skin
+    run("rig.weights_smooth", object="Limb", iterations=8, select={"region": {"min": [-1, -1, 0.3], "max": [1, 1, 1.7]}})
+    r = run("quality.validate", require_uv=False)
+    data = _load_and_check_schema(r["qa_path"])
+    c = _by_name(data)["deformation"]
+    assert c["status"] == "PASS", c
+    assert "re-ran the 1 recorded poses" in c["evidence"] and "stale" in c["evidence"], c["evidence"]
+    assert c["observed"]["Limb"]["failed_poses"] == {} and 0 < c["observed"]["Limb"]["worst"]["edge_stretch_max"] < 0.5
+    assert data["blocked_export"] is False and data["summary"]["critical_fails"] == [], data["summary"]
+    ex = run("export.asset", path="limb/exports/limb.glb")                               # no override needed now
+    assert ex["verify"]["status"] == "PASS" and ex["qa"]["qa_export_status"] == "PASS"
+    r = run("quality.validate", require_uv=False)                                        # unchanged skin: ingested
+    c = _by_name(r["report"])["deformation"]
+    assert c["status"] == "PASS" and "ingested quality.validate record" in c["evidence"]
+    assert r["report"]["summary"]["technical_pass"] is True and r["report"]["summary"]["not_run"] == []
+    # ---- poses / thresholds given to quality.validate always run now
+    r = run("quality.validate", require_uv=False, deformation={"poses": [_bend(90)]})
+    c = _by_name(r["report"])["deformation"]
+    assert c["status"] == "FAIL" and "poses given to quality.validate" in c["evidence"]
+    assert c["observed"]["Limb"]["failed_poses"]["bend90"]["flags"] == ["stretch"] and r["blocked_export"] is True
+    r = run("quality.validate", require_uv=False, deformation={"poses": [_bend(90)], "max_stretch": 1.5})
+    c = _by_name(r["report"])["deformation"]
+    assert c["status"] == "PASS" and c["threshold"]["per_object"]["Limb"]["max_stretch"] == 1.5
+    r = run("quality.validate", require_uv=False, deformation={"rerun": True, "auto_angle_deg": 30})
+    assert "re-ran the 1 recorded poses (rerun requested)" in _by_name(r["report"])["deformation"]["evidence"]
+    assert run_fail("quality.validate", require_uv=False, deformation={"poses": [
+        {"bones": [{"bone": "ghost", "rotation_euler": [1, 0, 0]}]}]})["error"]["code"] == "not_found"
+    assert run_fail("quality.validate", require_uv=False, deformation={"bogus": 1})["status"] == "invalid"
+
+
+def test_deformation_gate_weights_not_run_reasons_and_unskinned():
+    limb = _hard_limb()
+    _split_weights()
+    run("rig.weights_smooth", object="Limb", iterations=8, select={"region": {"min": [-1, -1, 0.3], "max": [1, 1, 1.7]}})
+    r = run("quality.validate", object="Limb", require_uv=False)
+    assert _by_name(r["report"])["deformation"]["status"] == "PASS"
+    # an unweighted vertex fails the gate even when the poses pass
+    for g in limb.vertex_groups:
+        g.remove([0])
+    r = run("quality.validate", object="Limb", require_uv=False)
+    c = _by_name(r["report"])["deformation"]
+    assert c["status"] == "FAIL" and c["observed"]["Limb"]["weights"]["unweighted_vertices"] == 1, c
+    assert "weights" in c["evidence"] and r["blocked_export"] is True
+    # an Armature modifier that points nowhere: honestly NOT_RUN with the reason, never PASS
+    cube = _cube("Loose", uv=False)
+    cube.modifiers.new("Armature", "ARMATURE")
+    r = run("quality.validate", object="Loose", require_uv=False)
+    c = _by_name(r["report"])["deformation"]
+    assert c["status"] == "NOT_RUN" and "no armature object" in c["evidence"], c
+    assert "deformation" in r["report"]["summary"]["not_run"] and r["blocked_export"] is False
+    # worst status wins across objects; unskinned meshes stay NOT_APPLICABLE
+    r = run("quality.validate", objects=["Limb", "Loose"], require_uv=False, asset="mixed")
+    c = _by_name(r["report"])["deformation"]
+    assert c["status"] == "FAIL" and set(c["observed"]) == {"Limb", "Loose"}
+    _cube("Plain", uv=False)
+    c = _by_name(run("quality.validate", object="Plain", require_uv=False)["report"])["deformation"]
+    assert c["status"] == "NOT_APPLICABLE" and "no armature modifiers" in c["evidence"]

@@ -1,5 +1,6 @@
 """Rigging: armature creation, rigid binding (B02 robotic-arm chain), limits, IK, auto weights,
 weight checks/normalization, deformation test, invalid input rollback."""
+import json
 import math
 
 import bmesh
@@ -462,3 +463,327 @@ def test_bone_axes_reported_by_create_and_inspect():
     assert run_fail("rig.inspect", armature="NoSuchRig")["error"]["code"] in ("not_found", "object_not_found")
     _box("NotArm", (0, 0, 0))
     assert run_fail("rig.inspect", armature="NotArm")["status"] != "ok"
+
+
+# ----------------------------------------------------------------------------- weight editing (#65) + locations (#66)
+LIMB_BONES = [{"name": "b1", "head": [0, 0, 0], "tail": [0, 0, 1]},
+              {"name": "b2", "head": [0, 0, 1], "tail": [0, 0, 2], "parent": "b1"}]
+JOINT_BOX = {"region": {"min": [-1, -1, 0.3], "max": [1, 1, 1.7]}}
+
+
+def _bend(deg):
+    return {"name": f"bend{deg}", "bones": [{"bone": "b2", "rotation_euler": [math.radians(deg), 0, 0]}]}
+
+
+def _weights(obj):
+    """{vertex index: {group name: weight}} for weights > 0."""
+    names = {g.index: g.name for g in obj.vertex_groups}
+    return {v.index: {names[g.group]: round(g.weight, 6) for g in v.groups if g.weight > 0} for v in obj.data.vertices}
+
+
+def _hard_limb(name="Limb", rig="LimbRig"):
+    """Limb with a deliberately bad skin: a hard weight step b1 -> b2 just above the joint (no blending)."""
+    limb = _tube(name, rings=16)
+    run("rig.armature_create", name=rig, bones=LIMB_BONES)
+    run("rig.bind_rigid", armature=rig, parts=[{"object": name, "bone": "b1"}], mode="vertex_groups")
+    r = run("rig.weights_set", object=name, group="b2", weight=1.0,
+            select={"region": {"min": [-1, -1, 1.01], "max": [1, 1, 3]}})
+    return limb, r
+
+
+def test_weights_set_paints_region_gradient_modes_and_rolls_back():
+    limb, r = _hard_limb()
+    assert r["group_created"] is True and r["vertices_selected"] == 128 == r["vertices_changed"], r
+    assert r["weights"]["status"] == "PASS" and r["weights"]["unweighted_vertices"] == 0
+    w = _weights(limb)
+    for v in limb.data.vertices:            # replace + normalize: the other group is pushed out completely
+        assert w[v.index] == ({"b2": 1.0} if v.co.z > 1.01 else {"b1": 1.0}), (v.co.z, w[v.index])
+    ring = {"region": {"min": [-1, -1, 0.99], "max": [1, 1, 1.01]}}
+    ring_idx = [v.index for v in limb.data.vertices if abs(v.co.z - 1.0) < 1e-6]
+    assert len(ring_idx) == 16
+    r = run("rig.weights_set", object="Limb", group="b2", weight=0.25, mode="add", select=ring)
+    assert r["vertices_selected"] == 16 and r["mode"] == "add"
+    w = _weights(limb)
+    for i in ring_idx:
+        approx(w[i]["b2"], 0.25, 1e-5), approx(w[i]["b1"], 0.75, 1e-5)
+    run("rig.weights_set", object="Limb", group="b2", weight=0.1, mode="subtract", select=ring)
+    w = _weights(limb)
+    for i in ring_idx:
+        approx(w[i]["b2"], 0.15, 1e-5), approx(w[i]["b1"], 0.85, 1e-5)
+    run("rig.weights_set", object="Limb", group="b2", weight=1.0, mode="subtract", select=ring)
+    assert all(_weights(limb)[i] == {"b1": 1.0} for i in ring_idx)       # zero weight leaves the group
+    # a vertex whose only influence is the painted group cannot go below 1 when normalized (nothing to give to)
+    top = [v.index for v in limb.data.vertices if v.co.z > 1.9]
+    run("rig.weights_set", object="Limb", group="b2", weight=0.3, select={"region": {"min": [-1, -1, 1.9], "max": [1, 1, 3]}})
+    assert top and all(_weights(limb)[i] == {"b2": 1.0} for i in top)
+    # linear gradient across the joint: 0 at z=0.5 .. 1 at z=1.5 (clamped outside), painted over an all-b1 skin
+    run("rig.weights_set", object="Limb", group="b1", weight=1.0, select={"all": True})
+    assert all(x == {"b1": 1.0} for x in _weights(limb).values())
+    r = run("rig.weights_set", object="Limb", group="b2", select={"all": True},
+            gradient={"start": [0, 0, 0.5], "end": [0, 0, 1.5], "start_weight": 0.0, "end_weight": 1.0,
+                      "smooth": False})
+    assert r["vertices_selected"] == len(limb.data.vertices) and r["weights"]["status"] == "PASS"
+    approx(r["group_weight_min"], 0.0), approx(r["group_weight_max"], 1.0)
+    w = _weights(limb)
+    for v in limb.data.vertices:
+        want = min(1.0, max(0.0, v.co.z - 0.5))
+        approx(w[v.index].get("b2", 0.0), want, 1e-5)
+        approx(w[v.index].get("b1", 0.0), 1.0 - want, 1e-5)
+    # normalize=false leaves the sum broken and says so
+    r = run("rig.weights_set", object="Limb", group="b1", weight=1.0, select=ring, normalize=False)
+    assert r["weights"]["status"] == "FAIL" and r["weights"]["vertices_not_normalized"] == 16
+    run("rig.normalize_weights", object="Limb")
+    before = _weights(limb)
+    rev = limb[ids.REV_KEY]
+    # invalid requests change nothing
+    assert run_fail("rig.weights_set", object="Limb", group="b2")["error"]["code"] == "invalid_params"
+    assert run_fail("rig.weights_set", object="Limb", group="b2", weight=1.0,
+                    gradient={"start": [0, 0, 0], "end": [0, 0, 1]})["error"]["code"] == "invalid_params"
+    assert run_fail("rig.weights_set", object="Limb", group="nope", weight=1.0)["error"]["code"] == "not_found"
+    assert run_fail("rig.weights_set", object="Limb", group="b2", weight=1.0,
+                    select={"region": {"min": [5, 5, 5], "max": [6, 6, 6]}})["error"]["code"] == "empty_selection"
+    assert run_fail("rig.weights_set", object="Limb", group="b2", weight=2.0)["status"] == "invalid"
+    assert run_fail("rig.weights_smooth", object="Limb", groups=["nope"])["error"]["code"] == "not_found"
+    limb = bpy.data.objects["Limb"]         # a rolled-back operation re-creates the managed objects
+    assert _weights(limb) == before and limb[ids.REV_KEY] == rev and "nope" not in limb.vertex_groups
+    # atomic recipe: a later failing step rolls the weight edit back
+    env = executor.run_steps([("rig.weights_smooth", {"object": "Limb", "iterations": 5}),
+                              ("rig.weights_set", {"object": "Limb", "group": "nope", "weight": 1.0})])
+    assert env["status"] == "failed" and env["rolled_back"] is True, env
+    assert _weights(bpy.data.objects["Limb"]) == before
+    # user meshes outside MESHFORGE are never edited
+    me = bpy.data.meshes.new("UserMesh")
+    me.from_pydata([(0, 0, 0), (1, 0, 0), (0, 1, 0)], [], [(0, 1, 2)])
+    user = bpy.data.objects.new("UserMesh", me)
+    bpy.context.scene.collection.objects.link(user)
+    user.vertex_groups.new(name="g")
+    for op, kw in (("rig.weights_set", {"group": "g", "weight": 1.0}), ("rig.weights_smooth", {}),
+                   ("rig.weights_mirror", {}), ("rig.weights_transfer", {"source": "Limb"})):
+        assert run_fail(op, object="UserMesh", **kw)["error"]["code"] == "not_managed", op
+    assert _weights(user) == {0: {}, 1: {}, 2: {}}
+
+
+def test_bad_weights_fail_with_locations_at_the_joint_and_smooth_fixes():
+    limb, _ = _hard_limb()
+    d = run("rig.deformation_test", object="Limb", poses=[_bend(45), _bend(90)])
+    assert d["status"] == "FAIL" and d["self_intersection_checked"] is True
+    assert d["rest_self_intersecting_face_pairs"] == 0
+    p45, p90 = d["poses"]
+    assert p45["flags"] == ["stretch"] and p45["edge_stretch_max"] > 1.0, p45
+    assert {"tearing", "stretch", "self_intersection"} <= set(p90["flags"]), p90["flags"]
+    assert p90["new_self_intersecting_face_pairs"] > 0 == p45["new_self_intersecting_face_pairs"]
+    assert p90["self_intersecting_face_pairs"] == p90["new_self_intersecting_face_pairs"]
+    # ---- locations: worst edges first, real edges of the mesh, at the joint z = 1
+    edges = {tuple(sorted(e.vertices)): e.index for e in limb.data.edges}
+    locs = p45["locations"]
+    assert set(locs) == {"stretch"} and 0 < len(locs["stretch"]) <= 8, locs.keys()
+    approx(abs(locs["stretch"][0]["ratio"] - 1.0), p45["edge_stretch_max"], 1e-5)
+    dev = [abs(row["ratio"] - 1.0) for row in locs["stretch"]]
+    assert dev == sorted(dev, reverse=True) and all(x > 0.5 for x in dev)
+    for metric in ("stretch", "tearing"):
+        for row in p90["locations"][metric]:
+            assert edges[tuple(sorted(row["verts"]))] == row["edge"], row
+            assert row["bone"] == "b1|b2" and row["nearest_bone"] in ("b1", "b2"), row
+            assert 0.95 < row["rest_position"][2] < 1.2 and abs(row["position"][2] - 1.0) < 0.3, row
+            assert math.hypot(row["position"][0], row["position"][1]) < 0.45, row
+    assert all(row["ratio"] > 3.0 for row in p90["locations"]["tearing"])
+    assert len(p90["locations"]["tearing"]) == min(8, p90["torn_edges"])
+    npoly = len(limb.data.polygons)
+    si = p90["locations"]["self_intersection"]
+    assert 0 < len(si) <= 8
+    for row in si:
+        assert len(row["faces"]) == 2 and all(0 <= f < npoly for f in row["faces"]), row
+        assert (Vector(row["position"]) - Vector((0, 0, 1))).length < 0.45, row
+        assert row["nearest_bone"] in ("b1", "b2") and "b" in row["bone"]
+    # ---- per-region summary: only the joint region fails, the pure-bone regions are undeformed
+    reg = {r["region"]: r for r in p90["regions"]}
+    assert set(reg) == {"b1", "b2", "b1|b2"} and p90["regions"][0]["region"] == "b1|b2", reg.keys()
+    assert p90["failing_regions"] == ["b1|b2"] and reg["b1|b2"]["status"] == "FAIL"
+    approx(reg["b1|b2"]["edge_stretch_max"], p90["edge_stretch_max"], 1e-5)
+    assert reg["b1|b2"]["torn_edges"] == p90["torn_edges"]
+    assert reg["b1|b2"]["self_intersecting_pairs"] + reg["b1"]["self_intersecting_pairs"] \
+        + reg["b2"]["self_intersecting_pairs"] == p90["new_self_intersecting_face_pairs"]
+    for n in ("b1", "b2"):
+        assert reg[n]["edge_stretch_max"] < 1e-4 and reg[n]["torn_edges"] == 0, reg[n]
+    assert sum(r["edges"] for r in reg.values()) == d["edges"]
+    # ---- recorded for the QA gate; no scene change (read-only op)
+    rec = json.loads(open(d["record"], encoding="utf-8").read())
+    assert rec["result"]["status"] == "FAIL" and len(rec["fingerprint"]) == 40 and len(rec["pose_specs"]) == 2
+    approx(list(bpy.data.objects["LimbRig"].pose.bones["b2"].rotation_euler), [0, 0, 0], 1e-9)
+    quiet = run("rig.deformation_test", object="Limb", poses=[_bend(90)], max_locations=0, self_intersection=False,
+                record=False)
+    assert quiet["poses"][0]["locations"] == {} and quiet["record"] is None
+    assert quiet["poses"][0]["new_self_intersecting_face_pairs"] is None
+    assert "self_intersection" not in quiet["poses"][0]["flags"]
+    loose = run("rig.deformation_test", object="Limb", poses=[_bend(90)], max_self_intersections=1000,
+                max_stretch=5.0, tear_ratio=10.0, record=False)
+    assert loose["status"] == "PASS" and loose["poses"][0]["locations"] == {}, loose["poses"][0]["flags"]
+    # ---- fix: smooth the weights around the joint
+    hard = _weights(limb)
+    s = run("rig.weights_smooth", object="Limb", iterations=8, factor=0.5, select=JOINT_BOX)
+    assert s["weights"]["status"] == "PASS" and s["vertices_changed"] > 0 and s["groups"] == ["b1", "b2"]
+    w = _weights(limb)
+    for v in limb.data.vertices:
+        approx(sum(w[v.index].values()), 1.0, 1e-5)
+        if not (0.3 <= v.co.z <= 1.7):
+            assert w[v.index] == hard[v.index], (v.co.z, w[v.index])    # outside the selector: untouched
+    blended = [v for v in limb.data.vertices if 0.0 < w[v.index].get("b2", 0.0) < 1.0]
+    assert len(blended) >= 6 * 16 and all(0.3 <= v.co.z <= 1.7 for v in blended), len(blended)
+    d2 = run("rig.deformation_test", object="Limb", poses=[_bend(45), _bend(90)])
+    q45, q90 = d2["poses"]
+    assert q45["status"] == "PASS" and q45["edge_stretch_max"] < 0.5 < p45["edge_stretch_max"], q45
+    assert q45["locations"] == {} and q45["failing_regions"] == []
+    assert q90["edge_stretch_max"] < 0.5 * p90["edge_stretch_max"], (q90["edge_stretch_max"], p90["edge_stretch_max"])
+    assert q90["torn_edges"] == 0 and q90["new_self_intersecting_face_pairs"] < p90["new_self_intersecting_face_pairs"]
+    json.dumps([d, d2, s])
+
+
+def _bar(name="Bar", length=2.0, radius=0.15, rings=16, segments=12):
+    """Closed cylinder along X centred on the origin (symmetric about X = 0, with a ring exactly at x = 0)."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius, radius2=radius, depth=length)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, "Y"))
+    for i in range(1, rings):
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(-length / 2 + length * i / rings, 0, 0), plane_no=(1, 0, 0))
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(me)
+    bm.free()
+    return ids.new_object(name, me)
+
+
+def test_weights_mirror_left_right_names_centre_and_unmatched():
+    from meshforge.ops import weights as W
+    assert W.mirror_name("arm.L") == "arm.R" and W.mirror_name("arm_r") == "arm_l"
+    assert W.mirror_name("HandLeft") == "HandRight" and W.mirror_name("spine") is None
+    bar = _bar()
+    run("rig.armature_create", name="BarRig", bones=[
+        {"name": "spine", "head": [0, 0, -0.1], "tail": [0, 0, 0.1]},
+        {"name": "arm.L", "head": [0.2, 0, 0], "tail": [1, 0, 0], "parent": "spine"},
+        {"name": "arm.R", "head": [-0.2, 0, 0], "tail": [-1, 0, 0], "parent": "spine"}])
+    run("rig.bind_rigid", armature="BarRig", parts=[{"object": "Bar", "bone": "spine"}], mode="vertex_groups")
+    run("rig.weights_set", object="Bar", group="arm.L", select={"region": {"min": [0.2, -1, -1], "max": [2, 1, 1]}},
+        gradient={"start": [0.2, 0, 0], "end": [0.8, 0, 0], "start_weight": 0.0, "end_weight": 1.0})
+    assert "arm.R" not in bar.vertex_groups
+    left = _weights(bar)
+    assert all(left[v.index] == {"spine": 1.0} for v in bar.data.vertices if v.co.x < 0.2)
+    r = run("rig.weights_mirror", object="Bar", source_side="+x")
+    n_neg = sum(1 for v in bar.data.vertices if v.co.x < -1e-5)
+    n_mid = sum(1 for v in bar.data.vertices if abs(v.co.x) <= 1e-5)
+    assert n_mid == 12 and r["vertices_mirrored"] == n_neg and r["center_vertices"] == n_mid, r
+    assert r["unmatched_vertices"] == 0 and r["groups_created"] == ["arm.R"] and r["mapping"] == "nearest_vertex"
+    assert r["group_pairs"] == [["arm.L", "arm.R"]] and r["weights"]["status"] == "PASS"
+    w = _weights(bar)
+    by_pos = {tuple(round(c, 5) for c in v.co): v.index for v in bar.data.vertices}
+    checked = 0
+    for v in bar.data.vertices:
+        if v.co.x > 1e-5:
+            assert w[v.index] == left[v.index]                          # source side untouched
+            m = w[by_pos[(round(-v.co.x, 5), round(v.co.y, 5), round(v.co.z, 5))]]
+            assert "arm.L" not in m
+            approx(m.get("arm.R", 0.0), w[v.index].get("arm.L", 0.0), 1e-5)
+            approx(m.get("spine", 0.0), w[v.index].get("spine", 0.0), 1e-5)
+            checked += 1
+    assert checked == n_neg and any(0.05 < x.get("arm.R", 0) < 0.95 for x in w.values())
+    # mirrored weights deform symmetrically
+    d = run("rig.deformation_test", object="Bar", record=False, poses=[
+        {"name": "L", "bones": [{"bone": "arm.L", "rotation_euler": [0, 0, 0.8]}]},
+        {"name": "R", "bones": [{"bone": "arm.R", "rotation_euler": [0, 0, 0.8]}]}])
+    approx(d["poses"][0]["edge_stretch_max"], d["poses"][1]["edge_stretch_max"], 1e-4)
+    approx(d["poses"][0]["volume_change"], d["poses"][1]["volume_change"], 1e-4)
+    # centre line: asymmetric centre weights are averaged with their swapped counterpart
+    mid = {"region": {"min": [-0.01, -1, -1], "max": [0.01, 1, 1]}}
+    run("rig.weights_set", object="Bar", group="arm.L", weight=0.4, select=mid)
+    r = run("rig.weights_mirror", object="Bar", source_side="+x", select=mid)
+    assert r["vertices_mirrored"] == 0 and r["center_vertices"] == 12
+    w2 = _weights(bar)
+    for v in bar.data.vertices:
+        if abs(v.co.x) <= 1e-5:
+            approx(w2[v.index]["arm.L"], 0.2, 1e-5), approx(w2[v.index]["arm.R"], 0.2, 1e-5)
+            approx(w2[v.index]["spine"], 0.6, 1e-5)
+        else:
+            assert w2[v.index] == w[v.index]                            # select restricts what is written
+    # other direction: paint the -x tip to spine, mirror -x -> +x
+    tip = {"region": {"min": [-2, -1, -1], "max": [-0.9, 1, 1]}}
+    run("rig.weights_set", object="Bar", group="spine", weight=1.0, select=tip)
+    r = run("rig.weights_mirror", object="Bar", source_side="-x")
+    w3 = _weights(bar)
+    assert all(w3[v.index] == {"spine": 1.0} for v in bar.data.vertices if abs(v.co.x) > 0.9)
+    assert r["unmatched_vertices"] == 0
+    # asymmetric geometry: the vertex without a mirror partner is left alone and reported
+    moved = next(v for v in bar.data.vertices if 0.4 < v.co.x < 0.6)
+    moved.co.y += 0.05
+    keep = dict(w3[moved.index])
+    run("rig.weights_set", object="Bar", group="spine", weight=1.0, select={"region": {"min": [-2, -1, -1], "max": [0, 1, 1]}})
+    env = executor.execute("rig.weights_mirror", {"object": "Bar", "source_side": "-x"})
+    assert env["status"] == "ok" and env["result"]["unmatched_vertices"] == 1, env["result"]
+    assert env["result"]["unmatched_sample"] == [moved.index] and any("no mirrored source" in x for x in env["warnings"])
+    w4 = _weights(bar)
+    assert w4[moved.index] == keep
+    assert all(w4[v.index] == {"spine": 1.0} for v in bar.data.vertices if v.co.x > 1e-5 and v.index != moved.index)
+    # no counterpart bone / no symmetric geometry -> clear errors, nothing changed
+    _bar("Solo")
+    run("rig.armature_create", name="SoloRig", bones=[
+        {"name": "spine", "head": [0, 0, -0.1], "tail": [0, 0, 0.1]},
+        {"name": "arm.L", "head": [0.2, 0, 0], "tail": [1, 0, 0], "parent": "spine"}])
+    run("rig.bind_rigid", armature="SoloRig", parts=[{"object": "Solo", "bone": "spine"}], mode="vertex_groups")
+    run("rig.weights_set", object="Solo", group="arm.L", weight=1.0, select={"region": {"min": [0.5, -1, -1], "max": [2, 1, 1]}})
+    solo = bpy.data.objects["Solo"]
+    before = _weights(solo)
+    assert run_fail("rig.weights_mirror", object="Solo")["error"]["code"] == "no_mirror_group"
+    solo = bpy.data.objects["Solo"]
+    assert _weights(solo) == before and "arm.R" not in solo.vertex_groups
+    off = _tube("Off")                                                   # x in [-0.2, 0.2] but mirrored at 5 m away
+    for v in off.data.vertices:
+        v.co.x += 5.0
+    off.vertex_groups.new(name="g").add(list(range(len(off.data.vertices))), 1.0, "REPLACE")
+    assert run_fail("rig.weights_mirror", object="Off")["error"]["code"] == "no_symmetry"
+
+
+def test_weights_transfer_nearest_face_interpolated_binds_shell():
+    limb, _ = _hard_limb()
+    run("rig.weights_set", object="Limb", group="b1", weight=1.0, select={"all": True})
+    run("rig.weights_set", object="Limb", group="b2", select={"all": True},
+        gradient={"start": [0, 0, 0.5], "end": [0, 0, 1.5], "start_weight": 0.0, "end_weight": 1.0, "smooth": False})
+    sleeve = _tube("Sleeve", radius=0.25, rings=11)        # other radius and ring spacing: no vertex correspondence
+    src_rev, src_w = limb[ids.REV_KEY], _weights(limb)
+    assert run_fail("rig.weights_transfer", object="Sleeve", source="Limb", max_distance=0.01
+                    )["error"]["code"] == "out_of_range"
+    sleeve, limb = bpy.data.objects["Sleeve"], bpy.data.objects["Limb"]
+    assert len(sleeve.vertex_groups) == 0 and sleeve.parent is None and not sleeve.modifiers   # rolled back
+    r = run("rig.weights_transfer", object="Sleeve", source="Limb", max_distance=0.08)
+    assert r["bound"] is True and r["armature"] == "LimbRig" and r["method"] == "nearest_face_interpolated"
+    assert r["groups"] == ["b1", "b2"] and sorted(r["groups_created"]) == ["b1", "b2"]
+    assert r["vertices_transferred"] == len(sleeve.data.vertices) and r["vertices_out_of_range"] == 0
+    assert 0.04 < r["max_distance_used"] < 0.08 and r["weights"]["status"] == "PASS", r
+    assert sleeve.parent.name == "LimbRig" and [m.object.name for m in sleeve.modifiers] == ["LimbRig"]
+    assert limb[ids.REV_KEY] == src_rev and _weights(limb) == src_w                         # source untouched
+    w = _weights(sleeve)
+    for v in sleeve.data.vertices:          # the source weight field is linear in z -> interpolation is exact
+        want = min(1.0, max(0.0, v.co.z - 0.5))
+        approx(w[v.index].get("b2", 0.0), want, 2e-3)
+        approx(w[v.index].get("b1", 0.0), 1.0 - want, 2e-3)
+    assert any(0.1 < x.get("b2", 0) < 0.9 for x in w.values())          # rings between the source rings exist
+    # the shell now follows the rig like the body
+    body = run("rig.deformation_test", object="Limb", poses=[_bend(45)], record=False)["poses"][0]
+    shell = run("rig.deformation_test", object="Sleeve", poses=[_bend(45)], record=False)["poses"][0]
+    assert shell["max_displacement"] > 0.5 and abs(shell["volume_change"] - body["volume_change"]) < 0.03
+    # restricted to a selector + one group: only those vertices / that group are replaced
+    run("rig.weights_set", object="Sleeve", group="b1", weight=1.0, select={"all": True})
+    assert all(x == {"b1": 1.0} for x in _weights(sleeve).values())
+    top = {"region": {"min": [-1, -1, 1.2], "max": [1, 1, 3]}}
+    r = run("rig.weights_transfer", object="Sleeve", source="Limb", select=top, groups=["b2"])
+    assert r["bound"] is False and r["groups"] == ["b2"] and r["groups_created"] == []
+    assert 0 < r["vertices_transferred"] < len(sleeve.data.vertices)
+    w = _weights(sleeve)
+    for v in sleeve.data.vertices:
+        if v.co.z < 1.2 - 1e-6:
+            assert w[v.index] == {"b1": 1.0}
+        else:
+            approx(w[v.index].get("b2", 0.0), min(1.0, v.co.z - 0.5), 2e-3)
+            approx(sum(w[v.index].values()), 1.0, 1e-5)
+    assert run_fail("rig.weights_transfer", object="Sleeve", source="Limb", groups=["zz"])["error"]["code"] == "not_found"
+    assert run_fail("rig.weights_transfer", object="Limb", source="Limb")["error"]["code"] == "invalid_params"
+    _tube("Bare")
+    assert run_fail("rig.weights_transfer", object="Sleeve", source="Bare")["error"]["code"] == "no_weights"

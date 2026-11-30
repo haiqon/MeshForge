@@ -1,17 +1,27 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Rigging operations: armatures, rigid/automatic binding, IK, limits, poses, weight QA,
-deformation tests. Angles are radians; bone coordinates are in armature local space."""
+deformation tests. Angles are radians; bone coordinates are in armature local space.
+
+Weight editing (rig.weights_set / smooth / mirror / transfer) lives in ops/weights.py.
+rig.deformation_test stores its result as a record file (see deformation_record_path); quality.validate
+ingests it while the skin fingerprint (mesh, weights, rig rest pose) is unchanged, otherwise it re-runs."""
 from __future__ import annotations
 
+import collections
 import contextlib
+import hashlib
+import json
 import math
+import os
+import time
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
-from ..core import ids
+from ..core import ids, paths
 from ..core.registry import OperationError, operation
 from ..core.schema import NAME, OBJ_REF, VEC3
 
@@ -702,8 +712,32 @@ def normalize_weights(ctx, p):
 
 
 # --------------------------------------------------------------------------- deformation test
-def _measure(obj):
-    """World-space vertex positions, edges and signed volume of the evaluated (deformed) mesh."""
+DEFORM_DEFAULTS = {"max_stretch": 0.5, "collapse_ratio": 0.1, "tear_ratio": 3.0, "max_volume_change": 0.2,
+                   "max_self_intersections": 0}
+DEFORM_THRESHOLD_PARAMS = {
+    "max_stretch": {"type": "number", "exclusiveMinimum": 0, "default": DEFORM_DEFAULTS["max_stretch"],
+                    "description": "Allowed max relative edge length change (|L/L0 - 1|)."},
+    "collapse_ratio": {"type": "number", "exclusiveMinimum": 0, "default": DEFORM_DEFAULTS["collapse_ratio"],
+                       "description": "Edges shorter than this fraction of rest length count as collapsed."},
+    "tear_ratio": {"type": "number", "exclusiveMinimum": 1, "default": DEFORM_DEFAULTS["tear_ratio"],
+                   "description": "Edges longer than this multiple of rest length count as torn."},
+    "max_volume_change": {"type": "number", "exclusiveMinimum": 0, "default": DEFORM_DEFAULTS["max_volume_change"],
+                          "description": "Allowed relative volume change (closed meshes only)."},
+    "max_self_intersections": {"type": "integer", "minimum": 0, "default": DEFORM_DEFAULTS["max_self_intersections"],
+                               "description": "Allowed number of intersecting face pairs that appear in a pose "
+                                              "and are not present at rest."},
+}
+DEFORM_POSES = {"type": "array", "minItems": 1, "maxItems": 64, "items": {
+    "type": "object", "additionalProperties": False, "required": ["bones"],
+    "properties": {"name": NAME, "bones": {"type": "array", "items": BONE_POSE, "minItems": 1}}}}
+DEFORM_RECORD_VERSION = 1
+MAX_SI_TRIS = 400_000
+UNWEIGHTED = "(unweighted)"
+
+
+def _measure(obj, deform=None, groups: bool = False) -> dict:
+    """Evaluated (deformed) mesh in world space: co, edges, tris (+ polygon index), signed volume, closed.
+    groups=True adds 'names' (deform vertex group names) and 'dominant' (per vertex index into names, -1 = none)."""
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     ev = obj.evaluated_get(dg)
@@ -722,6 +756,8 @@ def _measure(obj):
         tri = np.empty(nt * 3, dtype=np.int32)
         me.loop_triangles.foreach_get("vertices", tri)
         tri = tri.reshape(-1, 3)
+        poly = np.empty(nt, dtype=np.int32)
+        me.loop_triangles.foreach_get("polygon_index", poly)
         vol = 0.0
         if nt:
             a, b, c = co[tri[:, 0]], co[tri[:, 1]], co[tri[:, 2]]
@@ -731,38 +767,97 @@ def _measure(obj):
             le = np.empty(len(me.loops), dtype=np.int32)
             me.loops.foreach_get("edge_index", le)
             closed = bool((np.bincount(le, minlength=ne) == 2).all())
-        return co, ed, vol, closed
+        out = {"co": co, "edges": ed, "tris": tri, "tri_poly": poly, "volume": vol, "closed": closed}
+        if groups:
+            gn = {g.index: g.name for g in obj.vertex_groups}
+            names = sorted(n for n in gn.values() if deform is None or n in deform)
+            col = {n: i for i, n in enumerate(names)}
+            dom = np.full(nv, -1, dtype=np.int32)
+            for v in me.vertices:
+                best, bw = -1, 0.0
+                for g in v.groups:
+                    i = col.get(gn.get(g.group))
+                    if i is not None and g.weight > bw:
+                        best, bw = i, g.weight
+                dom[v.index] = best
+            out["names"], out["dominant"] = names, dom
+        return out
     finally:
         ev.to_mesh_clear()
 
 
-@operation(
-    name="rig.deformation_test", category="rigging", mutates=False,
-    summary="Apply test poses and measure edge stretch and volume change of the deformed mesh vs rest.",
-    params={"object": OBJ_REF,
-            "armature": {**OBJ_REF, "description": "Default: armature bound to the object."},
-            "poses": {"type": "array", "minItems": 1, "maxItems": 64, "items": {
-                "type": "object", "additionalProperties": False, "required": ["bones"],
-                "properties": {"name": NAME, "bones": {"type": "array", "items": BONE_POSE, "minItems": 1}}}},
-            "max_stretch": {"type": "number", "exclusiveMinimum": 0, "default": 0.5,
-                            "description": "Allowed max relative edge length change (|L/L0 - 1|)."},
-            "collapse_ratio": {"type": "number", "exclusiveMinimum": 0, "default": 0.1,
-                               "description": "Edges shorter than this fraction of rest length count as collapsed."},
-            "tear_ratio": {"type": "number", "exclusiveMinimum": 1, "default": 3.0,
-                           "description": "Edges longer than this multiple of rest length count as torn."},
-            "max_volume_change": {"type": "number", "exclusiveMinimum": 0, "default": 0.2,
-                                  "description": "Allowed relative volume change (closed meshes only)."}},
-    required=["object", "poses"], side_effects="none (pose is changed temporarily and restored)",
-    limitations="Numeric test only (no render). Rest state = all pose bones at identity (constraints stay "
-                "active). Volume is evaluated only for closed manifold meshes. Skinning cannot literally "
-                "tear a mesh; 'tearing' flags edges stretched beyond tear_ratio. Self-intersection is not tested.",
-    examples=[{"object": "Tube", "poses": [{"name": "bend", "bones": [{"bone": "b2", "rotation_euler": [1.2, 0, 0]}]}]}])
-def deformation_test(ctx, p):
-    obj = ctx.resolve(p["object"], expect_type="MESH")
-    arm = _find_armature(ctx, obj, p.get("armature"))
-    if arm is None:
-        raise OperationError(f"'{obj.name}' is not bound to an armature", "no_armature")
-    for pose in p["poses"]:
+def _poly_vert_sets(tri, tri_poly) -> dict:
+    sets: dict = {}
+    for t, f in zip(tri.tolist(), tri_poly.tolist()):
+        sets.setdefault(f, set()).update(t)
+    return sets
+
+
+def _si_pairs(co, tri, tri_poly, poly_sets) -> set:
+    """Intersecting polygon pairs (BVH triangle overlap); faces sharing a vertex touch by design and are skipped."""
+    if len(tri) == 0:
+        return set()
+    tree = BVHTree.FromPolygons([tuple(p) for p in co.tolist()], [tuple(t) for t in tri.tolist()],
+                                all_triangles=True, epsilon=0.0)
+    raw = tree.overlap(tree)
+    if not raw:
+        return set()
+    pr = np.sort(np.asarray(raw, dtype=np.int64), axis=1)
+    pr = np.unique(pr[pr[:, 0] != pr[:, 1]], axis=0)
+    if len(pr) == 0:
+        return set()
+    a, b = tri[pr[:, 0]], tri[pr[:, 1]]
+    pr = pr[~(a[:, :, None] == b[:, None, :]).any(axis=(1, 2))]
+    out = set()
+    for i, j in pr.tolist():
+        fa, fb = int(tri_poly[i]), int(tri_poly[j])
+        if fa == fb or (poly_sets[fa] & poly_sets[fb]):
+            continue
+        out.add((fa, fb) if fa < fb else (fb, fa))
+    return out
+
+
+def _bone_segments(arm, deform=None) -> list:
+    """(name, head, tail) of the evaluated (posed) bones in world space."""
+    bpy.context.view_layer.update()
+    ae = arm.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mw = ae.matrix_world
+    return [(pb.name, mw @ pb.head, mw @ pb.tail) for pb in ae.pose.bones
+            if deform is None or pb.name in deform]
+
+
+def _nearest_bone(point, segs):
+    best, bd = None, float("inf")
+    p = Vector(point)
+    for name, h, t in segs:
+        d = t - h
+        u = max(0.0, min(1.0, (p - h).dot(d) / d.length_squared)) if d.length_squared > 1e-18 else 0.0
+        dist = (p - (h + d * u)).length
+        if dist < bd:
+            best, bd = name, dist
+    return best
+
+
+def _region_name(ia: int, ib: int, names) -> str:
+    """Region of an element by the dominant bones of its vertices: 'bone' or the joint 'boneA|boneB'."""
+    ks = sorted({names[i] if i >= 0 else UNWEIGHTED for i in (ia, ib)})
+    return "|".join(ks)
+
+
+def _r6(v) -> list:
+    return [round(float(x), 6) for x in v]
+
+
+def deformation_thresholds(src: dict | None) -> dict:
+    return {k: (src or {}).get(k, d) for k, d in DEFORM_DEFAULTS.items()}
+
+
+def run_deformation(obj, arm, poses, thresholds, *, self_intersection: bool = True, max_locations: int = 8,
+                    max_regions: int = 12, check_cancel=None, warn=None) -> dict:
+    """Core of rig.deformation_test (also used by quality.validate). Pose is restored afterwards."""
+    th = deformation_thresholds(thresholds)
+    deform = _deform_names(arm)
+    for pose in poses:
         for s in pose["bones"]:
             _pose_bone(arm, s["bone"])
     saved = [(pb, pb.matrix_basis.copy()) for pb in arm.pose.bones]
@@ -771,44 +866,332 @@ def deformation_test(ctx, p):
     try:
         arm.data.pose_position = "POSE"
         _reset_pose(arm)
-        co0, ed, vol0, closed = _measure(obj)
+        rest = _measure(obj, deform, groups=True)
+        co0, ed, vol0, closed = rest["co"], rest["edges"], rest["volume"], rest["closed"]
+        names, dom = rest["names"], rest["dominant"]
         if len(ed) == 0:
             raise OperationError("mesh has no edges", "empty_mesh")
         l0 = np.linalg.norm(co0[ed[:, 0]] - co0[ed[:, 1]], axis=1)
         valid = l0 > 1e-9
-        for i, pose in enumerate(p["poses"]):
-            ctx.check_cancel()
+        vidx = np.nonzero(valid)[0]
+        if len(vidx) == 0:
+            raise OperationError("mesh has no edges of non-zero length", "empty_mesh")
+        tri, tri_poly = rest["tris"], rest["tri_poly"]
+        si_run = bool(self_intersection) and 0 < len(tri) <= MAX_SI_TRIS
+        if self_intersection and len(tri) > MAX_SI_TRIS and warn:
+            warn(f"self-intersection not tested: {len(tri)} triangles > {MAX_SI_TRIS}")
+        poly_sets = _poly_vert_sets(tri, tri_poly) if si_run else {}
+        rest_pairs = _si_pairs(co0, tri, tri_poly, poly_sets) if si_run else set()
+        # region of every valid edge = dominant bone(s) of its two vertices
+        base = len(names) + 2
+        d0, d1 = dom[ed[vidx, 0]], dom[ed[vidx, 1]]
+        lo, hi = np.minimum(d0, d1) + 1, np.maximum(d0, d1) + 1
+        code = lo.astype(np.int64) * base + hi
+        ucode, inv = np.unique(code, return_inverse=True)
+        rnames = [_region_name(int(c // base) - 1, int(c % base) - 1, names) for c in ucode]
+        rcount = np.bincount(inv, minlength=len(ucode))
+
+        def edge_rows(order, ratio, co, segs):
+            rows = []
+            for k in order[:max_locations]:
+                e = int(vidx[k])
+                a, b = int(ed[e, 0]), int(ed[e, 1])
+                mid = (co[a] + co[b]) * 0.5
+                rows.append({"edge": e, "verts": [a, b], "ratio": round(float(ratio[k]), 6),
+                             "position": _r6(mid), "rest_position": _r6((co0[a] + co0[b]) * 0.5),
+                             "bone": rnames[int(inv[k])], "nearest_bone": _nearest_bone(mid, segs)})
+            return rows
+
+        for i, pose in enumerate(poses):
+            if check_cancel:
+                check_cancel()
             _apply_pose(arm, pose["bones"], reset=True)
-            co, _, vol, _ = _measure(obj)
+            cur = _measure(obj)
+            co, vol = cur["co"], cur["volume"]
+            if len(co) != len(co0):
+                raise OperationError("vertex count changes between rest and pose (a modifier depends on the pose)",
+                                     "topology_changed")
             ratio = np.linalg.norm(co[ed[:, 0]] - co[ed[:, 1]], axis=1)[valid] / l0[valid]
             stretch = np.abs(ratio - 1.0)
-            collapsed = int((ratio < p["collapse_ratio"]).sum())
-            torn = int((ratio > p["tear_ratio"]).sum())
+            c_mask, t_mask = ratio < th["collapse_ratio"], ratio > th["tear_ratio"]
+            s_mask = stretch > th["max_stretch"]
+            collapsed, torn = int(c_mask.sum()), int(t_mask.sum())
             vchange = (vol - vol0) / vol0 if (closed and abs(vol0) > 1e-12) else None
+            pairs = _si_pairs(co, tri, tri_poly, poly_sets) if si_run else set()
+            new_pairs = sorted(pairs - rest_pairs)
             flags = []
             if collapsed:
                 flags.append("collapse")
             if torn:
                 flags.append("tearing")
-            if float(stretch.max()) > p["max_stretch"]:
+            if s_mask.any():
                 flags.append("stretch")
-            if vchange is not None and abs(vchange) > p["max_volume_change"]:
+            if vchange is not None and abs(vchange) > th["max_volume_change"]:
                 flags.append("volume")
+            if len(new_pairs) > th["max_self_intersections"]:
+                flags.append("self_intersection")
+            segs = _bone_segments(arm, deform)
+            locations = {}
+            if max_locations:
+                if "stretch" in flags:
+                    locations["stretch"] = edge_rows(np.argsort(-stretch)[: int(s_mask.sum())], ratio, co, segs)
+                if collapsed:
+                    locations["collapse"] = edge_rows(np.argsort(ratio)[:collapsed], ratio, co, segs)
+                if torn:
+                    locations["tearing"] = edge_rows(np.argsort(-ratio)[:torn], ratio, co, segs)
+            si_region = collections.Counter()
+            si_rows = []
+            for fa, fb in new_pairs:
+                vs = sorted(poly_sets[fa] | poly_sets[fb])
+                top = [k for k, _ in collections.Counter(int(dom[v]) for v in vs).most_common(2)]
+                reg = _region_name(top[0], top[-1], names)
+                si_region[reg] += 1
+                if "self_intersection" in flags and len(si_rows) < max_locations:
+                    mid = co[vs].mean(axis=0)
+                    si_rows.append({"faces": [int(fa), int(fb)], "position": _r6(mid), "bone": reg,
+                                    "nearest_bone": _nearest_bone(mid, segs)})
+            if si_rows:
+                locations["self_intersection"] = si_rows
+            # per-region summary (edges grouped by the dominant bone(s) of their vertices)
+            smax = np.zeros(len(ucode))
+            np.maximum.at(smax, inv, stretch)
+            smean = np.bincount(inv, weights=stretch, minlength=len(ucode)) / np.maximum(rcount, 1)
+            rc = np.bincount(inv, weights=c_mask.astype(float), minlength=len(ucode))
+            rt = np.bincount(inv, weights=t_mask.astype(float), minlength=len(ucode))
+            regions = {}
+            for k, n in enumerate(rnames):
+                regions[n] = {"region": n, "edges": int(rcount[k]), "edge_stretch_max": round(float(smax[k]), 6),
+                              "edge_stretch_mean": round(float(smean[k]), 6), "collapsed_edges": int(rc[k]),
+                              "torn_edges": int(rt[k]), "self_intersecting_pairs": 0}
+            for n, c in si_region.items():
+                regions.setdefault(n, {"region": n, "edges": 0, "edge_stretch_max": 0.0, "edge_stretch_mean": 0.0,
+                                       "collapsed_edges": 0, "torn_edges": 0,
+                                       "self_intersecting_pairs": 0})["self_intersecting_pairs"] = int(c)
+            for r in regions.values():
+                bad = (r["edge_stretch_max"] > th["max_stretch"] or r["collapsed_edges"] or r["torn_edges"]
+                       or ("self_intersection" in flags and r["self_intersecting_pairs"]))
+                r["status"] = "FAIL" if bad else "PASS"
+            rlist = sorted(regions.values(), key=lambda r: (r["status"] != "FAIL", -r["edge_stretch_max"],
+                                                            -r["self_intersecting_pairs"], r["region"]))
             results.append({
                 "pose": pose.get("name", f"pose_{i}"),
                 "edge_stretch_max": float(stretch.max()), "edge_stretch_mean": float(stretch.mean()),
                 "edge_ratio_min": float(ratio.min()), "edge_ratio_max": float(ratio.max()),
                 "collapsed_edges": collapsed, "torn_edges": torn,
+                "stretched_edges": int(s_mask.sum()),
                 "volume": vol if closed else None, "volume_change": vchange,
                 "max_displacement": float(np.linalg.norm(co - co0, axis=1).max()),
-                "flags": flags, "status": "FAIL" if flags else "PASS"})
+                "self_intersecting_face_pairs": len(pairs) if si_run else None,
+                "new_self_intersecting_face_pairs": len(new_pairs) if si_run else None,
+                "flags": flags, "status": "FAIL" if flags else "PASS",
+                "locations": locations,
+                "regions": rlist[:max_regions], "regions_total": len(rlist),
+                "failing_regions": [r["region"] for r in rlist if r["status"] == "FAIL"]})
     finally:
         for pb, mb in saved:
             pb.matrix_basis = mb
         arm.data.pose_position = saved_pp
         bpy.context.view_layer.update()
-    if not closed:
-        ctx.warn("mesh is not a closed manifold: volume change not evaluated")
+    if not closed and warn:
+        warn("mesh is not a closed manifold: volume change not evaluated")
     return {"object": obj.name, "armature": arm.name, "edges": int(len(ed)),
-            "rest_volume": vol0 if closed else None, "closed": closed, "poses": results,
+            "rest_volume": vol0 if closed else None, "closed": closed,
+            "self_intersection_checked": si_run,
+            "rest_self_intersecting_face_pairs": len(rest_pairs) if si_run else None,
+            "thresholds": th, "poses": results,
             "status": "PASS" if all(r["status"] == "PASS" for r in results) else "FAIL"}
+
+
+# ---- record (ingested by quality.validate)
+def skin_fingerprint(obj, arm) -> str:
+    """Hash of everything the deformation result depends on: base mesh vertices/edges, deform weights, deform
+    bone rest pose + hierarchy, mesh-to-armature transform, armature modifier settings. Pose, materials, UVs
+    and revision counters are NOT part of it."""
+    h = hashlib.sha1()
+    me = obj.data
+    co = np.empty(len(me.vertices) * 3, dtype=np.float64)
+    me.vertices.foreach_get("co", co)
+    h.update(np.round(co, 7).tobytes())
+    ed = np.empty(len(me.edges) * 2, dtype=np.int32)
+    me.edges.foreach_get("vertices", ed)
+    h.update(ed.tobytes())
+    deform = _deform_names(arm)
+    gn = {g.index: g.name for g in obj.vertex_groups}
+    for v in me.vertices:
+        ws = sorted((gn[g.group], round(g.weight, 6)) for g in v.groups
+                    if g.weight > 0.0 and gn.get(g.group) in deform)
+        h.update(repr(ws).encode())
+    for b in arm.data.bones:
+        h.update(repr((b.name, b.parent.name if b.parent else None, b.use_deform, b.use_connect,
+                       [round(x, 6) for row in b.matrix_local for x in row], round(b.length, 6))).encode())
+    bpy.context.view_layer.update()
+    rel = arm.matrix_world.inverted() @ obj.matrix_world
+    h.update(repr([round(x, 6) for row in rel for x in row]).encode())
+    for m in obj.modifiers:
+        h.update(repr((m.type, m.show_viewport)).encode())
+        if m.type == "ARMATURE":
+            h.update(repr((m.object.name if m.object else None, m.use_vertex_groups, m.use_bone_envelopes,
+                           m.use_deform_preserve_volume, m.vertex_group, m.invert_vertex_group)).encode())
+    return h.hexdigest()
+
+
+def deformation_record_path(obj):
+    """Where the last deformation test of *obj* is stored: outputs/<asset>/deformation_<object>.json for an
+    object of the active asset with a workspace, else outputs/qa/_deformation/<object uuid>.json."""
+    safe = "".join(c if (c.isalnum() or c in "_.-") else "_" for c in obj.name)
+    asset = bpy.context.scene.get(ids.ASSET_KEY)
+    if asset and (paths.outputs() / asset).is_dir():
+        col = ids.active_asset_collection()
+        if col is not None and obj.name in col.all_objects:
+            return paths.check_output_path(os.path.join(asset, f"deformation_{safe}.json"))
+    return paths.check_output_path(os.path.join("qa", "_deformation", f"{ids.ensure_uuid(obj)}.json"))
+
+
+def store_deformation_record(obj, arm, result: dict, pose_specs: list, source: str) -> str:
+    rec = {"version": DEFORM_RECORD_VERSION, "object_uuid": ids.ensure_uuid(obj), "source": source,
+           "fingerprint": skin_fingerprint(obj, arm), "recorded": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "pose_specs": pose_specs, "result": result}
+    path = deformation_record_path(obj)
+    path.write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
+    return str(path)
+
+
+def load_deformation_record(obj, arm):
+    """Returns (record | None, fresh: bool, reason). fresh=False: the mesh / weights / rig changed since."""
+    path = deformation_record_path(obj)
+    if not path.is_file():
+        return None, False, "no rig.deformation_test record for this object"
+    try:
+        rec = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return None, False, f"unreadable deformation record {path}: {e}"
+    if (not isinstance(rec, dict) or rec.get("version") != DEFORM_RECORD_VERSION
+            or rec.get("object_uuid") != obj.get(ids.UUID_KEY) or not isinstance(rec.get("result"), dict)
+            or rec["result"].get("armature") != arm.name or not isinstance(rec.get("pose_specs"), list)):
+        return None, False, f"deformation record {path} belongs to another object / armature / version"
+    rec["path"] = str(path)
+    if rec.get("fingerprint") != skin_fingerprint(obj, arm):
+        return rec, False, "recorded test is stale: mesh, weights or rig changed since it ran"
+    return rec, True, "recorded result, fingerprint of mesh, weights and rig unchanged"
+
+
+def is_rigid_skin(obj, deform) -> bool:
+    """True when the skin cannot deform: every vertex follows exactly one deform bone with weight 1 and no
+    edge joins vertices of different bones (rig.bind_rigid vertex_groups / join_as)."""
+    me = obj.data
+    gn = {g.index: g.name for g in obj.vertex_groups}
+    owner = np.full(len(me.vertices), -1, dtype=np.int64)
+    for v in me.vertices:
+        ws = [(g.group, g.weight) for g in v.groups if g.weight > 0.0 and gn.get(g.group) in deform]
+        if len(ws) != 1 or abs(ws[0][1] - 1.0) > 1e-4:
+            return False
+        owner[v.index] = ws[0][0]
+    if not len(me.edges):
+        return True
+    ed = np.empty(len(me.edges) * 2, dtype=np.int32)
+    me.edges.foreach_get("vertices", ed)
+    ed = ed.reshape(-1, 2)
+    return bool((owner[ed[:, 0]] == owner[ed[:, 1]]).all())
+
+
+def standard_poses(obj, arm, angle: float = math.radians(45.0)) -> list:
+    """One pose per weighted deform bone and local axis (X, Z): the bone alone rotated by *angle* (the sign
+    and magnitude that its rotation limits allow; skipped when the limits leave less than 0.1 rad)."""
+    used = {g.index: g.name for g in obj.vertex_groups}
+    weighted = set()
+    for v in obj.data.vertices:
+        for g in v.groups:
+            if g.weight > 0.0:
+                weighted.add(used.get(g.group))
+    poses = []
+    for b in arm.data.bones:
+        if not b.use_deform or b.name not in weighted:
+            continue
+        pb = arm.pose.bones[b.name]
+        lim = _euler_limits(pb) if pb.rotation_mode == "XYZ" else [None, None, None]
+        for ax in (0, 2):
+            pick = None
+            for a in (angle, -angle):
+                c = a if lim[ax] is None or lim[ax][0] > lim[ax][1] else min(max(a, lim[ax][0]), lim[ax][1])
+                if abs(c) >= 0.1 and (pick is None or abs(c) > abs(pick)):
+                    pick = c
+            if pick is None:
+                continue
+            e = [0.0, 0.0, 0.0]
+            e[ax] = round(pick, 6)
+            poses.append({"name": f"{b.name}_{'xyz'[ax]}{'+' if pick > 0 else '-'}{round(abs(math.degrees(pick)))}",
+                          "bones": [{"bone": b.name, "rotation_euler": e}]})
+    return poses
+
+
+def slim_deformation(result: dict) -> dict:
+    """Result without the per-pose location / region lists (for qa.json 'observed')."""
+    worst = {"edge_stretch_max": 0.0, "edge_ratio_min": None, "collapsed_edges": 0, "torn_edges": 0,
+             "volume_change": None, "new_self_intersecting_face_pairs": None}
+    failed = {}
+    for r in result["poses"]:
+        worst["edge_stretch_max"] = max(worst["edge_stretch_max"], r["edge_stretch_max"])
+        worst["edge_ratio_min"] = r["edge_ratio_min"] if worst["edge_ratio_min"] is None \
+            else min(worst["edge_ratio_min"], r["edge_ratio_min"])
+        worst["collapsed_edges"] = max(worst["collapsed_edges"], r["collapsed_edges"])
+        worst["torn_edges"] = max(worst["torn_edges"], r["torn_edges"])
+        if r.get("volume_change") is not None and (worst["volume_change"] is None
+                                                   or abs(r["volume_change"]) > abs(worst["volume_change"])):
+            worst["volume_change"] = r["volume_change"]
+        n = r.get("new_self_intersecting_face_pairs")
+        if n is not None:
+            worst["new_self_intersecting_face_pairs"] = max(worst["new_self_intersecting_face_pairs"] or 0, n)
+        if r["status"] == "FAIL":
+            failed[r["pose"]] = {"flags": r["flags"], "failing_regions": r.get("failing_regions", [])[:8]}
+    return {"status": result["status"], "poses": len(result["poses"]), "failed_poses": failed, "worst": worst,
+            "thresholds": result.get("thresholds")}
+
+
+@operation(
+    name="rig.deformation_test", category="rigging", mutates=False,
+    summary="Apply test poses; measure edge stretch, volume change and posed self-intersections vs rest, with "
+            "locations of the worst edges and per-bone region summaries. The result is recorded for quality.validate.",
+    params={"object": OBJ_REF,
+            "armature": {**OBJ_REF, "description": "Default: armature bound to the object."},
+            "poses": DEFORM_POSES,
+            **DEFORM_THRESHOLD_PARAMS,
+            "self_intersection": {"type": "boolean", "default": True,
+                                  "description": "BVH overlap test of the posed mesh against itself."},
+            "max_locations": {"type": "integer", "minimum": 0, "maximum": 64, "default": 8,
+                              "description": "Worst N edges / intersecting face pairs listed per failing metric."},
+            "max_regions": {"type": "integer", "minimum": 0, "maximum": 256, "default": 12,
+                            "description": "Region rows returned per pose (failing and most stretched first)."},
+            "record": {"type": "boolean", "default": True,
+                       "description": "Store the result as the object's deformation record (see limitations)."}},
+    required=["object", "poses"],
+    side_effects="none in the scene (pose is changed temporarily and restored); writes the deformation record file",
+    limitations="Numeric test only (no render). Rest state = all pose bones at identity (constraints stay "
+                "active). Volume is evaluated only for closed manifold meshes. Skinning cannot literally "
+                "tear a mesh; 'tearing' flags edges stretched beyond tear_ratio. Per pose: 'locations' lists, for "
+                "each FAILING metric (stretch / collapse / tearing / self_intersection), the worst edges or "
+                "intersecting face pairs with posed world position, rest position, 'bone' (dominant vertex "
+                "group of the vertices, 'a|b' = the joint between two bones) and 'nearest_bone' (posed bone "
+                "segment closest to the location); 'regions' summarises all edges grouped the same way. Edge / "
+                "vertex / face indices are those of the evaluated mesh (= base mesh unless a modifier changes "
+                "topology). Self-intersection: face pairs sharing a vertex are ignored, pairs already "
+                "intersecting at rest do not count as new, skipped above 400k triangles "
+                "(self_intersection_checked=false). Deep joint flexion normally produces some interpenetration: "
+                "raise max_self_intersections deliberately, it is recorded. The record is written to "
+                "outputs/<active asset>/deformation_<object>.json (object of the active asset) or "
+                "outputs/qa/_deformation/<uuid>.json together with a fingerprint of mesh, weights and rig; "
+                "quality.validate ingests it as the 'deformation' check while the fingerprint matches and "
+                "re-runs the recorded poses when it does not.",
+    examples=[{"object": "Tube", "poses": [{"name": "bend", "bones": [{"bone": "b2", "rotation_euler": [1.2, 0, 0]}]}]}])
+def deformation_test(ctx, p):
+    obj = ctx.resolve(p["object"], expect_type="MESH")
+    arm = _find_armature(ctx, obj, p.get("armature"))
+    if arm is None:
+        raise OperationError(f"'{obj.name}' is not bound to an armature", "no_armature")
+    out = run_deformation(obj, arm, p["poses"], p, self_intersection=p["self_intersection"],
+                          max_locations=p["max_locations"], max_regions=p["max_regions"],
+                          check_cancel=ctx.check_cancel, warn=ctx.warn)
+    out["record"] = None
+    if p["record"]:
+        out["record"] = store_deformation_record(obj, arm, out, p["poses"], "rig.deformation_test")
+        ctx.artifact(out["record"])
+    return out

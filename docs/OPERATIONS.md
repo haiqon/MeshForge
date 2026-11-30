@@ -3,7 +3,7 @@
 > GENERATED FILE — do not edit by hand. Regenerate with
 > `blender -b --factory-startup --python tools/gen_operations_doc.py -- docs/OPERATIONS.md`.
 
-Generated from the live registry on Blender 4.5.17 LTS; extension version 0.1.0. **149 operations** in **22 categories**; **23 MCP tools**.
+Generated from the live registry on Blender 4.5.17 LTS; extension version 0.1.0. **153 operations** in **22 categories**; **23 MCP tools**.
 
 Every operation is called through `meshforge_execute_operation` (`operation`, `params`), as a step of a MeshDSL recipe (`meshforge_execute_recipe`), or through its dedicated MCP tool where one exists. Parameters are validated against the schema below before anything is mutated; unknown parameters are rejected (`additionalProperties: false`).
 
@@ -32,6 +32,7 @@ Every operation is called through `meshforge_execute_operation` (`operation`, `p
 | `animation` | loaded |
 | `optimization` | loaded |
 | `uv_pro` | loaded |
+| `weights` | loaded |
 
 ## MCP tools
 
@@ -80,7 +81,7 @@ Operation-backed tools also accept `wait_seconds` (0–600, default 120) and `id
 * **procedural** (11): `proc.array_pattern`, `proc.math_surface`, `proc.nodes_apply`, `proc.nodes_create`, `proc.nodes_inspect`, `proc.nodes_set_input`, `proc.rock`, `proc.scatter`, `proc.sdf`, `proc.terrain`, `proc.tree_simple`
 * **quality** (1): `quality.validate`
 * **render** (3): `render.compare_reference`, `render.contact_sheet`, `render.view`
-* **rigging** (10): `rig.armature_create`, `rig.bind_auto`, `rig.bind_rigid`, `rig.deformation_test`, `rig.ik`, `rig.inspect`, `rig.limits`, `rig.normalize_weights`, `rig.pose`, `rig.weights_check`
+* **rigging** (14): `rig.armature_create`, `rig.bind_auto`, `rig.bind_rigid`, `rig.deformation_test`, `rig.ik`, `rig.inspect`, `rig.limits`, `rig.normalize_weights`, `rig.pose`, `rig.weights_check`, `rig.weights_mirror`, `rig.weights_set`, `rig.weights_smooth`, `rig.weights_transfer`
 * **scene** (7): `scene.adopt`, `scene.delete`, `scene.inspect`, `scene.inspect_object`, `scene.instance`, `scene.set_role`, `scene.transform`
 * **surfaces** (8): `surface.curve`, `surface.curve_to_mesh`, `surface.loft`, `surface.patch`, `surface.profile`, `surface.revolve`, `surface.sweep`, `surface.thickness`
 * **system** (3): `system.checkpoint_create`, `system.checkpoint_restore`, `system.wait`
@@ -2707,9 +2708,9 @@ Examples:
 Run QUALITY_STANDARD technical gates on meshes and write qa.json
 
 * Mutates scene: **no**
-* Side effects: writes qa.json; does not modify the scene
+* Side effects: writes qa.json (and a deformation record file when the deformation test runs here); does not modify the scene (test poses are applied temporarily and restored)
 * Units: meters, pixels
-* Limitations: Technical gates only. Shading artifacts, silhouette and material quality are NOT measured: visual_review entries are UNCERTAIN unless the caller supplies them. Deformation is reported NOT_RUN/NOT_APPLICABLE here (run the rigging checks); the export check is PASS/FAIL only from an export.asset verify result (export_report or the asset's recorded last export), otherwise NOT_RUN. Triangle budgets for environment_module and ps1 are project assumptions. Inherits the limits of topology.inspect and uv.analyze.
+* Limitations: Technical gates only. Shading artifacts, silhouette and material quality are NOT measured: visual_review entries are UNCERTAIN unless the caller supplies them. Deformation (critical): skinned meshes are gated on skin weights (normalized, no unweighted vertices) and on rig.deformation_test - a recorded result is ingested while mesh / weights / rig are unchanged, otherwise the test runs here (recorded poses, the given poses or standard single-bone poses; see 'deformation'); meshes without an armature, bone-parented parts and rigid skins (every vertex on one bone, no edge across bones) are NOT_APPLICABLE; NOT_RUN only with the stated reason (armature modifier without object, rigging module unavailable, no testable pose). Standard poses test single joints only, not combined poses: run rig.deformation_test with the asset's real poses. The export check is PASS/FAIL only from an export.asset verify result (export_report or the asset's recorded last export), otherwise NOT_RUN. Triangle budgets for environment_module and ps1 are project assumptions. Inherits the limits of topology.inspect and uv.analyze.
 * Required params: none
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -2728,6 +2729,7 @@ Run QUALITY_STANDARD technical gates on meshes and write qa.json
 | `allow_self_intersections` | boolean |  | `false` |  | Declare intersections as intended assembled overlaps. Also permits coincident vertices between separate closed shells (duplicate_vertices counts only the others). |
 | `mirrored_uv_declared` | boolean |  | `false` |  |  |
 | `uv_tiling_declared` | boolean |  | `false` |  | Declare ALL validated objects as tiling / trim-sheet UVs (repeating texture): uv_overlap, uv_bounds and uv_padding become NOT_APPLICABLE for them. Per mesh the same is declared by custom property mf_uv_tiling (set by uv.cube_project tiling=true and on env.kit_module / env.layout meshes; cleared by unwrap/pack ops). Tiling objects are gated on texel density per object and are left out of the combined texel_density (separate texture set). Declared objects are listed in the report as uv_tiling_declared. |
+| `deformation` | object |  | `{}` | keys: `poses`, `max_stretch`, `collapse_ratio`, `tear_ratio`, `max_volume_change`, `max_self_intersections`, `auto_angle_deg`, `rerun` | Deformation gate for skinned meshes (Armature modifier with deforming, non-rigid weights). Default {}: ingest the object's recorded rig.deformation_test result while its fingerprint (mesh, weights, rig) is unchanged; re-run the recorded poses when it is stale; with no record run the standard poses (every weighted deform bone alone, rotated auto_angle_deg about its local X and Z within its limits). Giving poses or any threshold here always runs the test now with them. A FAIL is a critical QA failure. |
 | `require_uv` | boolean |  | `true` |  | False: UV checks become NOT_APPLICABLE (e.g. vertex-colour assets). |
 | `visual_review` | array<object> |  |  | maxItems=`64`; items: keys: `criterion`, `status`, `finding` | The caller's own critique of real renders, keyed by the ART_DIRECTION rubric: silhouette, proportion, shape_hierarchy, functional_plausibility, surface_shading, detail_distribution, material_contrast, reference_fit. Names are case/space-insensitive; listed aliases are mapped; any other name is rejected (invalid_params, allowed names listed). Several entries for one criterion are merged (worst status, findings joined). Criteria not supplied stay UNCERTAIN / 'requires render review'. |
 
@@ -2932,12 +2934,12 @@ Examples:
 
 ### `rig.deformation_test`
 
-Apply test poses and measure edge stretch and volume change of the deformed mesh vs rest.
+Apply test poses; measure edge stretch, volume change and posed self-intersections vs rest, with locations of the worst edges and per-bone region summaries. The result is recorded for quality.validate.
 
 * Mutates scene: **no**
-* Side effects: none (pose is changed temporarily and restored)
+* Side effects: none in the scene (pose is changed temporarily and restored); writes the deformation record file
 * Units: meters, radians
-* Limitations: Numeric test only (no render). Rest state = all pose bones at identity (constraints stay active). Volume is evaluated only for closed manifold meshes. Skinning cannot literally tear a mesh; 'tearing' flags edges stretched beyond tear_ratio. Self-intersection is not tested.
+* Limitations: Numeric test only (no render). Rest state = all pose bones at identity (constraints stay active). Volume is evaluated only for closed manifold meshes. Skinning cannot literally tear a mesh; 'tearing' flags edges stretched beyond tear_ratio. Per pose: 'locations' lists, for each FAILING metric (stretch / collapse / tearing / self_intersection), the worst edges or intersecting face pairs with posed world position, rest position, 'bone' (dominant vertex group of the vertices, 'a\|b' = the joint between two bones) and 'nearest_bone' (posed bone segment closest to the location); 'regions' summarises all edges grouped the same way. Edge / vertex / face indices are those of the evaluated mesh (= base mesh unless a modifier changes topology). Self-intersection: face pairs sharing a vertex are ignored, pairs already intersecting at rest do not count as new, skipped above 400k triangles (self_intersection_checked=false). Deep joint flexion normally produces some interpenetration: raise max_self_intersections deliberately, it is recorded. The record is written to outputs/<active asset>/deformation_<object>.json (object of the active asset) or outputs/qa/_deformation/<uuid>.json together with a fingerprint of mesh, weights and rig; quality.validate ingests it as the 'deformation' check while the fingerprint matches and re-runs the recorded poses when it does not.
 * Required params: `object`, `poses`
 
 | Param | Type | Required | Default | Constraints | Description |
@@ -2949,6 +2951,11 @@ Apply test poses and measure edge stretch and volume change of the deformed mesh
 | `collapse_ratio` | number |  | `0.1` | exclusiveMinimum=`0` | Edges shorter than this fraction of rest length count as collapsed. |
 | `tear_ratio` | number |  | `3.0` | exclusiveMinimum=`1` | Edges longer than this multiple of rest length count as torn. |
 | `max_volume_change` | number |  | `0.2` | exclusiveMinimum=`0` | Allowed relative volume change (closed meshes only). |
+| `max_self_intersections` | integer |  | `0` | minimum=`0` | Allowed number of intersecting face pairs that appear in a pose and are not present at rest. |
+| `self_intersection` | boolean |  | `true` |  | BVH overlap test of the posed mesh against itself. |
+| `max_locations` | integer |  | `8` | minimum=`0`; maximum=`64` | Worst N edges / intersecting face pairs listed per failing metric. |
+| `max_regions` | integer |  | `12` | minimum=`0`; maximum=`256` | Region rows returned per pose (failing and most stretched first). |
+| `record` | boolean |  | `true` |  | Store the result as the object's deformation record (see limitations). |
 
 Examples:
 
@@ -3090,6 +3097,117 @@ Examples:
 
 ```json
 {"object": "Tube"}
+```
+
+### `rig.weights_mirror`
+
+Mirror skin weights across the object's local X=0 plane: copy one side to the other with left/right group names swapped (.L/.R, _L/_R, _l/_r ...) and symmetrize the centre line.
+
+* Mutates scene: **yes**
+* Side effects: modifies vertex group weights on the target side and the centre line
+* Units: meters, radians
+* Limitations: Nearest-vertex mapping on the base mesh in object space, axis X only (no topology mirror): the mesh must be geometrically symmetric within max_distance where it is mirrored. Group pairs by suffix .L/.R, _L/_R, .l/.r, _l/_r, Left/Right; groups without such a suffix are centre groups and are copied to themselves. A missing counterpart group is created when the armature has that deform bone, otherwise the operation fails (no_mirror_group). Centre vertices get the average of their own weights and their left/right-swapped weights.
+* Required params: `object`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `armature` | string |  |  | minLength=`1`; maxLength=`128` | Default: armature of the object's Armature modifier. |
+| `source_side` | string |  | `"+x"` | one of `"+x"`, `"-x"` | Side (object-space X sign) whose weights are copied to the other side. |
+| `max_distance` | number |  | `0.001` | exclusiveMinimum=`0` | Metres (object space). A target vertex is matched to the nearest source vertex of its mirrored position only within this distance; others are left unchanged and reported as unmatched. |
+| `center_tolerance` | number |  | `1e-05` | minimum=`0` | \|x\| up to this value counts as the centre line. |
+| `select` | object |  | `{"all": true}` | keys: `region`, `faces_by_normal`, `sharp_edges` | Restrict the vertices that are WRITTEN (target side and centre). Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
+| `normalize` | boolean |  | `true` |  | Re-normalize the edited vertices over all deform groups (sum 1). |
+| `max_influences` | integer |  | `4` | minimum=`0`; maximum=`16` | Keep only the N largest influences on edited vertices (0 = no limit). |
+
+Examples:
+
+```json
+{"object": "Body", "source_side": "+x"}
+```
+
+### `rig.weights_set`
+
+Paint by region: set / add / subtract the weight of one vertex group on the vertices picked by a geometry selector (constant value or linear gradient between two points), then normalize.
+
+* Mutates scene: **yes**
+* Side effects: modifies vertex group weights of the selected vertices
+* Units: meters, radians
+* Limitations: Base mesh only (modifiers not evaluated), Object Mode. With normalize=true the painted value of 'group' is kept and the OTHER deform groups of each edited vertex are scaled to fill 1 - value; a vertex with no other influence gets weight 1 (or stays unweighted for value 0). Vertex-group lock flags are ignored. Selector regions are rest-pose coordinates.
+* Required params: `object`, `group`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `armature` | string |  |  | minLength=`1`; maxLength=`128` | Default: armature of the object's Armature modifier. |
+| `group` | string | yes |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Vertex group (deform bone name). Created when it names a deform bone of the bound armature and does not exist yet. |
+| `select` | object |  | `{"all": true}` | keys: `region`, `faces_by_normal`, `sharp_edges` | Vertices to edit (geometry selector, vertex domain). Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
+| `weight` | number |  |  | minimum=`0`; maximum=`1` | Constant value. Give exactly one of weight / gradient. |
+| `gradient` | object |  |  | keys: `start`, `end`, `space`, `start_weight`, `end_weight`, `smooth` | Linear ramp instead of a constant: the value is start_weight at 'start', end_weight at 'end' (by projection of the vertex onto start->end, clamped outside). |
+| `mode` | string |  | `"replace"` | one of `"replace"`, `"add"`, `"subtract"` |  |
+| `normalize` | boolean |  | `true` |  | Re-normalize the edited vertices over all deform groups (sum 1). |
+| `max_influences` | integer |  | `4` | minimum=`0`; maximum=`16` | Keep only the N largest influences on edited vertices (0 = no limit). |
+
+Examples:
+
+```json
+{"object": "Tube", "group": "b2", "weight": 1.0, "select": {"region": {"min": [-1, -1, 1.2], "max": [1, 1, 3]}}}
+{"object": "Tube", "group": "b2", "select": {"region": {"min": [-1, -1, 0.7], "max": [1, 1, 1.3]}}, "gradient": {"start": [0, 0, 0.7], "end": [0, 0, 1.3], "start_weight": 0.0, "end_weight": 1.0}}
+```
+
+### `rig.weights_smooth`
+
+Laplacian smoothing of skin weights along mesh edges for chosen vertex groups, optionally restricted to the vertices of a selector; normalizes afterwards.
+
+* Mutates scene: **yes**
+* Side effects: modifies vertex group weights of the selected vertices
+* Units: meters, radians
+* Limitations: Base mesh only, Object Mode. Neighbours = vertices sharing an edge (uniform weights, not cotangent); vertices outside the selector are read but never changed, so a region selector blends into its surroundings. Each iteration widens the transition by about one edge ring: use more iterations on dense meshes. Weights do not cross between disconnected mesh islands. Smoothing only some groups changes the others through the final normalization.
+* Required params: `object`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `armature` | string |  |  | minLength=`1`; maxLength=`128` | Default: armature of the object's Armature modifier. |
+| `groups` | array<string> |  |  | minItems=`1`; maxItems=`512`; items: minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Vertex groups to smooth. Default: all deform groups. |
+| `select` | object |  | `{"all": true}` | keys: `region`, `faces_by_normal`, `sharp_edges` | Vertices to edit (geometry selector, vertex domain). Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
+| `iterations` | integer |  | `2` | minimum=`1`; maximum=`200` |  |
+| `factor` | number |  | `0.5` | maximum=`1`; exclusiveMinimum=`0` | Blend towards the mean of the edge-connected neighbours per iteration. |
+| `normalize` | boolean |  | `true` |  | Re-normalize the edited vertices over all deform groups (sum 1). |
+| `max_influences` | integer |  | `4` | minimum=`0`; maximum=`16` | Keep only the N largest influences on edited vertices (0 = no limit). |
+
+Examples:
+
+```json
+{"object": "Tube", "iterations": 4, "factor": 0.5}
+{"object": "Tube", "groups": ["b1", "b2"], "iterations": 8, "select": {"region": {"min": [-1, -1, 0.6], "max": [1, 1, 1.4]}}}
+```
+
+### `rig.weights_transfer`
+
+Transfer skin weights from a source mesh to a target mesh: each target vertex takes the weights interpolated on the nearest source face (e.g. body -> clothing shell, old mesh -> retopo).
+
+* Mutates scene: **yes**
+* Side effects: creates missing vertex groups on the target, replaces the weights of the selected vertices; bind=true may add an Armature modifier and parent the target
+* Units: meters, radians
+* Limitations: Base meshes in their rest shape, world space (modifiers and pose are not evaluated); own BVH nearest-surface lookup + barycentric interpolation on the source triangles, no Data Transfer modifier. Without 'groups' ALL deform weights of the edited target vertices are replaced; with 'groups' only those groups are replaced and the vertex's other deform groups are scaled to fill the remainder (a vertex with no other influence gets the transferred groups scaled up to sum 1). The nearest surface is purely geometric: where two source parts are close (fingers, inner thighs) weights can come from the wrong part - check with rig.deformation_test.
+* Required params: `object`, `source`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Target mesh (managed). |
+| `source` | string | yes |  | minLength=`1`; maxLength=`128` | Mesh to read weights from (not modified; may be unmanaged). |
+| `groups` | array<string> |  |  | minItems=`1`; maxItems=`512`; items: minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Source groups to transfer. Default: all deform groups of the source. |
+| `select` | object |  | `{"all": true}` | keys: `region`, `faces_by_normal`, `sharp_edges` | Vertices to edit (geometry selector, vertex domain). Selector spec: {all:true} \| {index:[..]} \| {faces_by_normal:{direction,max_angle_deg,space}} \| {region:{min,max,space,mode}} \| {sharp_edges:{min_angle_deg}} \| {boundary:true} \| {attribute:name} \| {vertex_group:{name,min_weight}} \| {and:[..]} \| {or:[..]} \| {not:{..}}; optional 'domain' per leaf. Indices are not stable across topology changes. region: axis-aligned box min/max (meters); mode 'all_verts' (default: an element is selected when all its vertices are inside) or 'center' (its centre is inside); space 'object' (default) or 'world'. Angles are in DEGREES (max_angle_deg, min_angle_deg). |
+| `max_distance` | number |  |  | exclusiveMinimum=`0` | Metres (world). Target vertices farther from the source surface are left unchanged and reported. Default: no limit. |
+| `bind` | boolean |  | `true` |  | When the target has no armature yet: add an Armature modifier for the source's armature and parent the target to it (world transform kept). |
+| `normalize` | boolean |  | `true` |  | Re-normalize the edited vertices over all deform groups (sum 1). |
+| `max_influences` | integer |  | `4` | minimum=`0`; maximum=`16` | Keep only the N largest influences on edited vertices (0 = no limit). |
+
+Examples:
+
+```json
+{"object": "Jacket", "source": "Body"}
 ```
 
 ## Category: scene

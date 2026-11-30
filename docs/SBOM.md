@@ -78,6 +78,7 @@ All files are original MESH FORGE code, version 0.1.0, GPL-3.0-or-later. SPDX = 
 | `ops/quality.py` | 531 | yes | quality.validate - runs the QUALITY_STANDARD technical gates and writes qa.json |
 | `ops/render.py` | 1137 | yes | Non-destructive review renders: single views, labelled contact sheets, reference comparison |
 | `ops/rigging.py` | 720 | yes | Rigging operations: armatures, rigid/automatic binding, IK, limits, poses, weight QA, |
+| `ops/weights.py` | 499 | yes | Skin weight editing: set / paint by selector, smooth, mirror, transfer (own code, bpy/bmesh/mathutils/numpy) |
 | `ops/surfaces.py` | 610 | yes | Surface operations: 2D profiles, loft, sweep (rotation-minimizing frames), revolve, |
 | `ops/system.py` | 260 | yes | System/scene operations: inspection, adoption of user objects, checkpoints, test wait |
 | `ops/topology.py` | 953 | yes | Topology inspection, selective repair, remeshing and surface deviation |
