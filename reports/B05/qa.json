@@ -1,0 +1,246 @@
+{
+ "asset": "B05_stylized_humanoid",
+ "profile": "stylized_character",
+ "checks": [
+  {
+   "name": "nan_inf",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'nan_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "zero_area_faces",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'zero_area_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "zero_length_edges",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'zero_length_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "duplicate_vertices",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'duplicate_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "duplicate_faces",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'duplicate_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "loose_geometry",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'loose_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "closed_manifold",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "topology.inspect 'non_manifold_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "self_intersection",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "per object only (inter-object overlaps are not tested); topology.inspect 'self_intersecting_face_pairs' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "normals",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "winding consistency + inverted closed shells only; shading artifacts need render review; topology.inspect 'inconsistent_normal_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "triangle_count",
+   "status": "PASS",
+   "observed": 10608,
+   "threshold": 12000,
+   "evidence": "evaluated + triangulated; budget source: override; per object {'B05_Body': 10608}",
+   "critical": true
+  },
+  {
+   "name": "uv_present",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "all objects have an active UV layer",
+   "critical": false
+  },
+  {
+   "name": "uv_overlap",
+   "status": "PASS",
+   "observed": 0.0,
+   "threshold": 0.001,
+   "evidence": "uv.analyze 'uv_overlap' at 2048px per object {'B05_Body': 0.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": true
+  },
+  {
+   "name": "uv_bounds",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "uv.analyze 'uv_bounds_0_1' at 2048px per object {'B05_Body': 0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "uv_padding",
+   "status": "PASS",
+   "observed": 7.0,
+   "threshold": 4.0,
+   "evidence": "uv.analyze 'uv_padding_px' at 2048px per object {'B05_Body': 7.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "texel_density",
+   "status": "FAIL",
+   "observed": 0.9206704988233823,
+   "threshold": 0.95,
+   "evidence": "uv.analyze 'texel_density' at 2048px per object {'B05_Body': 0.9206704988233823}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json#details",
+   "critical": false
+  },
+  {
+   "name": "transforms_applied",
+   "status": "PASS",
+   "observed": "scale = 1 on all objects",
+   "threshold": "scale (1,1,1) +/-1e-4",
+   "evidence": "object transforms {'B05_Body': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, -0.0, 0.0], 'location': [0.0, 0.0, 0.02033]}}",
+   "critical": false
+  },
+  {
+   "name": "texture_references",
+   "status": "PASS",
+   "observed": 0,
+   "threshold": 0,
+   "evidence": "0 image texture nodes checked on 1 objects",
+   "critical": true
+  },
+  {
+   "name": "deformation",
+   "status": "NOT_RUN",
+   "observed": null,
+   "threshold": "no collapse in test poses; weights normalized 1e-4",
+   "evidence": "armature-deformed objects ['B05_Body']: run the rigging deformation tests",
+   "critical": false
+  },
+  {
+   "name": "export",
+   "threshold": "round-trip without transform/scale change",
+   "critical": false,
+   "status": "PASS",
+   "observed": {
+    "failed": [],
+    "checks": {
+     "object_count": "PASS",
+     "triangle_count": "PASS",
+     "bounds": "PASS",
+     "material_count": "PASS",
+     "image_references": "PASS",
+     "armature_count": "PASS",
+     "bone_count": "PASS",
+     "action_count": "NOT_APPLICABLE"
+    }
+   },
+   "evidence": "export.asset re-import verification of C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\B05_stylized_humanoid.glb (glb, profile godot); record export_last.json"
+  }
+ ],
+ "visual_review": [
+  {
+   "criterion": "silhouette",
+   "status": "PASS",
+   "finding": "Reads as a stocky figure in cap, jacket, tall boots, mittens at thumbnail size (final.png front/3-4); hem, boot tops, cap brim break the outline. Generic, not distinctive."
+  },
+  {
+   "criterion": "proportion",
+   "status": "REVISE",
+   "finding": "Measured 6.89 heads, 1.782 m (brief 1.75). Hands and head small against the inflated torso/arms; legs are straight tubes without knee/calf definition; neck thin (final.png front)."
+  },
+  {
+   "criterion": "shape_hierarchy",
+   "status": "REVISE",
+   "finding": "Primary masses and clothing steps exist; no secondary forms (no folds, pockets, belt, jacket opening, sole/heel), face is three soft dents."
+  },
+  {
+   "criterion": "functional_plausibility",
+   "status": "REVISE",
+   "finding": "Jacket has no opening/closure and reads as a sweater; boots have no sole or heel; clothing is an extruded body surface. Rig bends but shoulders crease (pose_relaxed_clay.png)."
+  },
+  {
+   "criterion": "surface_shading",
+   "status": "PASS",
+   "finding": "Rest pose: smooth all-quad shading, no artifacts in clay views. In poses a diagonal crease runs collar-to-shoulder and elbows/knees pinch (reported under deformation)."
+  },
+  {
+   "criterion": "detail_distribution",
+   "status": "REVISE",
+   "finding": "Only detail is the face and four clothing borders; torso, legs, back are empty."
+  },
+  {
+   "criterion": "material_contrast",
+   "status": "PASS",
+   "finding": "Flat colour blocks separate skin / blue jacket / khaki trousers / dark boots / red cap / brown mittens (pass2_hero.png). Eye patches are jagged rectangles of face quads. No textures."
+  },
+  {
+   "criterion": "reference_fit",
+   "status": "UNCERTAIN",
+   "finding": "No reference used."
+  }
+ ],
+ "blocked_export": false,
+ "summary": {
+  "critical_fails": [],
+  "non_critical_fails": [
+   "texel_density"
+  ],
+  "not_run": [
+   "deformation"
+  ],
+  "technical_pass": false,
+  "visual_review_pending": [
+   "reference_fit"
+  ],
+  "visual_review_revise": [
+   "proportion",
+   "shape_hierarchy",
+   "functional_plausibility",
+   "detail_distribution"
+  ],
+  "note": "Technical pass is necessary but is not artistic approval."
+ },
+ "objects": [
+  "B05_Body"
+ ],
+ "triangle_budget": 12000,
+ "texture_size": 2048,
+ "generated": "2026-11-30T07:31:05",
+ "blender": "4.5.17 LTS",
+ "declarations": {
+  "allow_open_boundaries": false,
+  "allow_self_intersections": false,
+  "mirrored_uv_declared": false,
+  "require_uv": true
+ }
+}

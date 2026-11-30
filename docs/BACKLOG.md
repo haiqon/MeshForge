@@ -72,3 +72,20 @@ Source: reports/B01/iteration_log.md, reports/B02/README.md, reports/B10/README.
 61. [DONE: measured - a flat face mirroring the review key light reached ~8x white with roughness 0.32 (60 % of the object pixels clipped). bare_metal is now roughness 0.65 (noise 0.60-0.70), base (0.50, 0.51, 0.53), metallic 1.0: the same face renders at ~0.89 sRGB with <1 % clipped pixels in EEVEE and Cycles (render test). NOT changed: brushed_metal, plastic_glossy, carbon and any roughness < ~0.6 override still clip on such a face - the review rig has no tone mapping (documented in material.create)] bare_metal preset on plain box → blown-out white face.
 62. Emissives don't light review renders; indoor lighting flat (env.lighting_setup untried).
 63. [DONE: new scene.set_role {objects, role: collision|lod|none, walkable, collision_for}: sets/clears mf_role (auxiliary: out of default render / QA lists and of the navigation obstacle scene) and mf_walkable; role/walkable appear in scene.inspect / inspect_object] Hand-made collision meshes not tagged auxiliary (mf_role) — needs a tagging op/param.
+
+## From B05 stylized humanoid (2026-11-30)
+64. quality.validate reports deformation NOT_RUN after rig.deformation_test FAIL and cannot ingest it → failing skinned asset exports unblocked. (critical gate gap)
+65. No weight-editing ops (smooth, paint by region, mirror, transfer) — only auto bind + normalize.
+66. rig.deformation_test gives global numbers only: no location of bad edges, no self-intersection check.
+67. geometry.query on indices from posed inspect returns rest-space bounds.
+68. Renders have no weight-map / bone overlay.
+69. organic.humanoid_base: no clavicle bones, 3 plain shoulder rings; selectors axis-aligned boxes only (forces T-pose rest).
+70. organic.humanoid_base rejects heads < 6.5 — blockout variants barely differ.
+71. geometry.extrude along normals over concave regions self-intersects silently.
+72. scene.delete of humanoid leaves 27 landmark empties orphaned.
+73. No re-fit to height after edits; landmarks/rig_bones not updated after transform apply.
+74. render.view path outside outputs rejected; describe text doesn't name allowed roots.
+75. material.assign cannot select generator's own eye/mouth/joint ring groups.
+76. uv.auto fails QA texel gate on its own output; cannot seam along material borders.
+77. export verify for skinned meshes checks bone counts only, not weights / posed shape.
+78. meshforge_validate_asset nests checks under result.report (inconsistent shape).

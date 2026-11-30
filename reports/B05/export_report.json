@@ -1,0 +1,185 @@
+{
+ "operation": "export.asset",
+ "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\B05_stylized_humanoid.glb",
+ "format": "glb",
+ "profile": "godot",
+ "file_size": 414684,
+ "sidecar_files": [],
+ "exported_objects": [
+  "B05_Body",
+  "B05_Rig"
+ ],
+ "source": {
+  "mesh_objects": 1,
+  "armatures": 1,
+  "bones": 17,
+  "triangles": 10608,
+  "triangles_per_object": {
+   "B05_Body": 10608
+  },
+  "bounds_min": [
+   -0.9510594606399536,
+   -0.2888309359550476,
+   -7.450580596923828e-09
+  ],
+  "bounds_max": [
+   0.9510594606399536,
+   0.14138247072696686,
+   1.7823291271924973
+  ],
+  "dimensions": [
+   1.9021189212799072,
+   0.43021340668201447,
+   1.7823291346430779
+  ],
+  "materials": [
+   "B05_Boots",
+   "B05_Cap",
+   "B05_Eye",
+   "B05_Gloves",
+   "B05_Jacket",
+   "B05_Skin",
+   "B05_Trousers"
+  ]
+ },
+ "source_actions": [],
+ "profile_notes": "Godot 4: GLB recommended (+Y up, meters). Object name suffixes -col/-convcol/-colonly/-convcolonly are passed through unchanged for Godot's importer.",
+ "exporter_options": {
+  "export_format": "GLB",
+  "use_selection": true,
+  "use_active_scene": true,
+  "export_yup": true,
+  "export_apply": true,
+  "export_materials": "EXPORT",
+  "export_animations": true,
+  "export_skins": true,
+  "export_tangents": false
+ },
+ "collision_objects": [],
+ "source_blend": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\B05_stylized_humanoid.blend",
+ "verify": {
+  "status": "PASS",
+  "failed": [],
+  "checks": [
+   {
+    "check": "object_count",
+    "status": "PASS",
+    "expected": 1,
+    "observed": 1,
+    "note": "mesh objects"
+   },
+   {
+    "check": "triangle_count",
+    "status": "PASS",
+    "expected": 10608,
+    "observed": 10608,
+    "note": "evaluated source after triangulation vs re-imported file"
+   },
+   {
+    "check": "bounds",
+    "status": "PASS",
+    "expected": {
+     "min": [
+      -0.951059,
+      -0.288831,
+      -0.0
+     ],
+     "max": [
+      0.951059,
+      0.141382,
+      1.782329
+     ]
+    },
+    "observed": {
+     "min": [
+      -0.95106,
+      -0.288831,
+      0.0
+     ],
+     "max": [
+      0.95106,
+      0.141383,
+      1.782329
+     ],
+     "max_error": 6.057607393472608e-08
+    },
+    "tolerance": 0.0001,
+    "note": "world bounds in Blender space after axis conversion back"
+   },
+   {
+    "check": "material_count",
+    "status": "PASS",
+    "expected": 7,
+    "observed": 7,
+    "note": "materials used by faces"
+   },
+   {
+    "check": "image_references",
+    "status": "PASS",
+    "expected": {
+     "missing": 0
+    },
+    "observed": {
+     "missing_after_import": [],
+     "missing_in_source": [],
+     "images_after_import": 0
+    }
+   },
+   {
+    "check": "armature_count",
+    "status": "PASS",
+    "expected": 1,
+    "observed": 1
+   },
+   {
+    "check": "bone_count",
+    "status": "PASS",
+    "expected": 17,
+    "observed": 17
+   },
+   {
+    "check": "action_count",
+    "status": "NOT_APPLICABLE",
+    "note": "no animation exported"
+   }
+  ],
+  "imported": {
+   "mesh_objects": 1,
+   "armatures": 1,
+   "bones": 17,
+   "triangles": 10608,
+   "triangles_per_object": {
+    "B05_Body.001": 10608
+   },
+   "bounds_min": [
+    -0.9510595202445984,
+    -0.28883096575737,
+    5.3125493337802254e-08
+   ],
+   "bounds_max": [
+    0.9510595202445984,
+    0.14138253033161163,
+    1.7823290824890137
+   ],
+   "dimensions": [
+    1.9021190404891968,
+    0.43021349608898163,
+    1.7823290293635203
+   ],
+   "materials": [
+    "B05_Boots.001",
+    "B05_Cap.001",
+    "B05_Eye.001",
+    "B05_Gloves.001",
+    "B05_Jacket.001",
+    "B05_Skin.001",
+    "B05_Trousers.001"
+   ]
+  }
+ },
+ "qa": {
+  "record": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\export_last.json",
+  "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\B05_stylized_humanoid\\qa.json",
+  "qa_export_status": "PASS"
+ }
+}

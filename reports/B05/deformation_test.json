@@ -1,0 +1,78 @@
+{
+ "operation": "rig.deformation_test",
+ "object": "B05_Body",
+ "armature": "B05_Rig",
+ "edges": 10608,
+ "rest_volume": 0.10671900466714175,
+ "closed": true,
+ "poses": [
+  {
+   "pose": "relaxed",
+   "edge_stretch_max": 0.9902194080401086,
+   "edge_stretch_mean": 0.02445404177284453,
+   "edge_ratio_min": 0.501538570603353,
+   "edge_ratio_max": 1.9902194080401086,
+   "collapsed_edges": 0,
+   "torn_edges": 0,
+   "volume": 0.10517941601257041,
+   "volume_change": -0.014426564971940446,
+   "max_displacement": 0.8131122343245,
+   "flags": [
+    "stretch"
+   ],
+   "status": "FAIL"
+  },
+  {
+   "pose": "lunge",
+   "edge_stretch_max": 2.257883473087707,
+   "edge_stretch_mean": 0.05662415545954353,
+   "edge_ratio_min": 0.06880542807941073,
+   "edge_ratio_max": 3.257883473087707,
+   "collapsed_edges": 7,
+   "torn_edges": 3,
+   "volume": 0.10209210939936496,
+   "volume_change": -0.04335586976479167,
+   "max_displacement": 1.0404282388859478,
+   "flags": [
+    "collapse",
+    "tearing",
+    "stretch"
+   ],
+   "status": "FAIL"
+  },
+  {
+   "pose": "reach_twist",
+   "edge_stretch_max": 1.7628109419185565,
+   "edge_stretch_mean": 0.02780715118677033,
+   "edge_ratio_min": 0.33357082404326655,
+   "edge_ratio_max": 2.7628109419185565,
+   "collapsed_edges": 0,
+   "torn_edges": 0,
+   "volume": 0.1051925234950994,
+   "volume_change": -0.014303742588337172,
+   "max_displacement": 0.9428432536525994,
+   "flags": [
+    "stretch"
+   ],
+   "status": "FAIL"
+  },
+  {
+   "pose": "elbow_knee_extreme",
+   "edge_stretch_max": 1.6082526036928013,
+   "edge_stretch_mean": 0.03311960608219158,
+   "edge_ratio_min": 0.07747253952555166,
+   "edge_ratio_max": 2.6082526036928013,
+   "collapsed_edges": 1,
+   "torn_edges": 0,
+   "volume": 0.10302952436731083,
+   "volume_change": -0.034571914452711267,
+   "max_displacement": 0.7771609873495128,
+   "flags": [
+    "collapse",
+    "stretch"
+   ],
+   "status": "FAIL"
+  }
+ ],
+ "status": "FAIL"
+}

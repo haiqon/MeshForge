@@ -1,0 +1,37 @@
+{
+ "asset": "B05_stylized_humanoid",
+ "created": "2026-11-30T07:26:48",
+ "profile": "stylized_character",
+ "triangle_budget": 12000,
+ "target_engine": "godot",
+ "brief": {
+  "purpose": "B05 benchmark: original stylized game character with deforming skinned rig, Godot GLB",
+  "style": "stylized, slightly heroic, readable planes, simple shapes; flat colour blocks",
+  "dimensions_m": {
+   "height": 1.75
+  },
+  "triangle_budget": 12000,
+  "texture_size": 2048,
+  "target_engine": "Godot 4 GLB",
+  "proportions": "about 7 heads, shoulders wider than hips",
+  "outfit": [
+   "jacket",
+   "trousers",
+   "boots",
+   "simple cap"
+  ],
+  "hands": "mitten hands with separate thumb block (no 5 fingers)",
+  "head": "stylized head with eye socket / nose / mouth loops, cap instead of hair",
+  "rig": "humanoid deform skeleton ~21 bones, rotation limits, automatic (bone heat) weights via rig.bind_auto, normalized, max 4 influences; 3 test poses: relaxed idle, deep lunge, arm overhead + torso twist",
+  "lod": "none",
+  "collision": "none (character controller capsule in engine)",
+  "assumptions": [
+   "front = -Y, up = +Z, metres",
+   "no reference images; original design",
+   "clothing modelled as the body surface (extruded cuffs/hems) in one connected skinned mesh, not separate cloth shells",
+   "flat Principled materials per region, no baked textures",
+   "pose tests only, no animation clips",
+   "no facial rig, no fingers"
+  ]
+ }
+}

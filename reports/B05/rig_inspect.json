@@ -1,0 +1,822 @@
+{
+ "operation": "rig.inspect",
+ "armature": "B05_Rig",
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": null,
+   "length": 0.187228,
+   "connected": false,
+   "deform": true,
+   "head": [
+    0.0,
+    0.0,
+    0.945011
+   ],
+   "tail": [
+    0.0,
+    0.0,
+    1.132238
+   ],
+   "head_world": [
+    0.0,
+    0.0,
+    0.945011
+   ],
+   "tail_world": [
+    0.0,
+    0.0,
+    1.132238
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "z_axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "spine",
+   "parent": "pelvis",
+   "length": 0.13411,
+   "connected": true,
+   "deform": true,
+   "head": [
+    0.0,
+    0.0,
+    1.132238
+   ],
+   "tail": [
+    0.0,
+    0.0,
+    1.266349
+   ],
+   "head_world": [
+    0.0,
+    0.0,
+    1.132238
+   ],
+   "tail_world": [
+    0.0,
+    0.0,
+    1.266349
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "z_axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "chest",
+   "parent": "spine",
+   "length": 0.20216,
+   "connected": true,
+   "deform": true,
+   "head": [
+    0.0,
+    0.0,
+    1.266349
+   ],
+   "tail": [
+    0.0,
+    0.004681,
+    1.468454
+   ],
+   "head_world": [
+    0.0,
+    0.0,
+    1.266349
+   ],
+   "tail_world": [
+    0.0,
+    0.004681,
+    1.468454
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    0.023153,
+    0.999732
+   ],
+   "z_axis": [
+    0.0,
+    -0.999732,
+    0.023154
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "neck",
+   "parent": "chest",
+   "length": 0.075262,
+   "connected": true,
+   "deform": true,
+   "head": [
+    0.0,
+    0.004681,
+    1.468454
+   ],
+   "tail": [
+    0.0,
+    0.007021,
+    1.54368
+   ],
+   "head_world": [
+    0.0,
+    0.004681,
+    1.468454
+   ],
+   "tail_world": [
+    0.0,
+    0.007021,
+    1.54368
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    0.031096,
+    0.999516
+   ],
+   "z_axis": [
+    0.0,
+    -0.999516,
+    0.031096
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "length": 0.230719,
+   "connected": true,
+   "deform": true,
+   "head": [
+    0.0,
+    0.007021,
+    1.54368
+   ],
+   "tail": [
+    0.0,
+    0.003427,
+    1.774371
+   ],
+   "head_world": [
+    0.0,
+    0.007021,
+    1.54368
+   ],
+   "tail_world": [
+    0.0,
+    0.003427,
+    1.774371
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    -0.015578,
+    0.999879
+   ],
+   "z_axis": [
+    0.0,
+    -0.999879,
+    -0.015578
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "upper_arm_L",
+   "parent": "chest",
+   "length": 0.284352,
+   "connected": false,
+   "deform": true,
+   "head": [
+    0.230691,
+    0.0,
+    1.385706
+   ],
+   "tail": [
+    0.515044,
+    0.0,
+    1.385706
+   ],
+   "head_world": [
+    0.230691,
+    0.0,
+    1.385706
+   ],
+   "tail_world": [
+    0.515044,
+    0.0,
+    1.385706
+   ],
+   "x_axis": [
+    0.0,
+    -1.0,
+    -0.0
+   ],
+   "y_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "z_axis": [
+    0.0,
+    -0.0,
+    1.0
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "forearm_L",
+   "parent": "upper_arm_L",
+   "length": 0.245736,
+   "connected": true,
+   "deform": true,
+   "head": [
+    0.515044,
+    0.0,
+    1.385706
+   ],
+   "tail": [
+    0.76078,
+    0.0,
+    1.385706
+   ],
+   "head_world": [
+    0.515044,
+    0.0,
+    1.385706
+   ],
+   "tail_world": [
+    0.76078,
+    0.0,
+    1.385706
+   ],
+   "x_axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "y_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "z_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "hand_L",
+   "parent": "forearm_L",
+   "length": 0.16449,
+   "connected": true,
+   "deform": true,
+   "head": [
+    0.76078,
+    0.0,
+    1.385706
+   ],
+   "tail": [
+    0.92527,
+    0.0,
+    1.385706
+   ],
+   "head_world": [
+    0.76078,
+    0.0,
+    1.385706
+   ],
+   "tail_world": [
+    0.92527,
+    0.0,
+    1.385706
+   ],
+   "x_axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "y_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "z_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "upper_arm_R",
+   "parent": "chest",
+   "length": 0.284352,
+   "connected": false,
+   "deform": true,
+   "head": [
+    -0.230691,
+    0.0,
+    1.385706
+   ],
+   "tail": [
+    -0.515044,
+    0.0,
+    1.385706
+   ],
+   "head_world": [
+    -0.230691,
+    0.0,
+    1.385706
+   ],
+   "tail_world": [
+    -0.515044,
+    0.0,
+    1.385706
+   ],
+   "x_axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "y_axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "z_axis": [
+    0.0,
+    -0.0,
+    1.0
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "forearm_R",
+   "parent": "upper_arm_R",
+   "length": 0.245736,
+   "connected": true,
+   "deform": true,
+   "head": [
+    -0.515044,
+    0.0,
+    1.385706
+   ],
+   "tail": [
+    -0.76078,
+    0.0,
+    1.385706
+   ],
+   "head_world": [
+    -0.515044,
+    0.0,
+    1.385706
+   ],
+   "tail_world": [
+    -0.76078,
+    0.0,
+    1.385706
+   ],
+   "x_axis": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "y_axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "z_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "hand_R",
+   "parent": "forearm_R",
+   "length": 0.16449,
+   "connected": true,
+   "deform": true,
+   "head": [
+    -0.76078,
+    0.0,
+    1.385706
+   ],
+   "tail": [
+    -0.92527,
+    0.0,
+    1.385706
+   ],
+   "head_world": [
+    -0.76078,
+    0.0,
+    1.385706
+   ],
+   "tail_world": [
+    -0.92527,
+    0.0,
+    1.385706
+   ],
+   "x_axis": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "y_axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "z_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "thigh_L",
+   "parent": "pelvis",
+   "length": 0.439585,
+   "connected": false,
+   "deform": true,
+   "head": [
+    0.085256,
+    0.0,
+    0.933309
+   ],
+   "tail": [
+    0.085256,
+    -0.005851,
+    0.493762
+   ],
+   "head_world": [
+    0.085256,
+    0.0,
+    0.933309
+   ],
+   "tail_world": [
+    0.085256,
+    -0.005851,
+    0.493762
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    -0.01331,
+    -0.999911
+   ],
+   "z_axis": [
+    0.0,
+    0.999911,
+    -0.01331
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "shin_L",
+   "parent": "thigh_L",
+   "length": 0.381083,
+   "connected": true,
+   "deform": true,
+   "head": [
+    0.085256,
+    -0.005851,
+    0.493762
+   ],
+   "tail": [
+    0.085256,
+    0.0,
+    0.112725
+   ],
+   "head_world": [
+    0.085256,
+    -0.005851,
+    0.493762
+   ],
+   "tail_world": [
+    0.085256,
+    0.0,
+    0.112725
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    0.015353,
+    -0.999882
+   ],
+   "z_axis": [
+    0.0,
+    0.999882,
+    0.015353
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "foot_L",
+   "parent": "shin_L",
+   "length": 0.235994,
+   "connected": true,
+   "deform": true,
+   "head": [
+    0.085256,
+    0.0,
+    0.112725
+   ],
+   "tail": [
+    0.085256,
+    -0.223796,
+    0.037833
+   ],
+   "head_world": [
+    0.085256,
+    0.0,
+    0.112725
+   ],
+   "tail_world": [
+    0.085256,
+    -0.223796,
+    0.037833
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    -0.948311,
+    -0.317343
+   ],
+   "z_axis": [
+    0.0,
+    0.317343,
+    -0.948311
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "thigh_R",
+   "parent": "pelvis",
+   "length": 0.439585,
+   "connected": false,
+   "deform": true,
+   "head": [
+    -0.085256,
+    0.0,
+    0.933309
+   ],
+   "tail": [
+    -0.085256,
+    -0.005851,
+    0.493762
+   ],
+   "head_world": [
+    -0.085256,
+    0.0,
+    0.933309
+   ],
+   "tail_world": [
+    -0.085256,
+    -0.005851,
+    0.493762
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    -0.01331,
+    -0.999911
+   ],
+   "z_axis": [
+    0.0,
+    0.999911,
+    -0.01331
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "shin_R",
+   "parent": "thigh_R",
+   "length": 0.381083,
+   "connected": true,
+   "deform": true,
+   "head": [
+    -0.085256,
+    -0.005851,
+    0.493762
+   ],
+   "tail": [
+    -0.085256,
+    0.0,
+    0.112725
+   ],
+   "head_world": [
+    -0.085256,
+    -0.005851,
+    0.493762
+   ],
+   "tail_world": [
+    -0.085256,
+    0.0,
+    0.112725
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    0.015353,
+    -0.999882
+   ],
+   "z_axis": [
+    0.0,
+    0.999882,
+    0.015353
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  },
+  {
+   "name": "foot_R",
+   "parent": "shin_R",
+   "length": 0.235994,
+   "connected": true,
+   "deform": true,
+   "head": [
+    -0.085256,
+    0.0,
+    0.112725
+   ],
+   "tail": [
+    -0.085256,
+    -0.223796,
+    0.037833
+   ],
+   "head_world": [
+    -0.085256,
+    0.0,
+    0.112725
+   ],
+   "tail_world": [
+    -0.085256,
+    -0.223796,
+    0.037833
+   ],
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    -0.948311,
+    -0.317343
+   ],
+   "z_axis": [
+    0.0,
+    0.317343,
+    -0.948311
+   ],
+   "rotation_mode": "XYZ",
+   "limits": {
+    "x": null,
+    "y": null,
+    "z": null
+   }
+  }
+ ]
+}

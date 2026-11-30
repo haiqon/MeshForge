@@ -1,0 +1,18 @@
+{
+ "operation": "rig.weights_check",
+ "object": "B05_Body",
+ "weights": {
+  "vertices": 5306,
+  "max_normalization_error": 4.470348358154297e-08,
+  "vertices_not_normalized": 0,
+  "unweighted_vertices": 0,
+  "vertices_over_influence_limit": 0,
+  "max_influences": 4,
+  "tolerance": 0.0001,
+  "groups_without_bones": [],
+  "deform_bones_without_groups": [],
+  "status": "PASS",
+  "armature": "B05_Rig"
+ },
+ "status": "PASS"
+}

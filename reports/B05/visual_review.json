@@ -1,0 +1,42 @@
+[
+ {
+  "criterion": "silhouette",
+  "status": "PASS",
+  "finding": "Reads as a stocky figure in cap, jacket, tall boots, mittens at thumbnail size (final.png front/3-4); hem, boot tops, cap brim break the outline. Generic, not distinctive."
+ },
+ {
+  "criterion": "proportion",
+  "status": "REVISE",
+  "finding": "Measured 6.89 heads, 1.782 m (brief 1.75). Hands and head small against the inflated torso/arms; legs are straight tubes without knee/calf definition; neck thin (final.png front)."
+ },
+ {
+  "criterion": "shape_hierarchy",
+  "status": "REVISE",
+  "finding": "Primary masses and clothing steps exist; no secondary forms (no folds, pockets, belt, jacket opening, sole/heel), face is three soft dents."
+ },
+ {
+  "criterion": "functional_plausibility",
+  "status": "REVISE",
+  "finding": "Jacket has no opening/closure and reads as a sweater; boots have no sole or heel; clothing is an extruded body surface. Rig bends but shoulders crease (pose_relaxed_clay.png)."
+ },
+ {
+  "criterion": "surface_shading",
+  "status": "PASS",
+  "finding": "Rest pose: smooth all-quad shading, no artifacts in clay views. In poses a diagonal crease runs collar-to-shoulder and elbows/knees pinch (reported under deformation)."
+ },
+ {
+  "criterion": "detail_distribution",
+  "status": "REVISE",
+  "finding": "Only detail is the face and four clothing borders; torso, legs, back are empty."
+ },
+ {
+  "criterion": "material_contrast",
+  "status": "PASS",
+  "finding": "Flat colour blocks separate skin / blue jacket / khaki trousers / dark boots / red cap / brown mittens (pass2_hero.png). Eye patches are jagged rectangles of face quads. No textures."
+ },
+ {
+  "criterion": "reference_fit",
+  "status": "UNCERTAIN",
+  "finding": "No reference used."
+ }
+]

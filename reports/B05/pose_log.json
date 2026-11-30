@@ -1,0 +1,813 @@
+{
+ "poses": {
+  "relaxed": [
+   {
+    "bone": "upper_arm_L",
+    "rotation_euler": [
+     -1.2,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "upper_arm_R",
+    "rotation_euler": [
+     -1.2,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "forearm_L",
+    "rotation_euler": [
+     0,
+     0,
+     -0.25
+    ]
+   },
+   {
+    "bone": "forearm_R",
+    "rotation_euler": [
+     0,
+     0,
+     0.25
+    ]
+   },
+   {
+    "bone": "head",
+    "rotation_euler": [
+     0,
+     0.2,
+     0
+    ]
+   }
+  ],
+  "lunge": [
+   {
+    "bone": "pelvis",
+    "rotation_euler": [
+     0,
+     0,
+     0
+    ],
+    "location": [
+     0,
+     -0.27,
+     0
+    ]
+   },
+   {
+    "bone": "thigh_L",
+    "rotation_euler": [
+     -1.4,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "shin_L",
+    "rotation_euler": [
+     1.5,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "thigh_R",
+    "rotation_euler": [
+     0.5,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "shin_R",
+    "rotation_euler": [
+     0.9,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "foot_R",
+    "rotation_euler": [
+     0.5,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "spine",
+    "rotation_euler": [
+     0.25,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "upper_arm_L",
+    "rotation_euler": [
+     -1.0,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "upper_arm_R",
+    "rotation_euler": [
+     -1.0,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "forearm_L",
+    "rotation_euler": [
+     0,
+     0,
+     -1.0
+    ]
+   },
+   {
+    "bone": "forearm_R",
+    "rotation_euler": [
+     0,
+     0,
+     1.0
+    ]
+   }
+  ],
+  "reach_twist": [
+   {
+    "bone": "upper_arm_L",
+    "rotation_euler": [
+     1.45,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "upper_arm_R",
+    "rotation_euler": [
+     -1.2,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "forearm_L",
+    "rotation_euler": [
+     0,
+     0,
+     -0.3
+    ]
+   },
+   {
+    "bone": "spine",
+    "rotation_euler": [
+     0,
+     0.35,
+     0
+    ]
+   },
+   {
+    "bone": "chest",
+    "rotation_euler": [
+     0,
+     0.35,
+     0
+    ]
+   },
+   {
+    "bone": "head",
+    "rotation_euler": [
+     0,
+     0.4,
+     0
+    ]
+   }
+  ],
+  "elbow_knee_extreme": [
+   {
+    "bone": "forearm_L",
+    "rotation_euler": [
+     0,
+     0,
+     -2.2
+    ]
+   },
+   {
+    "bone": "forearm_R",
+    "rotation_euler": [
+     0,
+     0,
+     2.2
+    ]
+   },
+   {
+    "bone": "shin_L",
+    "rotation_euler": [
+     2.2,
+     0,
+     0
+    ]
+   },
+   {
+    "bone": "thigh_L",
+    "rotation_euler": [
+     -1.6,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "log": {
+  "rest": {
+   "volume": 0.10671901832018428,
+   "selfint": 0
+  },
+  "relaxed": {
+   "volume": 0.10517941192607698,
+   "volume_change": -0.014426729352851497,
+   "selfint_pairs": 0,
+   "selfint_rest_bounds_of_faces": null,
+   "pose_result": {
+    "operation": "rig.pose"
+   }
+  },
+  "lunge": {
+   "volume": 0.10209151341708915,
+   "volume_change": -0.04336157674550034,
+   "selfint_pairs": 29,
+   "selfint_rest_bounds_of_faces": {
+    "min": [
+     -0.528576,
+     -0.065006,
+     0.423831
+    ],
+    "max": [
+     0.528576,
+     0.0765,
+     1.410566
+    ]
+   },
+   "pose_result": {
+    "operation": "rig.pose"
+   }
+  },
+  "reach_twist": {
+   "volume": 0.10519256596808348,
+   "volume_change": -0.014303470703985077,
+   "selfint_pairs": 0,
+   "selfint_rest_bounds_of_faces": null,
+   "pose_result": {
+    "operation": "rig.pose"
+   }
+  },
+  "elbow_knee_extreme": {
+   "volume": 0.10302845272927098,
+   "volume_change": -0.03458207964245563,
+   "selfint_pairs": 121,
+   "selfint_rest_bounds_of_faces": {
+    "min": [
+     -0.682232,
+     -0.078253,
+     0.289479
+    ],
+    "max": [
+     0.682232,
+     0.100219,
+     1.454363
+    ]
+   },
+   "pose_result": {
+    "operation": "rig.pose"
+   }
+  },
+  "overlimit": [
+   {
+    "bone": "pelvis",
+    "head_world": [
+     0.0,
+     0.0,
+     0.945011
+    ],
+    "tail_world": [
+     0.0,
+     0.0,
+     1.132238
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "spine",
+    "head_world": [
+     0.0,
+     0.0,
+     1.132238
+    ],
+    "tail_world": [
+     0.0,
+     0.0,
+     1.266349
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "chest",
+    "head_world": [
+     0.0,
+     0.0,
+     1.266349
+    ],
+    "tail_world": [
+     0.0,
+     0.004681,
+     1.468454
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     -0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "neck",
+    "head_world": [
+     0.0,
+     0.004681,
+     1.468454
+    ],
+    "tail_world": [
+     0.0,
+     0.007021,
+     1.54368
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "head",
+    "head_world": [
+     0.0,
+     0.007021,
+     1.54368
+    ],
+    "tail_world": [
+     0.0,
+     0.003427,
+     1.774371
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "upper_arm_L",
+    "head_world": [
+     0.230691,
+     -0.0,
+     1.385706
+    ],
+    "tail_world": [
+     0.515044,
+     -0.0,
+     1.385706
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "forearm_L",
+    "head_world": [
+     0.515044,
+     -0.0,
+     1.385706
+    ],
+    "tail_world": [
+     0.76078,
+     -0.0,
+     1.385706
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "requested": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": true
+   },
+   {
+    "bone": "hand_L",
+    "head_world": [
+     0.76078,
+     -0.0,
+     1.385706
+    ],
+    "tail_world": [
+     0.92527,
+     -0.0,
+     1.385706
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     -0.0,
+     0.0,
+     -0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "upper_arm_R",
+    "head_world": [
+     -0.230691,
+     -0.0,
+     1.385706
+    ],
+    "tail_world": [
+     -0.515044,
+     -0.0,
+     1.385706
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "forearm_R",
+    "head_world": [
+     -0.515044,
+     -0.0,
+     1.385706
+    ],
+    "tail_world": [
+     -0.76078,
+     -0.0,
+     1.385706
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     -0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "hand_R",
+    "head_world": [
+     -0.76078,
+     -0.0,
+     1.385706
+    ],
+    "tail_world": [
+     -0.92527,
+     -0.0,
+     1.385706
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     -0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "thigh_L",
+    "head_world": [
+     0.085256,
+     0.0,
+     0.933309
+    ],
+    "tail_world": [
+     0.085256,
+     -0.005851,
+     0.493762
+    ],
+    "effective_rotation_euler": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     -0.0,
+     0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "shin_L",
+    "head_world": [
+     0.085256,
+     -0.005851,
+     0.493762
+    ],
+    "tail_world": [
+     0.085256,
+     0.0,
+     0.112724
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     -0.0
+    ],
+    "requested": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": true
+   },
+   {
+    "bone": "foot_L",
+    "head_world": [
+     0.085256,
+     0.0,
+     0.112724
+    ],
+    "tail_world": [
+     0.085256,
+     -0.223796,
+     0.037833
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "thigh_R",
+    "head_world": [
+     -0.085256,
+     0.0,
+     0.933309
+    ],
+    "tail_world": [
+     -0.085256,
+     -0.397244,
+     1.121545
+    ],
+    "effective_rotation_euler": [
+     -2.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requested": [
+     -3.0,
+     0.0,
+     0.0
+    ],
+    "applied": [
+     -2.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": true
+   },
+   {
+    "bone": "shin_R",
+    "head_world": [
+     -0.085256,
+     -0.397244,
+     1.121545
+    ],
+    "tail_world": [
+     -0.085256,
+     -0.746155,
+     1.274793
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   },
+   {
+    "bone": "foot_R",
+    "head_world": [
+     -0.085256,
+     -0.746155,
+     1.274793
+    ],
+    "tail_world": [
+     -0.085256,
+     -0.721122,
+     1.509455
+    ],
+    "effective_rotation_euler": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "effective_location": [
+     -0.0,
+     0.0,
+     0.0
+    ],
+    "requested": null,
+    "applied": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "clamped": false
+   }
+  ]
+ }
+}
