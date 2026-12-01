@@ -36,8 +36,6 @@
 
 * **Плагин:** [MESH_FORGE.zip](https://github.com/haiqon/MeshForge/raw/main/dist/MESH_FORGE.zip) — ставится в Blender как есть
   (последняя сборка из ветки `main`; стабильные версии — на странице [Releases](https://github.com/haiqon/MeshForge/releases)).
-* **Набор для друзей** (плагин + инструкция на русском + готовые промпты + шаблон проекта для Claude):
-  [MeshForge_for_friends.zip](https://github.com/haiqon/MeshForge/raw/main/dist/MeshForge_for_friends.zip).
 
 ## Установка
 
