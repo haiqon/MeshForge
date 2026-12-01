@@ -1,0 +1,92 @@
+{
+ "blender": "5.2.5 LTS",
+ "commands_registered": 170,
+ "steps": [
+  {
+   "command": "asset.create",
+   "status": "ok",
+   "seconds": 0.199,
+   "error": null
+  },
+  {
+   "command": "geometry.mesh_from_data",
+   "status": "ok",
+   "seconds": 0.012,
+   "error": null
+  },
+  {
+   "command": "analyze.mesh",
+   "status": "ok",
+   "seconds": 0.019,
+   "error": null
+  },
+  {
+   "command": "cleanup.make_manifold",
+   "status": "ok",
+   "seconds": 0.008,
+   "error": null
+  },
+  {
+   "command": "analyze.mesh",
+   "status": "ok",
+   "seconds": 0.003,
+   "error": null
+  },
+  {
+   "command": "scene.measure",
+   "status": "ok",
+   "seconds": 0.001,
+   "error": null
+  },
+  {
+   "command": "uv.auto",
+   "status": "ok",
+   "seconds": 3.185,
+   "error": null
+  },
+  {
+   "command": "quality.validate",
+   "status": "ok",
+   "seconds": 0.081,
+   "error": null
+  },
+  {
+   "command": "export.asset",
+   "status": "ok",
+   "seconds": 0.125,
+   "error": null
+  },
+  {
+   "command": "export.asset",
+   "status": "ok",
+   "seconds": 0.164,
+   "error": null
+  }
+ ],
+ "total_seconds": 3.798,
+ "analyze_before": {
+  "non_manifold": "FAIL",
+  "non_contiguous": "PASS",
+  "self_intersection": "PASS",
+  "degenerate": "PASS",
+  "non_planar": "PASS",
+  "thickness": "PASS",
+  "sharp": "PASS",
+  "overhang": "PASS",
+  "small_pieces": "PASS"
+ },
+ "analyze_after": {
+  "non_manifold": "PASS",
+  "non_contiguous": "PASS",
+  "self_intersection": "PASS",
+  "degenerate": "PASS",
+  "non_planar": "PASS",
+  "thickness": "PASS",
+  "sharp": "PASS",
+  "overhang": "PASS",
+  "small_pieces": "PASS"
+ },
+ "glb_verify": "PASS",
+ "usdz_verify": "PASS",
+ "exec_log_lines": 10
+}

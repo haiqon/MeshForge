@@ -20,14 +20,33 @@ def token_path() -> pathlib.Path:
     return paths.home() / "mcp_token.secret"
 
 
+_SESSION_TOKEN: str | None = None
+
+
+def current_token() -> str | None:
+    """Token of this Blender process (None before the first server start)."""
+    return _SESSION_TOKEN
+
+
+def new_session_token() -> str:
+    """Per-process token: generated fresh (uuid4, 122 random bits from os.urandom) once per Blender
+    start and valid until Blender exits. # TODO(assumption): uuid4 per user requirement; previously
+    secrets.token_urlsafe(32)."""
+    import uuid
+    return uuid.uuid4().hex
+
+
 def load_or_create_token(rotate: bool = False) -> str:
-    from .server import MCPServer
+    """Return this process's session token, creating it on first use (or when rotate=True).
+    It is also written to token_path()/mcp_config.json so local clients can pick up the current
+    value; a token left on disk from an earlier Blender run is never reused."""
+    global _SESSION_TOKEN
     p = token_path()
-    if p.exists() and not rotate:
-        t = p.read_text(encoding="utf-8").strip()
-        if len(t) >= 32:
-            return t
-    t = MCPServer.generate_token()
+    if _SESSION_TOKEN and not rotate:
+        if not p.exists() or p.read_text(encoding="utf-8").strip() != _SESSION_TOKEN:
+            p.write_text(_SESSION_TOKEN, encoding="utf-8")
+        return _SESSION_TOKEN
+    t = _SESSION_TOKEN = new_session_token()
     p.write_text(t, encoding="utf-8")
     try:
         os.chmod(p, 0o600)

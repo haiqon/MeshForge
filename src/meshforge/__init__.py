@@ -5,6 +5,7 @@ from __future__ import annotations
 import bpy
 
 from . import runtime
+from .command import command, commands, describe  # noqa: F401  single command entry point
 
 
 def register():

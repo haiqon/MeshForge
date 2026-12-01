@@ -109,14 +109,14 @@
   },
   "recent_jobs": [
    {
-    "job_id": "job_cec3ce2ef5864077",
+    "job_id": "job_115abbe307804261",
     "kind": "status",
     "summary": "status",
     "status": "running",
     "progress": 0.0,
     "message": "",
-    "created": 1796131587.817733,
-    "started": 1796131587.817834,
+    "created": 1796133022.962716,
+    "started": 1796133022.9650474,
     "finished": null,
     "cancel_requested": false,
     "attempts": 1,
@@ -125,7 +125,7 @@
     "next_retry_at": null
    }
   ],
-  "job_id": "job_cec3ce2ef5864077",
+  "job_id": "job_115abbe307804261",
   "attempts": 1
  },
  "built": {
@@ -133,13 +133,13 @@
   "warnings": [],
   "artifacts": [],
   "scene_revision": 1,
-  "elapsed": 0.0137,
+  "elapsed": 0.0088,
   "result": {
    "operation": "geometry.mesh_from_data",
    "objects": [
     {
      "name": "Crate",
-     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "uuid": "db9634744691482787259d33ff7630fd",
      "type": "MESH",
      "revision": 1,
      "location": [
@@ -188,7 +188,7 @@
     }
    }
   },
-  "job_id": "job_76cd3e65e4e44c37",
+  "job_id": "job_ad1e68f098224f39",
   "attempts": 1
  },
  "analyze_before": {
@@ -198,13 +198,13 @@
   ],
   "artifacts": [],
   "scene_revision": 1,
-  "elapsed": 0.017,
+  "elapsed": 0.024,
   "result": {
    "operation": "analyze.mesh",
    "reports": [
     {
      "object": "Crate",
-     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "uuid": "db9634744691482787259d33ff7630fd",
      "statistics": {
       "verts": 9,
       "edges": 14,
@@ -606,7 +606,7 @@
     }
    }
   },
-  "job_id": "job_3a914f1a5a754995",
+  "job_id": "job_838abd3c34034d70",
   "attempts": 1
  },
  "make_manifold": {
@@ -614,13 +614,13 @@
   "warnings": [],
   "artifacts": [],
   "scene_revision": 2,
-  "elapsed": 0.0115,
+  "elapsed": 0.0069,
   "result": {
    "operation": "cleanup.make_manifold",
    "objects": [
     {
      "name": "Crate",
-     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "uuid": "db9634744691482787259d33ff7630fd",
      "type": "MESH",
      "revision": 2,
      "location": [
@@ -702,7 +702,7 @@
    },
    "is_manifold": true
   },
-  "job_id": "job_8d76429decc74409",
+  "job_id": "job_e59e054f001a47be",
   "attempts": 1
  },
  "analyze_after": {
@@ -710,13 +710,13 @@
   "warnings": [],
   "artifacts": [],
   "scene_revision": 2,
-  "elapsed": 0.0013,
+  "elapsed": 0.0015,
   "result": {
    "operation": "analyze.mesh",
    "reports": [
     {
      "object": "Crate",
-     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "uuid": "db9634744691482787259d33ff7630fd",
      "statistics": {
       "verts": 8,
       "edges": 12,
@@ -1016,7 +1016,7 @@
     }
    }
   },
-  "job_id": "job_fae197c0d95241ba",
+  "job_id": "job_c18f1966164b44c5",
   "attempts": 1
  },
  "sheet": {
@@ -1025,38 +1025,38 @@
    "no UV layer on: ['Crate']; the UV checker cell shows a temporary box-projection AUTO UV on the render copy only (the objects themselves still have no UVs)"
   ],
   "artifacts": [
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\front.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\back.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\side.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\top.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\three_quarter.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\clay.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\wireframe.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\material.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\uv_checker.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\normals.png",
-   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\contact_sheet.png"
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\front.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\back.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\side.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\top.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\three_quarter.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\clay.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\wireframe.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\material.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\uv_checker.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\normals.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\contact_sheet.png"
   ],
   "scene_revision": 2,
-  "elapsed": 3.2561,
+  "elapsed": 4.045,
   "result": {
    "operation": "render.contact_sheet",
    "images": [
-    "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\contact_sheet.png"
+    "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\contact_sheet.png"
    ],
-   "sheet": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\contact_sheet.png",
-   "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\contact_sheet.png",
+   "sheet": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\contact_sheet.png",
+   "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\contact_sheet.png",
    "views": {
-    "front": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\front.png",
-    "back": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\back.png",
-    "side": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\side.png",
-    "top": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\top.png",
-    "three_quarter": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\three_quarter.png",
-    "clay": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\clay.png",
-    "wireframe": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\wireframe.png",
-    "material": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\material.png",
-    "uv_checker": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\uv_checker.png",
-    "normals": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\normals.png"
+    "front": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\front.png",
+    "back": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\back.png",
+    "side": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\side.png",
+    "top": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\top.png",
+    "three_quarter": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\three_quarter.png",
+    "clay": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\clay.png",
+    "wireframe": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\wireframe.png",
+    "material": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\material.png",
+    "uv_checker": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\uv_checker.png",
+    "normals": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001\\normals.png"
    },
    "cameras": {
     "front": {
@@ -1608,7 +1608,7 @@
    "auto_uv": [
     "Crate"
    ],
-   "output_dir": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001",
+   "output_dir": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-175023-001",
    "crops": {},
    "objects": [
     "Crate"
@@ -1643,7 +1643,7 @@
     "backface_fraction": 0.0
    }
   },
-  "job_id": "job_61cc65bb5b7c471e",
+  "job_id": "job_a56715e9ad614f69",
   "attempts": 1
  },
  "qa": {
@@ -1653,7 +1653,7 @@
    "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json"
   ],
   "scene_revision": 3,
-  "elapsed": 0.0628,
+  "elapsed": 0.0821,
   "result": {
    "operation": "quality.validate",
    "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json",
@@ -1809,9 +1809,21 @@
       "name": "export",
       "threshold": "round-trip without transform/scale change",
       "critical": false,
-      "status": "NOT_RUN",
-      "observed": null,
-      "evidence": "no export recorded: run export.asset (verify=true) or pass export_report"
+      "status": "PASS",
+      "observed": {
+       "failed": [],
+       "checks": {
+        "object_count": "PASS",
+        "triangle_count": "PASS",
+        "bounds": "PASS",
+        "material_count": "PASS",
+        "image_references": "PASS",
+        "armature_count": "NOT_APPLICABLE",
+        "bone_count": "NOT_APPLICABLE",
+        "action_count": "NOT_APPLICABLE"
+       }
+      },
+      "evidence": "export.asset re-import verification of C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate.glb (glb, profile godot); record export_last.json"
      }
     ],
     "visual_review": [
@@ -1860,9 +1872,7 @@
     "summary": {
      "critical_fails": [],
      "non_critical_fails": [],
-     "not_run": [
-      "export"
-     ],
+     "not_run": [],
      "technical_pass": true,
      "visual_review_pending": [
       "silhouette",
@@ -1882,7 +1892,7 @@
     ],
     "triangle_budget": 5000,
     "texture_size": 1024,
-    "generated": "2026-12-01T17:26:32",
+    "generated": "2026-12-01T17:50:28",
     "blender": "5.2.5 LTS",
     "declarations": {
      "allow_open_boundaries": false,
@@ -1895,7 +1905,7 @@
    "objects": [
     {
      "name": "Crate",
-     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "uuid": "db9634744691482787259d33ff7630fd",
      "type": "MESH",
      "revision": 3,
      "location": [
@@ -1932,7 +1942,7 @@
    ],
    "excluded_auxiliary": []
   },
-  "job_id": "job_28c88d7d99d74fb4",
+  "job_id": "job_7109f10d7b8f4c13",
   "attempts": 1
  },
  "export": {
@@ -1943,7 +1953,7 @@
    "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\export_last.json"
   ],
   "scene_revision": 3,
-  "elapsed": 0.1156,
+  "elapsed": 0.2465,
   "result": {
    "operation": "export.asset",
    "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate.glb",
@@ -2109,7 +2119,7 @@
     "qa_export_status": "PASS"
    }
   },
-  "job_id": "job_95d959bf20054c36",
+  "job_id": "job_1a2c7c44a11f4dbe",
   "attempts": 1
  },
  "calls": [
@@ -2126,7 +2136,7 @@
    "op": null,
    "error": false,
    "status": "ok",
-   "seconds": 0.04,
+   "seconds": 0.02,
    "images": 0
   },
   {
@@ -2142,7 +2152,7 @@
    "op": "analyze.mesh",
    "error": false,
    "status": "ok",
-   "seconds": 0.03,
+   "seconds": 0.04,
    "images": 0
   },
   {
@@ -2150,7 +2160,7 @@
    "op": "cleanup.make_manifold",
    "error": false,
    "status": "ok",
-   "seconds": 0.02,
+   "seconds": 0.04,
    "images": 0
   },
   {
@@ -2158,7 +2168,7 @@
    "op": "analyze.mesh",
    "error": false,
    "status": "ok",
-   "seconds": 0.02,
+   "seconds": 0.01,
    "images": 0
   },
   {
@@ -2166,7 +2176,7 @@
    "op": null,
    "error": false,
    "status": "ok",
-   "seconds": 3.3,
+   "seconds": 4.1,
    "images": 1
   },
   {
@@ -2174,7 +2184,7 @@
    "op": "uv.auto",
    "error": false,
    "status": "ok",
-   "seconds": 0.94,
+   "seconds": 1.2,
    "images": 2
   },
   {
@@ -2182,7 +2192,7 @@
    "op": null,
    "error": false,
    "status": "ok",
-   "seconds": 0.07,
+   "seconds": 0.09,
    "images": 0
   },
   {
@@ -2190,7 +2200,7 @@
    "op": null,
    "error": false,
    "status": "ok",
-   "seconds": 0.12,
+   "seconds": 0.28,
    "images": 0
   }
  ]

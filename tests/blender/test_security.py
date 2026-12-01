@@ -109,7 +109,8 @@ def test_auth_uses_constant_time_compare():
     finally:
         S.hmac.compare_digest = orig
     assert st == 401 and calls, "token comparison must go through hmac.compare_digest"
-    assert len(tok) >= 43 and len(set(tok)) > 16
+    import uuid as _uuid  # per-start uuid4 token (user requirement 2026-12-01): 122 random bits
+    assert len(tok) == 32 and _uuid.UUID(hex=tok).version == 4, "session token must be a uuid4"
 
 
 def test_host_header_variants():
@@ -699,7 +700,7 @@ def test_secrets_token_file_and_configs():
     try:
         tp.write_text("short")
         t2 = config.load_or_create_token()
-        assert t2 != "short" and len(t2) >= 43, "short token file must be regenerated"
+        assert t2 != "short" and len(t2) >= 32, "short token file must be regenerated"
     finally:
         tp.write_text(short)
 

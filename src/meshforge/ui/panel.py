@@ -32,6 +32,16 @@ class MESHFORGE_Prefs(bpy.types.AddonPreferences):
         col.prop(self, "autostart")
         col.prop(self, "project_dir")
         col.label(text=f"User data: {_home()}")
+        tbox = self.layout.box()
+        tok = config.current_token()
+        tbox.label(text="MCP token (new on every Blender start, valid until Blender exits):", icon="KEYINGSET")
+        if tok:
+            row = tbox.row()
+            row.label(text=tok)
+            row.operator("meshforge.copy_token", text="", icon="COPYDOWN")
+        else:
+            tbox.label(text="Start the MCP server to generate this session's token.")
+        tbox.label(text="Listening on 127.0.0.1 only. Audit log: meshforge_exec.log next to the .blend (or %TEMP%).")
         box = self.layout.box()
         box.prop(self, "allow_python")
         warn = box.column(align=True)
@@ -94,6 +104,21 @@ class MESHFORGE_OT_copy_config(bpy.types.Operator):
                f'http://127.0.0.1:{port}/mcp --header "Authorization: Bearer {tok if self.with_token else "<TOKEN>"}"')
         context.window_manager.clipboard = cmd
         self.report({"INFO"}, "Command copied to clipboard")
+        return {"FINISHED"}
+
+
+class MESHFORGE_OT_copy_token(bpy.types.Operator):
+    bl_idname = "meshforge.copy_token"
+    bl_label = "Copy MCP token"
+    bl_description = "Copy this Blender session's MCP token to the clipboard"
+
+    def execute(self, context):
+        tok = config.current_token()
+        if not tok:
+            self.report({"WARNING"}, "No token yet: start the MCP server first")
+            return {"CANCELLED"}
+        context.window_manager.clipboard = tok
+        self.report({"INFO"}, "Token copied to clipboard")
         return {"FINISHED"}
 
 
@@ -211,6 +236,7 @@ class MESHFORGE_PT_main(bpy.types.Panel):
 
 
 CLASSES = (MESHFORGE_Prefs, MESHFORGE_OT_server, MESHFORGE_OT_configure_claude, MESHFORGE_OT_copy_config,
+           MESHFORGE_OT_copy_token,
            MESHFORGE_OT_merge_mcp_json, MESHFORGE_OT_diagnostics, MESHFORGE_OT_cancel_job, MESHFORGE_OT_run_op,
            MESHFORGE_PT_main)
 

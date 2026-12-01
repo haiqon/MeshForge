@@ -17,6 +17,12 @@ Contract of an operation function::
 
 The returned dict is merged into the standard envelope by the executor
 (status, revision, warnings, elapsed, artifacts).
+
+COMMAND FORMAT (stable — modules ADD operations here, they do not change this shape):
+name ``<module>.<verb>`` · category · summary · params (JSON-schema subset, object with
+``additionalProperties: false``) · required · side_effects · units · limitations · examples ·
+mutates · requires. Run any command in-process with ``meshforge.command(name, args)``
+(see ``meshforge/command.py``); MCP tools route to the same executor path.
 """
 from __future__ import annotations
 

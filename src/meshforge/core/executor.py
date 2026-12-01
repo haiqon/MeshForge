@@ -38,7 +38,17 @@ def _undo_push(msg: str):
 
 def run_steps(steps: list[tuple[str, dict]], *, job=None, transaction: bool = True,
               dry_run: bool = False, seed: int = 0, label: str = "op") -> dict:
-    """Validate all steps first; then execute atomically (rollback on any failure)."""
+    """Validate all steps first; then execute atomically (rollback on any failure).
+    Every call is appended to the audit log (core/execlog.py) after it finishes."""
+    t0 = time.perf_counter()
+    env = _run_steps(steps, job=job, transaction=transaction, dry_run=dry_run, seed=seed, label=label)
+    from . import execlog
+    execlog.record(steps, env, time.perf_counter() - t0, job)
+    return env
+
+
+def _run_steps(steps: list[tuple[str, dict]], *, job=None, transaction: bool = True,
+               dry_run: bool = False, seed: int = 0, label: str = "op") -> dict:
     t0 = time.perf_counter()
     validated = []
     errors = []
