@@ -182,6 +182,14 @@ blender -b --factory-startup --python tools/serve_headless.py -- --port 55470 --
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/MCP.md](docs/MCP.md), [docs/SBOM.md](docs/SBOM.md),
 [CHANGELOG.md](CHANGELOG.md).
 
+## Авторы
+
+* **haiqon** ([@mongijurd1337](https://github.com/mongijurd1337)) — автор проекта, постановка задач, тестирование.
+* **Claude** (Anthropic, через Claude Code) — разработка вместе с автором: код, тесты, бенчмарки, документация.
+  В коммитах указан как соавтор (`Co-Authored-By: Claude`).
+
+Полный список — в [AUTHORS.md](AUTHORS.md).
+
 ## Лицензия
 
 GPL-3.0-or-later — см. [LICENSE](LICENSE). Сторонний код в ZIP не включён — см.
