@@ -407,6 +407,31 @@ def _gn_modifier(obj, mod_name=None):
     return mods[0]
 
 
+def _gn_input(mod, identifier: str):
+    """RNA struct holding a Geometry Nodes modifier input on Blender versions that expose inputs as
+    ``modifier.properties.inputs.<identifier>.value`` (5.x); None where inputs are ID properties (<= 4.5)."""
+    iface = getattr(getattr(mod, "properties", None), "inputs", None)
+    return getattr(iface, identifier, None) if iface is not None else None
+
+
+def _gn_get(mod, identifier: str, default):
+    slot = _gn_input(mod, identifier)
+    if slot is not None:
+        return slot.value if hasattr(slot, "value") else default
+    try:
+        return mod[identifier] if identifier in mod.keys() else default
+    except TypeError:       # neither API knows the input (socket type without a modifier value)
+        return default
+
+
+def _gn_set(mod, identifier: str, value):
+    slot = _gn_input(mod, identifier)
+    if slot is not None:
+        slot.value = value
+    else:
+        mod[identifier] = value
+
+
 def _set_mod_inputs(obj, mod, values: dict):
     ng = mod.node_group
     socks = _iface_sockets(ng, "INPUT")
@@ -421,7 +446,7 @@ def _set_mod_inputs(obj, mod, values: dict):
         v = _coerce(val, kind, f"group input '{ref}'")
         if kind in ("FLOAT", "INT"):
             v = min(max(v, it.min_value), it.max_value)
-        mod[it.identifier] = v
+        _gn_set(mod, it.identifier, v)
     obj.update_tag()
 
 
@@ -432,7 +457,7 @@ def _mod_inputs(mod):
         d = {"name": it.name, "identifier": it.identifier, "type": kind}
         if kind != "GEOMETRY" and hasattr(it, "default_value"):
             d["default"] = _jsonable(it.default_value)
-            d["value"] = _jsonable(mod[it.identifier]) if it.identifier in mod.keys() else d["default"]
+            d["value"] = _jsonable(_gn_get(mod, it.identifier, it.default_value))
         out.append(d)
     return out
 

@@ -248,7 +248,7 @@ def test_flat_normal_map_is_flagged_with_reason_and_ao_masks_are_warned():
     run("material.assign", object="Part", material="Plain")
     r, w = _bake(object="Part", maps=["normal", "base_color"], resolution=64, samples=2, prefix="n1")
     n = r["maps"]["normal"]
-    assert n["flat"] is True and n["std"] < 0.01, n
+    assert n["flat"] is True and n["relief_std"] < 0.01, n       # raw "std" is not ~0 on Blender 5.x
     assert "near-flat" in n["flat_reason"] and "no material on the object drives" in n["flat_reason"], n["flat_reason"]
     assert n["flat_reason"] in w
     assert r["ao_mask_materials"] == [] and not any("AO-based" in x for x in w), w

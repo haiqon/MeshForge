@@ -74,6 +74,7 @@ All files are original MESH FORGE code, version 0.1.0, GPL-3.0-or-later. SPDX = 
 | `ops/materials.py` | 998 | yes | Principled BSDF material library, procedural layers (edge wear, dirt, scratches, decals), |
 | `ops/optimization.py` | 407 | yes | LOD chains, collision meshes and triangle budgets |
 | `ops/organic.py` | 1617 | yes | Organic modeling: procedural humanoid / creature base meshes built from ring tubes with |
+| `ops/printcheck.py` | 1143 | yes | 3D-print checks (`analyze.mesh`), print cleanup (`cleanup.*`) and edit helpers (`edit.hollow`, `edit.align_xy`, `edit.scale_to_*`); own code (bmesh/mathutils/numpy), clean-room from a behaviour spec |
 | `ops/procedural.py` | 1443 | yes | Procedural operations: declarative Geometry Nodes graphs and deterministic generators |
 | `ops/quality.py` | 531 | yes | quality.validate - runs the QUALITY_STANDARD technical gates and writes qa.json |
 | `ops/render.py` | 1137 | yes | Non-destructive review renders: single views, labelled contact sheets, reference comparison |
@@ -104,7 +105,9 @@ Total first-party Python: 21909 lines in 42 files.
 |---|---|---|---|---|
 | Blender (`bpy`, `bmesh`, `mathutils`, built-in exporters, render engines, QuadriFlow, UV packer) | 4.5.17 LTS | GPL-2.0-or-later / GPL-3.0-or-later | all modules | provided by host, not bundled |
 | CPython + standard library | 3.11 (bundled with Blender) | PSF-2.0 | all modules; MCP server uses `http.server`, `hmac`, `secrets`, `json` | provided by host, not bundled |
-| NumPy | 1.26.4 (bundled with Blender) | BSD-3-Clause | `ops/baking.py`, `ops/environment.py`, `ops/export.py`, `ops/materials.py`, `ops/optimization.py`, `ops/organic.py`, `ops/procedural.py`, `ops/quality.py`, `ops/render.py`, `ops/rigging.py`, `ops/topology.py`, `ops/uv.py`, `ops/uv_pro.py` | provided by host, not bundled |
+| NumPy | 1.26.4 (bundled with Blender) | BSD-3-Clause | `ops/baking.py`, `ops/environment.py`, `ops/export.py`, `ops/materials.py`, `ops/optimization.py`, `ops/organic.py`, `ops/printcheck.py`, `ops/procedural.py`, `ops/quality.py`, `ops/render.py`, `ops/rigging.py`, `ops/topology.py`, `ops/uv.py`, `ops/uv_pro.py` | provided by host, not bundled |
+| OpenVDB Python module (`openvdb`; `pyopenvdb` before Blender 4.4) | bundled with Blender (imported on Blender 5.2.5; 4.5 NOT RUN) | shipped inside Blender (not verified here: see the third-party licence list) | `ops/printcheck.py` (`edit.hollow`, optional: falls back to Blender modifiers when the import fails) | provided by host, not bundled |
+| Blender USD exporter/importer (`wm.usd_export`, `wm.usd_import`; OpenUSD inside Blender) | bundled with Blender (tested on 5.2.5) | shipped inside Blender (not verified here: see the third-party licence list) | `ops/export.py` (formats `usd`, `usdz`) | provided by host, not bundled |
 
 ## Optional external programs (not bundled, not required)
 

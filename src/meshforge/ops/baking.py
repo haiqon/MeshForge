@@ -24,6 +24,7 @@ BAKE_TYPE = {"normal": "NORMAL", "ao": "AO", "emission": "EMIT", "base_color": "
              "metallic": "EMIT"}
 BAKED_KEY = "mf_baked_maps"
 TMP = "MF_tmp_bake_"
+NORMAL_BASELINE_BELOW = 0.05    # raw channel std under which the relief is measured against a baseline bake
 NORMAL_FLAT_STD = 0.01          # 8-bit tangent normal map: channel std below ~2.5/255 carries no visible relief
 
 
@@ -70,8 +71,28 @@ def _flat_normal_reason(std: float, mats, s2a: bool) -> str:
                + (f" (largest strength x distance = {max(e):.3g} m)" if e else "")
                + ": procedural material.create detail uses sub-millimetre bump distances; raise bump_strength / "
                  "the Bump 'Distance', or bake from a detailed 'source' object")
-    return (f"baked normal map is near-flat (max channel std {std:.4f} < {NORMAL_FLAT_STD}): it will add no visible "
+    return (f"baked normal map is near-flat (relief RMS {std:.4f} < {NORMAL_FLAT_STD} against a bake without normal input): it will add no visible "
             f"relief in the engine. Reason: {why}. Drop the map or fix the cause before shipping it")
+
+
+def _uv_coverage(me) -> float:
+    """Fraction of the 0..1 UV square covered by the active UV layer's triangles (overlaps counted once at
+    most: clamped to 1)."""
+    uv = me.uv_layers.active
+    if uv is None or not me.polygons:
+        return 1.0
+    me.calc_loop_triangles()
+    n = len(me.loop_triangles)
+    if not n:
+        return 1.0
+    loops = np.empty(n * 3, np.int32)
+    me.loop_triangles.foreach_get("loops", loops)
+    co = np.empty(len(me.loops) * 2, np.float32)
+    uv.data.foreach_get("uv", co)
+    t = co.reshape(-1, 2)[loops].reshape(-1, 3, 2).astype(np.float64)
+    a, b = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
+    area = float(np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]).sum() * 0.5)
+    return min(1.0, max(area, 1e-6))
 
 
 def _safe(name: str) -> str:
@@ -152,6 +173,18 @@ class _MaterialPatch:
             self.relink.append((nt, surf.links[0].from_socket, surf))
         nt.links.new(em.outputs[0], surf)
         return found
+
+    def unlink_normals(self, mats):
+        """Disconnect every Principled 'Normal' input (restored by restore_nodes)."""
+        for m in mats:
+            bsdf = _materials.principled(m)
+            if bsdf is None:
+                continue
+            sock = bsdf.inputs.get("Normal")
+            if sock is not None and sock.is_linked:
+                link = sock.links[0]
+                self.relink.append((m.node_tree, link.from_socket, sock))
+                m.node_tree.links.remove(link)
 
     def unit_emission(self, mats) -> float | None:
         """Bake emission COLOUR only: temporarily scale every unlinked Principled 'Emission Strength' so the
@@ -268,7 +301,7 @@ def _image(name: str, w: int, h: int, colorspace: str):
                        "other objects unless they are passed as 'source'. GPU (HIP) is used only when already enabled "
                        "in the user's Cycles preferences. Blocks Blender while baking; cancellation is checked between maps. "
                        "NORMAL: without 'source' only shader relief (Bump / Normal Map nodes) is recorded, never the "
-                       "mesh's own geometry; a near-flat result (channel std < 0.01) is reported with the reason "
+                       "mesh's own geometry; a near-flat result (relief_std < 0.01, measured against an extra bake without the materials' normal input when the raw channel std is under 0.05) is reported with the reason "
                        "(maps.normal.flat / flat_reason + warning). EMISSION: the map stores emission COLOUR only - "
                        "Principled 'Emission Strength' is normalised to 1.0 for the bake (strongest material = 1, "
                        "weaker ones proportionally darker) and returned as maps.emission.emission_strength; "
@@ -360,6 +393,35 @@ def bake_maps(ctx, p):
             img.pixels.foreach_get(buf)
             rgb = buf.reshape(-1, 4)[:, :3]
             std = float(rgb.std(axis=0).max())
+            relief = None
+            if kind == "normal" and std < NORMAL_BASELINE_BELOW:
+                # A tangent normal bake is not exactly (0.5, 0.5, 1) even without any relief on some Blender
+                # versions (5.x: up to ~0.09 on smooth-shaded low-poly geometry). Measure the relief against a
+                # bake of the same target with every material's Normal input disconnected instead of against
+                # a constant, so "flat" means "no relief" on every version. The difference is zero on texels
+                # outside the UV islands, so its RMS is taken over the covered part of the atlas only.
+                base_img = _image(TMP + "normal_baseline", res, res, _materials.MAP_COLORSPACE[kind])
+                try:
+                    for m in target_mats:
+                        patch.target(m, base_img)
+                    patch.unlink_normals(target_mats)
+                    self_override = dict(override, selected_objects=[obj], selected_editable_objects=[obj])
+                    with bpy.context.temp_override(**self_override):
+                        r = bpy.ops.object.bake(type=BAKE_TYPE[kind], margin=p["margin"], use_clear=True,
+                                                use_selected_to_active=False, normal_space="TANGENT",
+                                                target="IMAGE_TEXTURES", save_mode="INTERNAL")
+                    if "FINISHED" not in r:
+                        raise OperationError(f"baseline normal bake did not finish: {r}", "bake_failed")
+                    base = np.empty(res * res * 4, np.float32)
+                    base_img.pixels.foreach_get(base)
+                    diff = rgb - base.reshape(-1, 4)[:, :3]
+                    coverage = _uv_coverage(me)
+                    relief = float(np.sqrt((diff.astype(np.float64) ** 2).mean(axis=0).max() / coverage))
+                except RuntimeError as e:
+                    raise OperationError(f"baseline normal bake failed: {str(e).strip()[:400]}", "bake_failed")
+                finally:
+                    patch.restore_nodes()
+                    bpy.data.images.remove(base_img)
             path = str(out / f"{prefix}_{kind}.png")
             img.filepath_raw = path
             img.file_format = "PNG"
@@ -369,10 +431,15 @@ def bake_maps(ctx, p):
                              "size": [res, res], "mean": [round(float(v), 4) for v in rgb.mean(axis=0)],
                              "std": round(std, 5)}
             if kind == "normal":
-                flat = std < NORMAL_FLAT_STD
+                flat = relief is not None and relief < NORMAL_FLAT_STD
                 results[kind]["flat"] = flat
+                if relief is not None:
+                    results[kind]["relief_std"] = round(relief, 5)
+                    results[kind]["uv_coverage"] = round(coverage, 4)
+                    results[kind]["relief_basis"] = ("RMS difference, over the UV-covered texels, to a bake of the "
+                                                     "target with the materials' Normal inputs disconnected")
                 if flat:
-                    results[kind]["flat_reason"] = _flat_normal_reason(std, src_mats if s2a else target_mats, s2a)
+                    results[kind]["flat_reason"] = _flat_normal_reason(relief, src_mats if s2a else target_mats, s2a)
                     ctx.warn(results[kind]["flat_reason"])
             elif std < 1e-4:
                 warnings_const.append(kind)

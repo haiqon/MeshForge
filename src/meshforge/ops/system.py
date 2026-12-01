@@ -411,6 +411,207 @@ def scene_transform(ctx, p):
     return {"objects": [ids.describe(o)]}
 
 
+def _check_new_name(name: str, taken=()):
+    if len(name.encode()) > 63:
+        raise OperationError(f"name '{name}' exceeds Blender's 63 byte limit", "name_too_long")
+    if name in bpy.data.objects or name in taken:
+        raise OperationError(f"object '{name}' already exists", "already_exists")
+
+
+@operation(name="scene.rename", category="scene", side_effects="renames a managed object (optionally its data)",
+           summary="Rename a managed object; its UUID stays the same. Fails instead of letting Blender add a "
+                   "'.001' suffix when the name is taken.",
+           params={"object": OBJ_REF, "name": dict(NAME, description="New object name (unique among ALL objects "
+                                                                   "of the file, max 63 bytes)."),
+                   "rename_data": {"type": "boolean", "default": False,
+                                   "description": "Also rename the object's data (mesh/curve/armature...) to the "
+                                                  "same name. Skipped with a warning when the data is shared "
+                                                  "with other objects."},
+                   "expected_revision": {"type": "integer"}},
+           required=["object", "name"],
+           limitations="References by the old NAME stop working (use the UUID). Child SOCKET_/SNAP_ empties and "
+                       "engine collision helpers named after the object are not renamed. Custom properties that "
+                       "store the old name (e.g. mf_instance_of on its instances) are not updated.",
+           examples=[{"object": "Cube", "name": "Crate_A"}])
+def scene_rename(ctx, p):
+    o = ctx.resolve(p["object"], managed=True)
+    ids.check_revision(o, p.get("expected_revision"))
+    old, new = o.name, p["name"]
+    data_name = None
+    if new != old:
+        _check_new_name(new)
+        o.name = new
+        if o.name != new:                      # Blender refused / altered the name
+            got, o.name = o.name, old
+            raise OperationError(f"Blender would store the name as '{got}', not '{new}'", "invalid_params")
+    if p["rename_data"] and o.data is not None:
+        if o.data.users > 1:
+            ctx.warn(f"data '{o.data.name}' is shared by {o.data.users} objects; not renamed")
+        else:
+            o.data.name = new
+            data_name = o.data.name
+    ids.bump(o)
+    return {"objects": [ids.describe(o)], "previous_name": old, "data_name": data_name}
+
+
+@operation(name="scene.duplicate", category="scene",
+           side_effects="creates a managed object in the active asset collection (or the MESHFORGE root)",
+           summary="Duplicate a managed object: full copy (own data, default) or linked duplicate (shared data). "
+                   "The copy gets a new UUID and goes into the active asset's collection.",
+           params={"object": OBJ_REF,
+                   "name": dict(NAME, description="Default: <source>_copy, <source>_copy_002, ..."),
+                   "linked": {"type": "boolean", "default": False,
+                              "description": "true = share the source's data (like Alt+D): geometry edits affect "
+                                             "both. false = independent copy of the data (like Shift+D)."},
+                   "offset": dict(VEC3, description="World-space translation added to the copy (m). Default: "
+                                                    "none, the copy sits exactly on the source."),
+                   "collection": dict(NAME, description="Existing collection inside MESHFORGE to link the copy "
+                                                        "to. Default: active asset collection, else MESHFORGE.")},
+           required=["object"], units="meters",
+           limitations="One object per call; children (sockets, snap empties) are not duplicated (scene.instance "
+                       "copies snap empties for linked instances). The copy keeps the source's parent, modifiers, "
+                       "custom properties and role tags. Materials and actions are always shared, also with "
+                       "linked=false (only the object data is copied). Objects without data (empties) are "
+                       "copied the same way for both modes.",
+           examples=[{"object": "Crate", "offset": [2, 0, 0]}, {"object": "Bolt", "linked": True, "name": "Bolt_B"}])
+def scene_duplicate(ctx, p):
+    src = ctx.resolve(p["object"], managed=True)
+    root = ids.managed_collection()
+    if p.get("collection"):
+        col = bpy.data.collections.get(p["collection"])
+        if col is None:
+            raise OperationError(f"collection '{p['collection']}' not found", "not_found")
+        if col is not root and col.name not in {c.name for c in root.children_recursive}:
+            raise OperationError(f"collection '{p['collection']}' is outside {ids.COLLECTION}", "not_managed")
+    else:
+        col = ids.active_asset_collection() or root
+    name = p.get("name")
+    if name is None:
+        name, n = f"{src.name}_copy", 1
+        while name in bpy.data.objects:
+            n += 1
+            name = f"{src.name}_copy_{n:03d}"
+    _check_new_name(name)
+    bpy.context.view_layer.update()
+    world = src.matrix_world.copy()
+    o = src.copy()
+    if src.data is not None and not p["linked"]:
+        o.data = src.data.copy()
+    for k in (ids.UUID_KEY, ids.REV_KEY):
+        if k in o:
+            del o[k]
+    o.name = name
+    o["mf_duplicate_of"] = src.name
+    col.objects.link(o)
+    ids.ensure_uuid(o)
+    if "offset" in p:
+        from mathutils import Vector
+        world.translation = world.translation + Vector(p["offset"])
+        o.matrix_world = world
+    ids.bump(o)
+    bpy.context.view_layer.update()
+    return {"objects": [ids.describe(o)], "source": src.name, "linked": bool(p["linked"] and src.data is not None),
+            "collection": col.name,
+            "metrics": {"data": o.data.name if o.data is not None else None,
+                        "data_users": o.data.users if o.data is not None else 0}}
+
+
+@operation(name="scene.set_visibility", category="scene",
+           side_effects="sets viewport / render visibility flags of managed objects",
+           summary="Hide or show managed objects in the viewport and/or in renders.",
+           params={"objects": {"type": "array", "items": OBJ_REF, "minItems": 1, "maxItems": 2000},
+                   "hide_viewport": {"type": "boolean",
+                                     "description": "true = disable in viewports (Object.hide_viewport, stored in "
+                                                    "the file, all view layers). false = enable AND clear the "
+                                                    "per-view-layer 'eye' hide so the object is really visible."},
+                   "hide_render": {"type": "boolean",
+                                   "description": "true = leave the object out of renders (Object.hide_render)."}},
+           required=["objects"],
+           limitations="Give 'hide_viewport' and/or 'hide_render'. Does not change collection visibility or view "
+                       "layer exclusion: an object in a hidden/excluded collection stays invisible (reported as "
+                       "visible_in_view_layer=false). Children are not affected. MESH FORGE renders follow "
+                       "hide_render; QA and export still see hidden objects.",
+           examples=[{"objects": ["Proxy"], "hide_render": True}, {"objects": ["A", "B"], "hide_viewport": False}])
+def scene_set_visibility(ctx, p):
+    if "hide_viewport" not in p and "hide_render" not in p:
+        raise OperationError("give 'hide_viewport' and/or 'hide_render'", "invalid_params")
+    objs = []
+    for r in p["objects"]:
+        o = ctx.resolve(r, managed=True)
+        if o not in objs:
+            objs.append(o)
+    for o in objs:
+        if "hide_viewport" in p:
+            o.hide_viewport = p["hide_viewport"]
+            if not p["hide_viewport"]:
+                try:
+                    o.hide_set(False)
+                except RuntimeError:           # not in the active view layer (excluded collection)
+                    ctx.warn(f"'{o.name}' is not in the active view layer; its 'eye' state was not changed")
+        if "hide_render" in p:
+            o.hide_render = p["hide_render"]
+        ids.bump(o)
+    bpy.context.view_layer.update()
+    return {"objects": [ids.describe(o) for o in objs[:50]], "objects_truncated": len(objs) > 50,
+            "visibility": [{"name": o.name, "hide_viewport": bool(o.hide_viewport),
+                            "hide_render": bool(o.hide_render),
+                            "visible_in_view_layer": bool(o.visible_get())} for o in objs]}
+
+
+@operation(name="scene.set_parent", category="scene", side_effects="changes the parent of a managed object",
+           summary="Parent a managed object to another managed object, or clear its parent (parent=null), "
+                   "optionally keeping its world transform.",
+           params={"object": OBJ_REF,
+                   "parent": {"type": ["string", "null"], "minLength": 1, "maxLength": 128,
+                              "description": "Managed object reference (UUID or name); null = clear the parent."},
+                   "keep_transform": {"type": "boolean", "default": True,
+                                      "description": "true = the object stays where it is in world space. false = "
+                                                     "its location/rotation/scale values are kept and re-interpreted "
+                                                     "in the new parent's space (no parent: world space), so it "
+                                                     "moves."},
+                   "expected_revision": {"type": "integer"}},
+           required=["object", "parent"],
+           limitations="Object parenting only (no bone / vertex parenting; use the rig.* operations for skinning). "
+                       "The parent must be managed and must not be the object itself or one of its descendants. "
+                       "With keep_transform=true and a non-uniformly scaled, rotated parent the object can end up "
+                       "sheared (same as in Blender).",
+           examples=[{"object": "Wheel", "parent": "Car"}, {"object": "Wheel", "parent": None,
+                                                           "keep_transform": False}])
+def scene_set_parent(ctx, p):
+    o = ctx.resolve(p["object"], managed=True)
+    ids.check_revision(o, p.get("expected_revision"))
+    par = None
+    if p["parent"] is not None:
+        par = ctx.resolve(p["parent"], managed=True)
+        if par == o:
+            raise OperationError("object cannot parent itself", "invalid_params")
+        anc = par.parent
+        while anc is not None:
+            if anc == o:
+                raise OperationError(f"'{par.name}' is a descendant of '{o.name}': parenting would create a loop",
+                                     "invalid_params")
+            anc = anc.parent
+    bpy.context.view_layer.update()
+    before = o.matrix_world.copy()
+    previous = o.parent.name if o.parent else None
+    o.parent = par
+    o.parent_type = "OBJECT"
+    if p["keep_transform"]:
+        if par is not None:
+            o.matrix_parent_inverse = par.matrix_world.inverted_safe()
+        else:
+            o.matrix_parent_inverse.identity()
+        o.matrix_world = before
+    else:
+        o.matrix_parent_inverse.identity()
+    ids.bump(o)
+    bpy.context.view_layer.update()
+    moved = max(abs(a - b) for ra, rb in zip(o.matrix_world, before) for a, b in zip(ra, rb)) > 1e-5
+    return {"objects": [ids.describe(o)], "previous_parent": previous, "parent": par.name if par else None,
+            "world_transform_changed": bool(moved),
+            "world_location": [round(v, 6) for v in o.matrix_world.translation]}
+
+
 @operation(name="system.checkpoint_create", category="system", mutates=False,
            side_effects="writes a .blend snapshot to the user data directory",
            summary="Persistent checkpoint of the MESHFORGE collection.",

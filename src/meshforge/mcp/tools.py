@@ -14,7 +14,7 @@ import time
 from ..core import registry
 from ..core.meshdsl import MAX_REPEAT, MAX_STEPS
 from ..core.dispatch import DISPATCHER
-from ..core.jobs import JOBS, TERMINAL
+from ..core.jobs import JOBS, MAX_ATTEMPTS_LIMIT, TERMINAL, RetryPolicy
 from .server import ToolResult
 
 COMMON = {
@@ -22,6 +22,19 @@ COMMON = {
                      "description": "How long to wait for completion; afterwards a job_id is returned."},
     "idempotency_key": {"type": "string", "maxLength": 128,
                         "description": "Repeat-safe key: the same key returns the original job instead of re-running."},
+    "retry": {"type": "object", "additionalProperties": False,
+              "description": "Retry policy for TRANSIENT failures only (Blender main thread did not start the job "
+                             "within start_timeout = main_thread_busy). Operation errors are never retried and a job "
+                             "that started is never re-run. Without it a job waits for the main thread indefinitely. "
+                             "Replies carry attempts / max_attempts / last_error / next_retry_at; cancelling the job "
+                             "stops further attempts.",
+              "properties": {
+                  "max_attempts": {"type": "integer", "minimum": 1, "maximum": MAX_ATTEMPTS_LIMIT, "default": 1,
+                                   "description": "Total attempts; 1 = no retry."},
+                  "backoff_base": {"type": "number", "minimum": 0, "maximum": 60, "default": 1.0,
+                                   "description": "Seconds; the wait after attempt n is backoff_base * 2**(n-1), max 60."},
+                  "start_timeout": {"type": "number", "minimum": 0.05, "maximum": 600, "default": 30.0,
+                                    "description": "Seconds one attempt waits for the main thread to start it."}}},
 }
 
 # tool -> (backing operation, description). Operation params become the tool input schema.
@@ -39,6 +52,11 @@ OP_TOOLS = {
     "meshforge_restore_checkpoint": ("system.checkpoint_restore", "Restore the MESHFORGE collection from a checkpoint: {checkpoint: id-or-label}. Without 'checkpoint' it only lists the checkpoints."),
     "meshforge_export_asset": ("export.asset", "Export to GLB/glTF/FBX/OBJ/STL/PLY with engine profile, optional re-import verification."),
     "meshforge_create_asset": ("asset.create", "Create an asset workspace (brief.json, output dir) for the production workflow."),
+    "meshforge_execute_python": ("system.execute_python", "UNSAFE, opt-in, NOT a sandbox: run a Python script inside Blender with full bpy access "
+                                 "(namespace: bpy, mathutils, bmesh, result dict) and return result + captured stdout/stderr. Refused with "
+                                 "python_disabled unless the user enabled 'Allow Python execution (unsafe)' in the add-on preferences or set "
+                                 "MESHFORGE_ALLOW_PYTHON=1. Rollback on failure covers only the MESHFORGE collection; the timeout is "
+                                 "cooperative. Prefer the typed operations whenever one exists."),
 }
 
 RECIPE_LIMITS = (f"Limits: at most {MAX_STEPS} steps per recipe counted AFTER repeat expansion (a repeat over N "
@@ -170,7 +188,7 @@ class Provider:
         key = args.get("idempotency_key")
         fp = None
         if key:
-            body = {k: v for k, v in args.items() if k not in ("wait_seconds", "idempotency_key")}
+            body = {k: v for k, v in args.items() if k not in ("wait_seconds", "idempotency_key", "retry")}
             fp = hashlib.sha256((summary + _json.dumps(body, sort_keys=True, default=str)).encode()).hexdigest()
             key = f"{getattr(self, '_session', '')}:{key}"
         job, new = JOBS.create(kind, summary, key, fp)
@@ -178,8 +196,15 @@ class Provider:
             return ToolResult({"status": "failed", "error": {"code": "idempotency_conflict", "message":
                                "idempotency_key was already used for a different request in this session"}},
                               is_error=True)
-        if new:
+        retry = args.get("retry")
+        if new and retry is not None:
+            # retry policy requested: the job store drives the attempts (transient failures only)
+            JOBS.start(job, fn, DISPATCHER, RetryPolicy(int(retry.get("max_attempts", 1)),
+                                                        float(retry.get("backoff_base", 1.0)),
+                                                        float(retry.get("start_timeout", 30.0))))
+        elif new:
             def main():
+                job.attempts = 1
                 if job.cancel_requested:
                     job.status, job.error = "cancelled", {"code": "cancelled", "message": "cancelled before start"}
                 else:
@@ -204,11 +229,17 @@ class Provider:
                                "message": job.message or ("waiting for Blender main thread"
                                                           if job.status == "queued" else "running"),
                                "main_thread_last_pump_s": None if age is None else round(age, 2),
+                               "attempts": job.attempts, "max_attempts": job.max_attempts,
+                               "last_error": job.last_error, "next_retry_at": job.next_retry_at,
                                "hint": "poll meshforge_get_job_status or meshforge_cancel_job"})
         data = job.result if job.result is not None else {"status": job.status, "error": job.error}
         if isinstance(data, dict):
             data = dict(data)
             data["job_id"] = job.id
+            data["attempts"] = getattr(job, "attempts", 1)
+            if getattr(job, "max_attempts", 1) > 1:
+                data["max_attempts"] = job.max_attempts
+                data["last_error"] = job.last_error
         images = _collect_images(data)
         is_err = job.status in ("failed", "cancelled")
         return ToolResult(data, images, is_err)

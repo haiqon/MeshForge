@@ -11,7 +11,7 @@ from meshforge.ops import export as export_mod
 
 CUBE_TRIS = 12
 CYL_TRIS = 16 * 2 + 2 * 14  # 16 side quads + two 16-gon caps
-ALL_FORMATS = ("glb", "gltf", "fbx", "obj", "stl", "ply")
+ALL_FORMATS = ("glb", "gltf", "fbx", "obj", "stl", "ply", "usd", "usdz")
 
 
 def _mat(name, color):
@@ -235,6 +235,55 @@ def test_textures_embedded_and_missing_image_detected():
     assert f["error"]["code"] == "verify_failed", f
 
 
+def test_usdz_roundtrip_textures_packed_and_scene_untouched():
+    import zipfile
+    cube, cyl, _ = _scene()
+    img = bpy.data.images.new("UsdTex", 16, 16)
+    img.pixels = [0.7, 0.3, 0.1, 1.0] * (16 * 16)
+    tex_path = paths.outputs() / "usdz" / "usd_tex.png"
+    tex_path.parent.mkdir(parents=True, exist_ok=True)
+    img.filepath_raw = str(tex_path)
+    img.file_format = "PNG"
+    img.save()
+    mat = cube.data.materials[0]
+    node = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    node.image = img
+    mat.node_tree.links.new(node.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+    cube.data.uv_layers.new(name="UVMap")
+    bpy.context.view_layer.update()
+    before = _state()
+    r = run("export.asset", path="usdz/asset.usdz", format="usdz", triangulate=False)
+    after = _state()
+    assert before == after, _diff(before, after)
+    p = pathlib.Path(r["path"])
+    assert p.is_file() and p.suffix == ".usdz" and r["file_size"] == p.stat().st_size > 500
+    assert zipfile.is_zipfile(p)                                    # a real USDZ package, not a renamed .usd
+    with zipfile.ZipFile(p) as z:
+        names = z.namelist()
+        assert names[0].lower().endswith((".usdc", ".usd", ".usda")), names   # root layer comes first
+        assert any(n.lower().endswith(".png") for n in names), names         # texture packed inside
+        assert all(i.compress_type == zipfile.ZIP_STORED for i in z.infolist())  # USDZ: stored, no compression
+    c = _checks(r)
+    assert r["verify"]["status"] == "PASS", r["verify"]
+    assert r["exported_objects"] == ["Cube", "Cyl"]
+    assert c["object_count"]["observed"] == 2
+    assert c["triangle_count"]["expected"] == c["triangle_count"]["observed"] == CUBE_TRIS + CYL_TRIS
+    assert c["bounds"]["status"] == "PASS" and c["bounds"]["observed"]["max_error"] <= 1e-4, c["bounds"]
+    assert c["material_count"]["status"] == "PASS" and c["material_count"]["observed"] == 2
+    assert c["image_references"]["status"] == "PASS", c["image_references"]
+    assert c["image_references"]["observed"]["images_after_import"] >= 1, c["image_references"]
+    assert c["armature_count"]["status"] == "NOT_APPLICABLE"
+    # plain .usd of a subset; options the format cannot honour are rejected before anything is written
+    r = run("export.asset", path="usdz/cube.usd", format="usd", objects=["Cube"])
+    assert pathlib.Path(r["path"]).suffix == ".usd" and r["verify"]["status"] == "PASS", r["verify"]
+    assert _checks(r)["triangle_count"]["observed"] == CUBE_TRIS
+    for bad in ({"scale": 2.0}, {"apply_modifiers": False}):
+        f = run_fail("export.asset", path="usdz/bad.usdz", format="usdz", **bad)
+        assert f["error"]["code"] == "invalid_params", f
+    assert not (paths.outputs() / "usdz" / "bad.usdz").exists()
+    assert _state() == before
+
+
 def test_save_blend_copy_and_verify_off():
     _scene()
     before = _state()
@@ -255,7 +304,7 @@ def test_invalid_inputs_change_nothing():
     before = _state()
     out_root = paths.outputs()
     files_before = sorted(str(f) for f in out_root.rglob("*"))
-    r = executor.execute("export.asset", {"path": "x.usdz", "format": "usdz"})
+    r = executor.execute("export.asset", {"path": "x.abc", "format": "abc"})
     assert r["status"] == "invalid", r
     r = run_fail("export.asset", path="..\\..\\x.glb")
     assert r["error"]["code"] == "path_not_allowed", r

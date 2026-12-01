@@ -1,0 +1,2197 @@
+{
+ "status": {
+  "status": "ok",
+  "blender": "5.2.5 LTS",
+  "background": true,
+  "file": null,
+  "scene": "Scene",
+  "managed_objects": [],
+  "scene_revision": 0,
+  "operations": 170,
+  "capabilities": {
+   "blender": "5.2.5 LTS",
+   "background": true,
+   "numpy": true,
+   "modules": {
+    "system": {
+     "ok": true
+    },
+    "scripting": {
+     "ok": true
+    },
+    "geometry": {
+     "ok": true
+    },
+    "surfaces": {
+     "ok": true
+    },
+    "hard_surface": {
+     "ok": true
+    },
+    "topology": {
+     "ok": true
+    },
+    "uv": {
+     "ok": true
+    },
+    "materials": {
+     "ok": true
+    },
+    "render": {
+     "ok": true
+    },
+    "quality": {
+     "ok": true
+    },
+    "export": {
+     "ok": true
+    },
+    "printcheck": {
+     "ok": true
+    },
+    "rigging": {
+     "ok": true
+    },
+    "kitbash": {
+     "ok": true
+    },
+    "procedural": {
+     "ok": true
+    },
+    "organic": {
+     "ok": true
+    },
+    "environment": {
+     "ok": true
+    },
+    "baking": {
+     "ok": true
+    },
+    "assets": {
+     "ok": true
+    },
+    "cad": {
+     "ok": true
+    },
+    "animation": {
+     "ok": true
+    },
+    "optimization": {
+     "ok": true
+    },
+    "uv_pro": {
+     "ok": true
+    },
+    "weights": {
+     "ok": true
+    },
+    "measure": {
+     "ok": true
+    },
+    "estimate": {
+     "ok": true
+    }
+   },
+   "render_engines": [
+    "BLENDER_EEVEE",
+    "BLENDER_WORKBENCH",
+    "CYCLES"
+   ],
+   "exporters": {
+    "glb": true,
+    "fbx": true,
+    "obj": true,
+    "stl": true,
+    "ply": true
+   },
+   "cycles_device_type": "NONE",
+   "cycles_devices": []
+  },
+  "recent_jobs": [
+   {
+    "job_id": "job_cec3ce2ef5864077",
+    "kind": "status",
+    "summary": "status",
+    "status": "running",
+    "progress": 0.0,
+    "message": "",
+    "created": 1796131587.817733,
+    "started": 1796131587.817834,
+    "finished": null,
+    "cancel_requested": false,
+    "attempts": 1,
+    "max_attempts": 1,
+    "last_error": null,
+    "next_retry_at": null
+   }
+  ],
+  "job_id": "job_cec3ce2ef5864077",
+  "attempts": 1
+ },
+ "built": {
+  "status": "ok",
+  "warnings": [],
+  "artifacts": [],
+  "scene_revision": 1,
+  "elapsed": 0.0137,
+  "result": {
+   "operation": "geometry.mesh_from_data",
+   "objects": [
+    {
+     "name": "Crate",
+     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "type": "MESH",
+     "revision": 1,
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_euler": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "dimensions": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parent": null,
+     "managed": true,
+     "mesh": {
+      "vertices": 9,
+      "edges": 14,
+      "faces": 5,
+      "triangles": 10
+     },
+     "modifiers": [],
+     "materials": []
+    }
+   ],
+   "metrics": {
+    "vertices": 9,
+    "edges": 14,
+    "faces": 5,
+    "non_manifold_edges": 8,
+    "boundary_edges": 8,
+    "defects": {
+     "zero_area_faces": 0,
+     "duplicate_faces": 0,
+     "loose_edges": 0,
+     "loose_vertices": 0
+    }
+   }
+  },
+  "job_id": "job_76cd3e65e4e44c37",
+  "attempts": 1
+ },
+ "analyze_before": {
+  "status": "ok",
+  "warnings": [
+   "'Crate' is not a closed solid: volume 0.0833333 m3 is not reliable"
+  ],
+  "artifacts": [],
+  "scene_revision": 1,
+  "elapsed": 0.017,
+  "result": {
+   "operation": "analyze.mesh",
+   "reports": [
+    {
+     "object": "Crate",
+     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "statistics": {
+      "verts": 9,
+      "edges": 14,
+      "faces": 5,
+      "triangles": 10,
+      "area": 1.25,
+      "volume": 0.08333333333333333,
+      "volume_reliable": false,
+      "closed": false,
+      "bbox_min": [
+       -0.25,
+       -0.25,
+       0.0
+      ],
+      "bbox_max": [
+       0.25,
+       0.25,
+       0.5
+      ],
+      "dimensions": [
+       0.5,
+       0.5,
+       0.5
+      ],
+      "bbox_diagonal": 0.8660254037844386
+     },
+     "checks": {
+      "non_manifold": {
+       "count": 8,
+       "status": "FAIL",
+       "elements": "edges",
+       "indices": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        13
+       ],
+       "samples": [
+        [
+         0.25,
+         0.0,
+         0.0
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.0,
+         -0.25,
+         0.5
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.0,
+         0.0
+        ],
+        [
+         0.25,
+         0.0,
+         0.5
+        ],
+        [
+         0.0,
+         0.25,
+         0.5
+        ],
+        [
+         -0.25,
+         0.0,
+         0.5
+        ]
+       ],
+       "boundary_edges": 8,
+       "wire_edges": 0,
+       "multi_face_edges": 0,
+       "rule": "edge is not shared by exactly two faces"
+      },
+      "non_contiguous": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "edges",
+       "indices": [],
+       "samples": [],
+       "rule": "two-face edge whose faces have opposite winding (inconsistent normals)"
+      },
+      "self_intersection": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces",
+       "indices": [],
+       "samples": [],
+       "face_pairs": 0,
+       "sampled": false,
+       "epsilon": 1e-05,
+       "rule": "faces whose triangles overlap another face that shares no vertex with them"
+      },
+      "degenerate": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces+edges",
+       "zero_faces": 0,
+       "zero_edges": 0,
+       "face_indices": [],
+       "edge_indices": [],
+       "samples": [],
+       "threshold": {
+        "degenerate_threshold": 0.0001
+       },
+       "rule": "face area <= threshold^2 or edge length <= threshold (meters)"
+      },
+      "non_planar": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces",
+       "indices": [],
+       "samples": [],
+       "threshold": {
+        "nonplanar_angle_deg": 5.0
+       },
+       "rule": "quad/n-gon with a corner where 2 x angle(corner normal, face normal) > threshold"
+      },
+      "thickness": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces",
+       "indices": [],
+       "samples": [],
+       "threshold": {
+        "thickness_min": 0.001
+       },
+       "min_thickness": null,
+       "sampled": false,
+       "samples_per_triangle": 6,
+       "rule": "inward ray from the surface hits another face closer than thickness_min (source and hit face are both counted)"
+      },
+      "sharp": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "edges",
+       "indices": [],
+       "samples": [],
+       "threshold": {
+        "sharp_angle_deg": 160.0
+       },
+       "rule": "convex two-face edge whose angle between face normals > threshold (0 = flat, 180 = knife edge)"
+      },
+      "overhang": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces",
+       "indices": [],
+       "samples": [],
+       "threshold": {
+        "overhang_angle_deg": 45.0
+       },
+       "support_direction": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "base_faces_ignored": 1,
+       "area": 0.0,
+       "rule": "angle(face normal, support_direction) < 90 - overhang_angle_deg; faces lying on the build plate (lowest plane along support_direction) are ignored unless ignore_base=false"
+      },
+      "small_pieces": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "pieces",
+       "total_pieces": 1,
+       "samples": [],
+       "pieces": [],
+       "threshold": {
+        "small_piece_mode": "volume",
+        "small_piece_threshold": 1e-06,
+        "unit": "m3 (bounding-box volume)"
+       },
+       "rule": "connected piece (of a mesh with 2+ pieces) whose size is below the threshold"
+      }
+     },
+     "status": "FAIL",
+     "failed": [
+      "non_manifold"
+     ],
+     "warned": []
+    }
+   ],
+   "status": "FAIL",
+   "passed": false,
+   "checks_run": [
+    "non_manifold",
+    "non_contiguous",
+    "self_intersection",
+    "degenerate",
+    "non_planar",
+    "thickness",
+    "sharp",
+    "overhang",
+    "small_pieces"
+   ],
+   "statistics": {
+    "verts": 9,
+    "edges": 14,
+    "faces": 5,
+    "triangles": 10,
+    "area": 1.25,
+    "volume": 0.08333333333333333,
+    "volume_reliable": false,
+    "closed": false,
+    "bbox_min": [
+     -0.25,
+     -0.25,
+     0.0
+    ],
+    "bbox_max": [
+     0.25,
+     0.25,
+     0.5
+    ],
+    "dimensions": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "bbox_diagonal": 0.8660254037844386
+   },
+   "checks": {
+    "non_manifold": {
+     "count": 8,
+     "status": "FAIL",
+     "elements": "edges",
+     "indices": [
+      3,
+      5,
+      6,
+      7,
+      8,
+      10,
+      12,
+      13
+     ],
+     "samples": [
+      [
+       0.25,
+       0.0,
+       0.0
+      ],
+      [
+       0.25,
+       -0.25,
+       0.25
+      ],
+      [
+       0.0,
+       -0.25,
+       0.5
+      ],
+      [
+       0.25,
+       -0.25,
+       0.25
+      ],
+      [
+       0.25,
+       0.0,
+       0.0
+      ],
+      [
+       0.25,
+       0.0,
+       0.5
+      ],
+      [
+       0.0,
+       0.25,
+       0.5
+      ],
+      [
+       -0.25,
+       0.0,
+       0.5
+      ]
+     ],
+     "boundary_edges": 8,
+     "wire_edges": 0,
+     "multi_face_edges": 0,
+     "rule": "edge is not shared by exactly two faces"
+    },
+    "non_contiguous": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "edges",
+     "indices": [],
+     "samples": [],
+     "rule": "two-face edge whose faces have opposite winding (inconsistent normals)"
+    },
+    "self_intersection": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces",
+     "indices": [],
+     "samples": [],
+     "face_pairs": 0,
+     "sampled": false,
+     "epsilon": 1e-05,
+     "rule": "faces whose triangles overlap another face that shares no vertex with them"
+    },
+    "degenerate": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces+edges",
+     "zero_faces": 0,
+     "zero_edges": 0,
+     "face_indices": [],
+     "edge_indices": [],
+     "samples": [],
+     "threshold": {
+      "degenerate_threshold": 0.0001
+     },
+     "rule": "face area <= threshold^2 or edge length <= threshold (meters)"
+    },
+    "non_planar": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces",
+     "indices": [],
+     "samples": [],
+     "threshold": {
+      "nonplanar_angle_deg": 5.0
+     },
+     "rule": "quad/n-gon with a corner where 2 x angle(corner normal, face normal) > threshold"
+    },
+    "thickness": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces",
+     "indices": [],
+     "samples": [],
+     "threshold": {
+      "thickness_min": 0.001
+     },
+     "min_thickness": null,
+     "sampled": false,
+     "samples_per_triangle": 6,
+     "rule": "inward ray from the surface hits another face closer than thickness_min (source and hit face are both counted)"
+    },
+    "sharp": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "edges",
+     "indices": [],
+     "samples": [],
+     "threshold": {
+      "sharp_angle_deg": 160.0
+     },
+     "rule": "convex two-face edge whose angle between face normals > threshold (0 = flat, 180 = knife edge)"
+    },
+    "overhang": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces",
+     "indices": [],
+     "samples": [],
+     "threshold": {
+      "overhang_angle_deg": 45.0
+     },
+     "support_direction": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "base_faces_ignored": 1,
+     "area": 0.0,
+     "rule": "angle(face normal, support_direction) < 90 - overhang_angle_deg; faces lying on the build plate (lowest plane along support_direction) are ignored unless ignore_base=false"
+    },
+    "small_pieces": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "pieces",
+     "total_pieces": 1,
+     "samples": [],
+     "pieces": [],
+     "threshold": {
+      "small_piece_mode": "volume",
+      "small_piece_threshold": 1e-06,
+      "unit": "m3 (bounding-box volume)"
+     },
+     "rule": "connected piece (of a mesh with 2+ pieces) whose size is below the threshold"
+    }
+   }
+  },
+  "job_id": "job_3a914f1a5a754995",
+  "attempts": 1
+ },
+ "make_manifold": {
+  "status": "ok",
+  "warnings": [],
+  "artifacts": [],
+  "scene_revision": 2,
+  "elapsed": 0.0115,
+  "result": {
+   "operation": "cleanup.make_manifold",
+   "objects": [
+    {
+     "name": "Crate",
+     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "type": "MESH",
+     "revision": 2,
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_euler": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "dimensions": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parent": null,
+     "managed": true,
+     "mesh": {
+      "vertices": 8,
+      "edges": 12,
+      "faces": 6,
+      "triangles": 12
+     },
+     "modifiers": [],
+     "materials": []
+    }
+   ],
+   "changes": {
+    "deleted": {
+     "loose_faces": 0,
+     "loose_edges": 0,
+     "loose_verts": 0
+    },
+    "interior_faces_deleted": 0,
+    "verts_merged": 1,
+    "holes_filled": 1,
+    "non_manifold_verts_deleted": 0,
+    "fill_rounds": 1,
+    "faces_flipped": 0
+   },
+   "before": {
+    "verts": 9,
+    "edges": 14,
+    "faces": 5,
+    "triangles": 10,
+    "area": 1.25,
+    "volume": 0.08333333333333333,
+    "closed": false,
+    "non_manifold": 8,
+    "non_contiguous": 0,
+    "self_intersection": 0,
+    "degenerate": 0
+   },
+   "after": {
+    "verts": 8,
+    "edges": 12,
+    "faces": 6,
+    "triangles": 12,
+    "area": 1.5,
+    "volume": 0.125,
+    "closed": true,
+    "non_manifold": 0,
+    "non_contiguous": 0,
+    "self_intersection": 0,
+    "degenerate": 0
+   },
+   "delta": {
+    "verts": -1,
+    "edges": -2,
+    "faces": 1,
+    "triangles": 2
+   },
+   "is_manifold": true
+  },
+  "job_id": "job_8d76429decc74409",
+  "attempts": 1
+ },
+ "analyze_after": {
+  "status": "ok",
+  "warnings": [],
+  "artifacts": [],
+  "scene_revision": 2,
+  "elapsed": 0.0013,
+  "result": {
+   "operation": "analyze.mesh",
+   "reports": [
+    {
+     "object": "Crate",
+     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "statistics": {
+      "verts": 8,
+      "edges": 12,
+      "faces": 6,
+      "triangles": 12,
+      "area": 1.5,
+      "volume": 0.125,
+      "volume_reliable": true,
+      "closed": true,
+      "bbox_min": [
+       -0.25,
+       -0.25,
+       0.0
+      ],
+      "bbox_max": [
+       0.25,
+       0.25,
+       0.5
+      ],
+      "dimensions": [
+       0.5,
+       0.5,
+       0.5
+      ],
+      "bbox_diagonal": 0.8660254037844386
+     },
+     "checks": {
+      "non_manifold": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "edges",
+       "indices": [],
+       "samples": [],
+       "boundary_edges": 0,
+       "wire_edges": 0,
+       "multi_face_edges": 0,
+       "rule": "edge is not shared by exactly two faces"
+      },
+      "non_contiguous": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "edges",
+       "indices": [],
+       "samples": [],
+       "rule": "two-face edge whose faces have opposite winding (inconsistent normals)"
+      },
+      "self_intersection": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces",
+       "indices": [],
+       "samples": [],
+       "face_pairs": 0,
+       "sampled": false,
+       "epsilon": 1e-05,
+       "rule": "faces whose triangles overlap another face that shares no vertex with them"
+      },
+      "degenerate": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces+edges",
+       "zero_faces": 0,
+       "zero_edges": 0,
+       "face_indices": [],
+       "edge_indices": [],
+       "samples": [],
+       "threshold": {
+        "degenerate_threshold": 0.0001
+       },
+       "rule": "face area <= threshold^2 or edge length <= threshold (meters)"
+      },
+      "non_planar": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces",
+       "indices": [],
+       "samples": [],
+       "threshold": {
+        "nonplanar_angle_deg": 5.0
+       },
+       "rule": "quad/n-gon with a corner where 2 x angle(corner normal, face normal) > threshold"
+      },
+      "thickness": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces",
+       "indices": [],
+       "samples": [],
+       "threshold": {
+        "thickness_min": 0.001
+       },
+       "min_thickness": null,
+       "sampled": false,
+       "samples_per_triangle": 6,
+       "rule": "inward ray from the surface hits another face closer than thickness_min (source and hit face are both counted)"
+      },
+      "sharp": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "edges",
+       "indices": [],
+       "samples": [],
+       "threshold": {
+        "sharp_angle_deg": 160.0
+       },
+       "rule": "convex two-face edge whose angle between face normals > threshold (0 = flat, 180 = knife edge)"
+      },
+      "overhang": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "faces",
+       "indices": [],
+       "samples": [],
+       "threshold": {
+        "overhang_angle_deg": 45.0
+       },
+       "support_direction": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "base_faces_ignored": 1,
+       "area": 0.0,
+       "rule": "angle(face normal, support_direction) < 90 - overhang_angle_deg; faces lying on the build plate (lowest plane along support_direction) are ignored unless ignore_base=false"
+      },
+      "small_pieces": {
+       "count": 0,
+       "status": "PASS",
+       "elements": "pieces",
+       "total_pieces": 1,
+       "samples": [],
+       "pieces": [],
+       "threshold": {
+        "small_piece_mode": "volume",
+        "small_piece_threshold": 1e-06,
+        "unit": "m3 (bounding-box volume)"
+       },
+       "rule": "connected piece (of a mesh with 2+ pieces) whose size is below the threshold"
+      }
+     },
+     "status": "PASS",
+     "failed": [],
+     "warned": []
+    }
+   ],
+   "status": "PASS",
+   "passed": true,
+   "checks_run": [
+    "non_manifold",
+    "non_contiguous",
+    "self_intersection",
+    "degenerate",
+    "non_planar",
+    "thickness",
+    "sharp",
+    "overhang",
+    "small_pieces"
+   ],
+   "statistics": {
+    "verts": 8,
+    "edges": 12,
+    "faces": 6,
+    "triangles": 12,
+    "area": 1.5,
+    "volume": 0.125,
+    "volume_reliable": true,
+    "closed": true,
+    "bbox_min": [
+     -0.25,
+     -0.25,
+     0.0
+    ],
+    "bbox_max": [
+     0.25,
+     0.25,
+     0.5
+    ],
+    "dimensions": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "bbox_diagonal": 0.8660254037844386
+   },
+   "checks": {
+    "non_manifold": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "edges",
+     "indices": [],
+     "samples": [],
+     "boundary_edges": 0,
+     "wire_edges": 0,
+     "multi_face_edges": 0,
+     "rule": "edge is not shared by exactly two faces"
+    },
+    "non_contiguous": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "edges",
+     "indices": [],
+     "samples": [],
+     "rule": "two-face edge whose faces have opposite winding (inconsistent normals)"
+    },
+    "self_intersection": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces",
+     "indices": [],
+     "samples": [],
+     "face_pairs": 0,
+     "sampled": false,
+     "epsilon": 1e-05,
+     "rule": "faces whose triangles overlap another face that shares no vertex with them"
+    },
+    "degenerate": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces+edges",
+     "zero_faces": 0,
+     "zero_edges": 0,
+     "face_indices": [],
+     "edge_indices": [],
+     "samples": [],
+     "threshold": {
+      "degenerate_threshold": 0.0001
+     },
+     "rule": "face area <= threshold^2 or edge length <= threshold (meters)"
+    },
+    "non_planar": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces",
+     "indices": [],
+     "samples": [],
+     "threshold": {
+      "nonplanar_angle_deg": 5.0
+     },
+     "rule": "quad/n-gon with a corner where 2 x angle(corner normal, face normal) > threshold"
+    },
+    "thickness": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces",
+     "indices": [],
+     "samples": [],
+     "threshold": {
+      "thickness_min": 0.001
+     },
+     "min_thickness": null,
+     "sampled": false,
+     "samples_per_triangle": 6,
+     "rule": "inward ray from the surface hits another face closer than thickness_min (source and hit face are both counted)"
+    },
+    "sharp": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "edges",
+     "indices": [],
+     "samples": [],
+     "threshold": {
+      "sharp_angle_deg": 160.0
+     },
+     "rule": "convex two-face edge whose angle between face normals > threshold (0 = flat, 180 = knife edge)"
+    },
+    "overhang": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "faces",
+     "indices": [],
+     "samples": [],
+     "threshold": {
+      "overhang_angle_deg": 45.0
+     },
+     "support_direction": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "base_faces_ignored": 1,
+     "area": 0.0,
+     "rule": "angle(face normal, support_direction) < 90 - overhang_angle_deg; faces lying on the build plate (lowest plane along support_direction) are ignored unless ignore_base=false"
+    },
+    "small_pieces": {
+     "count": 0,
+     "status": "PASS",
+     "elements": "pieces",
+     "total_pieces": 1,
+     "samples": [],
+     "pieces": [],
+     "threshold": {
+      "small_piece_mode": "volume",
+      "small_piece_threshold": 1e-06,
+      "unit": "m3 (bounding-box volume)"
+     },
+     "rule": "connected piece (of a mesh with 2+ pieces) whose size is below the threshold"
+    }
+   }
+  },
+  "job_id": "job_fae197c0d95241ba",
+  "attempts": 1
+ },
+ "sheet": {
+  "status": "ok",
+  "warnings": [
+   "no UV layer on: ['Crate']; the UV checker cell shows a temporary box-projection AUTO UV on the render copy only (the objects themselves still have no UVs)"
+  ],
+  "artifacts": [
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\front.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\back.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\side.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\top.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\three_quarter.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\clay.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\wireframe.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\material.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\uv_checker.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\normals.png",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\contact_sheet.png"
+  ],
+  "scene_revision": 2,
+  "elapsed": 3.2561,
+  "result": {
+   "operation": "render.contact_sheet",
+   "images": [
+    "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\contact_sheet.png"
+   ],
+   "sheet": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\contact_sheet.png",
+   "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\contact_sheet.png",
+   "views": {
+    "front": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\front.png",
+    "back": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\back.png",
+    "side": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\side.png",
+    "top": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\top.png",
+    "three_quarter": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\three_quarter.png",
+    "clay": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\clay.png",
+    "wireframe": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\wireframe.png",
+    "material": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\material.png",
+    "uv_checker": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\uv_checker.png",
+    "normals": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001\\normals.png"
+   },
+   "cameras": {
+    "front": {
+     "projection": "orthographic",
+     "azimuth": 0.0,
+     "elevation": 0.0,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "ortho_scale": 0.56,
+     "pixel_world": 0.56,
+     "matrix_world": [
+      [
+       1.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       -1.0,
+       -2.299038
+      ],
+      [
+       -0.0,
+       1.0,
+       0.0,
+       0.25
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 2.299038,
+     "clip_start": 0.933013,
+     "clip_end": 4.598076,
+     "view": "front"
+    },
+    "back": {
+     "projection": "orthographic",
+     "azimuth": 3.141593,
+     "elevation": 0.0,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "ortho_scale": 0.56,
+     "pixel_world": 0.56,
+     "matrix_world": [
+      [
+       -1.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -0.0,
+       1.0,
+       2.299038
+      ],
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.25
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 2.299038,
+     "clip_start": 0.933013,
+     "clip_end": 4.598076,
+     "view": "back"
+    },
+    "side": {
+     "projection": "orthographic",
+     "azimuth": 1.570796,
+     "elevation": 0.0,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "ortho_scale": 0.56,
+     "pixel_world": 0.56,
+     "matrix_world": [
+      [
+       0.0,
+       0.0,
+       1.0,
+       2.299038
+      ],
+      [
+       1.0,
+       0.0,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.0,
+       1.0,
+       0.0,
+       0.25
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 2.299038,
+     "clip_start": 0.933013,
+     "clip_end": 4.598076,
+     "view": "right"
+    },
+    "top": {
+     "projection": "orthographic",
+     "azimuth": 0.0,
+     "elevation": 1.570796,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "ortho_scale": 0.56,
+     "pixel_world": 0.56,
+     "matrix_world": [
+      [
+       1.0,
+       -0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       -0.0,
+       -0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0,
+       2.549038
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 2.299038,
+     "clip_start": 0.933013,
+     "clip_end": 4.598076,
+     "view": "top"
+    },
+    "three_quarter": {
+     "projection": "perspective",
+     "azimuth": 0.610865,
+     "elevation": 0.436332,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "lens": 50.0,
+     "pixel_world": 0.988276213,
+     "matrix_world": [
+      [
+       0.819152,
+       -0.242404,
+       0.519837,
+       0.713531
+      ],
+      [
+       0.573576,
+       0.346189,
+       -0.742404,
+       -1.019028
+      ],
+      [
+       -0.0,
+       0.906308,
+       0.422618,
+       0.830088
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 1.372606,
+     "clip_start": 0.469797,
+     "clip_end": 3.671644,
+     "view": "three_quarter"
+    },
+    "clay": {
+     "projection": "perspective",
+     "azimuth": 3.752458,
+     "elevation": 0.436332,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "lens": 50.0,
+     "pixel_world": 0.988276213,
+     "matrix_world": [
+      [
+       -0.819152,
+       0.242404,
+       -0.519837,
+       -0.713531
+      ],
+      [
+       -0.573576,
+       -0.346189,
+       0.742404,
+       1.019028
+      ],
+      [
+       0.0,
+       0.906308,
+       0.422618,
+       0.830088
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 1.372606,
+     "clip_start": 0.469797,
+     "clip_end": 3.671644,
+     "view": "three_quarter_rear"
+    },
+    "wireframe": {
+     "projection": "perspective",
+     "azimuth": 0.610865,
+     "elevation": 0.436332,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "lens": 50.0,
+     "pixel_world": 0.988276213,
+     "matrix_world": [
+      [
+       0.819152,
+       -0.242404,
+       0.519837,
+       0.713531
+      ],
+      [
+       0.573576,
+       0.346189,
+       -0.742404,
+       -1.019028
+      ],
+      [
+       -0.0,
+       0.906308,
+       0.422618,
+       0.830088
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 1.372606,
+     "clip_start": 0.469797,
+     "clip_end": 3.671644,
+     "view": "three_quarter"
+    },
+    "material": {
+     "projection": "perspective",
+     "azimuth": 0.610865,
+     "elevation": 0.436332,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "lens": 50.0,
+     "pixel_world": 0.988276213,
+     "matrix_world": [
+      [
+       0.819152,
+       -0.242404,
+       0.519837,
+       0.713531
+      ],
+      [
+       0.573576,
+       0.346189,
+       -0.742404,
+       -1.019028
+      ],
+      [
+       -0.0,
+       0.906308,
+       0.422618,
+       0.830088
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 1.372606,
+     "clip_start": 0.469797,
+     "clip_end": 3.671644,
+     "view": "three_quarter"
+    },
+    "uv_checker": {
+     "projection": "perspective",
+     "azimuth": 0.610865,
+     "elevation": 0.436332,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "lens": 50.0,
+     "pixel_world": 0.988276213,
+     "matrix_world": [
+      [
+       0.819152,
+       -0.242404,
+       0.519837,
+       0.713531
+      ],
+      [
+       0.573576,
+       0.346189,
+       -0.742404,
+       -1.019028
+      ],
+      [
+       -0.0,
+       0.906308,
+       0.422618,
+       0.830088
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 1.372606,
+     "clip_start": 0.469797,
+     "clip_end": 3.671644,
+     "view": "three_quarter"
+    },
+    "normals": {
+     "projection": "perspective",
+     "azimuth": 0.610865,
+     "elevation": 0.436332,
+     "aspect": 1.0,
+     "sensor_width": 36.0,
+     "lens": 50.0,
+     "pixel_world": 0.988276213,
+     "matrix_world": [
+      [
+       0.819152,
+       -0.242404,
+       0.519837,
+       0.713531
+      ],
+      [
+       0.573576,
+       0.346189,
+       -0.742404,
+       -1.019028
+      ],
+      [
+       -0.0,
+       0.906308,
+       0.422618,
+       0.830088
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "distance": 1.372606,
+     "clip_start": 0.469797,
+     "clip_end": 3.671644,
+     "view": "three_quarter"
+    }
+   },
+   "camera": {
+    "projection": "perspective",
+    "azimuth": 0.610865,
+    "elevation": 0.436332,
+    "aspect": 1.0,
+    "sensor_width": 36.0,
+    "lens": 50.0,
+    "pixel_world": 0.988276213,
+    "matrix_world": [
+     [
+      0.819152,
+      -0.242404,
+      0.519837,
+      0.713531
+     ],
+     [
+      0.573576,
+      0.346189,
+      -0.742404,
+      -1.019028
+     ],
+     [
+      -0.0,
+      0.906308,
+      0.422618,
+      0.830088
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "distance": 1.372606,
+    "clip_start": 0.469797,
+    "clip_end": 3.671644,
+    "view": "three_quarter"
+   },
+   "legend": {
+    "FRONT (CLAY, ORTHO)": {
+     "col": 0,
+     "row": 0,
+     "rect": [
+      6,
+      52,
+      384,
+      384
+     ]
+    },
+    "BACK (CLAY, ORTHO)": {
+     "col": 1,
+     "row": 0,
+     "rect": [
+      396,
+      52,
+      384,
+      384
+     ]
+    },
+    "SIDE/RIGHT (CLAY, ORTHO)": {
+     "col": 2,
+     "row": 0,
+     "rect": [
+      786,
+      52,
+      384,
+      384
+     ]
+    },
+    "TOP (CLAY, ORTHO)": {
+     "col": 3,
+     "row": 0,
+     "rect": [
+      1176,
+      52,
+      384,
+      384
+     ]
+    },
+    "3/4 FRONT (CLAY)": {
+     "col": 0,
+     "row": 1,
+     "rect": [
+      6,
+      462,
+      384,
+      384
+     ]
+    },
+    "CLAY 3/4 REAR": {
+     "col": 1,
+     "row": 1,
+     "rect": [
+      396,
+      462,
+      384,
+      384
+     ]
+    },
+    "WIREFRAME (REAL EDGES)": {
+     "col": 2,
+     "row": 1,
+     "rect": [
+      786,
+      462,
+      384,
+      384
+     ]
+    },
+    "MATERIAL": {
+     "col": 3,
+     "row": 1,
+     "rect": [
+      1176,
+      462,
+      384,
+      384
+     ]
+    },
+    "UV CHECKER (AUTO UV - OBJECT HAS NONE)": {
+     "col": 0,
+     "row": 2,
+     "rect": [
+      6,
+      872,
+      384,
+      384
+     ]
+    },
+    "NORMALS/BACKFACE (RED=FLIPPED)": {
+     "col": 1,
+     "row": 2,
+     "rect": [
+      396,
+      872,
+      384,
+      384
+     ]
+    }
+   },
+   "engine": "BLENDER_EEVEE",
+   "engine_fallbacks": [],
+   "bounds": {
+    "min": [
+     -0.25,
+     -0.25,
+     0.0
+    ],
+    "max": [
+     0.25,
+     0.25,
+     0.5
+    ]
+   },
+   "auto_uv": [
+    "Crate"
+   ],
+   "output_dir": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\renders\\contact_sheet_20261201-172627-001",
+   "crops": {},
+   "objects": [
+    "Crate"
+   ],
+   "excluded_auxiliary": [],
+   "ortho_scale": 0.56,
+   "grid": {
+    "cols": 4,
+    "rows": 3,
+    "cell": 384,
+    "cells": 10,
+    "size": [
+     1566,
+     1262
+    ]
+   },
+   "metrics": {
+    "coverage": {
+     "front": 0.79321,
+     "back": 0.79321,
+     "side": 0.79321,
+     "top": 0.79321,
+     "three_quarter": 0.43827,
+     "clay": 0.43827,
+     "wireframe": 0.44362,
+     "material": 0.43827,
+     "uv_checker": 0.43827,
+     "normals": 0.21908
+    },
+    "png_bytes": 412602,
+    "triangles": 12,
+    "backface_fraction": 0.0
+   }
+  },
+  "job_id": "job_61cc65bb5b7c471e",
+  "attempts": 1
+ },
+ "qa": {
+  "status": "ok",
+  "warnings": [],
+  "artifacts": [
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json"
+  ],
+  "scene_revision": 3,
+  "elapsed": 0.0628,
+  "result": {
+   "operation": "quality.validate",
+   "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json",
+   "report": {
+    "asset": "MVP_crate",
+    "profile": "small_prop",
+    "checks": [
+     {
+      "name": "nan_inf",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "topology.inspect 'nan_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": true
+     },
+     {
+      "name": "zero_area_faces",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "topology.inspect 'zero_area_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": true
+     },
+     {
+      "name": "zero_length_edges",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "topology.inspect 'zero_length_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": true
+     },
+     {
+      "name": "duplicate_vertices",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "topology.inspect 'duplicate_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": true
+     },
+     {
+      "name": "duplicate_faces",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "topology.inspect 'duplicate_faces' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": true
+     },
+     {
+      "name": "loose_geometry",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "topology.inspect 'loose_verts' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": false
+     },
+     {
+      "name": "closed_manifold",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "topology.inspect 'non_manifold_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": true
+     },
+     {
+      "name": "self_intersection",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "per object only (inter-object overlaps are not tested); topology.inspect 'self_intersecting_face_pairs' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": true
+     },
+     {
+      "name": "normals",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "winding consistency + inverted closed shells only; shading artifacts need render review; topology.inspect 'inconsistent_normal_edges' per object in C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": true
+     },
+     {
+      "name": "triangle_count",
+      "status": "PASS",
+      "observed": 12,
+      "threshold": 5000,
+      "evidence": "evaluated + triangulated; budget source: QUALITY_STANDARD; per object {'Crate': 12}",
+      "critical": true
+     },
+     {
+      "name": "uv_present",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "all objects have an active UV layer",
+      "critical": false
+     },
+     {
+      "name": "uv_overlap",
+      "status": "PASS",
+      "observed": 0.0,
+      "threshold": 0.001,
+      "evidence": "uv.analyze 'uv_overlap' at 1024px per object {'Crate': 0.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": true
+     },
+     {
+      "name": "uv_bounds",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "uv.analyze 'uv_bounds_0_1' at 1024px per object {'Crate': 0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": false
+     },
+     {
+      "name": "uv_padding",
+      "status": "PASS",
+      "observed": 3.0,
+      "threshold": 2.0,
+      "evidence": "uv.analyze 'uv_padding_px' at 1024px per object {'Crate': 3.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": false
+     },
+     {
+      "name": "texel_density",
+      "status": "PASS",
+      "observed": 1.0,
+      "threshold": 0.95,
+      "evidence": "uv.analyze 'texel_density' at 1024px per object {'Crate': 1.0}; C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json#details",
+      "critical": false
+     },
+     {
+      "name": "transforms_applied",
+      "status": "PASS",
+      "observed": "scale = 1 on all objects",
+      "threshold": "scale (1,1,1) +/-1e-4",
+      "evidence": "object transforms {'Crate': {'scale': [1.0, 1.0, 1.0], 'rotation_euler': [0.0, 0.0, 0.0], 'location': [0.0, 0.0, 0.0]}}",
+      "critical": false
+     },
+     {
+      "name": "texture_references",
+      "status": "PASS",
+      "observed": 0,
+      "threshold": 0,
+      "evidence": "0 image texture nodes checked on 1 objects (no materials assigned)",
+      "critical": true
+     },
+     {
+      "name": "deformation",
+      "status": "NOT_APPLICABLE",
+      "observed": null,
+      "threshold": null,
+      "evidence": "no armature modifiers on the validated objects",
+      "critical": true
+     },
+     {
+      "name": "export",
+      "threshold": "round-trip without transform/scale change",
+      "critical": false,
+      "status": "NOT_RUN",
+      "observed": null,
+      "evidence": "no export recorded: run export.asset (verify=true) or pass export_report"
+     }
+    ],
+    "visual_review": [
+     {
+      "criterion": "silhouette",
+      "status": "UNCERTAIN",
+      "finding": "requires render review"
+     },
+     {
+      "criterion": "proportion",
+      "status": "UNCERTAIN",
+      "finding": "requires render review"
+     },
+     {
+      "criterion": "shape_hierarchy",
+      "status": "UNCERTAIN",
+      "finding": "requires render review"
+     },
+     {
+      "criterion": "functional_plausibility",
+      "status": "UNCERTAIN",
+      "finding": "requires render review"
+     },
+     {
+      "criterion": "surface_shading",
+      "status": "UNCERTAIN",
+      "finding": "requires render review"
+     },
+     {
+      "criterion": "detail_distribution",
+      "status": "UNCERTAIN",
+      "finding": "requires render review"
+     },
+     {
+      "criterion": "material_contrast",
+      "status": "UNCERTAIN",
+      "finding": "requires render review"
+     },
+     {
+      "criterion": "reference_fit",
+      "status": "UNCERTAIN",
+      "finding": "requires render review"
+     }
+    ],
+    "blocked_export": false,
+    "summary": {
+     "critical_fails": [],
+     "non_critical_fails": [],
+     "not_run": [
+      "export"
+     ],
+     "technical_pass": true,
+     "visual_review_pending": [
+      "silhouette",
+      "proportion",
+      "shape_hierarchy",
+      "functional_plausibility",
+      "surface_shading",
+      "detail_distribution",
+      "material_contrast",
+      "reference_fit"
+     ],
+     "visual_review_revise": [],
+     "note": "Technical pass is necessary but is not artistic approval."
+    },
+    "objects": [
+     "Crate"
+    ],
+    "triangle_budget": 5000,
+    "texture_size": 1024,
+    "generated": "2026-12-01T17:26:32",
+    "blender": "5.2.5 LTS",
+    "declarations": {
+     "allow_open_boundaries": false,
+     "allow_self_intersections": false,
+     "mirrored_uv_declared": false,
+     "require_uv": true
+    }
+   },
+   "blocked_export": false,
+   "objects": [
+    {
+     "name": "Crate",
+     "uuid": "38c3d4b1896c4876bd19bec224e31807",
+     "type": "MESH",
+     "revision": 3,
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_euler": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "dimensions": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parent": null,
+     "managed": true,
+     "mesh": {
+      "vertices": 8,
+      "edges": 12,
+      "faces": 6,
+      "triangles": 12
+     },
+     "modifiers": [],
+     "materials": []
+    }
+   ],
+   "excluded_auxiliary": []
+  },
+  "job_id": "job_28c88d7d99d74fb4",
+  "attempts": 1
+ },
+ "export": {
+  "status": "ok",
+  "warnings": [],
+  "artifacts": [
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate.glb",
+   "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\export_last.json"
+  ],
+  "scene_revision": 3,
+  "elapsed": 0.1156,
+  "result": {
+   "operation": "export.asset",
+   "path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate.glb",
+   "format": "glb",
+   "profile": "godot",
+   "file_size": 1752,
+   "sidecar_files": [],
+   "exported_objects": [
+    "Crate"
+   ],
+   "source": {
+    "mesh_objects": 1,
+    "armatures": 0,
+    "bones": 0,
+    "triangles": 12,
+    "triangles_per_object": {
+     "Crate": 12
+    },
+    "bounds_min": [
+     -0.25,
+     -0.25,
+     0.0
+    ],
+    "bounds_max": [
+     0.25,
+     0.25,
+     0.5
+    ],
+    "dimensions": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "materials": []
+   },
+   "source_actions": [],
+   "profile_notes": "Godot 4: GLB recommended (+Y up, meters). Object name suffixes -col/-convcol/-colonly/-convcolonly are passed through unchanged for Godot's importer.",
+   "exporter_options": {
+    "export_format": "GLB",
+    "use_selection": true,
+    "use_active_scene": true,
+    "export_yup": true,
+    "export_apply": true,
+    "export_materials": "EXPORT",
+    "export_animations": true,
+    "export_skins": true,
+    "export_tangents": false
+   },
+   "collision_objects": [],
+   "verify": {
+    "status": "PASS",
+    "failed": [],
+    "checks": [
+     {
+      "check": "object_count",
+      "status": "PASS",
+      "expected": 1,
+      "observed": 1,
+      "note": "mesh objects"
+     },
+     {
+      "check": "triangle_count",
+      "status": "PASS",
+      "expected": 12,
+      "observed": 12,
+      "note": "evaluated source after triangulation vs re-imported file"
+     },
+     {
+      "check": "bounds",
+      "status": "PASS",
+      "expected": {
+       "min": [
+        -0.25,
+        -0.25,
+        0.0
+       ],
+       "max": [
+        0.25,
+        0.25,
+        0.5
+       ]
+      },
+      "observed": {
+       "min": [
+        -0.25,
+        -0.25,
+        0.0
+       ],
+       "max": [
+        0.25,
+        0.25,
+        0.5
+       ],
+       "max_error": 0.0
+      },
+      "tolerance": 0.0001,
+      "note": "world bounds in Blender space after axis conversion back"
+     },
+     {
+      "check": "material_count",
+      "status": "PASS",
+      "expected": 0,
+      "observed": 0,
+      "note": "materials used by faces"
+     },
+     {
+      "check": "image_references",
+      "status": "PASS",
+      "expected": {
+       "missing": 0
+      },
+      "observed": {
+       "missing_after_import": [],
+       "missing_in_source": [],
+       "images_after_import": 0
+      }
+     },
+     {
+      "check": "armature_count",
+      "status": "NOT_APPLICABLE",
+      "note": "no armature exported or format has no skeleton"
+     },
+     {
+      "check": "bone_count",
+      "status": "NOT_APPLICABLE",
+      "note": "no armature exported or format has no skeleton"
+     },
+     {
+      "check": "action_count",
+      "status": "NOT_APPLICABLE",
+      "note": "no animation exported"
+     }
+    ],
+    "imported": {
+     "mesh_objects": 1,
+     "armatures": 0,
+     "bones": 0,
+     "triangles": 12,
+     "triangles_per_object": {
+      "Crate.001": 12
+     },
+     "bounds_min": [
+      -0.25,
+      -0.25,
+      0.0
+     ],
+     "bounds_max": [
+      0.25,
+      0.25,
+      0.5
+     ],
+     "dimensions": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "materials": []
+    }
+   },
+   "qa": {
+    "record": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\export_last.json",
+    "qa_path": "C:\\Programs_By_Vibecode\\MeshForge\\work\\home\\outputs\\MVP_crate\\qa.json",
+    "qa_export_status": "PASS"
+   }
+  },
+  "job_id": "job_95d959bf20054c36",
+  "attempts": 1
+ },
+ "calls": [
+  {
+   "tool": "meshforge_status",
+   "op": null,
+   "error": false,
+   "status": "ok",
+   "seconds": 0.01,
+   "images": 0
+  },
+  {
+   "tool": "meshforge_create_asset",
+   "op": null,
+   "error": false,
+   "status": "ok",
+   "seconds": 0.04,
+   "images": 0
+  },
+  {
+   "tool": "meshforge_execute_operation",
+   "op": "geometry.mesh_from_data",
+   "error": false,
+   "status": "ok",
+   "seconds": 0.02,
+   "images": 0
+  },
+  {
+   "tool": "meshforge_execute_operation",
+   "op": "analyze.mesh",
+   "error": false,
+   "status": "ok",
+   "seconds": 0.03,
+   "images": 0
+  },
+  {
+   "tool": "meshforge_execute_operation",
+   "op": "cleanup.make_manifold",
+   "error": false,
+   "status": "ok",
+   "seconds": 0.02,
+   "images": 0
+  },
+  {
+   "tool": "meshforge_execute_operation",
+   "op": "analyze.mesh",
+   "error": false,
+   "status": "ok",
+   "seconds": 0.02,
+   "images": 0
+  },
+  {
+   "tool": "meshforge_render",
+   "op": null,
+   "error": false,
+   "status": "ok",
+   "seconds": 3.3,
+   "images": 1
+  },
+  {
+   "tool": "meshforge_execute_operation",
+   "op": "uv.auto",
+   "error": false,
+   "status": "ok",
+   "seconds": 0.94,
+   "images": 2
+  },
+  {
+   "tool": "meshforge_validate_asset",
+   "op": null,
+   "error": false,
+   "status": "ok",
+   "seconds": 0.07,
+   "images": 0
+  },
+  {
+   "tool": "meshforge_export_asset",
+   "op": null,
+   "error": false,
+   "status": "ok",
+   "seconds": 0.12,
+   "images": 0
+  }
+ ]
+}

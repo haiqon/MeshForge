@@ -1,0 +1,1 @@
+True {"status": "failed", "error": {"code": "python_disabled", "message": "Python execution is disabled. It is unsafe (arbitrary code, not a sandbox) and must be enabled by the user: Blender Preferences > Add-ons > MESH FORGE > 'Allow Python execution (unsafe)', or start Blender with the environment vari

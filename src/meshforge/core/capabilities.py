@@ -16,7 +16,8 @@ def report() -> dict:
         engines = {e.bl_idname for e in bpy.types.RenderEngine.__subclasses__()}
     except Exception:
         pass
-    caps["render_engines"] = sorted(engines | {"BLENDER_EEVEE_NEXT", "CYCLES", "BLENDER_WORKBENCH"})
+    eevee = "BLENDER_EEVEE" if bpy.app.version >= (5, 0, 0) else "BLENDER_EEVEE_NEXT"   # renamed in 5.0
+    caps["render_engines"] = sorted(engines | {eevee, "CYCLES", "BLENDER_WORKBENCH"})
     caps["exporters"] = {fmt: hasattr(getattr(bpy.ops, mod, None), op) for fmt, (mod, op) in {
         "glb": ("export_scene", "gltf"), "fbx": ("export_scene", "fbx"), "obj": ("wm", "obj_export"),
         "stl": ("wm", "stl_export"), "ply": ("wm", "ply_export")}.items()}

@@ -8,9 +8,9 @@ import traceback
 
 from ..core import capabilities
 
-MODULES = ["system", "geometry", "surfaces", "hard_surface", "topology", "uv", "materials",
-           "render", "quality", "export", "rigging", "kitbash", "procedural", "organic",
-           "environment", "baking", "assets", "cad", "animation", "optimization", "uv_pro", "weights"]
+MODULES = ["system", "scripting", "geometry", "surfaces", "hard_surface", "topology", "uv", "materials",
+           "render", "quality", "export", "printcheck", "rigging", "kitbash", "procedural", "organic",
+           "environment", "baking", "assets", "cad", "animation", "optimization", "uv_pro", "weights", "measure", "estimate"]
 
 
 def load_all() -> dict:

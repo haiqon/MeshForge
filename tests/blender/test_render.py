@@ -70,7 +70,7 @@ def test_view_png_size_and_plausible_coverage():
     assert abs(non_bg - expected) < 0.04, non_bg
     x0, y0, x1, y1 = r["metrics"]["bbox_px"]
     assert abs((x1 - x0) - 256 / (1.12 * 4 / 3)) < 3 and abs((y1 - y0) - 192 / 1.12) < 3, r["metrics"]
-    assert r["engine"] in ("BLENDER_EEVEE_NEXT", "BLENDER_WORKBENCH", "CYCLES")
+    assert r["engine"] in (R.EEVEE_ID, "BLENDER_WORKBENCH", "CYCLES")
 
 
 def test_wireframe_is_real_mesh_edges():
@@ -190,7 +190,7 @@ def test_user_scene_is_untouched_all_engines():
     o.modifiers.new("UserBevel", "BEVEL")
     before = _state()
     mw = [list(r) for r in o.matrix_world]
-    for eng, ident in (("eevee", "BLENDER_EEVEE_NEXT"), ("workbench", "BLENDER_WORKBENCH"), ("cycles", "CYCLES")):
+    for eng, ident in (("eevee", R.EEVEE_ID), ("workbench", "BLENDER_WORKBENCH"), ("cycles", "CYCLES")):
         for sh in R.SHADINGS:
             if (eng, sh) == ("workbench", "backface"):   # documented: Workbench cannot colour back faces
                 assert run_fail("render.view", shading=sh, resolution=96, engine=eng)["error"]["code"] == "unsupported_engine"

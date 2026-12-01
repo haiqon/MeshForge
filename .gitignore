@@ -11,3 +11,6 @@ work/
 output/tmp/
 *.blend1
 .mcp.json
+
+# third-party reference addons (not redistributed)
+plugins_for_fork/

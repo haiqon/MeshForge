@@ -7,7 +7,7 @@ import traceback
 
 import bpy
 
-from . import ids, registry, transactions
+from . import ids, jobs, registry, transactions
 from .registry import Cancelled, OpContext, OperationError
 
 
@@ -66,7 +66,9 @@ def run_steps(steps: list[tuple[str, dict]], *, job=None, transaction: bool = Tr
         for i, (op, params) in enumerate(validated):
             ctx.check_cancel()
             ctx.progress(i / max(1, len(validated)), op.name)
+            t_step = time.perf_counter()
             r = op.fn(ctx, params) or {}
+            jobs.DURATIONS.record(op.name, time.perf_counter() - t_step)   # successful runs only (system.estimate)
             results.append({"step": i, "operation": op.name, **r})
         ctx.progress(1.0, "done")
     except BaseException as e:  # noqa: BLE001 - must roll back on anything

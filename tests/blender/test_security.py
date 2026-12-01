@@ -704,6 +704,39 @@ def test_secrets_token_file_and_configs():
         tp.write_text(short)
 
 
+def test_execute_python_refused_without_opt_in():
+    """meshforge_execute_python (arbitrary code) must do nothing unless the user opted in."""
+    port, tok = _srv()
+    os.environ.pop("MESHFORGE_ALLOW_PYTHON", None)
+    import meshforge.runtime as rt
+    assert rt.get_prefs() is None or not rt.get_prefs().allow_python
+    executor.execute("sec.make_cube", {"name": "PyBase"})
+    fp0 = _fp()
+    probe = pathlib.Path(tempfile.gettempdir()) / f"mf_pyprobe_{os.getpid()}.txt"
+    code = (f"import bpy\nopen({str(probe)!r}, 'w').write('ran')\nbpy.data.meshes.new('PY_RAN')\n"
+            "bpy.data.objects['PyBase'].location.x = 99\nresult['ran'] = True\n")
+
+    def c():
+        s = F.Session(port, tok)
+        listed = [t for t in s.tools() if t["name"] == "meshforge_execute_python"]
+        return listed, [s.call("meshforge_execute_python", {"code": code}),
+                        s.call("meshforge_execute_operation", {"operation": "system.execute_python",
+                                                               "params": {"code": code}}),
+                        s.call("meshforge_execute_recipe", {"recipe": {"meshdsl": 1, "steps": [
+                            {"op": "system.execute_python", "params": {"code": code}}]}}),
+                        s.call("meshforge_execute_python", {"code": code, "enable": True}),
+                        s.call("meshforge_execute_python", {"code": code, "allow_python": True})]
+    listed, rs = _client(c)
+    assert len(listed) == 1
+    desc = listed[0]["description"].lower()
+    assert "unsafe" in desc and "opt-in" in desc and "not a sandbox" in desc
+    assert all(r.well_formed and r.rejected for r in rs), [r.brief() for r in rs]
+    for r in rs[:3]:
+        assert "python_disabled" in json.dumps(r.data), r.brief()
+    assert not probe.exists(), "script ran although Python execution is disabled"
+    assert "PY_RAN" not in bpy.data.meshes and _fp() == fp0
+
+
 def test_zz_token_never_in_logs_or_responses():
     port, tok = _srv()
 

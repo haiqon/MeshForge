@@ -31,7 +31,23 @@ VIEWS = {  # name -> (azimuth, elevation) radians; azimuth 0 = camera at -Y look
     "three_quarter": (math.radians(35.0), math.radians(25.0)),
     "three_quarter_rear": (math.radians(215.0), math.radians(25.0)),
 }
-ENGINE_IDS = {"eevee": "BLENDER_EEVEE_NEXT", "workbench": "BLENDER_WORKBENCH", "cycles": "CYCLES"}
+
+
+def eevee_engine_id() -> str:
+    """EEVEE's engine identifier in the running Blender: 'BLENDER_EEVEE_NEXT' in 4.2-4.5, 'BLENDER_EEVEE' in 5.x.
+    Read from the RenderSettings.engine enum; falls back to the version number when the enum is not introspectable."""
+    try:
+        items = {i.identifier for i in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
+    except Exception:
+        items = set()
+    for ident in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+        if ident in items:
+            return ident
+    return "BLENDER_EEVEE" if bpy.app.version >= (5, 0, 0) else "BLENDER_EEVEE_NEXT"
+
+
+EEVEE_ID = eevee_engine_id()
+ENGINE_IDS = {"eevee": EEVEE_ID, "workbench": "BLENDER_WORKBENCH", "cycles": "CYCLES"}
 _ENGINE_CACHE: dict[str, str] = {}      # "ok" -> engine id that rendered successfully in this session
 _CONVERTIBLE = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
 
@@ -529,7 +545,7 @@ class _Stage:
     def _configure_engine(self, eng: str, mode: str):
         sc = self.scene
         sc.render.engine = eng
-        if eng == "BLENDER_EEVEE_NEXT":
+        if eng == EEVEE_ID:
             sc.eevee.taa_render_samples = self.samples
         elif eng == "CYCLES":
             sc.cycles.device = "CPU"
@@ -566,8 +582,8 @@ class _Stage:
         if engine_pref != "auto":
             order = [ENGINE_IDS[engine_pref]]
         else:
-            first = _ENGINE_CACHE.get("ok", "BLENDER_EEVEE_NEXT")
-            order = [first] + [e for e in ("BLENDER_EEVEE_NEXT", "BLENDER_WORKBENCH", "CYCLES") if e != first]
+            first = _ENGINE_CACHE.get("ok", EEVEE_ID)
+            order = [first] + [e for e in (EEVEE_ID, "BLENDER_WORKBENCH", "CYCLES") if e != first]
         if self.engine in order:
             order = [self.engine] + [e for e in order if e != self.engine]
         if mode == "backface":       # needs the Geometry.Backfacing shader node: Workbench cannot show it
@@ -769,7 +785,7 @@ _COMMON = {
                           "description": "Default object list only: also render LOD objects (optimization.lod). "
                                          "Collision objects are hide_render; name them in 'objects' to see them."},
     "engine": {"type": "string", "enum": ["auto", "eevee", "workbench", "cycles"], "default": "auto",
-               "description": "auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported)."},
+               "description": "auto = EEVEE, falling back to Workbench then Cycles CPU (fallback reason reported)."},
     "samples": {"type": "integer", "minimum": 1, "maximum": 256, "default": 16},
     "background": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3,
                    "maxItems": 3, "default": [0.86, 0.87, 0.89], "description": "Display-space RGB behind the object."},
@@ -1211,3 +1227,174 @@ def render_compare_reference(ctx, p):
                         "render_bbox_aspect": round(ar(bx), 4), "reference_bbox_aspect": round(ar(bref), 4),
                         "centroid_offset_px": [round(cr[0] - cf[0], 2), round(cr[1] - cf[1], 2)],
                         "reference_mask_mode": mode_used, "resolution": [w, h]}}
+
+
+# ----------------------------------------------------------------------------- whole-scene snapshot
+
+_FP_KINDS = ("objects", "meshes", "curves", "cameras", "lights", "materials", "images", "worlds", "scenes",
+             "collections", "actions", "node_groups")
+
+
+def scene_fingerprint() -> dict:
+    """State that a read-only render must leave identical: every object's transform, visibility, selection,
+    data link and custom-property keys; active object, scene camera/world/frame, render settings, datablock counts."""
+    sc = bpy.context.scene
+    vl = bpy.context.view_layer
+    objs = {}
+    for o in bpy.data.objects:
+        try:
+            sel = o.select_get(view_layer=vl)
+        except RuntimeError:        # not in this view layer
+            sel = None
+        objs[o.name] = (tuple(round(v, 7) for row in o.matrix_world for v in row), tuple(o.location),
+                        tuple(o.scale), sel, o.hide_render, o.hide_viewport, o.hide_select,
+                        o.data.name if o.data else None, o.parent.name if o.parent else None,
+                        tuple(sorted(o.keys())), tuple(c.name for c in o.users_collection))
+    r = sc.render
+    return {"objects": objs, "active": vl.objects.active.name if vl.objects.active else None,
+            "scene": sc.name, "camera": sc.camera.name if sc.camera else None,
+            "world": sc.world.name if sc.world else None, "frame": (sc.frame_current, sc.frame_subframe),
+            "render": (r.engine, r.resolution_x, r.resolution_y, r.resolution_percentage, r.filepath,
+                       r.film_transparent, r.image_settings.file_format),
+            "counts": {k: len(getattr(bpy.data, k)) for k in _FP_KINDS},
+            "window_scene": bpy.context.window.scene.name if bpy.context.window else None}
+
+
+def fingerprint_diff(a: dict, b: dict) -> list[str]:
+    out = [k for k in a if k != "objects" and a[k] != b[k]]
+    names = set(a["objects"]) | set(b["objects"])
+    out += [f"object:{n}" for n in sorted(names) if a["objects"].get(n) != b["objects"].get(n)]
+    return out
+
+
+def _camera_from_object(ctx, cam_obj, aspect: float, center) -> dict:
+    """Camera description (see compute_camera) equal to an existing camera object; the object is only read."""
+    d = cam_obj.data
+    if d.type == "PANO":
+        raise OperationError(f"camera '{cam_obj.name}' is panoramic: not supported by the preview", "unsupported_camera")
+    loc, rot, _scale = cam_obj.matrix_world.decompose()
+    mw = Matrix.LocRotScale(loc, rot, None)
+    horizontal = d.sensor_fit == "HORIZONTAL" or (d.sensor_fit == "AUTO" and aspect >= 1.0)
+    cam = {"matrix_world": [[round(v, 6) for v in row] for row in mw], "aspect": round(aspect, 6),
+           "clip_start": d.clip_start, "clip_end": d.clip_end, "source_camera": cam_obj.name}
+    if d.type == "ORTHO":
+        scale = d.ortho_scale if horizontal else d.ortho_scale * aspect
+        cam.update(projection="orthographic", ortho_scale=round(scale, 6), pixel_world=round(scale, 9),
+                   sensor_width=36.0)
+    else:
+        sensor = d.sensor_height if d.sensor_fit == "VERTICAL" else d.sensor_width
+        sw = sensor if horizontal else sensor * aspect      # equivalent horizontal-fit sensor width
+        dist = (Vector(loc) - Vector(center)).length
+        cam.update(projection="perspective", lens=round(d.lens, 6), sensor_width=round(sw, 6),
+                   pixel_world=round(dist * sw / d.lens, 9))
+    if abs(d.shift_x) > 1e-9 or abs(d.shift_y) > 1e-9:
+        ctx.warn(f"camera '{cam_obj.name}' has lens shift, which the preview ignores")
+    return cam
+
+
+@operation(name="render.snapshot", category="render", mutates=False,
+           summary="Read-only preview PNG of the WHOLE scene (all visible geometry, including user objects outside the "
+                   "MESHFORGE collection), auto-framed or through a named camera.",
+           params={"camera": {"type": "string", "minLength": 1, "maxLength": 128,
+                              "description": "Name of a camera object to look through (any camera, only read). "
+                                             "Without it the camera auto-frames all visible objects."},
+                   "use_scene_camera": {"type": "boolean", "default": False,
+                                        "description": "Look through the scene's active camera (error when none)."},
+                   "view": _VIEW_PROPS["view"], "azimuth": _VIEW_PROPS["azimuth"], "elevation": _VIEW_PROPS["elevation"],
+                   "projection": {"type": "string", "enum": ["orthographic", "perspective"], "default": "perspective"},
+                   "lens": _VIEW_PROPS["lens"], "margin": _VIEW_PROPS["margin"],
+                   "shading": {"type": "string", "enum": ["material", "clay"], "default": "material"},
+                   "include_hidden": {"type": "boolean", "default": False,
+                                      "description": "Also render objects hidden in the viewport / disabled for render."},
+                   "resolution": {"type": "integer", "minimum": 64, "maximum": 2048, "default": 1024,
+                                  "description": "Image width in pixels."},
+                   "aspect": {"type": "number", "minimum": 0.25, "maximum": 4.0,
+                              "description": "width / height. Default: 1.0 when auto-framing, the scene's render "
+                                             "aspect when looking through a camera."},
+                   "engine": _COMMON["engine"], "samples": _COMMON["samples"], "background": _COMMON["background"],
+                   "path": {"type": "string", "maxLength": 400,
+                            "description": "Explicit output PNG (inside allowed roots; not overwritten unless "
+                                           "overwrite=true). Default: outputs/renders/snapshot_<run id>/snapshot.png."},
+                   "overwrite": {"type": "boolean", "default": False}},
+           side_effects="writes one PNG; the scene is not modified (copies of the evaluated meshes are rendered in a "
+                        "temporary scene with a temporary camera, lights and world, all removed afterwards; the "
+                        "scene state is fingerprinted before and after and the operation fails if it differs)",
+           limitations="A neutral preview, not the user's final render: the user's lights, world, render settings and "
+                       "compositor are not used (temporary three-sun rig + grey world). Geometry = evaluated mesh / "
+                       "curve / surface / text / metaball objects of the current view layer; collection instances, "
+                       "particles, hair, volumes, grease pencil and image empties are not drawn (instancers are listed "
+                       "in 'not_rendered'). Camera lens shift, panoramic cameras and depth of field are not "
+                       "reproduced. Height is limited to 2048 px.",
+           examples=[{}, {"camera": "Camera", "resolution": 1280}, {"view": "top", "projection": "orthographic"}])
+def render_snapshot(ctx, p):
+    sc = bpy.context.scene
+    vl = bpy.context.view_layer
+    before = scene_fingerprint()
+    cam_obj = None
+    if p.get("camera"):
+        cam_obj = bpy.data.objects.get(p["camera"])
+        if cam_obj is None:
+            raise OperationError(f"camera '{p['camera']}' not found", "not_found",
+                                 {"cameras": [o.name for o in bpy.data.objects if o.type == "CAMERA"][:32]})
+        if cam_obj.type != "CAMERA":
+            raise OperationError(f"'{cam_obj.name}' is {cam_obj.type}, expected CAMERA", "wrong_type")
+    elif p["use_scene_camera"]:
+        cam_obj = sc.camera
+        if cam_obj is None or cam_obj.type != "CAMERA":
+            raise OperationError("the scene has no active camera", "not_found")
+    objs, not_rendered = [], []
+    for o in vl.objects:
+        if o.name.startswith(TMP_PREFIX):
+            continue
+        shown = p["include_hidden"] or (o.visible_get(view_layer=vl) and not o.hide_render)
+        if not shown:
+            continue
+        if o.type in _CONVERTIBLE:
+            objs.append(o)
+        elif o.instance_type != "NONE" or o.type in ("VOLUME", "POINTCLOUD", "CURVES", "GREASEPENCIL", "GPENCIL"):
+            not_rendered.append(o.name)
+    if not objs:
+        raise OperationError("nothing to render: the scene has no visible geometry objects", "nothing_to_render")
+    w = p["resolution"]
+    aspect = p.get("aspect") or (sc.render.resolution_x * sc.render.pixel_aspect_x
+                                 / max(1.0, sc.render.resolution_y * sc.render.pixel_aspect_y) if cam_obj else 1.0)
+    aspect = min(4.0, max(0.25, aspect))
+    h = max(16, int(round(w / aspect)))
+    if h > 2048:
+        raise OperationError("resulting height exceeds 2048 px (lower resolution or raise aspect)", "invalid_params")
+    if p.get("path"):
+        if not p["path"].lower().endswith(".png"):
+            raise OperationError("path must end with .png", "invalid_params")
+        path = str(paths.check_output_path(p["path"]))
+        if os.path.exists(path) and not p["overwrite"]:
+            raise OperationError(f"'{path}' already exists; choose another path or pass overwrite=true", "file_exists")
+    else:
+        path = os.path.join(_out_dir({}, "snapshot"), "snapshot.png")
+    if not_rendered:
+        ctx.warn(f"{len(not_rendered)} instancer/volume/curves objects are not drawn in the preview: {not_rendered[:8]}")
+    try:
+        with _Stage(ctx, objs, p["background"], p["samples"]) as st:
+            if cam_obj is not None:
+                cam = _camera_from_object(ctx, cam_obj, w / h, (st.bmin + st.bmax) / 2)
+            else:
+                cam = _camera_for(st, {k: p[k] for k in ("view", "azimuth", "elevation", "projection", "lens", "margin")
+                                       if k in p}, w / h)
+            rgb, alpha = st.render(p["shading"], cam, w, h, p["engine"])
+            size = write_png(path, _to_u8(rgb))
+            engine, fallbacks, tris = st.engine, st.fallbacks, st.tris
+            bounds = {"min": [round(float(v), 6) for v in st.bmin], "max": [round(float(v), 6) for v in st.bmax]}
+    finally:
+        changed = fingerprint_diff(before, scene_fingerprint())
+    if changed:
+        raise OperationError(f"scene state changed during the read-only snapshot: {changed[:10]}", "scene_modified",
+                             {"changed": changed[:100], "image": path})
+    for f in fallbacks:
+        ctx.warn(f"engine {f['engine']} failed: {f['reason']}")
+    ctx.artifact(path)
+    managed = [o.name for o in objs if ids.is_managed(o)]
+    return {"images": [path], "path": path, "camera": cam, "camera_source": cam_obj.name if cam_obj else "auto",
+            "engine": engine, "engine_fallbacks": fallbacks, "shading": p["shading"], "bounds": bounds,
+            "output_dir": os.path.dirname(path), "objects": [o.name for o in objs][:500],
+            "object_count": len(objs), "managed_count": len(managed), "user_count": len(objs) - len(managed),
+            "not_rendered": not_rendered[:100], "scene_unchanged": True,
+            "metrics": {**_mask_stats(alpha), "resolution": [w, h], "png_bytes": size, "triangles": tris}}

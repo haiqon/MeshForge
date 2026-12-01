@@ -3,7 +3,7 @@
 > GENERATED FILE — do not edit by hand. Regenerate with
 > `blender -b --factory-startup --python tools/gen_operations_doc.py -- docs/OPERATIONS.md`.
 
-Generated from the live registry on Blender 4.5.17 LTS; extension version 0.1.0. **153 operations** in **22 categories**; **23 MCP tools**.
+Generated from the live registry on Blender 5.2.5 LTS; extension version 0.1.0. **170 operations** in **23 categories**; **24 MCP tools**.
 
 Every operation is called through `meshforge_execute_operation` (`operation`, `params`), as a step of a MeshDSL recipe (`meshforge_execute_recipe`), or through its dedicated MCP tool where one exists. Parameters are validated against the schema below before anything is mutated; unknown parameters are rejected (`additionalProperties: false`).
 
@@ -12,6 +12,7 @@ Every operation is called through `meshforge_execute_operation` (`operation`, `p
 | Module (`meshforge.ops.*`) | Status |
 |---|---|
 | `system` | loaded |
+| `scripting` | loaded |
 | `geometry` | loaded |
 | `surfaces` | loaded |
 | `hard_surface` | loaded |
@@ -21,6 +22,7 @@ Every operation is called through `meshforge_execute_operation` (`operation`, `p
 | `render` | loaded |
 | `quality` | loaded |
 | `export` | loaded |
+| `printcheck` | loaded |
 | `rigging` | loaded |
 | `kitbash` | loaded |
 | `procedural` | loaded |
@@ -33,6 +35,8 @@ Every operation is called through `meshforge_execute_operation` (`operation`, `p
 | `optimization` | loaded |
 | `uv_pro` | loaded |
 | `weights` | loaded |
+| `measure` | loaded |
+| `estimate` | loaded |
 
 ## MCP tools
 
@@ -61,12 +65,13 @@ Every operation is called through `meshforge_execute_operation` (`operation`, `p
 | `meshforge_restore_checkpoint` | `system.checkpoint_restore` |  | Restore the MESHFORGE collection from a checkpoint: {checkpoint: id-or-label}. Without 'checkpoint' it only lists the checkpoints. (operation system.checkpoint_restore) |
 | `meshforge_export_asset` | `export.asset` | `path` | Export to GLB/glTF/FBX/OBJ/STL/PLY with engine profile, optional re-import verification. (operation export.asset) |
 | `meshforge_create_asset` | `asset.create` | `asset`, `brief` | Create an asset workspace (brief.json, output dir) for the production workflow. (operation asset.create) |
+| `meshforge_execute_python` | `system.execute_python` | `code` | UNSAFE, opt-in, NOT a sandbox: run a Python script inside Blender with full bpy access (namespace: bpy, mathutils, bmesh, result dict) and return result + captured stdout/stderr. Refused with python_disabled unless the user enabled 'Allow Python execution (unsafe)' in the add-on preferences or set MESHFORGE_ALLOW_PYTHON=1. Rollback on failure covers only the MESHFORGE collection; the timeout is cooperative. Prefer the typed operations whenever one exists. (operation system.execute_python) |
 
 Operation-backed tools also accept `wait_seconds` (0–600, default 120) and `idempotency_key` in addition to the operation parameters.
 
 ## Index
 
-* **animation** (4): `anim.action`, `anim.cycle`, `anim.keyframe`, `anim.list`
+* **animation** (5): `anim.action`, `anim.cycle`, `anim.keyframe`, `anim.list`, `anim.retarget`
 * **assets** (2): `assets.list`, `assets.manage`
 * **baking** (2): `baking.bake_maps`, `baking.make_baked_material`
 * **cad** (7): `cad.chamfer`, `cad.fillet`, `cad.hole`, `cad.measure`, `cad.pattern`, `cad.revolve_profile`, `cad.sketch_extrude`
@@ -78,13 +83,14 @@ Operation-backed tools also accept `wait_seconds` (0–600, default 120) and `id
 * **materials** (6): `material.add_layer`, `material.assign`, `material.create`, `material.describe`, `material.list`, `material.texture_generate`
 * **optimization** (3): `optimization.collision`, `optimization.lod`, `optimization.triangle_budget`
 * **organic** (7): `organic.creature_base`, `organic.deform`, `organic.humanoid_base`, `organic.proportion_check`, `organic.retopo`, `organic.shape_key`, `organic.volume_sculpt`
+* **printcheck** (8): `analyze.mesh`, `cleanup.degenerate`, `cleanup.distorted`, `cleanup.make_manifold`, `edit.align_xy`, `edit.hollow`, `edit.scale_to_bounds`, `edit.scale_to_volume`
 * **procedural** (11): `proc.array_pattern`, `proc.math_surface`, `proc.nodes_apply`, `proc.nodes_create`, `proc.nodes_inspect`, `proc.nodes_set_input`, `proc.rock`, `proc.scatter`, `proc.sdf`, `proc.terrain`, `proc.tree_simple`
 * **quality** (1): `quality.validate`
-* **render** (3): `render.compare_reference`, `render.contact_sheet`, `render.view`
+* **render** (4): `render.compare_reference`, `render.contact_sheet`, `render.snapshot`, `render.view`
 * **rigging** (14): `rig.armature_create`, `rig.bind_auto`, `rig.bind_rigid`, `rig.deformation_test`, `rig.ik`, `rig.inspect`, `rig.limits`, `rig.normalize_weights`, `rig.pose`, `rig.weights_check`, `rig.weights_mirror`, `rig.weights_set`, `rig.weights_smooth`, `rig.weights_transfer`
-* **scene** (7): `scene.adopt`, `scene.delete`, `scene.inspect`, `scene.inspect_object`, `scene.instance`, `scene.set_role`, `scene.transform`
+* **scene** (12): `scene.adopt`, `scene.delete`, `scene.duplicate`, `scene.inspect`, `scene.inspect_object`, `scene.instance`, `scene.measure`, `scene.rename`, `scene.set_parent`, `scene.set_role`, `scene.set_visibility`, `scene.transform`
 * **surfaces** (8): `surface.curve`, `surface.curve_to_mesh`, `surface.loft`, `surface.patch`, `surface.profile`, `surface.revolve`, `surface.sweep`, `surface.thickness`
-* **system** (3): `system.checkpoint_create`, `system.checkpoint_restore`, `system.wait`
+* **system** (5): `system.checkpoint_create`, `system.checkpoint_restore`, `system.estimate`, `system.execute_python`, `system.wait`
 * **topology** (4): `topology.inspect`, `topology.remesh`, `topology.repair`, `topology.surface_deviation`
 * **uv** (15): `uv.analyze`, `uv.auto`, `uv.auto_seams`, `uv.checker_material`, `uv.cube_project`, `uv.layout_image`, `uv.lightmap`, `uv.mark_seams`, `uv.orient`, `uv.pack`, `uv.pack_pro`, `uv.smart_project`, `uv.straighten`, `uv.texel_normalize`, `uv.unwrap`
 * **workflow** (4): `asset.activate`, `asset.create`, `asset.objects`, `asset.save_file`
@@ -182,6 +188,37 @@ Examples:
 {}
 ```
 
+### `anim.retarget`
+
+Retarget a humanoid animation from any armature onto a managed armature: bones are matched by meaning (humanoid slots), rotations transfer as world-space deltas from each rest pose, hips carry scaled root motion; bakes a new action on the target.
+
+* Mutates scene: **yes**
+* Side effects: creates a new action and assigns it to the target (its previous action stays in the file with a fake user); sets rotation mode QUATERNION on the mapped target bones; scene frame is restored; user preferences are not touched; the source is only read
+* Units: radians (errors also in degrees), meters, frames
+* Limitations: FK transfer only: no A-pose/T-pose correction (a target with a different rest POSE keeps that offset), no foot locking / IK, fingers are not matched automatically (use bone_map). Object-level animation of either armature is not transferred, and the target's previous action (including object channels) is replaced by the baked one. Constraints or drivers on target bones can override the keys - the per-slot error report shows it. Bones are matched by name rules; unusual names need bone_map. Max 20000 baked frames. Keys are LINEAR, one per sampled frame.
+* Required params: `source`, `target`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `source` | string | yes |  | minLength=`1`; maxLength=`128` | Animated source armature (any object, managed or not; only read). |
+| `target` | string | yes |  | minLength=`1`; maxLength=`128` | Managed armature that receives the baked action. |
+| `bone_map` | object |  |  |  | Explicit overrides {source bone: target bone}. A pair replaces any automatic match that involves either bone; pairs the name rules cannot classify are transferred as extra slots 'custom:<source bone>'. |
+| `frame_start` | integer |  |  | minimum=`-100000`; maximum=`100000` | Default: first frame of the source's action. |
+| `frame_end` | integer |  |  | minimum=`-100000`; maximum=`100000` | Default: last frame of the source's action. |
+| `frame_step` | integer |  | `1` | minimum=`1`; maximum=`100` |  |
+| `root_motion` | boolean |  | `true` |  | Key hips location: source hips travel from its rest position, rotated by the facing alignment and scaled by root_scale. false = rotations only. |
+| `root_scale` | number |  |  | maximum=`1000`; exclusiveMinimum=`0` | Root-motion scale. Default: target leg length / source leg length (upper leg head -> lower leg head -> foot head, world rest pose), 1.0 if not measurable. |
+| `align_facing` | boolean |  | `true` |  | Rotate the motion about world Z so that a source rig facing another way (e.g. -Y vs +Y) drives the target in the target's own facing. |
+| `action` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Name of the new action (default '<target>_from_<source action>'). |
+| `verify_samples` | integer |  | `5` | minimum=`1`; maximum=`50` | Number of evenly spaced frames at which the baked result is evaluated and compared with the intended world rotations. |
+
+Examples:
+
+```json
+{"source": "MocapRig", "target": "HeroRig"}
+{"source": "MocapRig", "target": "HeroRig", "root_motion": false, "frame_start": 1, "frame_end": 40, "bone_map": {"Bip_Jaw": "jaw"}}
+```
+
 ## Category: assets
 
 ### `assets.list`
@@ -243,7 +280,7 @@ Bake PBR maps (base_color, roughness, metallic, normal, ao, emission) with Cycle
 * Mutates scene: **yes**
 * Side effects: writes PNG files and creates image datablocks; material nodes are changed only temporarily
 * Units: pixels, meters
-* Limitations: Needs a non-overlapping UV layer on the target. 8-bit PNG. Tangent-space OpenGL normals. base_color/roughness/metallic are baked through an emission pass (lighting-free); AO ignores other objects unless they are passed as 'source'. GPU (HIP) is used only when already enabled in the user's Cycles preferences. Blocks Blender while baking; cancellation is checked between maps. NORMAL: without 'source' only shader relief (Bump / Normal Map nodes) is recorded, never the mesh's own geometry; a near-flat result (channel std < 0.01) is reported with the reason (maps.normal.flat / flat_reason + warning). EMISSION: the map stores emission COLOUR only - Principled 'Emission Strength' is normalised to 1.0 for the bake (strongest material = 1, weaker ones proportionally darker) and returned as maps.emission.emission_strength; baking.make_baked_material re-applies it, so the look is preserved and never applied twice. AO-BASED MASKS: material edge_wear / dirt layers use the AO shader node, which Cycles ray-traces (the bake) while EEVEE approximates it in screen space, so the baked base_color/roughness/metallic are usually visibly dirtier / more worn than an EEVEE preview; this is warned about (ao_mask_materials) - approve the look from an engine='cycles' render or the baked material.
+* Limitations: Needs a non-overlapping UV layer on the target. 8-bit PNG. Tangent-space OpenGL normals. base_color/roughness/metallic are baked through an emission pass (lighting-free); AO ignores other objects unless they are passed as 'source'. GPU (HIP) is used only when already enabled in the user's Cycles preferences. Blocks Blender while baking; cancellation is checked between maps. NORMAL: without 'source' only shader relief (Bump / Normal Map nodes) is recorded, never the mesh's own geometry; a near-flat result (relief_std < 0.01, measured against an extra bake without the materials' normal input when the raw channel std is under 0.05) is reported with the reason (maps.normal.flat / flat_reason + warning). EMISSION: the map stores emission COLOUR only - Principled 'Emission Strength' is normalised to 1.0 for the bake (strongest material = 1, weaker ones proportionally darker) and returned as maps.emission.emission_strength; baking.make_baked_material re-applies it, so the look is preserved and never applied twice. AO-BASED MASKS: material edge_wear / dirt layers use the AO shader node, which Cycles ray-traces (the bake) while EEVEE approximates it in screen space, so the baked base_color/roughness/metallic are usually visibly dirtier / more worn than an EEVEE preview; this is warned about (ao_mask_materials) - approve the look from an engine='cycles' render or the baked material.
 * Requires capabilities: `cycles`
 * Required params: `object`
 
@@ -760,18 +797,18 @@ Examples:
 
 ### `export.asset`
 
-Export objects/collection to glb/gltf/fbx/obj/stl/ply with an engine profile and verify by re-import.
+Export objects/collection to glb/gltf/fbx/obj/stl/ply/usd/usdz with an engine profile and verify by re-import.
 
 * Mutates scene: **no**
 * Side effects: writes files; scene, selection and active object are left unchanged. With an active asset that has a workspace (outputs/<asset>/brief.json) the result is also stored as outputs/<asset>/export_last.json and, if outputs/<asset>/qa.json exists, its 'export' check is set to the verify status (result key 'qa')
 * Units: meters
-* Limitations: Engine profiles set Blender exporter options only; behaviour inside Unreal/Unity is not tested here (Godot only via export.godot_smoke when Godot is installed). Bounds are compared with armatures in rest position; with object-level animation the bounds check is NOT_APPLICABLE. STL/PLY merge all meshes and carry no materials; Blender's STL importer drops exactly duplicated coincident triangles, which shows up as a triangle_count FAIL. save_blend stores the whole file, not only the exported objects. Action check requires >=1 imported action, not equality.
+* Limitations: Engine profiles set Blender exporter options only; behaviour inside Unreal/Unity is not tested here (Godot only via export.godot_smoke when Godot is installed). Bounds are compared with armatures in rest position; with object-level animation the bounds check is NOT_APPLICABLE. STL/PLY merge all meshes and carry no materials; Blender's STL importer drops exactly duplicated coincident triangles, which shows up as a triangle_count FAIL. save_blend stores the whole file, not only the exported objects. Action check requires >=1 imported action, not equality. usd/usdz: Blender's USD exporter, Z up and metres for every profile (engine profiles do not change USD options), always evaluated geometry, UsdPreviewSurface materials; usdz packs the textures into the archive. The file is checked by Blender's own importer only - Apple AR Quick Look / usdchecker compliance is NOT tested. Armature, bone and action checks are NOT_APPLICABLE for USD.
 * Required params: `path`
 
 | Param | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `path` | string | yes |  | minLength=`1` | Output file. Relative paths go under the user outputs dir; extension is added/replaced to match 'format'. |
-| `format` | string |  | `"glb"` | one of `"glb"`, `"gltf"`, `"fbx"`, `"obj"`, `"stl"`, `"ply"` |  |
+| `format` | string |  | `"glb"` | one of `"glb"`, `"gltf"`, `"fbx"`, `"obj"`, `"stl"`, `"ply"`, `"usd"`, `"usdz"` |  |
 | `profile` | string |  | `"generic"` | one of `"generic"`, `"godot"`, `"unreal"`, `"unity"` | Engine axis/scale/collision-name conventions. |
 | `objects` | array<string> |  |  | items: minLength=`1`; maxLength=`128` | Objects to export. Default: every object of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise every object of the MESHFORGE collection. |
 | `collection` | string |  |  |  | Export all objects of this collection instead. |
@@ -779,9 +816,9 @@ Export objects/collection to glb/gltf/fbx/obj/stl/ply with an engine profile and
 | `apply_modifiers` | boolean |  | `true` |  |  |
 | `materials` | boolean |  | `true` |  | Include materials and textures (embedded in GLB). |
 | `animations` | boolean |  | `true` |  |  |
-| `triangulate` | boolean |  | `true` |  | FBX/OBJ/PLY: write triangles (glTF and STL always do). |
+| `triangulate` | boolean |  | `true` |  | FBX/OBJ/PLY/USD: write triangles (glTF and STL always do). |
 | `tangents` | boolean |  | `false` |  |  |
-| `scale` | number |  | `1.0` | exclusiveMinimum=`0` | Extra global scale (not allowed for glTF). |
+| `scale` | number |  | `1.0` | exclusiveMinimum=`0` | Extra global scale (not allowed for glTF and USD). |
 | `fbx_scale_mode` | string |  |  | one of `"FBX_SCALE_NONE"`, `"FBX_SCALE_UNITS"`, `"FBX_SCALE_CUSTOM"`, `"FBX_SCALE_ALL"` | Override the profile's FBX 'apply scalings' mode. |
 | `include_armatures` | boolean |  | `true` |  | Also export armatures that deform or parent the chosen objects. |
 | `save_blend` | boolean |  | `false` |  | Also save an editable copy of the whole current .blend next to the export. |
@@ -2377,6 +2414,203 @@ Examples:
 {"name": "Blob", "elements": [{"location": [0, 0, 0.5], "radius": 0.5}, {"location": [0.4, 0, 0.9], "radius": 0.35}]}
 ```
 
+## Category: printcheck
+
+### `analyze.mesh`
+
+3D-print analysis: volume/area/bbox statistics and manifold, normals, self-intersection, degenerate, non-planar, thickness, sharp, overhang and small-piece checks with verdicts
+
+* Mutates scene: **no**
+* Side effects: none (read-only; no temporary objects)
+* Units: meters, m2, m3 (world space); degrees
+* Limitations: Status per check: FAIL for non_manifold, non_contiguous, self_intersection, degenerate, thickness; WARN for non_planar, sharp, overhang, small_pieces; overall status is the worst. volume is \|signed volume\| and only reliable when statistics.closed is true. self_intersection ignores face pairs sharing a vertex index and uses epsilon 1e-5 m, so unwelded coincident seams are reported too. thickness is a seeded sampling (6 rays per triangle): thin spots smaller than the sampling can be missed, and a sharp wedge is reported as thin near its edge. small_pieces 'volume' is the bounding-box volume (0 for axis-aligned flat pieces) and a mesh with a single piece is never reported. Indices refer to the evaluated mesh (or base mesh with evaluated=false). Not checked here: UVs, poles, duplicates (topology.inspect / quality.validate).
+* Required params: none
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string |  |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `objects` | array<string> |  |  | maxItems=`256`; items: minLength=`1`; maxLength=`128` | Several meshes; each gets its own report. |
+| `checks` | array<string> |  |  | items: one of `"non_manifold"`, `"non_contiguous"`, `"self_intersection"`, `"degenerate"`, `"non_planar"`, `"thickness"`, `"sharp"`, `"overhang"`, `"small_pieces"` | Subset of checks to run. Default: all. |
+| `thresholds` | object |  |  | keys: `degenerate_threshold`, `nonplanar_angle_deg`, `thickness_min`, `sharp_angle_deg`, `overhang_angle_deg`, `support_direction`, `ignore_base`, `small_piece_mode`, `small_piece_threshold` | Per-check limits; all lengths in METERS (world space), angles in DEGREES. |
+| `evaluated` | boolean |  | `true` |  | Analyze the mesh with modifiers applied (what would be printed). |
+| `max_samples` | integer |  | `10` | minimum=`0`; maximum=`1000` | Max sample locations / element indices per check. |
+| `max_triangles` | integer |  | `200000` | minimum=`100` | Above this triangle count self_intersection and thickness test a seeded random subset and set sampled=true. |
+
+Examples:
+
+```json
+{"object": "Part"}
+{"object": "Part", "checks": ["thickness", "overhang"], "thresholds": {"thickness_min": 0.0012, "overhang_angle_deg": 50}}
+```
+
+### `cleanup.degenerate`
+
+Dissolve zero-length edges and zero-area faces below a threshold; before/after counts
+
+* Mutates scene: **yes**
+* Side effects: modifies mesh data of the object
+* Units: meters
+* Limitations: Collapses short edges and removes the faces that become degenerate, so neighbouring faces can gain or lose a vertex; UVs at collapsed vertices are merged. Counts before/after are measured in world space on the evaluated mesh.
+* Required params: `object`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `threshold` | number |  | `0.0001` | minimum=`0`; maximum=`0.2` | Meters (converted to local space with the mean scale); same meaning as analyze.mesh thresholds.degenerate_threshold. |
+
+Examples:
+
+```json
+{"object": "Scan"}
+{"object": "Scan", "threshold": 0.0005}
+```
+
+### `cleanup.distorted`
+
+Triangulate non-planar (distorted) quads/n-gons above an angle; before/after counts
+
+* Mutates scene: **yes**
+* Side effects: modifies mesh data of the object
+* Units: degrees
+* Limitations: Only splits the offending faces into triangles (BEAUTY method); it does not flatten them, and all-quad topology is lost on those faces. The measure is evaluated on the base mesh in local space (non-uniform object scale changes the angles seen in world space).
+* Required params: `object`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `angle_deg` | number |  | `5.0` | minimum=`0`; maximum=`180` | Degrees; same measure as analyze.mesh non_planar (2 x angle between a corner normal and the face normal). |
+
+Examples:
+
+```json
+{"object": "Hull"}
+{"object": "Hull", "angle_deg": 15}
+```
+
+### `cleanup.make_manifold`
+
+Make a mesh a printable solid: delete loose -> delete interior faces -> merge by distance -> fill holes (deleting non-manifold leftovers) -> normals outward; before/after counts
+
+* Mutates scene: **yes**
+* Side effects: modifies mesh data of the object (inside the transaction: any failure rolls the scene back)
+* Units: meters
+* Limitations: Heuristic and destructive: the fill step deletes every non-manifold vertex (wire, bow-tie, 3+ face edges), which can remove large regions that are then capped by a flat n-gon - compare before/after and volume. Interior faces are detected by the 'all edges shared by 3+ faces' rule only. A filled hole is one n-gon without UVs; custom normals and UV seams near edits are not preserved. Self-intersections are not resolved (reported in after). Fails with empty_result (nothing written) if no faces would remain.
+* Required params: `object`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `merge_distance` | number |  | `0.0001` | minimum=`0` | Weld distance in meters (converted to local space with the object's mean scale). 0 = no merge. |
+| `fill_holes` | boolean |  | `true` |  | Fill boundary loops and delete non-manifold vertices until the mesh stops changing. false: skip that whole step. |
+| `max_hole_sides` | integer |  | `0` | minimum=`0` | Largest hole (boundary edges) to fill; 0 = any size. |
+| `delete_interior` | boolean |  | `true` |  | Delete faces whose every edge is shared by 3+ faces (partitions inside a solid). |
+
+Examples:
+
+```json
+{"object": "Scan"}
+{"object": "Scan", "merge_distance": 0.0005, "max_hole_sides": 32}
+```
+
+### `edit.align_xy`
+
+Rotate an object so the average normal of chosen faces points to -Z (lay it flat on the build plate); location and scale are kept
+
+* Mutates scene: **yes**
+* Side effects: changes the object's rotation only (mesh data untouched)
+* Units: meters, radians
+* Limitations: Only the rotation is solved: the object is not moved onto Z=0 and the rotation about Z is the shortest-arc one. Normals come from the base mesh (modifiers ignored). Fails with empty_selection when no faces are chosen and with degenerate_normal when the chosen normals cancel out.
+* Required params: `object`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `faces` | object |  |  | keys: `region`, `faces_by_normal`, `sharp_edges` | Face selector (see geometry selectors). Default: faces flagged selected in the mesh data. |
+| `use_face_area` | boolean |  | `true` |  | Weight each face normal by its area. |
+
+Examples:
+
+```json
+{"object": "Part", "faces": {"index": [12]}}
+{"object": "Part", "faces": {"faces_by_normal": {"direction": [1, 0, 0], "max_angle_deg": 5}}}
+```
+
+### `edit.hollow`
+
+Hollow a closed mesh: offset surface (inside or outside) by a wall thickness, as a hollow solid (original + offset shell) or the offset shell alone
+
+* Mutates scene: **yes**
+* Side effects: creates one mesh object (keep_original=true) or replaces the object's mesh data
+* Units: meters (world space)
+* Limitations: The source must be a closed, consistently oriented manifold (fails with not_closed otherwise; run cleanup.make_manifold). Works on the evaluated mesh; the result has rotation/scale baked and its origin at the source's world location. The offset surface is a uniform voxel quad mesh without UVs or materials on the new shell; features smaller than a voxel are lost. An inside offset larger than half the local thickness leaves no cavity there, and none at all fails with empty_offset. No drain holes are made. method=modifiers with direction=outside keeps convex edges mitred instead of rounded. Grids above 1024 voxels per axis are refused.
+* Required params: `object`, `offset`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `offset` | number | yes |  | maximum=`10`; exclusiveMinimum=`0` | Wall thickness / offset distance in meters. |
+| `direction` | string |  | `"inside"` | one of `"inside"`, `"outside"` | inside: cavity surface offset inwards (outer size kept). outside: new outer skin offset outwards (the original becomes the cavity). |
+| `voxel_size` | number |  |  | minimum=`0.0001` | Voxel edge in meters. Default: max(offset / 3, largest dimension / 256). The offset surface is accurate to about one voxel. |
+| `keep_original` | boolean |  | `true` |  | true: result is a new object '<name>_hollow' / '<name>_offset' and the source is untouched. false: the source object's mesh is replaced by the result (modifiers removed, rotation/scale baked). |
+| `output` | string |  | `"hollow"` | one of `"hollow"`, `"shell"` | hollow: closed solid with a cavity (source surface + offset shell, normals consistent). shell: only the offset surface (cavity shells face inwards). |
+| `method` | string |  | `"auto"` | one of `"auto"`, `"openvdb"`, `"modifiers"` | openvdb: level set from Blender's bundled OpenVDB python module. modifiers: pure-bpy fallback (inside: Mesh to Volume + Volume to Mesh; outside: Solidify + voxel Remesh). auto: openvdb when importable, else modifiers. |
+
+Examples:
+
+```json
+{"object": "Statue", "offset": 0.002}
+{"object": "Statue", "offset": 0.003, "direction": "outside", "output": "shell", "voxel_size": 0.001}
+```
+
+### `edit.scale_to_bounds`
+
+Uniformly scale objects so the combined bounding box measures a target length along its longest (or a given) axis; reports the factor and axis
+
+* Mutates scene: **yes**
+* Side effects: changes object scale (and location relative to the pivot); mesh data untouched
+* Units: meters (world space)
+* Limitations: Bounds are world axis-aligned bounds of the evaluated meshes. Modifier parameters in absolute units do not scale; 'after' is re-measured. Fails with zero_extent when the chosen axis has no extent.
+* Required params: `length`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string |  |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `objects` | array<string> |  |  | maxItems=`256`; items: minLength=`1`; maxLength=`128` | Meshes scaled together by one factor (combined world bounds). |
+| `length` | number | yes |  | maximum=`100000.0`; exclusiveMinimum=`0` | Target extent in meters. |
+| `axis` | string |  |  | one of `"x"`, `"y"`, `"z"` | World axis to fit. Default: the longest axis of the bounding box. |
+| `pivot` | string |  | `"bbox_center"` | one of `"bbox_center"`, `"bbox_bottom"`, `"world_origin"`, `"individual_origins"` | Fixed point of the scaling: centre of the combined world bounding box, centre of its bottom face (keeps the part on the build plate), the world origin, or each object's own origin (objects keep their locations). |
+
+Examples:
+
+```json
+{"object": "Part", "length": 0.12}
+{"objects": ["A", "B"], "length": 0.2, "axis": "z"}
+```
+
+### `edit.scale_to_volume`
+
+Uniformly scale objects so their total volume equals a target in m3; reports the factor
+
+* Mutates scene: **yes**
+* Side effects: changes object scale (and location relative to the pivot); mesh data untouched
+* Units: m3, meters (world space)
+* Limitations: factor = cbrt(target / current) with the current volume measured on the evaluated meshes (modifiers applied) as the sum of \|signed volume\| per object: open meshes give an unreliable volume (warning) and overlapping objects are counted twice. Modifier parameters in absolute units (bevel width, solidify thickness) do not scale, so the result can deviate; 'after' is re-measured. Fails with zero_volume for flat meshes.
+* Required params: `volume`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string |  |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `objects` | array<string> |  |  | maxItems=`256`; items: minLength=`1`; maxLength=`128` | Meshes scaled together by one factor (volumes are summed). |
+| `volume` | number | yes |  | maximum=`100000.0`; exclusiveMinimum=`0` | Target total volume in cubic meters (1 cm3 = 1e-6). |
+| `pivot` | string |  | `"bbox_center"` | one of `"bbox_center"`, `"bbox_bottom"`, `"world_origin"`, `"individual_origins"` | Fixed point of the scaling: centre of the combined world bounding box, centre of its bottom face (keeps the part on the build plate), the world origin, or each object's own origin (objects keep their locations). |
+
+Examples:
+
+```json
+{"object": "Part", "volume": 2.5e-05}
+{"objects": ["A", "B"], "volume": 0.0001, "pivot": "bbox_bottom"}
+```
+
 ## Category: procedural
 
 ### `proc.array_pattern`
@@ -2756,7 +2990,7 @@ Render the same view at a reference image's aspect, compute silhouette IoU and w
 |---|---|---|---|---|---|
 | `objects` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection. LOD / collision helper objects (mf_role) are left out of this default. |
 | `include_auxiliary` | boolean |  | `false` |  | Default object list only: also render LOD objects (optimization.lod). Collision objects are hide_render; name them in 'objects' to see them. |
-| `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported). |
+| `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE, falling back to Workbench then Cycles CPU (fallback reason reported). |
 | `samples` | integer |  | `16` | minimum=`1`; maximum=`256` |  |
 | `background` | array<number> |  | `[0.86, 0.87, 0.89]` | minItems=`3`; maxItems=`3`; items: minimum=`0`; maximum=`1` | Display-space RGB behind the object. |
 | `wire_px` | number |  | `2.0` | minimum=`0.5`; maximum=`8` | Approximate wireframe line width in pixels. |
@@ -2799,7 +3033,7 @@ Render the required QA set (front, back, side, top, 3/4, clay, wireframe, materi
 |---|---|---|---|---|---|
 | `objects` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection. LOD / collision helper objects (mf_role) are left out of this default. |
 | `include_auxiliary` | boolean |  | `false` |  | Default object list only: also render LOD objects (optimization.lod). Collision objects are hide_render; name them in 'objects' to see them. |
-| `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported). |
+| `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE, falling back to Workbench then Cycles CPU (fallback reason reported). |
 | `samples` | integer |  | `16` | minimum=`1`; maximum=`256` |  |
 | `background` | array<number> |  | `[0.86, 0.87, 0.89]` | minItems=`3`; maxItems=`3`; items: minimum=`0`; maximum=`1` | Display-space RGB behind the object. |
 | `wire_px` | number |  | `2.0` | minimum=`0.5`; maximum=`8` | Approximate wireframe line width in pixels. |
@@ -2819,6 +3053,44 @@ Examples:
 {"objects": ["Body"], "cell_resolution": 512}
 ```
 
+### `render.snapshot`
+
+Read-only preview PNG of the WHOLE scene (all visible geometry, including user objects outside the MESHFORGE collection), auto-framed or through a named camera.
+
+* Mutates scene: **no**
+* Side effects: writes one PNG; the scene is not modified (copies of the evaluated meshes are rendered in a temporary scene with a temporary camera, lights and world, all removed afterwards; the scene state is fingerprinted before and after and the operation fails if it differs)
+* Units: meters, radians
+* Limitations: A neutral preview, not the user's final render: the user's lights, world, render settings and compositor are not used (temporary three-sun rig + grey world). Geometry = evaluated mesh / curve / surface / text / metaball objects of the current view layer; collection instances, particles, hair, volumes, grease pencil and image empties are not drawn (instancers are listed in 'not_rendered'). Camera lens shift, panoramic cameras and depth of field are not reproduced. Height is limited to 2048 px.
+* Required params: none
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `camera` | string |  |  | minLength=`1`; maxLength=`128` | Name of a camera object to look through (any camera, only read). Without it the camera auto-frames all visible objects. |
+| `use_scene_camera` | boolean |  | `false` |  | Look through the scene's active camera (error when none). |
+| `view` | string |  | `"three_quarter"` | one of `"back"`, `"bottom"`, `"front"`, `"left"`, `"right"`, `"side"`, `"three_quarter"`, `"three_quarter_rear"`, `"top"`, `"custom"` |  |
+| `azimuth` | number |  |  |  | custom view: radians around +Z; 0 = front (camera at -Y), pi/2 = right. |
+| `elevation` | number |  |  | minimum=`-1.5707963267948966`; maximum=`1.5707963267948966` | custom view: radians above the horizon. |
+| `projection` | string |  | `"perspective"` | one of `"orthographic"`, `"perspective"` |  |
+| `lens` | number |  | `50` | minimum=`10`; maximum=`300` | Perspective focal length, mm. |
+| `margin` | number |  | `1.12` | minimum=`1.0`; maximum=`3.0` | Framing margin factor. |
+| `shading` | string |  | `"material"` | one of `"material"`, `"clay"` |  |
+| `include_hidden` | boolean |  | `false` |  | Also render objects hidden in the viewport / disabled for render. |
+| `resolution` | integer |  | `1024` | minimum=`64`; maximum=`2048` | Image width in pixels. |
+| `aspect` | number |  |  | minimum=`0.25`; maximum=`4.0` | width / height. Default: 1.0 when auto-framing, the scene's render aspect when looking through a camera. |
+| `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE, falling back to Workbench then Cycles CPU (fallback reason reported). |
+| `samples` | integer |  | `16` | minimum=`1`; maximum=`256` |  |
+| `background` | array<number> |  | `[0.86, 0.87, 0.89]` | minItems=`3`; maxItems=`3`; items: minimum=`0`; maximum=`1` | Display-space RGB behind the object. |
+| `path` | string |  |  | maxLength=`400` | Explicit output PNG (inside allowed roots; not overwritten unless overwrite=true). Default: outputs/renders/snapshot_<run id>/snapshot.png. |
+| `overwrite` | boolean |  | `false` |  |  |
+
+Examples:
+
+```json
+{}
+{"camera": "Camera", "resolution": 1280}
+{"view": "top", "projection": "orthographic"}
+```
+
 ### `render.view`
 
 Render one auto-framed review image (clay/material/wireframe/uv_checker/normals/backface) from a named or custom view.
@@ -2833,7 +3105,7 @@ Render one auto-framed review image (clay/material/wireframe/uv_checker/normals/
 |---|---|---|---|---|---|
 | `objects` | array<string> |  |  | maxItems=`500`; items: minLength=`1`; maxLength=`128` | Objects to render. Default: the geometry of the ACTIVE ASSET (asset.create / asset.activate) when one is active, otherwise all geometry in the MESHFORGE collection. LOD / collision helper objects (mf_role) are left out of this default. |
 | `include_auxiliary` | boolean |  | `false` |  | Default object list only: also render LOD objects (optimization.lod). Collision objects are hide_render; name them in 'objects' to see them. |
-| `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE Next, falling back to Workbench then Cycles CPU (fallback reason reported). |
+| `engine` | string |  | `"auto"` | one of `"auto"`, `"eevee"`, `"workbench"`, `"cycles"` | auto = EEVEE, falling back to Workbench then Cycles CPU (fallback reason reported). |
 | `samples` | integer |  | `16` | minimum=`1`; maximum=`256` |  |
 | `background` | array<number> |  | `[0.86, 0.87, 0.89]` | minItems=`3`; maxItems=`3`; items: minimum=`0`; maximum=`1` | Display-space RGB behind the object. |
 | `wire_px` | number |  | `2.0` | minimum=`0.5`; maximum=`8` | Approximate wireframe line width in pixels. |
@@ -3250,6 +3522,31 @@ Examples:
 {"collections": ["Plan"]}
 ```
 
+### `scene.duplicate`
+
+Duplicate a managed object: full copy (own data, default) or linked duplicate (shared data). The copy gets a new UUID and goes into the active asset's collection.
+
+* Mutates scene: **yes**
+* Side effects: creates a managed object in the active asset collection (or the MESHFORGE root)
+* Units: meters
+* Limitations: One object per call; children (sockets, snap empties) are not duplicated (scene.instance copies snap empties for linked instances). The copy keeps the source's parent, modifiers, custom properties and role tags. Materials and actions are always shared, also with linked=false (only the object data is copied). Objects without data (empties) are copied the same way for both modes.
+* Required params: `object`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `name` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Default: <source>_copy, <source>_copy_002, ... |
+| `linked` | boolean |  | `false` |  | true = share the source's data (like Alt+D): geometry edits affect both. false = independent copy of the data (like Shift+D). |
+| `offset` | array<number> |  |  | minItems=`3`; maxItems=`3` | World-space translation added to the copy (m). Default: none, the copy sits exactly on the source. |
+| `collection` | string |  |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | Existing collection inside MESHFORGE to link the copy to. Default: active asset collection, else MESHFORGE. |
+
+Examples:
+
+```json
+{"object": "Crate", "offset": [2, 0, 0]}
+{"object": "Bolt", "linked": true, "name": "Bolt_B"}
+```
+
 ### `scene.inspect`
 
 List scene objects (default: MESHFORGE collection only) with UUID, revision, dims, tris; paged with offset/limit (objects sorted by name).
@@ -3311,6 +3608,82 @@ Examples:
 {"object": "KIT_wall_custom", "placements": [{"location": [2, 0, 0]}, {"location": [4, 0, 0], "rotation": [0, 0, 1.570796]}]}
 ```
 
+### `scene.measure`
+
+Read-only measurements on any object (managed or user): distance between points/objects (origins, bounding boxes or closest surface points), bounding-box dimensions, surface area / volume, angle between three points.
+
+* Mutates scene: **no**
+* Side effects: none
+* Units: meters, square meters, cubic meters, radians (+ degrees)
+* Limitations: World space, evaluated geometry (modifiers applied, object scale included); an object in Edit Mode is measured as of its last synced state. bbox is the axis-aligned world box of the evaluated vertices, not the rotated local box (local 'dimensions' are reported separately). surface distance between two meshes is seeded from vertices (every k-th above 20000) and refined by alternating closest-point projection: exact for vertex-face and parallel-face cases, a tight upper bound otherwise; intersecting surfaces report 0. Volume is the signed mesh volume and only meaningful for closed manifold meshes ('closed' is reported). Angle/origin modes accept objects without geometry (empties, cameras, armatures).
+* Required params: `mode`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `mode` | string | yes |  | one of `"distance"`, `"bbox"`, `"mesh"`, `"angle"` | distance: needs a, b. bbox: needs objects (world AABB per object and combined). mesh: needs objects (area, volume). angle: needs a, b, c (angle at b between b->a and b->c). |
+| `a` | string \| array<number> |  |  |  | World-space point [x, y, z] in meters, or an object reference (name or mf UUID; any object, never modified). |
+| `b` | string \| array<number> |  |  |  | World-space point [x, y, z] in meters, or an object reference (name or mf UUID; any object, never modified). |
+| `c` | string \| array<number> |  |  |  | World-space point [x, y, z] in meters, or an object reference (name or mf UUID; any object, never modified). |
+| `method` | string |  | `"origin"` | one of `"origin"`, `"bbox"`, `"surface"` | distance only. origin = object origins; bbox = closest points of the world axis-aligned bounding boxes (0 when they overlap); surface = closest points on the evaluated surfaces (BVH). |
+| `objects` | array<string> |  |  | minItems=`1`; maxItems=`200`; items: minLength=`1`; maxLength=`128` | bbox / mesh: objects to measure (any object, never modified). |
+
+Examples:
+
+```json
+{"mode": "distance", "a": "CubeA", "b": "CubeB", "method": "surface"}
+{"mode": "distance", "a": [0, 0, 0], "b": "CubeB", "method": "bbox"}
+{"mode": "bbox", "objects": ["CubeA", "CubeB"]}
+{"mode": "mesh", "objects": ["CubeA"]}
+{"mode": "angle", "a": [1, 0, 0], "b": [0, 0, 0], "c": [0, 1, 0]}
+```
+
+### `scene.rename`
+
+Rename a managed object; its UUID stays the same. Fails instead of letting Blender add a '.001' suffix when the name is taken.
+
+* Mutates scene: **yes**
+* Side effects: renames a managed object (optionally its data)
+* Units: meters, radians
+* Limitations: References by the old NAME stop working (use the UUID). Child SOCKET_/SNAP_ empties and engine collision helpers named after the object are not renamed. Custom properties that store the old name (e.g. mf_instance_of on its instances) are not updated.
+* Required params: `object`, `name`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `name` | string | yes |  | minLength=`1`; maxLength=`63`; pattern=`"[A-Za-z0-9_.\\- ]+"` | New object name (unique among ALL objects of the file, max 63 bytes). |
+| `rename_data` | boolean |  | `false` |  | Also rename the object's data (mesh/curve/armature...) to the same name. Skipped with a warning when the data is shared with other objects. |
+| `expected_revision` | integer |  |  |  |  |
+
+Examples:
+
+```json
+{"object": "Cube", "name": "Crate_A"}
+```
+
+### `scene.set_parent`
+
+Parent a managed object to another managed object, or clear its parent (parent=null), optionally keeping its world transform.
+
+* Mutates scene: **yes**
+* Side effects: changes the parent of a managed object
+* Units: meters, radians
+* Limitations: Object parenting only (no bone / vertex parenting; use the rig.* operations for skinning). The parent must be managed and must not be the object itself or one of its descendants. With keep_transform=true and a non-uniformly scaled, rotated parent the object can end up sheared (same as in Blender).
+* Required params: `object`, `parent`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `object` | string | yes |  | minLength=`1`; maxLength=`128` | Object reference: mf UUID or object name inside the MESH FORGE collection. |
+| `parent` | string/null | yes |  | minLength=`1`; maxLength=`128` | Managed object reference (UUID or name); null = clear the parent. |
+| `keep_transform` | boolean |  | `true` |  | true = the object stays where it is in world space. false = its location/rotation/scale values are kept and re-interpreted in the new parent's space (no parent: world space), so it moves. |
+| `expected_revision` | integer |  |  |  |  |
+
+Examples:
+
+```json
+{"object": "Wheel", "parent": "Car"}
+{"object": "Wheel", "parent": null, "keep_transform": false}
+```
+
 ### `scene.set_role`
 
 Tag managed objects as auxiliary helpers (role collision / lod: left out of default render, QA and navigation obstacle lists, like the helpers made by optimization.collision / optimization.lod) and/or declare meshes walkable for env.navigation_check. Use it for hand-made collision meshes and platforms.
@@ -3334,6 +3707,29 @@ Examples:
 ```json
 {"objects": ["Console_col-convcolonly"], "role": "collision", "collision_for": "Console"}
 {"objects": ["Platform", "Step_A"], "walkable": true}
+```
+
+### `scene.set_visibility`
+
+Hide or show managed objects in the viewport and/or in renders.
+
+* Mutates scene: **yes**
+* Side effects: sets viewport / render visibility flags of managed objects
+* Units: meters, radians
+* Limitations: Give 'hide_viewport' and/or 'hide_render'. Does not change collection visibility or view layer exclusion: an object in a hidden/excluded collection stays invisible (reported as visible_in_view_layer=false). Children are not affected. MESH FORGE renders follow hide_render; QA and export still see hidden objects.
+* Required params: `objects`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `objects` | array<string> | yes |  | minItems=`1`; maxItems=`2000`; items: minLength=`1`; maxLength=`128` |  |
+| `hide_viewport` | boolean |  |  |  | true = disable in viewports (Object.hide_viewport, stored in the file, all view layers). false = enable AND clear the per-view-layer 'eye' hide so the object is really visible. |
+| `hide_render` | boolean |  |  |  | true = leave the object out of renders (Object.hide_render). |
+
+Examples:
+
+```json
+{"objects": ["Proxy"], "hide_render": true}
+{"objects": ["A", "B"], "hide_viewport": false}
 ```
 
 ### `scene.transform`
@@ -3615,6 +4011,50 @@ Examples:
 ```json
 {"checkpoint": "cp_id_or_label"}
 {"action": "list"}
+```
+
+### `system.estimate`
+
+Validate an operation request without running it and estimate its duration from past runs (rolling average of this session) plus whether it mutates the scene.
+
+* Mutates scene: **no**
+* Side effects: none
+* Units: seconds
+* Limitations: Time only (no credits/costs). The estimate is the mean of at most the last 20 successful runs of the same operation in this Blender session regardless of their parameters, so it is rough for operations whose cost depends on mesh size or resolution; expected_seconds is null until the operation has run once. Validation covers the schema only, not scene state (missing objects are found at execution).
+* Required params: `operation`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `operation` | string | yes |  | minLength=`3`; maxLength=`80` | Operation name, e.g. 'render.view'. |
+| `params` | object |  | `{}` |  | Parameters that would be passed to the operation (validated against its schema; defaults are filled in the reply). |
+
+Examples:
+
+```json
+{"operation": "render.view", "params": {"view": "front", "resolution": 512}}
+```
+
+### `system.execute_python`
+
+UNSAFE, opt-in, NOT a sandbox: run a Python script inside Blender (full bpy access) and return its `result` dict plus captured stdout/stderr. Disabled unless the user enabled 'Allow Python execution (unsafe)' in the add-on preferences or set MESHFORGE_ALLOW_PYTHON=1.
+
+* Mutates scene: **yes**
+* Side effects: arbitrary: whatever the script does (scene, files, preferences, network). Bumps the scene revision.
+* Units: seconds
+* Limitations: NOT a security sandbox: the script has the full rights of the Blender process. Rollback on failure/timeout covers only the MESHFORGE collection; objects outside it, files and other side effects are not undone. The timeout is cooperative (sys.settrace): it cannot interrupt a long C call (render, heavy operator, time.sleep) and a script catching BaseException can swallow it. Blocked for the duration (footgun guard, bypassable): sys.exit/quit/exit and bpy.ops.wm.quit_blender, bpy.ops.wm.read_factory_settings, bpy.ops.wm.read_factory_userpref, bpy.ops.wm.read_homefile, bpy.ops.wm.read_userpref, bpy.ops.wm.save_userpref. Non-JSON values in `result` are returned as repr strings (mathutils types as float lists); result is capped at ~1 MB. Only Python-level output is captured. Runs on the main thread: Blender is blocked meanwhile.
+* Required params: `code`
+
+| Param | Type | Required | Default | Constraints | Description |
+|---|---|---|---|---|---|
+| `code` | string | yes |  | minLength=`1`; maxLength=`100000` | Python source. Pre-defined names: bpy, mathutils, bmesh and `result` (a dict the script fills; it is returned). |
+| `timeout_s` | number |  | `30` | maximum=`300`; exclusiveMinimum=`0` | Cooperative deadline in seconds (checked between Python lines). |
+| `capture_output` | boolean |  | `true` |  | Capture Python-level stdout/stderr and return them (64 KB each, then truncated). false = leave them on the console. |
+
+Examples:
+
+```json
+{"code": "result['objects'] = [o.name for o in bpy.data.objects]"}
+{"code": "import bmesh\nprint('hello')\nresult['v'] = mathutils.Vector((1, 2, 3)) * 2", "timeout_s": 10}
 ```
 
 ### `system.wait`

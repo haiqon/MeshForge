@@ -19,6 +19,12 @@ class MESHFORGE_Prefs(bpy.types.AddonPreferences):
     port: bpy.props.IntProperty(name="Port", default=config.DEFAULT_PORT, min=1024, max=65535)
     autostart: bpy.props.BoolProperty(name="Start MCP server with Blender", default=False)
     project_dir: bpy.props.StringProperty(name="Claude project folder", subtype="DIR_PATH", default="")
+    # TODO(assumption): off by default; read by ops/scripting.py (system.execute_python). See that module.
+    allow_python: bpy.props.BoolProperty(
+        name="Allow Python execution (unsafe)", default=False,
+        description="Let the MCP client run arbitrary Python inside Blender (tool meshforge_execute_python). "
+                    "This is not a sandbox: scripts have full access to your files, network and this Blender "
+                    "session. Only the MESHFORGE collection is rolled back when a script fails")
 
     def draw(self, context):
         col = self.layout.column()
@@ -26,6 +32,13 @@ class MESHFORGE_Prefs(bpy.types.AddonPreferences):
         col.prop(self, "autostart")
         col.prop(self, "project_dir")
         col.label(text=f"User data: {_home()}")
+        box = self.layout.box()
+        box.prop(self, "allow_python")
+        warn = box.column(align=True)
+        warn.alert = self.allow_python
+        warn.label(text="Unsafe: the AI agent can run any Python code in Blender. Not a sandbox.", icon="ERROR")
+        warn.label(text="Scripts can read, change and delete files and data outside the MESHFORGE collection.")
+        warn.label(text="Leave this off unless you need it and trust the connected client.")
 
 
 def _home():

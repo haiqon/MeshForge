@@ -1,6 +1,6 @@
 # MESH FORGE — Project status
 
-Last update: 2026-11-30 (backlog #64-66: deformation QA gate, weight-editing ops, deformation failure locations). Next task: remaining backlog (docs/BACKLOG.md) and benchmarks B05, B06, B09.
+Last update: 2026-12-01. Tested on Blender 5.2.5 LTS (Blender 4.5: NOT RUN since Steam update). Reference-addon migration: MIGRATION_REPORT.md.
 
 | Stage | Status | Evidence / tests | Notes |
 |---|---|---|---|

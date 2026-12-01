@@ -23,7 +23,7 @@ from ..core import ids, paths
 from ..core.registry import OperationError, operation
 from ..core.schema import OBJ_REF
 
-FORMATS = ("glb", "gltf", "fbx", "obj", "stl", "ply")
+FORMATS = ("glb", "gltf", "fbx", "obj", "stl", "ply", "usd", "usdz")
 PROFILES = ("generic", "godot", "unreal", "unity")
 
 # (export operator, import operator) per format
@@ -34,7 +34,12 @@ _OPS = {
     "obj": (("wm", "obj_export"), ("wm", "obj_import")),
     "stl": (("wm", "stl_export"), ("wm", "stl_import")),
     "ply": (("wm", "ply_export"), ("wm", "ply_import")),
+    # one exporter for every USD flavour: the container is chosen by the file extension
+    # (.usd/.usdc binary crate, .usda text, .usdz zip package with the textures inside)
+    "usd": (("wm", "usd_export"), ("wm", "usd_import")),
+    "usdz": (("wm", "usd_export"), ("wm", "usd_import")),
 }
+_USD = ("usd", "usdz")
 
 # Axis conventions. glTF is always +Y up by specification (export_yup=True).
 # FBX axis enums use '-Z' style, the C++ OBJ/STL/PLY exporters use 'NEGATIVE_Z' style.
@@ -127,6 +132,32 @@ def _temp_scene(name: str):
     finally:
         win.scene = old
         bpy.data.scenes.remove(tmp)
+
+
+@contextlib.contextmanager
+def _render_like_viewport(objs, active: bool):
+    """Some exporters evaluate modifiers with RENDER settings (STL/PLY in Blender 5.x; PLY has no option
+    to change it) while MeshForge reports and verifies the VIEWPORT evaluation used everywhere else.
+    While active, every modifier's render state is made equal to its viewport state (visibility and
+    subdivision levels), so both evaluations give the same mesh on every Blender version; the original
+    values are restored afterwards."""
+    saved = []
+    try:
+        if active:
+            for o in objs:
+                for m in getattr(o, "modifiers", []):
+                    rec = {"show_render": m.show_render}
+                    if hasattr(m, "render_levels") and hasattr(m, "levels"):
+                        rec["render_levels"] = m.render_levels
+                    saved.append((m, rec))
+                    m.show_render = m.show_viewport
+                    if "render_levels" in rec:
+                        m.render_levels = m.levels
+        yield
+    finally:
+        for m, rec in saved:
+            for k, v in rec.items():
+                setattr(m, k, v)
 
 
 def _pointers() -> dict:
@@ -318,6 +349,27 @@ def _export_kwargs(fmt, profile, p, objs, filepath) -> dict:
                     bake_space_transform=(profile == "unity" and not has_arm),
                     path_mode="COPY" if p["materials"] else "AUTO", embed_textures=p["materials"],
                     use_tspace=p["tangents"])
+    if fmt in _USD:
+        if abs(scale - 1.0) > 1e-12:
+            raise OperationError("USD is written in metres (metersPerUnit=1); 'scale' must be 1.0 for usd/usdz",
+                                 "invalid_params")
+        if not p["apply_modifiers"]:
+            raise OperationError("the USD exporter always writes evaluated geometry; apply_modifiers=false is "
+                                 "not available for usd/usdz", "invalid_params")
+        animate = bool(p["animations"] and (_source_actions(objs) or _object_level_animation(objs)))
+        kw = dict(filepath=filepath, check_existing=False, selected_objects_only=True,
+                  export_animation=animate, export_materials=p["materials"], export_uvmaps=True,
+                  export_normals=True, export_mesh_colors=True, export_armatures=has_arm,
+                  export_shapekeys=animate, export_subdivision="IGNORE", evaluation_mode="VIEWPORT",
+                  use_instancing=False, generate_preview_surface=True, convert_orientation=False,
+                  export_textures_mode="NEW" if p["materials"] else "KEEP", overwrite_textures=True,
+                  relative_paths=True, root_prim_path="/root", convert_world_material=False,
+                  export_meshes=True, export_lights=False, export_cameras=False, export_curves=False,
+                  export_points=False, export_volumes=False, export_hair=False,
+                  triangulate_meshes=p["triangulate"], convert_scene_units="METERS")
+        # option names differ between Blender releases: pass only what this build knows
+        known = {pr.identifier for pr in _op(_OPS[fmt][0]).get_rna_type().properties}
+        return {k: v for k, v in kw.items() if k in known}
     axes = dict(prof[fmt])
     if fmt == "obj":
         return dict(filepath=filepath, export_selected_objects=True, apply_modifiers=p["apply_modifiers"],
@@ -343,6 +395,14 @@ def _import_kwargs(fmt, profile, filepath) -> dict:
         return kw
     if fmt == "fbx":
         return dict(filepath=filepath, use_anim=True, ignore_leaf_bones=False)
+    if fmt in _USD:
+        kw = dict(filepath=filepath, scale=1.0, set_frame_range=False, import_cameras=False,
+                  import_lights=False, import_curves=False, import_volumes=False, import_points=False,
+                  import_materials=True, import_meshes=True, import_subdivision=False,
+                  create_collection=False, create_world_material=False, validate_meshes=False,
+                  import_textures_mode="IMPORT_PACK", apply_unit_conversion_scale=True)
+        known = {pr.identifier for pr in _op(_OPS[fmt][1]).get_rna_type().properties}
+        return {k: v for k, v in kw.items() if k in known}
     axes = dict(_PROFILE[profile][fmt])
     if fmt == "obj":
         return dict(filepath=filepath, global_scale=1.0, **axes)
@@ -466,7 +526,8 @@ def _qa_blocked():
 
 @operation(
     name="export.asset", category="export", mutates=False,
-    summary="Export objects/collection to glb/gltf/fbx/obj/stl/ply with an engine profile and verify by re-import.",
+    summary="Export objects/collection to glb/gltf/fbx/obj/stl/ply/usd/usdz with an engine profile and verify by "
+            "re-import.",
     params={
         "path": {"type": "string", "minLength": 1,
                  "description": "Output file. Relative paths go under the user outputs dir; extension is added/"
@@ -487,10 +548,10 @@ def _qa_blocked():
                       "description": "Include materials and textures (embedded in GLB)."},
         "animations": {"type": "boolean", "default": True},
         "triangulate": {"type": "boolean", "default": True,
-                        "description": "FBX/OBJ/PLY: write triangles (glTF and STL always do)."},
+                        "description": "FBX/OBJ/PLY/USD: write triangles (glTF and STL always do)."},
         "tangents": {"type": "boolean", "default": False},
         "scale": {"type": "number", "exclusiveMinimum": 0, "default": 1.0,
-                  "description": "Extra global scale (not allowed for glTF)."},
+                  "description": "Extra global scale (not allowed for glTF and USD)."},
         "fbx_scale_mode": {"type": "string",
                            "enum": ["FBX_SCALE_NONE", "FBX_SCALE_UNITS", "FBX_SCALE_CUSTOM", "FBX_SCALE_ALL"],
                            "description": "Override the profile's FBX 'apply scalings' mode."},
@@ -515,7 +576,12 @@ def _qa_blocked():
                 "with armatures in rest position; with object-level animation the bounds check is "
                 "NOT_APPLICABLE. STL/PLY merge all meshes and carry no materials; Blender's STL importer drops "
                 "exactly duplicated coincident triangles, which shows up as a triangle_count FAIL. save_blend stores the whole "
-                "file, not only the exported objects. Action check requires >=1 imported action, not equality.",
+                "file, not only the exported objects. Action check requires >=1 imported action, not equality. "
+                "usd/usdz: Blender's USD exporter, Z up and metres for every profile (engine profiles do not "
+                "change USD options), always evaluated geometry, UsdPreviewSurface materials; usdz packs the "
+                "textures into the archive. The file is checked by Blender's own importer only - Apple AR "
+                "Quick Look / usdchecker compliance is NOT tested. Armature, bone and action checks are "
+                "NOT_APPLICABLE for USD.",
     examples=[{"path": "crate.glb", "format": "glb", "profile": "godot"},
               {"path": "arm.fbx", "format": "fbx", "profile": "unreal", "objects": ["Arm"]}])
 def export_asset(ctx, p):
@@ -552,7 +618,8 @@ def export_asset(ctx, p):
                 o.select_set(True, view_layer=vl)
             vl.objects.active = next(o for o in objs if o.type == "MESH")
             src = _stats(objs, p["apply_modifiers"])
-            _run_op(exp_path, kwargs, f"{fmt} export")
+            with _render_like_viewport(objs, fmt in ("stl", "ply") and p["apply_modifiers"]):
+                _run_op(exp_path, kwargs, f"{fmt} export")
     finally:
         for o in hidden:
             o.hide_viewport = True

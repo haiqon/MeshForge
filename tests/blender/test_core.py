@@ -448,3 +448,169 @@ def test_mcp_inspect_scene_tool_accepts_paging_and_include_auxiliary():
     rb = out["b"].data["result"]
     assert rb["count"] == 5 and "Mi_1" in [o["name"] for o in rb["objects"]]
     assert out["bad"].data["status"] == "invalid" and out["bad"].is_error
+
+
+# ---------------------------------------------------------------- scene CRUD: rename / duplicate / visibility / parent
+def _user_object(name="UserThing"):
+    o = bpy.data.objects.new(name, bpy.data.meshes.new(name))
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def test_scene_rename():
+    a = run("test.make_cube", name="RenA")["objects"][0]
+    run("test.make_cube", name="RenB")
+    rev0, srev0 = a["revision"], ids.scene_rev()
+    r = run("scene.rename", object="RenA", name="Crate_A")
+    d = r["objects"][0]
+    assert d["name"] == "Crate_A" and r["previous_name"] == "RenA" and d["uuid"] == a["uuid"]
+    assert d["revision"] == rev0 + 1 and ids.scene_rev() > srev0
+    assert "RenA" not in bpy.data.objects and bpy.data.objects["Crate_A"].data.name == "RenA" and r["data_name"] is None
+    assert run("scene.inspect_object", object=a["uuid"])["objects"][0]["name"] == "Crate_A"      # UUID still resolves
+    r = run("scene.rename", object="Crate_A", name="Crate_B", rename_data=True)
+    assert r["data_name"] == "Crate_B" and bpy.data.objects["Crate_B"].data.name == "Crate_B"
+    # taken name is an error, never a silent ".001"
+    e = run_fail("scene.rename", object="Crate_B", name="RenB")
+    assert e["error"]["code"] == "already_exists" and "Crate_B" in bpy.data.objects and "RenB.001" not in bpy.data.objects
+    assert run_fail("scene.rename", object="Crate_B", name="X", expected_revision=999)["error"]["code"] == "revision_conflict"
+    assert executor.execute("scene.rename", {"object": "Crate_B", "name": "bad/name"})["status"] == "invalid"
+    assert executor.execute("scene.rename", {"object": "Crate_B", "name": "n" * 64})["status"] == "invalid"
+    # shared data is not renamed
+    run("scene.duplicate", object="Crate_B", linked=True, name="Crate_L")
+    r = executor.execute("scene.rename", {"object": "Crate_B", "name": "Crate_C", "rename_data": True})
+    assert r["status"] == "ok" and r["result"]["data_name"] is None and any("shared" in w for w in r["warnings"])
+    assert bpy.data.objects["Crate_C"].data.name == "Crate_B"
+    # user objects are never renamed
+    _user_object()
+    assert run_fail("scene.rename", object="UserThing", name="Mine")["error"]["code"] == "not_managed"
+    assert "UserThing" in bpy.data.objects and "Mine" not in bpy.data.objects
+
+
+def test_scene_duplicate_full_and_linked():
+    src = run("test.make_cube", name="Src")["objects"][0]
+    so = bpy.data.objects["Src"]
+    so.location = (1, 2, 3)
+    so["custom"] = 7
+    srev = ids.scene_rev()
+    r = run("scene.duplicate", object="Src")
+    d = r["objects"][0]
+    co = bpy.data.objects[d["name"]]
+    assert d["name"] == "Src_copy" and d["managed"] and d["uuid"] != src["uuid"] and d["revision"] >= 1
+    assert r["linked"] is False and co.data is not so.data and r["metrics"]["data_users"] == 1
+    assert len(co.data.vertices) == 8 and co["custom"] == 7 and co["mf_duplicate_of"] == "Src"
+    assert d["location"] == [1, 2, 3] and ids.scene_rev() > srev
+    co.data.vertices[0].co.z += 10                                   # independent geometry
+    assert abs(so.data.vertices[0].co.z - co.data.vertices[0].co.z) > 9
+    assert co.data.materials[0] is so.data.materials[0]             # documented: materials stay shared
+    # linked duplicate shares data; offset is world-space
+    r = run("scene.duplicate", object="Src", linked=True, name="Src_L", offset=[10, 0, 0])
+    lo = bpy.data.objects["Src_L"]
+    assert r["linked"] is True and lo.data is so.data and r["metrics"]["data_users"] == 2
+    assert r["objects"][0]["location"] == [11, 2, 3] and tuple(so.location) == (1, 2, 3)
+    # default names never collide; explicit collision is an error
+    assert run("scene.duplicate", object="Src")["objects"][0]["name"] == "Src_copy_002"
+    assert run_fail("scene.duplicate", object="Src", name="Src_L")["error"]["code"] == "already_exists"
+    # goes into the active asset collection
+    run("asset.create", asset="dupasset", brief={"t": 1})
+    r = run("scene.duplicate", object="Src", name="Src_in_asset")
+    assert r["collection"] == "MF_dupasset" and "Src_in_asset" in bpy.data.collections["MF_dupasset"].objects
+    assert "Src" not in bpy.data.collections["MF_dupasset"].objects
+    # explicit collection must be inside MESHFORGE
+    bpy.context.scene.collection.children.link(bpy.data.collections.new("UserCol"))
+    assert run_fail("scene.duplicate", object="Src", collection="UserCol")["error"]["code"] == "not_managed"
+    assert run_fail("scene.duplicate", object="Src", collection="Nope")["error"]["code"] == "not_found"
+    # parented source + offset: the copy keeps the parent and lands at world position + offset
+    run("test.make_cube", name="Par")
+    bpy.data.objects["Par"].location = (0, 0, 5)
+    run("scene.set_parent", object="Src", parent="Par")
+    r = run("scene.duplicate", object="Src", name="Src_P", offset=[0, 1, 0])
+    po = bpy.data.objects["Src_P"]
+    assert po.parent is not None and po.parent.name == "Par"
+    assert [round(v, 5) for v in po.matrix_world.translation] == [1, 3, 3]
+    # user objects: adopt first
+    _user_object()
+    assert run_fail("scene.duplicate", object="UserThing")["error"]["code"] == "not_managed"
+    # failure inside a recipe rolls the duplicate back
+    n = len(bpy.data.objects)
+    res = meshdsl.run({"meshdsl": 1, "steps": [{"op": "scene.duplicate", "params": {"object": "Src", "name": "Gone"}},
+                                               {"op": "test.make_cube", "params": {"name": "F", "fail": True}}]})
+    assert res["status"] == "failed" and "Gone" not in bpy.data.objects and len(bpy.data.objects) == n
+
+
+def test_scene_set_visibility():
+    a = run("test.make_cube", name="VisA")["objects"][0]
+    run("test.make_cube", name="VisB")
+    oa, ob = bpy.data.objects["VisA"], bpy.data.objects["VisB"]
+    srev = ids.scene_rev()
+    r = run("scene.set_visibility", objects=["VisA", "VisB", "VisA"], hide_viewport=True)
+    assert [v["name"] for v in r["visibility"]] == ["VisA", "VisB"]
+    assert all(v["hide_viewport"] and not v["hide_render"] and not v["visible_in_view_layer"] for v in r["visibility"])
+    assert oa.hide_viewport and ob.hide_viewport and not oa.hide_render and not oa.visible_get()
+    assert r["objects"][0]["revision"] == a["revision"] + 1 and ids.scene_rev() > srev
+    r = run("scene.set_visibility", objects=["VisA"], hide_render=True)
+    assert oa.hide_render and oa.hide_viewport and not ob.hide_render          # viewport flag untouched
+    r = run("scene.set_visibility", objects=["VisA"], hide_viewport=False)
+    oa.hide_set(True)                                                          # "eye" hide on top
+    assert not oa.visible_get()
+    r = run("scene.set_visibility", objects=["VisA"], hide_viewport=False, hide_render=False)
+    v = r["visibility"][0]
+    assert v == {"name": "VisA", "hide_viewport": False, "hide_render": False, "visible_in_view_layer": True}, v
+    assert not oa.hide_get() and oa.visible_get() and ob.hide_viewport
+    assert run_fail("scene.set_visibility", objects=["VisA"])["error"]["code"] == "invalid_params"
+    assert executor.execute("scene.set_visibility", {"objects": [], "hide_render": True})["status"] == "invalid"
+    assert executor.execute("scene.set_visibility", {"objects": ["VisA"], "hide_render": "yes"})["status"] == "invalid"
+    u = _user_object()
+    e = run_fail("scene.set_visibility", objects=["VisB", "UserThing"], hide_render=True)
+    assert e["error"]["code"] == "not_managed" and not u.hide_render and not bpy.data.objects["VisB"].hide_render
+
+
+def test_scene_set_parent_keep_transform_and_loops():
+    from mathutils import Matrix
+    run("test.make_cube", name="P")
+    c = run("test.make_cube", name="C")["objects"][0]
+    run("test.make_cube", name="G")
+    run("scene.transform", object="P", location=[10, 0, 0], rotation=[0, 0, 1.5707963267948966], scale=[2, 2, 2])
+    run("scene.transform", object="C", location=[1, 2, 3])
+    srev = ids.scene_rev()
+    r = run("scene.set_parent", object="C", parent="P")                       # keep_transform default true
+    co, po = bpy.data.objects["C"], bpy.data.objects["P"]
+    assert co.parent == po and r["parent"] == "P" and r["previous_parent"] is None
+    assert r["world_transform_changed"] is False and r["world_location"] == [1, 2, 3]
+    assert r["objects"][0]["parent"] == "P" and r["objects"][0]["revision"] == c["revision"] + 2
+    assert ids.scene_rev() > srev
+    bpy.context.view_layer.update()
+    assert all(abs(a - b) < 1e-5 for a, b in zip(co.matrix_world.translation, (1, 2, 3)))
+    po.location.x = 20                                                         # child follows the parent
+    bpy.context.view_layer.update()
+    assert abs(co.matrix_world.translation.x - 11) < 1e-5
+    # clear keeping the world transform
+    r = run("scene.set_parent", object="C", parent=None)
+    bpy.context.view_layer.update()
+    assert co.parent is None and r["previous_parent"] == "P" and r["world_transform_changed"] is False
+    assert all(abs(a - b) < 1e-5 for a, b in zip(co.matrix_world.translation, (11, 2, 3)))
+    # keep_transform=false: local values are reinterpreted in the parent's space -> the object moves
+    run("scene.transform", object="C", location=[1, 0, 0])
+    r = run("scene.set_parent", object="C", parent="P", keep_transform=False)
+    bpy.context.view_layer.update()
+    assert r["world_transform_changed"] is True and co.matrix_parent_inverse == Matrix.Identity(4)
+    assert tuple(round(v, 5) for v in co.location) == (1, 0, 0)
+    expect = po.matrix_world @ Matrix.Translation((1, 0, 0))
+    assert all(abs(a - b) < 1e-4 for a, b in zip(co.matrix_world.translation, expect.translation)), r
+    assert all(abs(a - b) < 1e-5 for a, b in zip(r["world_location"], co.matrix_world.translation))
+    r = run("scene.set_parent", object="C", parent=None, keep_transform=False)
+    bpy.context.view_layer.update()
+    assert r["world_location"] == [1, 0, 0] and r["world_transform_changed"] is True
+    # loops and self-parenting are rejected, nothing changes
+    run("scene.set_parent", object="C", parent="P")
+    run("scene.set_parent", object="G", parent="C")
+    assert run_fail("scene.set_parent", object="P", parent="G")["error"]["code"] == "invalid_params"
+    assert run_fail("scene.set_parent", object="P", parent="P")["error"]["code"] == "invalid_params"
+    po, co = bpy.data.objects["P"], bpy.data.objects["C"]                      # re-fetch: failed ops were rolled back
+    assert po.parent is None and bpy.data.objects["G"].parent == co
+    assert run_fail("scene.set_parent", object="C", parent="P", expected_revision=0)["error"]["code"] == "revision_conflict"
+    assert executor.execute("scene.set_parent", {"object": "C"})["status"] == "invalid"      # parent is required
+    # managed only, on both sides
+    _user_object()
+    assert run_fail("scene.set_parent", object="UserThing", parent="P")["error"]["code"] == "not_managed"
+    assert run_fail("scene.set_parent", object="C", parent="UserThing")["error"]["code"] == "not_managed"
+    assert bpy.data.objects["UserThing"].parent is None and bpy.data.objects["C"].parent == bpy.data.objects["P"]
